@@ -1,0 +1,104 @@
+{
+  "status": "green",
+  "steps": 2,
+  "manifest": "/Users/karlprosserpp/dev/c64projects/zig64/logs/vice_auto_20261208_184329/manifest.json",
+  "expected": 8127,
+  "contract": {
+    "parameter_evidence": {
+      "build/opt-after/round183/corpus-parameters/b72e2649283990c6.evidence.json": "b4a711540d0ee6103f4acb8cd6b3d9ef04adc0be75fdd15c2812d2cec35dc385",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round183/native/parameter_inventory.py": "cc36a0ef7127da89263929ccd560236ce09e30522f5ccca33d05360fb329df40",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round183/zp64c-after": "12cb19d0e68e81bb1b236a34847d123ac09f3d10c1d4caa8e06ad626eb1529e3",
+      "build/opt-after/round183/corpus-parameters/b72e2649283990c6.generator.zig": "2dad28d82d8baf0f93a10bc3dbba2080fd99a252ef76c28519abc6ce0a8cb7c6",
+      "build/opt-after/round183/corpus-parameters/b72e2649283990c6.generator.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "src/cli.zig": "8afcd60152fb1d2610af6d0719491b7185460e288296e395e928fbc4711d9e0f",
+      "build/opt-after/round183/corpus-parameters/b72e2649283990c6.json": "021e54bff453753e2d5489efcdf71765304680faac27e93a8e0561e2973826be",
+      "src/codegen/tass64/frame_layout.zig": "4d118877fb4a21c936d6366182aa474a00c0603b56c26336198f4fb8803897f8",
+      "src/codegen/tass64/reachability.zig": "8e7d7e7efecbdac34961356e5f8305143fd4bb7e0c02d1bbadf8d7f448ba4711",
+      "src/codegen/tass64/placement_domains.zig": "2fbaefb8d291bb183be285eea6c5c4185e06569039177b4d9538602a899bda16",
+      "src/ast.zig": "2a8027a0bf51b5862b0b1c489bb6caad01a74eed14a498592ffb4a3872fe3183",
+      "src/parser.zig": "4e0d93bb58cd143ac7db6f6db34524d0872432543c935124a0f8b6e50d8208fc"
+    },
+    "entry_certificate": {
+      "removed_loads": 1,
+      "replaced_loads": 0,
+      "edges": 6,
+      "edge_kind": "local_value_predecessors",
+      "address_queries": 1,
+      "address_proof": {
+        "steps": 295,
+        "call_contexts": 5,
+        "main_starts_unknown": true,
+        "literal_equates_checked": true,
+        "production_pointer_certificate_not_used": true
+      },
+      "path_proofs": [
+        {
+          "owner": "workload_charge",
+          "old_line": 161,
+          "address": 51202,
+          "proof": {
+            "roots": [
+              144
+            ],
+            "nodes": 7,
+            "edges": 6,
+            "all_path_values_agree": true,
+            "no_incoming_register_promise": true,
+            "original_instruction_values_proved": true
+          }
+        }
+      ],
+      "all_internal_predecessors_agree": true,
+      "source_private_arena": true,
+      "all_Y_and_source_storage_retained": true
+    },
+    "allocation_proof": {
+      "reclaimed_cells": 0,
+      "reclaimed_bytes": 0,
+      "parameters": {
+        "parameters": 0,
+        "removed_stores": 0,
+        "reclaimed_bytes": 0
+      },
+      "existing_elided_identities_unchanged": true,
+      "retained_data_geometry_verified": true,
+      "shift": {
+        "packet_rewrites": 0,
+        "bounded_packet_rewrites": 0,
+        "stack_packet_rewrites": 0,
+        "y_packet_rewrites": 0,
+        "scratch_reload_removals": 0,
+        "mask_bridge_removals": 0,
+        "entry_load_removals": 0,
+        "stack_available_read_removals": 1,
+        "exact_indirect_read_only_edits": true,
+        "all_Y_setup_and_other_raw_lines_retained": true,
+        "simultaneous_dead_NZ": true
+      }
+    },
+    "removed_stores": 0,
+    "logical_cells": 0,
+    "arena_cells": 0,
+    "retained_instructions_unchanged_outside_shift": true,
+    "code_owner_and_address_match": true,
+    "direct_read_absence": true
+  },
+  "method": "Original stack branch source with self-initialized FFFF seed, sample159 and255 iterations. Independent integer recurrence determines output; status byte5 checks the result with normal interrupts enabled. R182/R183 differ only by one redundant private-arena read; source arena guards, independent machine addresses and local byte values plus dead NZ are certified. Y setup and every storage/stack event remain. Full source/RAM/hardware proofs are separate Peddle matrices.",
+  "sha256": {
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round183/vice/private-entry.py": "cea1b54e2c1a50b279f087d6743a73392a611bf5c3ab09a4a7e4c2b08a1e0e9e",
+    "/Users/karlprosserpp/dev/c64projects/zig64/logs/vice_auto_20261208_184329/manifest.json": "7337a40b43f2614bbf40b099255588997c28fc416b5b805b65c871c957385c57",
+    "build/opt-after/round183/vice/after.prg": "4dc7149cab6d6dde6e66851f3cae56c376d0062609e33329e24ef900336bd127",
+    "build/opt-after/round183/vice/after.prg.asm": "376535a3c9229b777ebfdea4e510c7057ef5f8169b028821ab0ceb803c588555",
+    "build/opt-after/round183/vice/after.prg.labels": "9450d7d0600e3f028080bf76d61fa876051e973d0f5b11d81fa518610aee1414",
+    "build/opt-after/round183/vice/after.prg.zpmap.json": "2f2f177a1571e5b41333b531ef78bcd535d441b34a13b2416f72b1f031a94143",
+    "build/opt-after/round183/vice/before.prg": "2c221b7713d1c3f09b1ecbbd60f598c617290f969a6b33104267f1879cf25f76",
+    "build/opt-after/round183/vice/before.prg.asm": "97d5eb8acbdae247edc3ebc50cc9ffdaeacd05d272143cd2d472331efa462a9d",
+    "build/opt-after/round183/vice/before.prg.labels": "a4238e77867485aa431081c70cbd9e3427113f403d243a9a6e0c5f8c34ed7ee3",
+    "build/opt-after/round183/vice/before.prg.zpmap.json": "dcc1393bad840390209fcbddb7dfcea65347a17249e8e96310274fdd27ddba9d",
+    "build/opt-after/round183/vice/private-stores.vice.yaml": "bfc22d80f47c5c77b347e72828da8d0009e96786d2f51626e21e0535452b9045",
+    "build/opt-after/round183/vice/public-stack.zp64": "c21c6d45b19935de7498dc86d44b6c599987fcbf9b043e88ea475e46991cf81b",
+    "build/opt-after/round183/zp64c-after": "12cb19d0e68e81bb1b236a34847d123ac09f3d10c1d4caa8e06ad626eb1529e3",
+    "build/opt-after/round183/zp64c-before": "60c46f1f15bcd52586ee3ff5f992367aa6ceace8afd877106e2ee35e4adb922c",
+    "examples/benchmarks/calls/branch_stack.zp64": "6ed8d5eeace3b1d06ffabd0e246354cb6562e8339f32fceb05ec1790fe0b7cfb"
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "status": "green",
+  "mutation_cases": 3,
+  "rows": [
+    {
+      "mutation": "wrong-extent",
+      "detected": true
+    },
+    {
+      "mutation": "observed-image",
+      "detected": true
+    },
+    {
+      "mutation": "observed-stack",
+      "detected": true
+    }
+  ],
+  "method": "Real direct-operands source accesses fixed C700 outside its actual PRG but inside its declared capacity. Complete frontend observer queries certify both actual image extents; their wrong extent, observed image and observed stack mutations must all be rejected. No code or hardware-memory exemption is added.",
+  "sha256": {
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round180/native/observer-mutations.py": "24c2e7525297370c5958daa8fa9efec235459c7d14cf0ce99afae0108ee86bf7",
+    "build/opt-after/round180/native/entry_audit.py": "7f17d53d8f5576b503d156fa81888983bbb1c9a067159d031bbcca878e126461",
+    "build/opt-after/round180/native/observer_inventory.py": "c7dcd3f70168d9243ca8ca8c7356e8b357bf31b7b85eb74f56e6b670d1d0a813",
+    "build/opt-after/round180/corpus-parameters/4152f977d0adb1b7.json": "e9862070971352eee5869d3a0c3a25b707f90467792d20887a1e524414e59d0f",
+    "build/opt-after/round180/corpus-parameters/4152f977d0adb1b7-observers.json": "919b12a9a0cc887934feaf5bfcb383b23d5b3bae15ff8f71d237635588b06ad9",
+    "tests/fixtures/emu/lang/pass/parity/unit_lowering/optimization_direct_operands.zp64": "648f47c90c359455cfbfd60e78322c9ca816a88bb947bfa6c1c6b1d136232263",
+    "build/opt-after/round180/corpus-before.json": "a0ccb7ab66b5377a7cbe9da7933a3386d8258b91894dd6aba5f7a7197af536c5",
+    "build/opt-after/round180/corpus-after.json": "28729e3454f269734de512b3f07b29f7bab075b5323504fc269facdd6d3b8ce6",
+    "build/opt-after/round179/artifacts/tests_fixtures_emu_lang_pass_parity_unit_lowering_optimization_direct_operands_zp64.prg": "209cb92dd26b46ad1e955f0f29663c6364638d7174150c1fc5c2762a748cccfa",
+    "build/opt-after/round179/artifacts/tests_fixtures_emu_lang_pass_parity_unit_lowering_optimization_direct_operands_zp64.prg.asm": "1f669b9a84cdad60f176befd37fa1080aac27f0c2f32faedcf24ba9cab880c6a",
+    "build/opt-after/round179/artifacts/tests_fixtures_emu_lang_pass_parity_unit_lowering_optimization_direct_operands_zp64.prg.labels": "5a90dc938be9141071a8d279ac5d21e90aebadb2e04a1db896b406779e8c2b90",
+    "build/opt-after/round179/artifacts/tests_fixtures_emu_lang_pass_parity_unit_lowering_optimization_direct_operands_zp64.prg.zpmap.json": "037f0653733d42c83a02f2ebdbb9f3192deac21fdfc2d87b3d2a52ef661ce063",
+    "build/opt-after/round180/artifacts/tests_fixtures_emu_lang_pass_parity_unit_lowering_optimization_direct_operands_zp64.prg": "f3cd0d3e9c6e06df96cf5d44709dffce16714050dcf9d1c414d41b8787eddbe7",
+    "build/opt-after/round180/artifacts/tests_fixtures_emu_lang_pass_parity_unit_lowering_optimization_direct_operands_zp64.prg.asm": "908409f7191601d7e4f1cfab86998acb532dc84eb6454396a020af19352e6f5f",
+    "build/opt-after/round180/artifacts/tests_fixtures_emu_lang_pass_parity_unit_lowering_optimization_direct_operands_zp64.prg.labels": "11f8a46c6f966dc20cab2c13d2af1371f4c1128ed194b13fa6aac3c73ee5db34",
+    "build/opt-after/round180/artifacts/tests_fixtures_emu_lang_pass_parity_unit_lowering_optimization_direct_operands_zp64.prg.zpmap.json": "580f9a41bb6092c7874effabee6ddfbec4aa0cf71d0ef64207d74ed29c64aeaa"
+  }
+}

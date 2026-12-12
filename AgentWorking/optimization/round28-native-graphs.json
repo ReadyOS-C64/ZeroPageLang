@@ -1,0 +1,493 @@
+{
+  "format": "zeropage-x-forwarding-native-graphs-v1",
+  "status": "success",
+  "graphs": 22,
+  "pairs": 22528,
+  "decimal_pairs": 11264,
+  "forwarded": 7,
+  "rows": [
+    {
+      "name": "ldx_ram",
+      "cases": 1024,
+      "decimal_cases": 512,
+      "forwarded": 1,
+      "before_cycles": 8192,
+      "after_cycles": 6144,
+      "changes": [
+        {
+          "line": 5,
+          "original": "lda f_high",
+          "replacement": "txa",
+          "frame": 1,
+          "offset": 1,
+          "address": 49409
+        }
+      ],
+      "stages": {
+        "before": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/x-forward-qa-agent/graphs/ldx_ram-before.asm",
+          "sha256": "3ad6acb91c2afc521f5ea838484614a42930ec974d8143f6ce310e564ece62ee"
+        },
+        "after": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/x-forward-qa-agent/graphs/ldx_ram-after.asm",
+          "sha256": "06d0f8446110a08e15269efb6c932fc33f0f4a6d9f00f8b187b4012d63c359d2"
+        }
+      }
+    },
+    {
+      "name": "stx_ram",
+      "cases": 1024,
+      "decimal_cases": 512,
+      "forwarded": 1,
+      "before_cycles": 8192,
+      "after_cycles": 6144,
+      "changes": [
+        {
+          "line": 5,
+          "original": "lda f_high",
+          "replacement": "txa",
+          "frame": 1,
+          "offset": 1,
+          "address": 49409
+        }
+      ],
+      "stages": {
+        "before": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/x-forward-qa-agent/graphs/stx_ram-before.asm",
+          "sha256": "f6f2cf9123cd215f69dd2ed0af667f4e10cf7d2ccd6c4656c6edafdad41471c1"
+        },
+        "after": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/x-forward-qa-agent/graphs/stx_ram-after.asm",
+          "sha256": "15ae9318178c2e3d4bdcda45770829e106eeb2fc80d315d88f7e52c19b77d3bc"
+        }
+      }
+    },
+    {
+      "name": "tax_ram",
+      "cases": 1024,
+      "decimal_cases": 512,
+      "forwarded": 1,
+      "before_cycles": 10240,
+      "after_cycles": 8192,
+      "changes": [
+        {
+          "line": 6,
+          "original": "lda f_high",
+          "replacement": "txa",
+          "frame": 1,
+          "offset": 1,
+          "address": 49409
+        }
+      ],
+      "stages": {
+        "before": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/x-forward-qa-agent/graphs/tax_ram-before.asm",
+          "sha256": "e981e97e6a1bf694ff80c25215901686bebbd0ce29d45741e421ad8e2a64cbfe"
+        },
+        "after": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/x-forward-qa-agent/graphs/tax_ram-after.asm",
+          "sha256": "3b5b58c6ab8a3dd5d17c89af3c7a2b4ac3325e81d30116f195820bd69e8934fe"
+        }
+      }
+    },
+    {
+      "name": "disjoint_write",
+      "cases": 1024,
+      "decimal_cases": 512,
+      "forwarded": 1,
+      "before_cycles": 12288,
+      "after_cycles": 10240,
+      "changes": [
+        {
+          "line": 6,
+          "original": "lda f_high",
+          "replacement": "txa",
+          "frame": 1,
+          "offset": 1,
+          "address": 49409
+        }
+      ],
+      "stages": {
+        "before": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/x-forward-qa-agent/graphs/disjoint_write-before.asm",
+          "sha256": "3bc1b5325e63b9bed0e9677ec1de0b67232f4676a4661c77617e2bc59223d399"
+        },
+        "after": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/x-forward-qa-agent/graphs/disjoint_write-after.asm",
+          "sha256": "9a8ea18eb60e9c4ce04df65434e4d9ea2d0008fe7336b4efaba3a64f8f207428"
+        }
+      }
+    },
+    {
+      "name": "same_byte_write",
+      "cases": 1024,
+      "decimal_cases": 512,
+      "forwarded": 0,
+      "before_cycles": 12288,
+      "after_cycles": 12288,
+      "changes": [],
+      "stages": {
+        "before": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/x-forward-qa-agent/graphs/same_byte_write-before.asm",
+          "sha256": "156127dafec0f4e99499ce53981289f4506b00855fb8e34c9a8b7ce082dc35ed"
+        },
+        "after": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/x-forward-qa-agent/graphs/same_byte_write-after.asm",
+          "sha256": "156127dafec0f4e99499ce53981289f4506b00855fb8e34c9a8b7ce082dc35ed"
+        }
+      }
+    },
+    {
+      "name": "stale_a_tax",
+      "cases": 1024,
+      "decimal_cases": 512,
+      "forwarded": 0,
+      "before_cycles": 14336,
+      "after_cycles": 14336,
+      "changes": [],
+      "stages": {
+        "before": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/x-forward-qa-agent/graphs/stale_a_tax-before.asm",
+          "sha256": "3fc8d29fadfc92bc962b2585dc88b96e609b8a35447a424f6a7a79997366c1a6"
+        },
+        "after": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/x-forward-qa-agent/graphs/stale_a_tax-after.asm",
+          "sha256": "3fc8d29fadfc92bc962b2585dc88b96e609b8a35447a424f6a7a79997366c1a6"
+        }
+      }
+    },
+    {
+      "name": "alias_write",
+      "cases": 1024,
+      "decimal_cases": 512,
+      "forwarded": 0,
+      "before_cycles": 12288,
+      "after_cycles": 12288,
+      "changes": [],
+      "stages": {
+        "before": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/x-forward-qa-agent/graphs/alias_write-before.asm",
+          "sha256": "b67bf6392adee589a1298b2c335dee5064deb441cd08c3d53636cdfbd444877d"
+        },
+        "after": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/x-forward-qa-agent/graphs/alias_write-after.asm",
+          "sha256": "b67bf6392adee589a1298b2c335dee5064deb441cd08c3d53636cdfbd444877d"
+        }
+      }
+    },
+    {
+      "name": "rmw_alias",
+      "cases": 1024,
+      "decimal_cases": 512,
+      "forwarded": 0,
+      "before_cycles": 14336,
+      "after_cycles": 14336,
+      "changes": [],
+      "stages": {
+        "before": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/x-forward-qa-agent/graphs/rmw_alias-before.asm",
+          "sha256": "af22de5d9b895dc09e177c1449232f70652096c2e3a15a33faba9130b603e4d8"
+        },
+        "after": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/x-forward-qa-agent/graphs/rmw_alias-after.asm",
+          "sha256": "af22de5d9b895dc09e177c1449232f70652096c2e3a15a33faba9130b603e4d8"
+        }
+      }
+    },
+    {
+      "name": "rmw_disjoint",
+      "cases": 1024,
+      "decimal_cases": 512,
+      "forwarded": 1,
+      "before_cycles": 14336,
+      "after_cycles": 12288,
+      "changes": [
+        {
+          "line": 6,
+          "original": "lda f_high",
+          "replacement": "txa",
+          "frame": 1,
+          "offset": 1,
+          "address": 49409
+        }
+      ],
+      "stages": {
+        "before": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/x-forward-qa-agent/graphs/rmw_disjoint-before.asm",
+          "sha256": "0169cc74a2ba6a6988835920a6be46eb06b462a9826018ac149496e49ea36f5f"
+        },
+        "after": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/x-forward-qa-agent/graphs/rmw_disjoint-after.asm",
+          "sha256": "e2672505f6b22dc844ef4d7413224ee0ab676ad5f38f1af990793053d6f728c9"
+        }
+      }
+    },
+    {
+      "name": "numeric_store_barrier",
+      "cases": 1024,
+      "decimal_cases": 512,
+      "forwarded": 0,
+      "before_cycles": 12288,
+      "after_cycles": 12288,
+      "changes": [],
+      "stages": {
+        "before": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/x-forward-qa-agent/graphs/numeric_store_barrier-before.asm",
+          "sha256": "5fcc8e9908cce6b433a2991769a4d4e8e4c3c4e4e4a38422a85b37e9a5f34630"
+        },
+        "after": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/x-forward-qa-agent/graphs/numeric_store_barrier-after.asm",
+          "sha256": "5fcc8e9908cce6b433a2991769a4d4e8e4c3c4e4e4a38422a85b37e9a5f34630"
+        }
+      }
+    },
+    {
+      "name": "indexed_barrier",
+      "cases": 1024,
+      "decimal_cases": 512,
+      "forwarded": 0,
+      "before_cycles": 12288,
+      "after_cycles": 12288,
+      "changes": [],
+      "stages": {
+        "before": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/x-forward-qa-agent/graphs/indexed_barrier-before.asm",
+          "sha256": "9996cf639d482a2e5cf1926235a5363fb032fe599580c375803ee4bc1e833eb0"
+        },
+        "after": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/x-forward-qa-agent/graphs/indexed_barrier-after.asm",
+          "sha256": "9996cf639d482a2e5cf1926235a5363fb032fe599580c375803ee4bc1e833eb0"
+        }
+      }
+    },
+    {
+      "name": "volatile_barrier",
+      "cases": 1024,
+      "decimal_cases": 512,
+      "forwarded": 0,
+      "before_cycles": 24576,
+      "after_cycles": 24576,
+      "changes": [],
+      "stages": {
+        "before": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/x-forward-qa-agent/graphs/volatile_barrier-before.asm",
+          "sha256": "051c82db81c93064e55f2fbe234957b703b92c9b8cb870d023e8b6bedfee3c9a"
+        },
+        "after": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/x-forward-qa-agent/graphs/volatile_barrier-after.asm",
+          "sha256": "051c82db81c93064e55f2fbe234957b703b92c9b8cb870d023e8b6bedfee3c9a"
+        }
+      }
+    },
+    {
+      "name": "comment_barrier",
+      "cases": 1024,
+      "decimal_cases": 512,
+      "forwarded": 0,
+      "before_cycles": 8192,
+      "after_cycles": 8192,
+      "changes": [],
+      "stages": {
+        "before": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/x-forward-qa-agent/graphs/comment_barrier-before.asm",
+          "sha256": "60152fde44b46f80ebf922ccbf94b90a1758bfbdf06ec36567447dd470b6bd30"
+        },
+        "after": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/x-forward-qa-agent/graphs/comment_barrier-after.asm",
+          "sha256": "60152fde44b46f80ebf922ccbf94b90a1758bfbdf06ec36567447dd470b6bd30"
+        }
+      }
+    },
+    {
+      "name": "label_barrier",
+      "cases": 1024,
+      "decimal_cases": 512,
+      "forwarded": 0,
+      "before_cycles": 8192,
+      "after_cycles": 8192,
+      "changes": [],
+      "stages": {
+        "before": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/x-forward-qa-agent/graphs/label_barrier-before.asm",
+          "sha256": "f7ac6aa8bc701dd7676e448ca68c94fe908f4df49b20e1b4d3ee8d8b14b553f5"
+        },
+        "after": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/x-forward-qa-agent/graphs/label_barrier-after.asm",
+          "sha256": "f7ac6aa8bc701dd7676e448ca68c94fe908f4df49b20e1b4d3ee8d8b14b553f5"
+        }
+      }
+    },
+    {
+      "name": "stack_barrier",
+      "cases": 1024,
+      "decimal_cases": 512,
+      "forwarded": 0,
+      "before_cycles": 15360,
+      "after_cycles": 15360,
+      "changes": [],
+      "stages": {
+        "before": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/x-forward-qa-agent/graphs/stack_barrier-before.asm",
+          "sha256": "6df7585c8dad7174405937cf6d7cf011a3631ab845e8fd0297f169e8fc419aa5"
+        },
+        "after": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/x-forward-qa-agent/graphs/stack_barrier-after.asm",
+          "sha256": "6df7585c8dad7174405937cf6d7cf011a3631ab845e8fd0297f169e8fc419aa5"
+        }
+      }
+    },
+    {
+      "name": "asm_body",
+      "cases": 1024,
+      "decimal_cases": 512,
+      "forwarded": 0,
+      "before_cycles": 12288,
+      "after_cycles": 12288,
+      "changes": [],
+      "stages": {
+        "before": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/x-forward-qa-agent/graphs/asm_body-before.asm",
+          "sha256": "c9258176892a5ea89765defe96f4b71e22a6b01b4038f78344be521adc09614a"
+        },
+        "after": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/x-forward-qa-agent/graphs/asm_body-after.asm",
+          "sha256": "c9258176892a5ea89765defe96f4b71e22a6b01b4038f78344be521adc09614a"
+        }
+      }
+    },
+    {
+      "name": "asm_boundary",
+      "cases": 1024,
+      "decimal_cases": 512,
+      "forwarded": 0,
+      "before_cycles": 12288,
+      "after_cycles": 12288,
+      "changes": [],
+      "stages": {
+        "before": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/x-forward-qa-agent/graphs/asm_boundary-before.asm",
+          "sha256": "08e2af397d0c20563550b364ae03343611a205e0b212dac513909d9240ccce1b"
+        },
+        "after": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/x-forward-qa-agent/graphs/asm_boundary-after.asm",
+          "sha256": "08e2af397d0c20563550b364ae03343611a205e0b212dac513909d9240ccce1b"
+        }
+      }
+    },
+    {
+      "name": "outside_asm",
+      "cases": 1024,
+      "decimal_cases": 512,
+      "forwarded": 1,
+      "before_cycles": 10240,
+      "after_cycles": 8192,
+      "changes": [
+        {
+          "line": 8,
+          "original": "lda f_high",
+          "replacement": "txa",
+          "frame": 1,
+          "offset": 1,
+          "address": 49409
+        }
+      ],
+      "stages": {
+        "before": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/x-forward-qa-agent/graphs/outside_asm-before.asm",
+          "sha256": "2201e2f0c8f1fc7285f6d61077c900a123709be3845160f216ec7eea43a9f68a"
+        },
+        "after": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/x-forward-qa-agent/graphs/outside_asm-after.asm",
+          "sha256": "227b7a78bccafb88ffe424fb9cbdf76279b4f3031550dc311f7e1fdf3fd3403b"
+        }
+      }
+    },
+    {
+      "name": "same_domain_cross_frame",
+      "cases": 1024,
+      "decimal_cases": 512,
+      "forwarded": 1,
+      "before_cycles": 12288,
+      "after_cycles": 10240,
+      "changes": [
+        {
+          "line": 6,
+          "original": "lda f_high",
+          "replacement": "txa",
+          "frame": 1,
+          "offset": 1,
+          "address": 49409
+        }
+      ],
+      "stages": {
+        "before": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/x-forward-qa-agent/graphs/same_domain_cross_frame-before.asm",
+          "sha256": "af329e59ff080b0732454583a6604a911176130886575ab255a36860cbfd5cef"
+        },
+        "after": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/x-forward-qa-agent/graphs/same_domain_cross_frame-after.asm",
+          "sha256": "7e824116ba1b925979f22f6422826d9bbc118a1326f7d997dce8304609f99f8c"
+        }
+      }
+    },
+    {
+      "name": "different_domain_write",
+      "cases": 1024,
+      "decimal_cases": 512,
+      "forwarded": 0,
+      "before_cycles": 12288,
+      "after_cycles": 12288,
+      "changes": [],
+      "stages": {
+        "before": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/x-forward-qa-agent/graphs/different_domain_write-before.asm",
+          "sha256": "1c04012bd4c5951b82f0edc797f962e17109c9890bfb0bcfb3b4a18fdbe9764b"
+        },
+        "after": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/x-forward-qa-agent/graphs/different_domain_write-after.asm",
+          "sha256": "1c04012bd4c5951b82f0edc797f962e17109c9890bfb0bcfb3b4a18fdbe9764b"
+        }
+      }
+    },
+    {
+      "name": "basic_rom_shadow",
+      "cases": 1024,
+      "decimal_cases": 512,
+      "forwarded": 0,
+      "before_cycles": 8192,
+      "after_cycles": 8192,
+      "changes": [],
+      "stages": {
+        "before": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/x-forward-qa-agent/graphs/basic_rom_shadow-before.asm",
+          "sha256": "6681972ce31b79f1718813da4e92c290c8e2763e7f2216ffc42e33595941f7e7"
+        },
+        "after": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/x-forward-qa-agent/graphs/basic_rom_shadow-after.asm",
+          "sha256": "6681972ce31b79f1718813da4e92c290c8e2763e7f2216ffc42e33595941f7e7"
+        }
+      }
+    },
+    {
+      "name": "kernal_rom_shadow",
+      "cases": 1024,
+      "decimal_cases": 512,
+      "forwarded": 0,
+      "before_cycles": 8192,
+      "after_cycles": 8192,
+      "changes": [],
+      "stages": {
+        "before": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/x-forward-qa-agent/graphs/kernal_rom_shadow-before.asm",
+          "sha256": "cc328e81736c4c1fcc34ece6bea8ea6d850e62f3ebff39910b008c6c1c0cb4ba"
+        },
+        "after": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/x-forward-qa-agent/graphs/kernal_rom_shadow-after.asm",
+          "sha256": "cc328e81736c4c1fcc34ece6bea8ea6d850e62f3ebff39910b008c6c1c0cb4ba"
+        }
+      }
+    }
+  ],
+  "scope": "Actual pure production pass on synthetic fixed-origin assembly. All64flags including D;16edge values. Exact AXYP/SP, all256ZP bytes, livecallerstack, fullC000-C2FF RAM, explicit frame bytes. Positive equality and orderedstatefulCIA oracles. ROMshadow graphs prove passdecline/binarysame withPeddleRAMmodel; realROM behavior isnotclaimed. FinaltopRTS excluded.",
+  "round": 28
+}

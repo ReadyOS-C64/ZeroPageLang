@@ -1,0 +1,9 @@
+import json,os,shutil,subprocess,sys
+from pathlib import Path
+sys.path.insert(0,'scripts');from optimization_report import digest
+from run_call_calibration import command_tool
+w=Path('build/opt-after/round189');n=w/'native';base=n/'compare-public.cpp';source=n/'compare-xor.cpp';text=base.read_text();marker='unsigned oracle(unsigned mode,unsigned seed,unsigned count,unsigned literal){';assert text.count(marker)==1
+oracle='if(mode==18){unsigned low=seed&255,high=seed>>8;for(unsigned index=0;index<count;++index){unsigned sum=low+index+3;high=((high^129)+(sum>>8))&255;low=sum&255;}return low|(high<<8);}'
+source.write_text(text.replace(marker,marker+oracle));cxx=command_tool('CXX','clang++','clang++');sources=sorted(Path('third_party/peddle/Peddle').glob('*.cpp'));command=[str(cxx),'-std=c++20','-O2','-Ithird_party/peddle',str(source),*map(str,sources),'-o',str(n/'compare-xor')];env=dict(os.environ,DEVELOPER_DIR='/Library/Developer/CommandLineTools',SDKROOT='/Library/Developer/CommandLineTools/SDKs/MacOSX26.5.sdk');q=subprocess.run(command,env=env,capture_output=True,text=True);(n/'compare-xor-build.log').write_text(q.stdout+q.stderr);q.check_returncode()
+files=[Path(__file__),base,source,n/'compare-public',n/'compare-xor',Path('third_party/peddle/zeropage_peddle.cpp'),Path('third_party/peddle/zeropage_peddle.h'),*sources]
+(n/'build-xor-provenance.json').write_text(json.dumps(dict(method='Exact R188 strong engine plus only an independent XOR recurrence oracle mode18. The model splits low/high bytes and accounts for carries, independently of ZeroPage const/call lowering. Every source/read/CPU/RAM/hardware event check is retained. Normal source decimal ABI remains clear.',command=command,sha256={str(p):digest(p)for p in files}),indent=2)+'\n');print('independent XOR oracle with unchanged strong checks built')

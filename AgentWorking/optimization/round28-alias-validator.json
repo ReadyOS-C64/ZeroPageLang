@@ -1,0 +1,93 @@
+{
+  "status": "success",
+  "format": "zeropage-x-independent-validator-mocks-v1",
+  "cases": 17,
+  "rows": [
+    {
+      "name": "same_byte_write",
+      "rejected": true,
+      "reason": "(6, 'X differs from target byte', '    lda f_high', {'A': 10, 'X': 13, 'Y': 12}, {(1, 1): 10})"
+    },
+    {
+      "name": "stale_a_tax",
+      "rejected": true,
+      "reason": "(7, 'X differs from target byte', '    lda f_high', {'A': 13, 'X': 13, 'Y': 12}, {(1, 1): 11})"
+    },
+    {
+      "name": "alias_write",
+      "rejected": true,
+      "reason": "(6, 'X differs from target byte', '    lda f_high', {'A': 10, 'X': 13, 'Y': 12}, {(1, 1): 10})"
+    },
+    {
+      "name": "rmw_alias",
+      "rejected": true,
+      "reason": "(6, 'X differs from target byte', '    lda f_high', {'A': 10, 'X': 13, 'Y': 12}, {(1, 1): 14})"
+    },
+    {
+      "name": "numeric_store_barrier",
+      "rejected": true,
+      "reason": "(6, 'X differs from target byte', '    lda f_high', {'A': 14, 'X': 15, 'Y': 16}, {(1, 1): 17})"
+    },
+    {
+      "name": "indexed_barrier",
+      "rejected": true,
+      "reason": "(6, 'X differs from target byte', '    lda f_high', {'A': 14, 'X': 15, 'Y': 16}, {(1, 1): 17})"
+    },
+    {
+      "name": "volatile_barrier",
+      "rejected": true,
+      "reason": "(9, 'X differs from target byte', '    lda f_high', {'A': 23, 'X': 24, 'Y': 25}, {(1, 1): 26})"
+    },
+    {
+      "name": "comment_barrier",
+      "rejected": true,
+      "reason": "(6, 'X differs from target byte', '    lda f_high', {'A': 14, 'X': 15, 'Y': 16}, {(1, 1): 17})"
+    },
+    {
+      "name": "label_barrier",
+      "rejected": true,
+      "reason": "(6, 'X differs from target byte', '    lda f_high', {'A': 14, 'X': 15, 'Y': 16}, {(1, 1): 17})"
+    },
+    {
+      "name": "stack_barrier",
+      "rejected": true,
+      "reason": "(7, 'X differs from target byte', '    lda f_high', {'A': 17, 'X': 18, 'Y': 19}, {(1, 1): 20})"
+    },
+    {
+      "name": "asm_body",
+      "rejected": true,
+      "reason": "(8, 'X differs from target byte', '    lda f_high', {'A': 22, 'X': 23, 'Y': 24}, {(1, 1): 25})"
+    },
+    {
+      "name": "asm_boundary",
+      "rejected": true,
+      "reason": "(8, 'X differs from target byte', '    lda f_high', {'A': 20, 'X': 21, 'Y': 22}, {(1, 1): 23})"
+    },
+    {
+      "name": "different_domain_write",
+      "rejected": true,
+      "reason": "(6, 'X differs from target byte', '    lda f_high', {'A': 10, 'X': 13, 'Y': 12}, {(1, 1): 14, (2, 0): 10})"
+    },
+    {
+      "name": "basic_rom_shadow",
+      "rejected": true,
+      "reason": "(5, 'X differs from target byte', '    lda f_high', {'A': 13, 'X': 14, 'Y': 15}, {})"
+    },
+    {
+      "name": "kernal_rom_shadow",
+      "rejected": true,
+      "reason": "(5, 'X differs from target byte', '    lda f_high', {'A': 13, 'X': 14, 'Y': 15}, {})"
+    },
+    {
+      "name": "store_change",
+      "rejected": true,
+      "reason": "(4, 'non-LDA/TXA rewrite', '    ldx f_high', '    stx f_high')"
+    },
+    {
+      "name": "extra_line",
+      "rejected": true,
+      "reason": "X pass changed line count"
+    }
+  ],
+  "scope": "Text-only counterfactual rejected mutations, not native/source pair counts. Aliaswrite/staleA/RMW/numeric/indexed/MMIO/comments/labels/stack/ASM/domain/ROM barriers plus non-LDA substitution and structuraladdition."
+}

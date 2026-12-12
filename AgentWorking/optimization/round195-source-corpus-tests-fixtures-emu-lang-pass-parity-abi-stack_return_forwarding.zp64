@@ -1,0 +1,84 @@
+const test6502 = @import("test6502");
+
+memory {
+    region frames: c64 at 0xc8fd size 128;
+    stack in frames;
+}
+
+fn declare_byte(n: u8) callconv(.stack) u8 {
+    const value: u8 = n + 3;
+    return value;
+}
+fn declare_word(n: u16) callconv(.stack) u16 {
+    const value: u16 = n + 0x8101;
+    return value;
+}
+fn assign_word(n: u16) callconv(.stack) u16 {
+    var value: u16 = 7;
+    value = n - 0x8101;
+    return value;
+}
+fn compound_byte(n: u8, step: u8) callconv(.stack) u8 {
+    var value: u8 = n;
+    value += step;
+    return value;
+}
+fn compound_word(n: u16, step: u16) callconv(.stack) u16 {
+    var value: u16 = n;
+    value -= step;
+    return value;
+}
+fn assign_parameter(n: u16, step: u16) callconv(.stack) u16 {
+    n = n + step;
+    return n;
+}
+fn branch(n: u8) callconv(.stack) u8 {
+    if (n < 128) {
+        var lower: u8 = n;
+        lower += 1;
+        return lower;
+    }
+    var upper: u8 = n;
+    upper -= 1;
+    return upper;
+}
+fn flag_source(n: u16) callconv(.static) u16 { return n; }
+fn from_call(n: u16) callconv(.stack) u16 {
+    const value: u16 = flag_source(n);
+    return value;
+}
+fn byte_source(n: u8) callconv(.stack) u8 { return n; }
+fn from_cast(n: u8) callconv(.stack) u8 {
+    const value: u8 = @as(u8, byte_source(n));
+    return value;
+}
+fn truth(n: bool) callconv(.stack) bool {
+    const value: bool = !n;
+    return value;
+}
+fn signed(n: i8) callconv(.stack) i8 {
+    const value: i8 = n - 3;
+    return value;
+}
+fn other_slot(n: u8) callconv(.stack) u8 {
+    var value: u8 = n;
+    var other: u8 = 7;
+    value += 3;
+    return other;
+}
+
+export fn main() void {
+    test6502.expectEqualU8(1, 1, declare_byte(254));
+    test6502.expectEqualU16(2, 0x8100, declare_word(0xffff));
+    test6502.expectEqualU16(3, 0x7f00, assign_word(1));
+    test6502.expectEqualU8(4, 0, compound_byte(255, 1));
+    test6502.expectEqualU16(5, 0xffff, compound_word(0, 1));
+    test6502.expectEqualU16(6, 0, assign_parameter(0xffff, 1));
+    test6502.expectEqualU8(7, 128, branch(127));
+    test6502.expectEqualU8(8, 127, branch(128));
+    test6502.expectEqualU16(9, 0x8100, from_call(0x8100));
+    test6502.expectEqualU8(10, 0x81, from_cast(0x81));
+    test6502.expectEqualBool(11, false, truth(true));
+    test6502.expectEqualI8(12, 255, signed(2));
+    test6502.expectEqualU8(13, 7, other_slot(254));
+}

@@ -1,0 +1,146 @@
+{
+  "status": "green",
+  "paired_cases": 1,
+  "rows": [
+    {
+      "phase": "before",
+      "stepped_cycles": 936,
+      "host_cycles": 804,
+      "categories": {
+        "other": 786,
+        "branch_base": 104,
+        "branch_page": 1,
+        "JMP_absolute": 45
+      },
+      "branch_pages": {
+        "2274": 1
+      },
+      "assertions": [
+        [
+          "zeropage_test6502_expect_equal_u8_0001_0003",
+          3
+        ],
+        [
+          "zeropage_test6502_expect_equal_u8_0002_0009",
+          9
+        ],
+        [
+          "zeropage_test6502_expect_equal_u8_0003_0004",
+          4
+        ],
+        [
+          "zeropage_test6502_expect_equal_u8_0004_0005",
+          5
+        ],
+        [
+          "zeropage_test6502_expect_equal_u8_0005_0003",
+          3
+        ],
+        [
+          "zeropage_test6502_expect_equal_u8_0006_000a",
+          10
+        ],
+        [
+          "zeropage_test6502_expect_equal_u8_0007_000b",
+          11
+        ],
+        [
+          "zeropage_test6502_expect_equal_u8_0008_000c",
+          12
+        ],
+        [
+          "zeropage_test6502_expect_equal_u8_0009_0001",
+          1
+        ],
+        [
+          "zeropage_test6502_expect_equal_u8_000a_0002",
+          2
+        ],
+        [
+          "zeropage_test6502_pass",
+          2
+        ]
+      ]
+    },
+    {
+      "phase": "after",
+      "stepped_cycles": 935,
+      "host_cycles": 803,
+      "categories": {
+        "other": 786,
+        "branch_base": 104,
+        "branch_page": 0,
+        "JMP_absolute": 45
+      },
+      "branch_pages": {},
+      "assertions": [
+        [
+          "zeropage_test6502_expect_equal_u8_0001_0003",
+          3
+        ],
+        [
+          "zeropage_test6502_expect_equal_u8_0002_0009",
+          9
+        ],
+        [
+          "zeropage_test6502_expect_equal_u8_0003_0004",
+          4
+        ],
+        [
+          "zeropage_test6502_expect_equal_u8_0004_0005",
+          5
+        ],
+        [
+          "zeropage_test6502_expect_equal_u8_0005_0003",
+          3
+        ],
+        [
+          "zeropage_test6502_expect_equal_u8_0006_000a",
+          10
+        ],
+        [
+          "zeropage_test6502_expect_equal_u8_0007_000b",
+          11
+        ],
+        [
+          "zeropage_test6502_expect_equal_u8_0008_000c",
+          12
+        ],
+        [
+          "zeropage_test6502_expect_equal_u8_0009_0001",
+          1
+        ],
+        [
+          "zeropage_test6502_expect_equal_u8_000a_0002",
+          2
+        ],
+        [
+          "zeropage_test6502_pass",
+          2
+        ]
+      ]
+    }
+  ],
+  "category_deltas": {
+    "branch_page": -1,
+    "branch_base": 0,
+    "JMP_absolute": 0,
+    "other": 0
+  },
+  "method": "Step the actual changed corpus main, validate all ten assertion hooks and pass, and account for the eleven JSR/RTS hook pairs (twelve cycles each) intercepted before JSR by the host harness. The sole cycle gain is exactly one fewer taken branch crossing a page. All other timing categories are identical.",
+  "sha256": {
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round173/page-layout.py": "586b5cfab6e10542674d82468ca0ca7ea5d516a460e26d4a857514e7aaba5dda",
+    "build/opt-after/round13/peddle-profile.dylib": "a16fc2bf1029caf7c2e4e8c75902e930780d722ff30029a4c170a6e1960ffe49",
+    "tests/fixtures/emu/lang/pass/parity/control/control_flow_returns.zp64": "773b51c41a508619b27e5fc62bec505d257dd3dc9107689c8f0a206d8fb7af01",
+    "build/opt-after/round173/native/program_state.py": "1af528ba60042f9054c243c0b015b7796c60992a52291fa26e5b1b5480d2dff7",
+    "src/emu_test_runner.zig": "a40aefba9c251cf9d8c01beccd4f03e7ff211a460f3a0b8eb0e58be2051c798a",
+    "build/opt-after/round172/artifacts/tests_fixtures_emu_lang_pass_parity_control_control_flow_returns_zp64.prg": "4c634ccae9309d4c6b6947dbb79a21fcbad4511c62e1f8919a6c862b9b782fb1",
+    "build/opt-after/round172/artifacts/tests_fixtures_emu_lang_pass_parity_control_control_flow_returns_zp64.prg.asm": "6ef3f70970b97cc4564aed61313ac6fd945e41f581e3d54058014fba14c252d7",
+    "build/opt-after/round172/artifacts/tests_fixtures_emu_lang_pass_parity_control_control_flow_returns_zp64.prg.labels": "b4b99e71488187dbac88355d315eca3f3050d1a94ff618b59f688298c16e355e",
+    "build/opt-after/round172/artifacts/tests_fixtures_emu_lang_pass_parity_control_control_flow_returns_zp64.prg.zpmap.json": "61b94958744faaab5e778110a3b328b8fe968a121109a10c7741c4e89cc9fbc8",
+    "build/opt-after/round173/artifacts/tests_fixtures_emu_lang_pass_parity_control_control_flow_returns_zp64.prg": "e156c1b29050f120b6e75b757017886730e019ae65ca9b2c422cd077d5d4e073",
+    "build/opt-after/round173/artifacts/tests_fixtures_emu_lang_pass_parity_control_control_flow_returns_zp64.prg.asm": "0a2dad3efd9935b2b6cec77156bd4d8e73f8ba45307ced3dddb3591d7955d04a",
+    "build/opt-after/round173/artifacts/tests_fixtures_emu_lang_pass_parity_control_control_flow_returns_zp64.prg.labels": "eb299faa38294f1068998fab8cf127f488831f288f1ec03cd4a30959669f5918",
+    "build/opt-after/round173/artifacts/tests_fixtures_emu_lang_pass_parity_control_control_flow_returns_zp64.prg.zpmap.json": "37ccc0cfe30cab6e9ac5ee7f055c734673adb35e7f839ef756b1eaf2386f98e2"
+  }
+}

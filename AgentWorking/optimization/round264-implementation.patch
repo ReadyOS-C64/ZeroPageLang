@@ -1,0 +1,285 @@
+--- /dev/null
++++ b/src/codegen/tass64/literal_stack_guards.zig
+@@ -0,0 +1,130 @@
++const std = @import("std");
++const ast = @import("../../ast.zig");
++const machine = @import("instruction.zig");
++const layout = @import("branch_layout.zig");
++const private = @import("private_stack_memory.zig");
++const image = @import("unreachable_code.zig");
++const loops = @import("loop_invariants.zig");
++const storage = @import("storage_model.zig");
++const physical = @import("leaf_region_layout.zig");
++
++fn same(a: []const u8, b: []const u8) bool {
++    return std.mem.eql(u8, a, b);
++}
++fn immediate(node: layout.Line, op: machine.Op) ?u32 {
++    const inst = machine.Instruction.parse(node.text) orelse return null;
++    if (inst.op != op or inst.operand != .immediate) return null;
++    const value = machine.integer(inst.operand.immediate) orelse return null;
++    return if (value <= 255) value else null;
++}
++fn target(node: layout.Line, op: machine.Op, name: []const u8) bool {
++    const inst = machine.Instruction.parse(node.text) orelse return false;
++    return inst.op == op and inst.operand == .direct and inst.operand.direct.offset == 0 and same(inst.operand.direct.name, name);
++}
++pub const Packet = struct { first: usize, overflow: usize, ok: usize, result: u16, low_compare: bool, limit: u16 };
++
++/// The source arithmetic/address ABI is D clear. Unlike dead-guard removal,
++/// selection preserves all CPU results, including X and the final CMP flags.
++/// This is not a permission to elide a dynamic/overflowing capacity check.
++pub fn match(graph: layout.Analysis, first: usize, domain: private.Domain) ?Packet {
++    const overflow: usize = if (domain.end & 255 == 0) 11 else 12;
++    if (first + overflow + 3 > graph.nodes.items.len) return null;
++    const p = graph.nodes.items[first..][0 .. overflow + 3];
++    const low = immediate(p[0], .lda) orelse return null;
++    const addlow = immediate(p[2], .adc) orelse return null;
++    const high = immediate(p[4], .lda) orelse return null;
++    const addhigh = immediate(p[5], .adc) orelse return null;
++    if (!same(p[1].text, "clc") or !same(p[3].text, "tax") or
++        immediate(p[6], .cmp) != domain.end >> 8 or immediate(p[9], .cpx) != domain.end & 255) return null;
++    const ok = layout.label(p[overflow + 2].text) orelse return null;
++    const fail = layout.label(p[overflow].text) orelse return null;
++    const prefix = "zeropage_stack_guard_";
++    if (!std.mem.startsWith(u8, ok, prefix) or !std.mem.endsWith(u8, ok, "_ok") or ok.len <= prefix.len + 3) return null;
++    for (ok[prefix.len .. ok.len - 3]) |c| if (!std.ascii.isDigit(c)) return null;
++    if (fail.len != ok.len + 6 or !std.mem.startsWith(u8, fail, ok[0 .. ok.len - 2]) or !std.mem.endsWith(u8, fail, "overflow")) return null;
++    if (!target(p[7], .bcc, ok) or !target(p[8], .bne, fail) or !target(p[10], .beq, ok) or
++        !target(p[overflow + 1], .jmp, "zeropage_stack_overflow_trap")) return null;
++    if (overflow == 12 and !target(p[11], .bcc, ok)) return null;
++    for (p, 0..) |node, i| if (node.zone != .code or node.scope != p[0].scope or node.runtime or node.index != p[0].index + i) return null;
++    const input = low | (high << 8);
++    const result = input + addlow + (addhigh << 8);
++    if (input < domain.start or input > domain.end or result > domain.end or result > 65535) return null;
++    // Resident C000-D000 arenas and in-bounds unsigned additions have V clear.
++    // Still derive and check it, rather than assuming it from the guard name.
++    if ((~(high ^ addhigh) & (high ^ (result >> 8)) & 128) != 0) return null;
++    return .{ .first = first, .overflow = first + overflow, .ok = first + overflow + 2, .result = @intCast(result), .low_compare = result >> 8 == domain.end >> 8, .limit = @intCast(domain.end) };
++}
++
++pub fn selected(a: std.mem.Allocator, packet: Packet, ok: []const u8, padding: usize) ![]u8 {
++    return std.fmt.allocPrint(a,
++        \\    lda #{d}
++        \\    ldx #{d}
++        \\    clv
++        \\    {s} #{d}
++        \\    jmp {s}
++        \\    .fill {d},0
++        \\
++    , .{ packet.result >> 8, packet.result & 255, if (packet.low_compare) "cpx" else "cmp", if (packet.low_compare) packet.limit & 255 else packet.limit >> 8, ok, padding });
++}
++
++const Edit = struct { first: usize, end: usize, text: []const u8 };
++pub fn rewrite(allocator: std.mem.Allocator, program: ast.Program, assembly: []const u8) !?[]u8 {
++    if (std.mem.indexOf(u8, assembly, "; constant stack guard ") != null or std.mem.indexOf(u8, assembly, "zeropage_stack_guard_") == null or
++        program.zeropage_options.zero_page.declared) return null;
++    var arena = std.heap.ArenaAllocator.init(allocator);
++    defer arena.deinit();
++    const a = arena.allocator();
++    const graph = try layout.parseForSize(a, assembly);
++    if (!graph.complete) return null;
++    const domain = try private.prove(a, program, graph.raw.items) orelse return null;
++    var packets: std.ArrayList(Packet) = .empty;
++    for (graph.nodes.items, 0..) |node, i| {
++        if (machine.Instruction.parse(node.text)) |inst| if (inst.op == .sed) return null;
++        if (match(graph, i, domain)) |packet| try packets.append(a, packet);
++    }
++    if (packets.items.len == 0 or !try image.permitsPrivateStackRewriteWithOverflowTrap(a, graph, program)) return null;
++    var model = storage.Model.init(a);
++    try model.collect(assembly);
++    const bounds = try physical.collect(a, graph.raw.items, model) orelse return null;
++    const functions = try loops.collectFunctions(a, graph.raw.items);
++    var edits: std.ArrayList(Edit) = .empty;
++    for (packets.items) |packet| {
++        const first = graph.nodes.items[packet.first].index;
++        const end = graph.nodes.items[packet.overflow].index;
++        const owner = for (functions.items) |f| {
++            if (first >= f.first and end < f.end and program.findFunction(f.name) != null) break f.name;
++        } else continue;
++        // All old labelled entries survive. The source/native control proof
++        // excludes numeric, computed and data-observed code entries.
++        const bytes = graph.maxBytes(packet.first, packet.overflow) orelse continue;
++        if (bytes != (if (domain.end & 255 == 0) @as(usize, 20) else 22)) continue;
++        const ok = layout.label(graph.nodes.items[packet.ok].text).?;
++        const replacement = try selected(a, packet, ok, bytes - 10);
++        const text = try std.fmt.allocPrint(a, "; constant stack guard owner={s} result={d} extent={d}\n{s}", .{ owner, packet.result, bytes, replacement });
++        try edits.append(a, .{ .first = first, .end = end, .text = text });
++    }
++    if (edits.items.len == 0) return null;
++    var output: std.Io.Writer.Allocating = .init(a);
++    var copied: usize = 0;
++    for (edits.items) |edit| {
++        for (graph.raw.items[copied..edit.first]) |raw| try output.writer.print("{s}\n", .{raw});
++        try output.writer.writeAll(edit.text);
++        copied = edit.end;
++    }
++    for (graph.raw.items[copied..]) |raw| try output.writer.print("{s}\n", .{raw});
++    var checked = storage.Model.init(a);
++    try checked.collect(output.written());
++    // The size/control parser deliberately rejects data directives in code.
++    // Our exact 10-byte recipe jumps over its one literal fill to an existing
++    // unique target; all original labelled entries and trap bytes survive.
++    // Recollect the FULL output physical text, including every fill byte.
++    // No original control/observer proof is run on stripped input.
++    var after_lines: std.ArrayList([]const u8) = .empty;
++    var split = std.mem.splitScalar(u8, output.written(), '\n');
++    while (split.next()) |raw| try after_lines.append(a, raw);
++    const spans = try physical.collect(a, after_lines.items, checked) orelse return null;
++    if (bounds.frames.len != spans.frames.len or bounds.code.items.len != spans.code.items.len) return null;
++    for (bounds.frames, spans.frames) |old, new| if (!std.meta.eql(old, new)) return null;
++    for (bounds.code.items, spans.code.items) |old, new| if (!same(old.owner, new.owner) or !std.meta.eql(old.span, new.span)) return null;
++    return try allocator.dupe(u8, output.written());
++}
+--- a/src/codegen/tass64/pipeline.zig
++++ b/src/codegen/tass64/pipeline.zig
+@@ -98,7 +98,7 @@
+ 
+ // The final-only bypass is an internal test view of earlier value passes.
+ // Ordinary CLI emission always uses .final and includes structural recurrence.
+-const Stop = enum { before_unreachable, before_single_call_leaf, without_closed_recurrence, without_closed_affine, before_stack_affine, before_regional_pointer, before_selector_word_add, before_loop_stack, before_regional_control, without_regional_boolean, before_regional_ram, before_transient_stack, before_stack_prefix, before_loop_formals, before_loop_bytes, before_membership, before_capture_high, before_private_high, before_static_prefix, before_dead_scratch, before_return_tails, before_regional_inline, before_native_spills, before_loop_mask, before_store_scheduling, before_scratch_sinking, before_literal_formals, before_word_recurrence, before_word_funnel, final };
++const Stop = enum { before_unreachable, before_single_call_leaf, without_closed_recurrence, without_closed_affine, before_stack_affine, before_regional_pointer, before_selector_word_add, before_loop_stack, before_regional_control, without_regional_boolean, before_regional_ram, before_transient_stack, before_stack_prefix, before_loop_formals, before_loop_bytes, before_membership, before_capture_high, before_private_high, before_static_prefix, before_dead_scratch, before_return_tails, before_regional_inline, before_native_spills, before_loop_mask, before_store_scheduling, before_scratch_sinking, before_literal_formals, before_word_recurrence, before_word_funnel, before_literal_guard, final };
+ 
+ pub fn emitBeforeScratchSinkingForTest(allocator: std.mem.Allocator, program: ast.Program) ![]u8 {
+     return emitProgramInternal(allocator, program, .{}, null, .before_scratch_sinking);
+@@ -110,6 +110,10 @@
+ 
+ pub fn emitBeforeLiteralFormalReadsForTest(allocator: std.mem.Allocator, program: ast.Program) ![]u8 {
+     return emitProgramInternal(allocator, program, .{}, null, .before_literal_formals);
++}
++
++pub fn emitBeforeLiteralStackGuardsForTest(allocator: std.mem.Allocator, program: ast.Program) ![]u8 {
++    return emitProgramInternal(allocator, program, .{}, null, .before_literal_guard);
+ }
+ 
+ pub fn emitBeforeWordFunnelForTest(allocator: std.mem.Allocator, program: ast.Program) ![]u8 {
+@@ -1292,6 +1296,15 @@
+         return err;
+     };
+     if (word_recurrence) |text| {
++        allocator.free(optimized);
++        optimized = text;
++    }
++    if (@import("builtin").is_test and stop == .before_literal_guard) return optimized;
++    const literal_guards = @import("literal_stack_guards.zig").rewrite(allocator, program, optimized) catch |err| {
++        allocator.free(optimized);
++        return err;
++    };
++    if (literal_guards) |text| {
+         allocator.free(optimized);
+         optimized = text;
+     }
+--- /dev/null
++++ b/src/literal_stack_guard_tests.zig
+@@ -0,0 +1,101 @@
++const std = @import("std");
++const parser = @import("parser.zig");
++const pipeline = @import("codegen/tass64/pipeline.zig");
++const pass = @import("codegen/tass64/literal_stack_guards.zig");
++const layout = @import("codegen/tass64/branch_layout.zig");
++
++test "literal stack guard selects real full-width callers while preserving call sites and policies" {
++    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
++    defer arena.deinit();
++    const a = arena.allocator();
++    for ([_][]const u8{ "xor_stack", "byte_nested_stack" }) |name| {
++        const path = try std.fmt.allocPrint(a, "examples/benchmarks/calls/{s}.zp64", .{name});
++        const text = try std.Io.Dir.cwd().readFileAlloc(std.testing.io, path, a, .limited(65536));
++        const p = try parser.parseSource(a, text);
++        const before = try pipeline.emitBeforeLiteralStackGuardsForTest(a, p.program);
++        const after = try pass.rewrite(a, p.program, before) orelse return error.ExpectedLiteralGuard;
++        try std.testing.expect(std.mem.indexOf(u8, after, "; constant stack guard owner=workload_step") != null);
++        try std.testing.expectEqual(std.mem.count(u8, before, "    jsr "), std.mem.count(u8, after, "    jsr "));
++        try std.testing.expectEqualStrings(after, try pipeline.emitProgram(a, p.program));
++        try std.testing.expect((try pass.rewrite(a, p.program, after)) == null);
++        const f = p.program.findFunction("workload_step").?;
++        try std.testing.expect(f.params[0].ty == (if (std.mem.eql(u8, name, "xor_stack")) @import("ast.zig").Type.u16 else .u8));
++    }
++}
++
++fn packet(a: std.mem.Allocator, low: u8, high: u8, amount: u16, limit: u16) ![]u8 {
++    return std.fmt.allocPrint(a,
++        \\; zeropage_section_begin owner=function:f kind=code
++        \\f:
++        \\    lda #{d}
++        \\    clc
++        \\    adc #{d}
++        \\    tax
++        \\    lda #{d}
++        \\    adc #{d}
++        \\    cmp #{d}
++        \\    bcc zeropage_stack_guard_12_ok
++        \\    bne zeropage_stack_guard_12_overflow
++        \\    cpx #{d}
++        \\    beq zeropage_stack_guard_12_ok
++        \\{s}zeropage_stack_guard_12_overflow:
++        \\    jmp zeropage_stack_overflow_trap
++        \\zeropage_stack_guard_12_ok:
++        \\    rts
++        \\; zeropage_section_end owner=function:f kind=code
++        \\
++    , .{ low, amount & 255, high, amount >> 8, limit >> 8, limit & 255, if (limit & 255 != 0) "    bcc zeropage_stack_guard_12_ok\n" else "" });
++}
++
++test "literal stack guard models carry page crossing equality and both final comparisons" {
++    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
++    defer arena.deinit();
++    const a = arena.allocator();
++    for ([_]struct { input: u16, amount: u16, limit: u16, compare_low: bool }{
++        .{ .input = 0xc807, .amount = 2, .limit = 0xc900, .compare_low = false },
++        .{ .input = 0xc8ff, .amount = 2, .limit = 0xc9f9, .compare_low = true },
++        .{ .input = 0xc8ff, .amount = 1, .limit = 0xc900, .compare_low = true },
++        .{ .input = 0xc900, .amount = 0, .limit = 0xc900, .compare_low = true },
++    }) |case| {
++        const text = try packet(a, @intCast(case.input & 255), @intCast(case.input >> 8), case.amount, case.limit);
++        const graph = try layout.parseForSize(a, text);
++        const selected = pass.match(graph, 1, .{ .start = 0xc800, .end = case.limit }) orelse return error.ExpectedPacket;
++        try std.testing.expectEqual(case.input + case.amount, selected.result);
++        try std.testing.expectEqual(case.compare_low, selected.low_compare);
++        const native = try pass.selected(a, selected, "zeropage_stack_guard_12_ok", 10);
++        try std.testing.expect(std.mem.indexOf(u8, native, "clv") != null);
++    }
++    for ([_]struct { input: u16, amount: u16 }{ .{ .input = 0xc9f9, .amount = 1 }, .{ .input = 0xc7ff, .amount = 1 }, .{ .input = 0xc8ff, .amount = 0x1001 } }) |case| {
++        const text = try packet(a, @intCast(case.input & 255), @intCast(case.input >> 8), case.amount, 0xc9f9);
++        const graph = try layout.parseForSize(a, text);
++        try std.testing.expect(pass.match(graph, 1, .{ .start = 0xc800, .end = 0xc9f9 }) == null);
++    }
++}
++
++test "literal stack guard retains changed arithmetic labels entries notes and unsafe source fallbacks" {
++    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
++    defer arena.deinit();
++    const a = arena.allocator();
++    const text = try std.Io.Dir.cwd().readFileAlloc(std.testing.io, "examples/benchmarks/calls/xor_stack.zp64", a, .limited(65536));
++    const p = try parser.parseSource(a, text);
++    const before = try pipeline.emitBeforeLiteralStackGuardsForTest(a, p.program);
++    for ([_][2][]const u8{
++        .{ "    adc #$02\n", "    sbc #$02\n" },
++        .{ "    adc #$02\n", "intrude:\n    adc #$02\n" },
++        .{ "    adc #$02\n", "; unknown guard fact\n    adc #$02\n" },
++        .{ "    beq zeropage_stack_guard_0_ok\n", "    bne zeropage_stack_guard_0_ok\n" },
++        .{ "workload_step:\n", "workload_step:\n    sed\n" },
++    }) |change| {
++        try std.testing.expect(std.mem.indexOf(u8, before, change[0]) != null);
++        const changed = try std.mem.replaceOwned(u8, a, before, change[0], change[1]);
++        try std.testing.expect((try pass.rewrite(a, p.program, changed)) == null);
++    }
++    var program = p.program;
++    program.zeropage_options.zero_page.declared = true;
++    try std.testing.expect((try pass.rewrite(a, program, before)) == null);
++    program = p.program;
++    program.zeropage_options.stack = null;
++    try std.testing.expect((try pass.rewrite(a, program, before)) == null);
++    const public = try parser.parseSource(a, try std.mem.replaceOwned(u8, a, text, "fn workload_step", "export fn workload_step"));
++    try std.testing.expect((try pass.rewrite(a, public.program, before)) == null);
++}
+--- a/src/root.zig
++++ b/src/root.zig
+@@ -13,6 +13,7 @@
+ pub const vice_plan = @import("vice/plan.zig");
+ 
+ test {
++    _ = @import("literal_stack_guard_tests.zig");
+     _ = @import("word_funnel_tests.zig");
+     _ = @import("finite_predicate_tests.zig");
+     _ = @import("loop_word_recurrence_tests.zig");

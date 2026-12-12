@@ -1,0 +1,15 @@
+{
+  "status": "integrated678unit-green",
+  "before_failed_recovery_groups": 2,
+  "before_control_groups_passed": 2,
+  "after_source_backend_groups_passed": 4,
+  "scope": "Actual parser/emitter with exact production options and prior pointer/X/legacy/bool/firstCFG stages. Saved R34 lacks rewriteOrdinary; test-only @hasDecl seam returns unchanged assembly, making both recovery groups RED. Current directCMP/liveRTS and chain groups GREEN; volatile/ASM/module/placement assertions preserved. One old boolean backend expected-finisher updated to include new ordinary/conditionalCFG, retaining full assembly/label checks. Superseded incorrect pre/postbool probes are excluded from accepted census.",
+  "sha256": {
+    "build/general-a-backend-agent/before.log": "d0eca49033ed5f13e1a12e91c50cdd06c4202df92104ddcc43e046ac1e787656",
+    "build/general-a-backend-agent/after.log": "c28dfdfffa0f2869683a7a16759036a9c8f9632812ea59174fbdaaab9fa6fdf9",
+    "build/general-a-backend-agent/src/codegen/tass64/general_a_backend_tests.zig": "3e00c228ae768220d24ec9ab7684ff70f47521c3c6b066dea2d46f29897946c1",
+    "src/codegen/tass64/general_a_backend_tests.zig": "3e00c228ae768220d24ec9ab7684ff70f47521c3c6b066dea2d46f29897946c1",
+    "build/general-a-backend-agent/integration-before-helper-update.log": "630fb6b80cf1722dc3faf2cc7cfce3a54718c4a46e094e8b8ee1981f07b87228",
+    "src/codegen/tass64/boolean_materialization_backend_tests.zig": "58b4666bf5faefbe745064b28fc80f3e0628f5280cb5669e82287fda70ab1919"
+  }
+}

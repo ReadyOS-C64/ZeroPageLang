@@ -1,0 +1,208 @@
+{
+  "status": "green",
+  "sources": 301,
+  "complete_prior_PRGs_identical": 270,
+  "changed_prior_sources": [
+    "tests/fixtures/emu/lang/pass/optimization_reference/dead_store_scratch.zp64",
+    "tests/fixtures/emu/lang/pass/optimization_reference/literal_pointer_io.zp64",
+    "tests/fixtures/emu/lang/pass/optimization_reference/local_register_boolean_folds.zp64",
+    "tests/fixtures/emu/lang/pass/optimization_reference/oscar64_odd_constant_multiply.zp64",
+    "tests/fixtures/emu/lang/pass/optimization_reference/private_leaf_coalescing.zp64",
+    "tests/fixtures/emu/lang/pass/optimization_reference/scalars_oscar64_odd_constant_multiply.zp64",
+    "tests/fixtures/emu/lang/pass/optimization_reference/zero_page_oscar64_odd_constant_multiply.zp64",
+    "tests/fixtures/emu/lang/pass/parity/arrays_for_switch/arrays.zp64",
+    "tests/fixtures/emu/lang/pass/parity/arrays_for_switch/for_loops.zp64",
+    "tests/fixtures/emu/lang/pass/parity/arrays_for_switch/switch_scalars.zp64",
+    "tests/fixtures/emu/lang/pass/parity/calls/function_params_locals.zp64",
+    "tests/fixtures/emu/lang/pass/parity/calls/functions.zp64",
+    "tests/fixtures/emu/lang/pass/parity/composites/enums.zp64",
+    "tests/fixtures/emu/lang/pass/parity/composites/struct_initializers.zp64",
+    "tests/fixtures/emu/lang/pass/parity/composites/struct_params_returns.zp64",
+    "tests/fixtures/emu/lang/pass/parity/comptime/layout_builtins.zp64",
+    "tests/fixtures/emu/lang/pass/parity/control/block_expressions.zp64",
+    "tests/fixtures/emu/lang/pass/parity/control/conditions.zp64",
+    "tests/fixtures/emu/lang/pass/parity/control/else_if_short_circuit_extra.zp64",
+    "tests/fixtures/emu/lang/pass/parity/control/scalar_if_expressions.zp64",
+    "tests/fixtures/emu/lang/pass/parity/modules/imports_extra.zp64",
+    "tests/fixtures/emu/lang/pass/parity/scalars/basic.zp64",
+    "tests/fixtures/emu/lang/pass/parity/scalars/bitwise_shifts.zp64",
+    "tests/fixtures/emu/lang/pass/parity/scalars/inferred_locals.zp64",
+    "tests/fixtures/emu/lang/pass/parity/scalars/local_consts.zp64",
+    "tests/fixtures/emu/lang/pass/parity/scalars/operator_precedence_extra.zp64",
+    "tests/fixtures/emu/lang/pass/parity/scalars/u16_math.zp64",
+    "tests/fixtures/emu/lang/pass/parity/unions/tagged_unions.zp64",
+    "tests/fixtures/emu/lang/pass/parity/unit_lowering/optimization_direct_operands.zp64",
+    "tests/fixtures/emu/lang/pass/parity/unit_lowering/optimization_stack_cleanup.zp64",
+    "tests/fixtures/emu/lang/pass/parity/unit_lowering/optimization_struct_copies.zp64"
+  ],
+  "full_prior_label_sequences_equal": 270,
+  "retained_label_sequences_equal": 301,
+  "non_code_section_shapes_equal": 301,
+  "removed_private_entries": {
+    "tests/fixtures/emu/lang/pass/optimization_reference/dead_store_scratch.zp64": [
+      "scale"
+    ],
+    "tests/fixtures/emu/lang/pass/optimization_reference/literal_pointer_io.zp64": [
+      "transform"
+    ],
+    "tests/fixtures/emu/lang/pass/optimization_reference/local_register_boolean_folds.zp64": [
+      "setLow",
+      "setHigh"
+    ],
+    "tests/fixtures/emu/lang/pass/optimization_reference/oscar64_odd_constant_multiply.zp64": [
+      "times3",
+      "times5",
+      "times7",
+      "times9",
+      "times10"
+    ],
+    "tests/fixtures/emu/lang/pass/optimization_reference/private_leaf_coalescing.zp64": [
+      "scaled",
+      "masked"
+    ],
+    "tests/fixtures/emu/lang/pass/optimization_reference/scalars_oscar64_odd_constant_multiply.zp64": [
+      "times3",
+      "times5",
+      "times7",
+      "times9",
+      "times10"
+    ],
+    "tests/fixtures/emu/lang/pass/optimization_reference/zero_page_oscar64_odd_constant_multiply.zp64": [
+      "times3",
+      "times5",
+      "times7",
+      "times9",
+      "times10"
+    ],
+    "tests/fixtures/emu/lang/pass/parity/arrays_for_switch/arrays.zp64": [
+      "sumArgs"
+    ],
+    "tests/fixtures/emu/lang/pass/parity/arrays_for_switch/for_loops.zp64": [
+      "plusOne"
+    ],
+    "tests/fixtures/emu/lang/pass/parity/arrays_for_switch/switch_scalars.zp64": [
+      "callArg"
+    ],
+    "tests/fixtures/emu/lang/pass/parity/calls/function_params_locals.zp64": [
+      "localVariables"
+    ],
+    "tests/fixtures/emu/lang/pass/parity/calls/functions.zp64": [
+      "noArg"
+    ],
+    "tests/fixtures/emu/lang/pass/parity/composites/enums.zp64": [
+      "identity"
+    ],
+    "tests/fixtures/emu/lang/pass/parity/composites/struct_initializers.zp64": [
+      "makeRight"
+    ],
+    "tests/fixtures/emu/lang/pass/parity/composites/struct_params_returns.zp64": [
+      "mutateCopy",
+      "cloneRow",
+      "cloneBoard"
+    ],
+    "tests/fixtures/emu/lang/pass/parity/comptime/layout_builtins.zp64": [
+      "headerSize",
+      "wordOffset"
+    ],
+    "tests/fixtures/emu/lang/pass/parity/control/block_expressions.zp64": [
+      "callArg",
+      "signedByteOne",
+      "signedByteTwo",
+      "signedWordOne",
+      "signedWordTwo"
+    ],
+    "tests/fixtures/emu/lang/pass/parity/control/conditions.zp64": [
+      "no",
+      "yes"
+    ],
+    "tests/fixtures/emu/lang/pass/parity/control/else_if_short_circuit_extra.zp64": [
+      "mutateParam"
+    ],
+    "tests/fixtures/emu/lang/pass/parity/control/scalar_if_expressions.zp64": [
+      "signedByteOne",
+      "signedByteTwo",
+      "signedWordOne",
+      "signedWordTwo"
+    ],
+    "tests/fixtures/emu/lang/pass/parity/modules/imports_extra.zp64": [
+      "math_a_sub8",
+      "math_b_sub8"
+    ],
+    "tests/fixtures/emu/lang/pass/parity/scalars/basic.zp64": [
+      "emptyFunctionWithComments"
+    ],
+    "tests/fixtures/emu/lang/pass/parity/scalars/bitwise_shifts.zp64": [
+      "maskByte",
+      "mixByte",
+      "invertByte",
+      "maskWord"
+    ],
+    "tests/fixtures/emu/lang/pass/parity/scalars/inferred_locals.zp64": [
+      "wordSeed",
+      "signedByte",
+      "signedWord"
+    ],
+    "tests/fixtures/emu/lang/pass/parity/scalars/local_consts.zp64": [
+      "wordAdd",
+      "signedByteValue",
+      "signedWordValue"
+    ],
+    "tests/fixtures/emu/lang/pass/parity/scalars/operator_precedence_extra.zp64": [
+      "addWide"
+    ],
+    "tests/fixtures/emu/lang/pass/parity/scalars/u16_math.zp64": [
+      "sub16",
+      "addByte"
+    ],
+    "tests/fixtures/emu/lang/pass/parity/unions/tagged_unions.zp64": [
+      "makeKey",
+      "makeCell",
+      "makePtr"
+    ],
+    "tests/fixtures/emu/lang/pass/parity/unit_lowering/optimization_direct_operands.zp64": [
+      "addByte",
+      "subByte",
+      "addWord",
+      "subWord",
+      "addMixed",
+      "subMixed",
+      "andByte",
+      "orByte",
+      "xorByte",
+      "andWord",
+      "orWord",
+      "xorWord",
+      "constantMask",
+      "addAssign",
+      "andAssign",
+      "orAssign",
+      "xorAssign",
+      "giveWord"
+    ],
+    "tests/fixtures/emu/lang/pass/parity/unit_lowering/optimization_stack_cleanup.zp64": [
+      "stackArray",
+      "stackDecimal",
+      "stackWord"
+    ],
+    "tests/fixtures/emu/lang/pass/parity/unit_lowering/optimization_struct_copies.zp64": [
+      "firstCell",
+      "emptyBoard"
+    ]
+  },
+  "prior_zero_page_policy_records_equal": 301,
+  "prior_physical_zero_page_layouts_equal": 301,
+  "saved_module_placement_PRGs_equal": 103,
+  "same_input_and_frozen_PRG_hashes_verified": 301,
+  "relative_to_prior": {
+    "original_cases": 301,
+    "before_bytes": 339453,
+    "after_bytes": 339105,
+    "smaller": 31,
+    "same": 270,
+    "larger": 0,
+    "timed": 295,
+    "faster": 31,
+    "same_cycles": 264,
+    "slower": 0
+  }
+}

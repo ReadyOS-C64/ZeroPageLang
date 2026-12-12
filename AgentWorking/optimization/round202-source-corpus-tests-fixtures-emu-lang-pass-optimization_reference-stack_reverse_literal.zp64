@@ -1,0 +1,32 @@
+const test6502 = @import("test6502");
+memory {
+    region frames: c64 at 0xc8f9 size 256;
+    stack in frames;
+    image prg { address_limit = 0xc000; }
+}
+fn word(v: u16) callconv(.stack) u16 { test6502.hit(95); return v; }
+fn byte(v: u8) callconv(.stack) u8 { test6502.hit(96); return v; }
+fn flip(v: u16) callconv(.stack) u16 { return 0x8103 - word(v); }
+fn zero(v: u16) callconv(.stack) u16 { return 0 - word(v); }
+fn sign(v: u16) callconv(.stack) u16 { return 0x8000 - word(v); }
+fn narrow(v: u8) callconv(.stack) u8 { return 17 - byte(v); }
+fn mixed(v: u8) callconv(.stack) u16 { return 256 - byte(v); }
+fn rec(v: u16, n: u8) callconv(.stack) u16 {
+    if (n == 0) { return v; }
+    return 0x8103 - rec(v, n - 1);
+}
+fn zeroValue() callconv(.stack) u16 { test6502.hit(97); return 7; }
+fn noArgs() callconv(.stack) u16 { return 256 - zeroValue(); }
+export fn main() void {
+    test6502.expectEqualU16(1, 0x8104, flip(65535));
+    test6502.expectEqualU16(2, 65535, zero(1));
+    test6502.expectEqualU16(3, 32767, sign(1));
+    test6502.expectEqualU8(4, 18, narrow(255));
+    test6502.expectEqualU16(5, 1, mixed(255));
+    test6502.expectEqualU16(6, 0x8104, rec(65535, 3));
+    test6502.expectEqualU16(7, 65535, rec(65535, 2));
+    test6502.expectEqualU16(8, 249, noArgs());
+    test6502.expectHitCount(95, 3);
+    test6502.expectHitCount(96, 2);
+    test6502.expectHitCount(97, 1);
+}

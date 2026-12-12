@@ -1,0 +1,571 @@
+--- a/src/codegen/tass64/pipeline.zig
++++ b/src/codegen/tass64/pipeline.zig
+@@ -49,6 +49,7 @@
+ const private_entry_loads = @import("private_entry_loads.zig");
+ const stack_available_loads = @import("stack_available_loads.zig");
+ const arena_local_stores = @import("arena_local_stores.zig");
++const saved_frame_links = @import("saved_frame_links.zig");
+ const word_shift_high_zero = @import("word_shift_high_zero.zig");
+ const scratch_reloads = @import("scratch_reloads.zig");
+ const short_saves = @import("short_saves.zig");
+@@ -647,6 +648,14 @@
+             return err;
+         };
+         if (arena_stores) |rewritten| {
++            allocator.free(optimized);
++            optimized = rewritten;
++        }
++        const unread_links = saved_frame_links.rewrite(allocator, program, optimized) catch |err| {
++            allocator.free(optimized);
++            return err;
++        };
++        if (unread_links) |rewritten| {
+             allocator.free(optimized);
+             optimized = rewritten;
+         }
+--- a/src/root.zig
++++ b/src/root.zig
+@@ -16,6 +16,7 @@
+     _ = @import("codegen/tass64/selected_byte_register.zig");
+     _ = @import("codegen/tass64/ram_reload_availability.zig");
+     _ = @import("codegen/tass64/closed_word_recurrence.zig");
++    _ = @import("codegen/tass64/saved_frame_links.zig");
+     _ = @import("codegen/tass64/private_return_demand.zig");
+     _ = cli;
+     _ = diag;
+--- /dev/null
++++ b/src/codegen/tass64/saved_frame_links.zig
+@@ -0,0 +1,266 @@
++const std = @import("std");
++const ast = @import("../../ast.zig");
++const machine = @import("instruction.zig");
++const layout = @import("branch_layout.zig");
++const frames = @import("frame_layout.zig");
++const states = @import("stack_states.zig");
++const storage = @import("storage_model.zig");
++const loops = @import("loop_invariants.zig");
++const private = @import("private_stack_memory.zig");
++const pointers = @import("stack_pointer_proof.zig");
++const image = @import("unreachable_code.zig");
++const reachability = @import("reachability.zig");
++
++fn singleton(bound: pointers.PointerBounds) ?u16 {
++    return if (bound == .known and bound.known.minimum == bound.known.maximum) bound.known.minimum else null;
++}
++
++fn functionIndex(program: ast.Program, name: []const u8) ?usize {
++    for (program.functions, 0..) |f, i| if (std.mem.eql(u8, f.name, name)) return i;
++    return null;
++}
++
++fn calls(program: ast.Program, value: anytype, target: []const u8) bool {
++    const T = @TypeOf(value);
++    if (T == ast.Type or T == ast.Value) return false;
++    if (T == ast.CallExpr) {
++        if (reachability.findFunctionForCall(program, value.target)) |f| if (std.mem.eql(u8, f.name, target)) return true;
++    }
++    switch (@typeInfo(T)) {
++        .@"struct" => |info| inline for (info.fields) |field| {
++            if (calls(program, @field(value, field.name), target)) return true;
++        },
++        .@"union" => |info| if (info.tag_type) |Tag| {
++            inline for (info.fields) |field| if (std.meta.activeTag(value) == @field(Tag, field.name)) {
++                if (calls(program, @field(value, field.name), target)) return true;
++            };
++        },
++        .pointer => |info| switch (info.size) {
++            .one => if (info.child != u8) {
++                return calls(program, value.*, target);
++            },
++            .slice => if (info.child != u8) {
++                for (value) |v| if (calls(program, v, target)) return true;
++            },
++            else => {},
++        },
++        .optional => if (value) |v| return calls(program, v, target),
++        .array => for (value) |v| {
++            if (calls(program, v, target)) return true;
++        },
++        else => {},
++    }
++    return false;
++}
++
++fn immediate(line: layout.Line) ?u8 {
++    const inst = machine.Instruction.parse(line.text) orelse return null;
++    if (inst.op != .lda or inst.operand != .immediate) return null;
++    const n = machine.integer(inst.operand.immediate) orelse return null;
++    return if (n <= 255) @intCast(n) else null;
++}
++
++fn destination(line: layout.Line) ?u16 {
++    const inst = machine.Instruction.parse(line.text) orelse return null;
++    return if (inst.op == .sta and inst.operand == .address) inst.operand.address else null;
++}
++
++fn guard(text: []const u8) bool {
++    const name = layout.label(text) orelse return false;
++    const prefix = "zeropage_stack_guard_";
++    if (!std.mem.startsWith(u8, name, prefix) or !std.mem.endsWith(u8, name, "_ok") or name.len <= prefix.len + 3) return false;
++    for (name[prefix.len .. name.len - 3]) |c| if (!std.ascii.isDigit(c)) return false;
++    return true;
++}
++
++// A global physical read exclusion also protects links aliased by another
++// frame lifetime or context. Unknown/unvisited indirect reads cannot be waived.
++fn unread(graph: layout.Analysis, model: storage.Model, proof: pointers.Certificate, address: u16) bool {
++    for (graph.nodes.items) |node| {
++        const inst = machine.Instruction.parse(node.text) orelse continue;
++        const effect = inst.effects();
++        if (effect.memory != .read and effect.memory != .read_write) continue;
++        if (inst.operand == .immediate or inst.operand == .none) continue;
++        if (inst.operand == .direct) {
++            if (model.resolve(inst.operand.direct, 1)) |location| {
++                const owner = model.frames.items[location.frame];
++                if (owner.valid and owner.ordinary_ram and owner.lower >= 0x200 and owner.upper <= 0xa000) continue;
++            }
++        }
++        // Literal reads still pin their bytes on currently unreached paths.
++        const bound = if (inst.operand == .address)
++            pointers.PointerBounds{ .known = .{ .minimum = inst.operand.address, .maximum = inst.operand.address } }
++        else
++            proof.access_bounds[node.index];
++        if (bound != .known or (bound.known.minimum <= @as(u32, address) + 1 and bound.known.maximum >= address)) return false;
++    }
++    return true;
++}
++
++/// Remove only the complete two-byte saved-FP link of an actual source stack
++/// call. Exact source frame identity and native FP/SP are independent gates;
++/// neither a numeric arena address nor a compiler-looking label is a proof.
++pub fn rewrite(a: std.mem.Allocator, program: ast.Program, assembly: []const u8) !?[]u8 {
++    if (program.zeropage_options.stack == null or std.mem.indexOf(u8, assembly, "zeropage_stack_guard_") == null) return null;
++    var graph = try layout.parseForSize(a, assembly);
++    defer graph.deinit(a);
++    if (!graph.complete) return null;
++    var possible = false;
++    for (graph.nodes.items, 0..) |node, index| {
++        if (!guard(node.text) or index + 4 >= graph.nodes.items.len) continue;
++        const part = graph.nodes.items[index + 1 ..][0..4];
++        const address = destination(part[1]) orelse continue;
++        if (immediate(part[0]) != null and immediate(part[2]) != null and address < 65535 and destination(part[3]) == address + 1) {
++            possible = true;
++            break;
++        }
++    }
++    if (!possible) return null;
++    const domain = (try private.prove(a, program, graph.raw.items)) orelse return null;
++    if (!try image.permitsPrivateStackRewriteWithOverflowTrap(a, graph, program)) return null;
++    const offsets = try states.knownFrameOffsets(a, program);
++    defer a.free(offsets);
++    var model = storage.Model.init(a);
++    defer model.deinit();
++    try model.collectWithPromotedParameters(assembly, graph.raw.items);
++    var functions = try loops.collectFunctions(a, graph.raw.items);
++    defer functions.deinit(a);
++    const proof = (try pointers.prove(a, graph, &model, domain, functions.items)) orelse return null;
++    defer proof.deinit(a);
++    const removed = try a.alloc(bool, graph.raw.items.len);
++    defer a.free(removed);
++    @memset(removed, false);
++    var changed = false;
++    for (graph.nodes.items, 0..) |node, index| {
++        if (!guard(node.text) or index + 4 >= graph.nodes.items.len or node.zone != .code or node.runtime) continue;
++        const part = graph.nodes.items[index + 1 ..][0..4];
++        const low = immediate(part[0]) orelse continue;
++        const high = immediate(part[2]) orelse continue;
++        const address = destination(part[1]) orelse continue;
++        if (address < domain.start or @as(u32, address) + 2 > domain.end or destination(part[3]) != address + 1) continue;
++        const code = for (functions.items) |f| {
++            if (node.index >= f.first and part[3].index < f.end) break f;
++        } else continue;
++        const caller_index = functionIndex(program, code.name) orelse continue;
++        const caller = program.functions[caller_index];
++        if (frames.effectivePolicy(program, caller.name) != .stack) continue;
++        const offset = offsets[caller_index] orelse continue;
++        const fp = std.math.cast(u16, domain.start + offset) orelse continue;
++        var plan = try frames.planFunction(a, program, caller, .stack);
++        defer plan.deinit(a);
++        if (@as(u32, fp) + plan.byte_size != address or @as(u32, low) + (@as(u32, high) << 8) != fp) continue;
++        // The next native call must be an actual outgoing source stack call,
++        // with no intervening branch/label/context boundary in this packet.
++        const callee_name = scan: {
++            for (graph.nodes.items[index + 5 ..]) |next| {
++                if (next.scope != node.scope or next.zone != .code or next.runtime or layout.label(next.text) != null) break;
++                const inst = machine.Instruction.parse(next.text) orelse break;
++                if (inst.op == .jsr and inst.operand == .direct and inst.operand.direct.offset == 0) break :scan inst.operand.direct.name;
++                if (inst.effects().barrier) break;
++            }
++            break :scan null;
++        } orelse continue;
++        const callee_index = functionIndex(program, callee_name) orelse continue;
++        const callee = program.functions[callee_index];
++        if (frames.effectivePolicy(program, callee.name) != .stack or !calls(program, caller.body, callee.name)) continue;
++        if (offsets[callee_index] == null or domain.start + offsets[callee_index].? != @as(u32, address) + 2) continue;
++        var callee_plan = try frames.planFunction(a, program, callee, .stack);
++        defer callee_plan.deinit(a);
++        const callee_entry = graph.target(callee.name) orelse continue;
++        const callee_raw = graph.nodes.items[callee_entry].index;
++        const callee_sp = std.math.cast(u16, @as(u32, address) + 2 + callee_plan.byte_size) orelse continue;
++        if (callee_sp > domain.end or singleton(proof.frame_pointer_bounds[callee_raw]) != address + 2 or singleton(proof.stack_pointer_bounds[callee_raw]) != callee_sp) continue;
++        if (part[0].scope != node.scope or part[1].scope != node.scope or part[2].scope != node.scope or part[3].scope != node.scope) continue;
++        if (singleton(proof.frame_pointer_bounds[part[1].index]) != fp or singleton(proof.frame_pointer_bounds[part[3].index]) != fp or
++            singleton(proof.stack_pointer_bounds[part[1].index]) != address or singleton(proof.stack_pointer_bounds[part[3].index]) != address) continue;
++        if (!unread(graph, model, proof, address)) continue;
++        removed[part[1].index] = true;
++        removed[part[3].index] = true;
++        changed = true;
++    }
++    if (!changed) return null;
++    var out: std.Io.Writer.Allocating = .init(a);
++    errdefer out.deinit();
++    for (graph.raw.items, 0..) |line, raw| {
++        if (removed[raw]) continue;
++        try out.writer.writeAll(line);
++        if (raw + 1 < graph.raw.items.len) try out.writer.writeByte('\n');
++    }
++    return try out.toOwnedSlice();
++}
++
++const parser = @import("../../parser.zig");
++const ta = std.testing.allocator;
++const baseline = @embedFile("testdata/saved_frame_links_nested.asm");
++fn source() ![]u8 {
++    return std.Io.Dir.cwd().readFileAlloc(std.testing.io, "examples/benchmarks/calls/nested_stack.zp64", ta, .limited(1024 * 1024));
++}
++
++test "saved frame links remove only complete source backed unread links" {
++    const text = try source();
++    defer ta.free(text);
++    const parsed = try parser.parseSource(ta, text);
++    defer parsed.deinit(ta);
++    const result = (try rewrite(ta, parsed.program, baseline)) orelse return error.MissingSavedLinkOptimization;
++    defer ta.free(result);
++    try std.testing.expect(std.mem.indexOf(u8, result, "    sta $c80b\n") == null);
++    try std.testing.expect(std.mem.indexOf(u8, result, "    sta $c80c\n") == null);
++    // Parameter objects, frame reservation and actual call remain complete.
++    for ([_][]const u8{ "    sta $c80d\n", "    sta $c80e\n", "    sta $c80f\n", "    stx $c810\n", "    jsr workload_mix\n", "    lda #$14\n    sta zeropage_stack_sp\n" }) |keep|
++        try std.testing.expect(std.mem.indexOf(u8, result, keep) != null);
++    try std.testing.expect((try rewrite(ta, parsed.program, result)) == null);
++}
++
++test "saved frame links reject real readers changed payload frame and native context" {
++    const text = try source();
++    defer ta.free(text);
++    const parsed = try parser.parseSource(ta, text);
++    defer parsed.deinit(ta);
++    for ([_][2][]const u8{
++        .{ "    sta $c80c\n", "    sta $c80c\n    lda $c80b\n" },
++        .{ "    sta $c80c\n", "    sta $c80c\n    ldx $c80c\n" },
++        .{ "    sta $c80c\n", "    sta $c80c\n    inc $c80b\n" },
++        .{ "    sta $c80c\n", "    sta $c80c\n    ldy #$0b\n    lda (zeropage_stack_fp),y\n" },
++        .{ "    sta $c80c\n", "    sta $c80c\n    ldx #0\n    lda $c80b,x\n" },
++        .{ "    sta $c80c\n", "    sta $c80c\n    lda saved_link_alias\n" },
++        .{ "    sta $c80b\n", "    sta $c80a\n" },
++        .{ "    sta $c80c\n", "    sta $c80d\n" },
++        .{ "    lda #$00\n    sta $c80b\n", "    lda #$01\n    sta $c80b\n" },
++        .{ "    lda #$c8\n    sta $c80c\n", "    lda #$c7\n    sta $c80c\n" },
++        .{ "    jsr workload_mix\n", "    jsr workload_update\n" },
++        .{ "    lda #$0d\n    sta zeropage_stack_fp\n", "    lda #$0e\n    sta zeropage_stack_fp\n" },
++        .{ "    lda #$14\n    sta zeropage_stack_sp\n", "    lda #$15\n    sta zeropage_stack_sp\n" },
++    }) |edit| {
++        try std.testing.expect(std.mem.indexOf(u8, baseline, edit[0]) != null);
++        const with_alias = "saved_link_alias = $c80b\n" ++ baseline;
++        const changed = try std.mem.replaceOwned(u8, ta, with_alias, edit[0], edit[1]);
++        defer ta.free(changed);
++        const result = try rewrite(ta, parsed.program, changed);
++        defer if (result) |s| ta.free(s);
++        if (result != null) std.debug.print("unexpected saved link admission for {s} -> {s}\n", .{ edit[0], edit[1] });
++        try std.testing.expect(result == null);
++    }
++}
++
++test "saved frame links preserve public typed source observers and declared arenas" {
++    const text = try source();
++    defer ta.free(text);
++    for ([_][2][]const u8{
++        .{ "fn workload_mix", "export fn workload_mix" },
++        .{ "workload_update(state: u16, input: u16)", "workload_update(state: u16, input: u8)" },
++        .{ "export fn main() void { benchmark(); }", "export fn main() void { const p:*volatile u8=@ptrFromInt(0xc80b);_=p.*;benchmark(); }" },
++        .{ "export fn main() void { benchmark(); }", "export fn main() void { const p:*volatile u8=@ptrFromInt(0x0805);_=p.*;benchmark(); }" },
++        .{ "export fn main() void { benchmark(); }", "export fn main() void { const p:*volatile u8=@ptrFromInt(0x0105);_=p.*;benchmark(); }" },
++        .{ "region frames: c64 at 0xc800 size 256", "region frames: c64 at 0xc800 size 12" },
++        .{ "region frames: c64 at 0xc800 size 256", "region frames: c64 at 0xc900 size 256" },
++    }) |edit| {
++        try std.testing.expect(std.mem.indexOf(u8, text, edit[0]) != null);
++        const changed = try std.mem.replaceOwned(u8, ta, text, edit[0], edit[1]);
++        defer ta.free(changed);
++        const parsed = try parser.parseSource(ta, changed);
++        defer parsed.deinit(ta);
++        const result = try rewrite(ta, parsed.program, baseline);
++        defer if (result) |s| ta.free(s);
++        try std.testing.expect(result == null);
++    }
++}
+--- /dev/null
++++ b/src/codegen/tass64/testdata/saved_frame_links_nested.asm
+@@ -0,0 +1,264 @@
++; generated by zp64c
++* = $0801
++    .word basic_next
++    .word 10
++    .byte $9e
++    .text "2061"
++    .byte 0
++basic_next:
++    .word 0
++
++
++zeropage_console_ptr = $fb
++zeropage_string_dst_ptr = $fb
++zeropage_ptr_tmp = $fb
++zeropage_string_ptr = $fd
++zeropage_string_src_ptr = $fd
++zeropage_kernal_ptr = zeropage_string_src_ptr
++zeropage_stack_sp = $f7
++zeropage_stack_fp = $f9
++* = $080d
++zeropage_entry:
++; zeropage_section_begin owner=function:main kind=code lifetime=static address=near
++main:
++    lda #$00
++    sta zeropage_stack_sp
++    sta zeropage_stack_fp
++    lda #$c8
++    sta zeropage_stack_sp+1
++    sta zeropage_stack_fp+1
++    jsr benchmark
++    ; discard return value
++zeropage_test_exit:
++    rts
++
++; zeropage_section_end owner=function:main kind=code
++; zeropage_section_begin owner=function:main kind=static_frame lifetime=static address=near
++; zeropage_section_end owner=function:main kind=static_frame
++; zeropage_section_begin owner=function:workload_mix kind=code lifetime=static address=near
++workload_mix:
++    lda $c80f
++    clc
++    adc #5
++    ldx #3
++    bcc zeropage_stack_bias_carry_0
++    inx
++zeropage_stack_bias_carry_0:
++    ; zeropage_private_arena_store owner=workload_mix binding=adjusted offset=4 width=2 fp=51213 byte=0 register=a
++    ; zeropage_private_arena_store owner=workload_mix binding=adjusted offset=4 width=2 fp=51213 byte=1 register=x
++    clc
++    adc $c80d
++    tay
++    txa
++    adc $c80e
++    tax
++    tya
++    rts
++    rts
++
++; zeropage_section_end owner=function:workload_mix kind=code
++; zeropage_section_begin owner=function:workload_update kind=code lifetime=static address=near
++workload_update:
++    ldx #$00
++    lda $c802
++    ; zeropage_private_arena_store owner=workload_update binding=delta offset=4 width=2 fp=51200 byte=0 register=a
++    ; zeropage_private_arena_store owner=workload_update binding=delta offset=4 width=2 fp=51200 byte=1 register=x
++    asl
++    bcc zeropage_shift_high_zero_0_done
++    inx
++zeropage_shift_high_zero_0_done:
++    ; zeropage_private_arena_store owner=workload_update binding=delta offset=4 width=2 fp=51200 byte=0 register=a
++    ; zeropage_private_arena_store owner=workload_update binding=delta offset=4 width=2 fp=51200 byte=1 register=x
++    asl
++    tay
++    txa
++    rol
++    tax
++    tya
++    ; zeropage_private_arena_store owner=workload_update binding=delta offset=4 width=2 fp=51200 byte=0 register=a
++    ; zeropage_private_arena_store owner=workload_update binding=delta offset=4 width=2 fp=51200 byte=1 register=x
++    clc
++    adc $c800
++    tay
++    txa
++    adc $c801
++    tax
++    tya
++    sta $c806
++    stx $c807
++zeropage_stack_guard_0_overflow:
++zeropage_stack_guard_0_ok:
++    lda #$00
++    sta $c80b
++    lda #$c8
++    sta $c80c
++    lda #$0d
++    sta zeropage_stack_sp
++    lda $c806
++    sta $c80d
++    lda $c807
++    sta $c80e
++    ldx #$00
++    lda $c802
++    ldy #$02
++    sta $c80f
++    iny
++    stx $c810
++    lda #$0d
++    sta zeropage_stack_fp
++    clc
++    clv
++    lda #$14
++    sta zeropage_stack_sp
++    lda #$c8
++    jsr workload_mix
++    ldy #$0b
++    sty zeropage_stack_sp
++    ldy #$00
++    sty zeropage_stack_fp
++    ; zeropage_private_arena_store owner=workload_update binding=right offset=8 width=2 fp=51200 byte=0 register=a
++    ; zeropage_private_arena_store owner=workload_update binding=right offset=8 width=2 fp=51200 byte=1 register=x
++    clc
++    adc $c806
++    tay
++    txa
++    adc $c807
++    tax
++    tya
++    rts
++    rts
++
++; zeropage_section_end owner=function:workload_update kind=code
++; zeropage_section_begin owner=function:workload_run kind=code lifetime=static address=near
++workload_run:
++    ldx workload_run_seed+1
++    lda workload_run_seed
++    sta workload_run_state
++    stx workload_run_state+1
++    ldx #0
++    txa
++    sta workload_run_i
++    stx workload_run_i+1
++while_0_top:
++; zeropage_byte_bound counter=workload_run_i high=0
++    lda workload_run_i
++    cmp workload_run_count
++cmp_word_1_done:
++    bcs while_0_done
++while_0_body:
++    lda #$0b
++    sta zeropage_stack_sp
++    ldx workload_run_state+1
++    lda workload_run_state
++    sta $c800
++    stx $c801
++    ldx #0
++    lda workload_run_i
++    sta $c802
++    stx $c803
++    jsr workload_update
++    ldy #$00
++    sty zeropage_stack_sp
++    ldy #$c8
++    sta workload_run_state
++    stx workload_run_state+1
++    inc workload_run_i
++    clv
++    jmp while_0_top
++while_0_done:
++    ldx workload_run_state+1
++    lda workload_run_state
++    rts
++    rts
++
++; zeropage_section_end owner=function:workload_run kind=code
++; zeropage_section_begin owner=function:workload_run kind=static_frame lifetime=static address=near
++workload_run_seed:
++    .word 0
++workload_run_count:
++    .byte 0
++workload_run_state:
++    .word 0
++workload_run_i:
++    .word 0
++; zeropage_section_end owner=function:workload_run kind=static_frame
++; zeropage_section_begin owner=function:benchmark kind=code lifetime=static address=near
++benchmark:
++    ldx #193
++    lda #0
++    ; zeropage_private_local_store owner=benchmark binding=seed label=benchmark_seed byte=0 register=a
++    ; zeropage_private_local_store owner=benchmark binding=seed label=benchmark_seed byte=1 register=x
++    lda #2
++    ; zeropage_private_local_store owner=benchmark binding=count label=benchmark_count byte=0 register=a
++    ; zeropage_private_local_store owner=benchmark binding=count label=benchmark_count byte=1 register=x
++    lda #16
++    ; zeropage_private_local_store owner=benchmark binding=output label=benchmark_output byte=0 register=a
++    ; zeropage_private_local_store owner=benchmark binding=output label=benchmark_output byte=1 register=x
++    lda #0
++    sta zeropage_ptr_tmp
++    stx zeropage_ptr_tmp+1
++    ldy #0
++    lda (zeropage_ptr_tmp),y
++    pha
++    iny
++    lda (zeropage_ptr_tmp),y
++    tax
++    pla
++    sta zeropage_call_arg_0
++    stx zeropage_call_arg_0+1
++    ldx #$c1
++    lda #$02
++    sta zeropage_ptr_tmp
++    stx zeropage_ptr_tmp+1
++    ldy #0
++    lda (zeropage_ptr_tmp),y
++    sta zeropage_call_arg_1
++    lda zeropage_call_arg_0
++    sta workload_run_seed
++    lda zeropage_call_arg_0+1
++    sta workload_run_seed+1
++    lda zeropage_call_arg_1
++    sta workload_run_count
++    jsr workload_run
++    sta zeropage_ptr_value
++    stx zeropage_ptr_value+1
++    ldx #$c1
++    lda #$10
++    sta zeropage_ptr_tmp
++    stx zeropage_ptr_tmp+1
++    ldy #0
++    lda zeropage_ptr_value
++    sta (zeropage_ptr_tmp),y
++    iny
++    lda zeropage_ptr_value+1
++    sta (zeropage_ptr_tmp),y
++    rts
++
++; zeropage_section_end owner=function:benchmark kind=code
++; zeropage_section_begin owner=function:benchmark kind=static_frame lifetime=static address=near
++    ; zeropage_elided_static_local owner=benchmark binding=seed label=benchmark_seed width=2
++    ; zeropage_elided_static_allocation
++    ; zeropage_elided_static_local owner=benchmark binding=count label=benchmark_count width=2
++    ; zeropage_elided_static_allocation
++    ; zeropage_elided_static_local owner=benchmark binding=output label=benchmark_output width=2
++    ; zeropage_elided_static_allocation
++; zeropage_section_end owner=function:benchmark kind=static_frame
++; zeropage_section_begin owner=runtime kind=code lifetime=static address=near
++zeropage_stack_overflow_trap:
++    brk
++    jmp zeropage_stack_overflow_trap
++; zeropage_section_end owner=runtime kind=code
++
++; global static compiler/runtime slots
++; zeropage_section_begin owner=compiler kind=scratch lifetime=static address=near
++zeropage_ptr_value:
++    .word 0
++; zeropage_section_end owner=compiler kind=scratch
++; zeropage_section_begin owner=compiler kind=scratch lifetime=static address=near
++zeropage_call_arg_0:
++    .word 0
++zeropage_call_arg_1:
++    .word 0
++; zeropage_section_end owner=compiler kind=scratch
++; zeropage_zero_page_runtime_anchor
++

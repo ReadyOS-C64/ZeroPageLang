@@ -452,13 +452,18 @@ fn instructionProof(node: layout.Line, analysis: layout.Analysis, defs: []const 
 }
 
 fn operandDecline(analysis: layout.Analysis, defs: Definitions, protect_stack: bool) Decline {
+    return operandDeclineWithOverflowTrap(analysis, defs, protect_stack, false);
+}
+
+fn operandDeclineWithOverflowTrap(analysis: layout.Analysis, defs: Definitions, protect_stack: bool, allow_trap: bool) Decline {
     for (defs.items) |def| {
         if (def.alias) |alias| {
             if (valueOf(defs.items, alias, 0) == null) return .unproven_layout;
         }
     }
-    for (analysis.nodes.items) |node| {
+    for (analysis.nodes.items, 0..) |node, index| {
         if (machine.Instruction.parse(node.text)) |inst| {
+            if (allow_trap and layout.isStackOverflowTrap(analysis.nodes.items, index)) continue;
             const proof = instructionProof(node, analysis, defs.items) orelse return .unproven_layout;
             if (proof.access) |access| {
                 if (defs.observesImage(access.base, access.additional)) return .code_observer;
@@ -519,6 +524,16 @@ pub fn permitsPrivateStackRewrite(a: std.mem.Allocator, analysis: layout.Analysi
     return permitsLocalRewrite(a, analysis, program, true);
 }
 
+/// Ordinary private byte-value rewrites retain every trap instruction and
+/// control edge. Recognize only the existing complete runtime overflow packet;
+/// arbitrary BRK/RTI, code observers and physical stack observers still decline.
+pub fn permitsPrivateStackRewriteWithOverflowTrap(a: std.mem.Allocator, analysis: layout.Analysis, program: ast.Program) !bool {
+    if (!try layout.controlsUnobservedWithStackOverflowTrap(a, analysis)) return false;
+    const defs = (try collectDefinitions(a, analysis)) orelse return false;
+    defer a.free(defs.items);
+    return permitsBoundedRewriteWithOverflowTrap(a, analysis, program, defs, true, true);
+}
+
 fn permitsLocalRewrite(a: std.mem.Allocator, analysis: layout.Analysis, program: ast.Program, protect_stack: bool) !bool {
     if (!try layout.controlsUnobserved(a, analysis)) return false;
     const defs = (try collectDefinitions(a, analysis)) orelse return false;
@@ -564,10 +579,14 @@ fn paddedMultiplyLayout(a: std.mem.Allocator, analysis: layout.Analysis, program
 }
 
 fn permitsBoundedRewrite(a: std.mem.Allocator, analysis: layout.Analysis, program: ast.Program, defs: Definitions, protect_stack: bool) !bool {
+    return permitsBoundedRewriteWithOverflowTrap(a, analysis, program, defs, protect_stack, false);
+}
+
+fn permitsBoundedRewriteWithOverflowTrap(a: std.mem.Allocator, analysis: layout.Analysis, program: ast.Program, defs: Definitions, protect_stack: bool, allow_trap: bool) !bool {
     const image = placement_domains.ImageRange{ .start = defs.image_start, .end = defs.image_end };
     if (!((image.start >= 0x0200 and image.end <= 0x8000) or
         (image.start >= 0xc000 and image.end <= 0xd000))) return false;
-    if (defs.items.len == 0 or !uniqueDefinitions(defs.items) or operandDecline(analysis, defs, protect_stack) != .none or helperCodeObserved(analysis)) return false;
+    if (defs.items.len == 0 or !uniqueDefinitions(defs.items) or operandDeclineWithOverflowTrap(analysis, defs, protect_stack, allow_trap) != .none or helperCodeObserved(analysis)) return false;
     if (try placement_domains.observesMovableImage(a, program, image)) return false;
     return !protect_stack or !try placement_domains.observesMovableImage(a, program, .{ .start = 0x100, .end = 0x200 });
 }

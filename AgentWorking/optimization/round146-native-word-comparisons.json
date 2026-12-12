@@ -1,0 +1,797 @@
+{
+  "cases": 1585152,
+  "rows": [
+    {
+      "mode": "known",
+      "function": "eq",
+      "cases": 66048,
+      "phases": [
+        "before",
+        "after"
+      ],
+      "wrong": [
+        8535,
+        0
+      ],
+      "cycles": [
+        1749776,
+        2543366
+      ],
+      "first_old_failures": [
+        {
+          "a": 1,
+          "b": 257,
+          "decimal": 0,
+          "expected": 0,
+          "actual": 1
+        },
+        {
+          "a": 9,
+          "b": 265,
+          "decimal": 1,
+          "expected": 0,
+          "actual": 1
+        },
+        {
+          "a": 17,
+          "b": 273,
+          "decimal": 0,
+          "expected": 0,
+          "actual": 1
+        }
+      ]
+    },
+    {
+      "mode": "known",
+      "function": "ne",
+      "cases": 66048,
+      "phases": [
+        "before",
+        "after"
+      ],
+      "wrong": [
+        8535,
+        0
+      ],
+      "cycles": [
+        1684720,
+        2444170
+      ],
+      "first_old_failures": [
+        {
+          "a": 1,
+          "b": 257,
+          "decimal": 0,
+          "expected": 1,
+          "actual": 0
+        },
+        {
+          "a": 9,
+          "b": 265,
+          "decimal": 1,
+          "expected": 1,
+          "actual": 0
+        },
+        {
+          "a": 17,
+          "b": 273,
+          "decimal": 0,
+          "expected": 1,
+          "actual": 0
+        }
+      ]
+    },
+    {
+      "mode": "known",
+      "function": "lt",
+      "cases": 66048,
+      "phases": [
+        "before",
+        "after"
+      ],
+      "wrong": [
+        20927,
+        0
+      ],
+      "cycles": [
+        1717880,
+        2501866
+      ],
+      "first_old_failures": [
+        {
+          "a": 1,
+          "b": 257,
+          "decimal": 0,
+          "expected": 1,
+          "actual": 0
+        },
+        {
+          "a": 4,
+          "b": 256,
+          "decimal": 0,
+          "expected": 1,
+          "actual": 0
+        },
+        {
+          "a": 6,
+          "b": 32768,
+          "decimal": 0,
+          "expected": 1,
+          "actual": 0
+        }
+      ]
+    },
+    {
+      "mode": "known",
+      "function": "le",
+      "cases": 66048,
+      "phases": [
+        "before",
+        "after"
+      ],
+      "wrong": [
+        20672,
+        0
+      ],
+      "cycles": [
+        1782936,
+        2601062
+      ],
+      "first_old_failures": [
+        {
+          "a": 4,
+          "b": 256,
+          "decimal": 0,
+          "expected": 1,
+          "actual": 0
+        },
+        {
+          "a": 6,
+          "b": 32768,
+          "decimal": 0,
+          "expected": 1,
+          "actual": 0
+        },
+        {
+          "a": 12,
+          "b": 256,
+          "decimal": 1,
+          "expected": 1,
+          "actual": 0
+        }
+      ]
+    },
+    {
+      "mode": "known",
+      "function": "gt",
+      "cases": 66048,
+      "phases": [
+        "before",
+        "after"
+      ],
+      "wrong": [
+        20672,
+        0
+      ],
+      "cycles": [
+        1865472,
+        2625991
+      ],
+      "first_old_failures": [
+        {
+          "a": 4,
+          "b": 256,
+          "decimal": 0,
+          "expected": 0,
+          "actual": 1
+        },
+        {
+          "a": 6,
+          "b": 32768,
+          "decimal": 0,
+          "expected": 0,
+          "actual": 1
+        },
+        {
+          "a": 12,
+          "b": 256,
+          "decimal": 1,
+          "expected": 0,
+          "actual": 1
+        }
+      ]
+    },
+    {
+      "mode": "known",
+      "function": "ge",
+      "cases": 66048,
+      "phases": [
+        "before",
+        "after"
+      ],
+      "wrong": [
+        20927,
+        0
+      ],
+      "cycles": [
+        1716616,
+        2485670
+      ],
+      "first_old_failures": [
+        {
+          "a": 1,
+          "b": 257,
+          "decimal": 0,
+          "expected": 0,
+          "actual": 1
+        },
+        {
+          "a": 4,
+          "b": 256,
+          "decimal": 0,
+          "expected": 0,
+          "actual": 1
+        },
+        {
+          "a": 6,
+          "b": 32768,
+          "decimal": 0,
+          "expected": 0,
+          "actual": 1
+        }
+      ]
+    },
+    {
+      "mode": "known",
+      "function": "signed_eq",
+      "cases": 66048,
+      "phases": [
+        "before",
+        "after"
+      ],
+      "wrong": [
+        8535,
+        0
+      ],
+      "cycles": [
+        1749776,
+        2543366
+      ],
+      "first_old_failures": [
+        {
+          "a": 1,
+          "b": 257,
+          "decimal": 0,
+          "expected": 0,
+          "actual": 1
+        },
+        {
+          "a": 9,
+          "b": 265,
+          "decimal": 1,
+          "expected": 0,
+          "actual": 1
+        },
+        {
+          "a": 17,
+          "b": 273,
+          "decimal": 0,
+          "expected": 0,
+          "actual": 1
+        }
+      ]
+    },
+    {
+      "mode": "known",
+      "function": "signed_ne",
+      "cases": 66048,
+      "phases": [
+        "before",
+        "after"
+      ],
+      "wrong": [
+        8535,
+        0
+      ],
+      "cycles": [
+        1684720,
+        2444170
+      ],
+      "first_old_failures": [
+        {
+          "a": 1,
+          "b": 257,
+          "decimal": 0,
+          "expected": 1,
+          "actual": 0
+        },
+        {
+          "a": 9,
+          "b": 265,
+          "decimal": 1,
+          "expected": 1,
+          "actual": 0
+        },
+        {
+          "a": 17,
+          "b": 273,
+          "decimal": 0,
+          "expected": 1,
+          "actual": 0
+        }
+      ]
+    },
+    {
+      "mode": "unknown",
+      "function": "eq",
+      "cases": 66048,
+      "phases": [
+        "before",
+        "after"
+      ],
+      "wrong": [
+        8535,
+        0
+      ],
+      "cycles": [
+        2377488,
+        5322698
+      ],
+      "first_old_failures": [
+        {
+          "a": 1,
+          "b": 257,
+          "decimal": 0,
+          "expected": 0,
+          "actual": 1
+        },
+        {
+          "a": 9,
+          "b": 265,
+          "decimal": 1,
+          "expected": 0,
+          "actual": 1
+        },
+        {
+          "a": 17,
+          "b": 273,
+          "decimal": 0,
+          "expected": 0,
+          "actual": 1
+        }
+      ]
+    },
+    {
+      "mode": "unknown",
+      "function": "ne",
+      "cases": 66048,
+      "phases": [
+        "before",
+        "after"
+      ],
+      "wrong": [
+        8535,
+        0
+      ],
+      "cycles": [
+        2312432,
+        5223502
+      ],
+      "first_old_failures": [
+        {
+          "a": 1,
+          "b": 257,
+          "decimal": 0,
+          "expected": 1,
+          "actual": 0
+        },
+        {
+          "a": 9,
+          "b": 265,
+          "decimal": 1,
+          "expected": 1,
+          "actual": 0
+        },
+        {
+          "a": 17,
+          "b": 273,
+          "decimal": 0,
+          "expected": 1,
+          "actual": 0
+        }
+      ]
+    },
+    {
+      "mode": "unknown",
+      "function": "lt",
+      "cases": 66048,
+      "phases": [
+        "before",
+        "after"
+      ],
+      "wrong": [
+        20927,
+        0
+      ],
+      "cycles": [
+        2378300,
+        5281198
+      ],
+      "first_old_failures": [
+        {
+          "a": 1,
+          "b": 257,
+          "decimal": 0,
+          "expected": 1,
+          "actual": 0
+        },
+        {
+          "a": 4,
+          "b": 256,
+          "decimal": 0,
+          "expected": 1,
+          "actual": 0
+        },
+        {
+          "a": 6,
+          "b": 32768,
+          "decimal": 0,
+          "expected": 1,
+          "actual": 0
+        }
+      ]
+    },
+    {
+      "mode": "unknown",
+      "function": "le",
+      "cases": 66048,
+      "phases": [
+        "before",
+        "after"
+      ],
+      "wrong": [
+        20672,
+        0
+      ],
+      "cycles": [
+        2410648,
+        5380394
+      ],
+      "first_old_failures": [
+        {
+          "a": 4,
+          "b": 256,
+          "decimal": 0,
+          "expected": 1,
+          "actual": 0
+        },
+        {
+          "a": 6,
+          "b": 32768,
+          "decimal": 0,
+          "expected": 1,
+          "actual": 0
+        },
+        {
+          "a": 12,
+          "b": 256,
+          "decimal": 1,
+          "expected": 1,
+          "actual": 0
+        }
+      ]
+    },
+    {
+      "mode": "unknown",
+      "function": "gt",
+      "cases": 66048,
+      "phases": [
+        "before",
+        "after"
+      ],
+      "wrong": [
+        20672,
+        0
+      ],
+      "cycles": [
+        2575992,
+        5479596
+      ],
+      "first_old_failures": [
+        {
+          "a": 4,
+          "b": 256,
+          "decimal": 0,
+          "expected": 0,
+          "actual": 1
+        },
+        {
+          "a": 6,
+          "b": 32768,
+          "decimal": 0,
+          "expected": 0,
+          "actual": 1
+        },
+        {
+          "a": 12,
+          "b": 256,
+          "decimal": 1,
+          "expected": 0,
+          "actual": 1
+        }
+      ]
+    },
+    {
+      "mode": "unknown",
+      "function": "ge",
+      "cases": 66048,
+      "phases": [
+        "before",
+        "after"
+      ],
+      "wrong": [
+        20927,
+        0
+      ],
+      "cycles": [
+        2344328,
+        5302075
+      ],
+      "first_old_failures": [
+        {
+          "a": 1,
+          "b": 257,
+          "decimal": 0,
+          "expected": 0,
+          "actual": 1
+        },
+        {
+          "a": 4,
+          "b": 256,
+          "decimal": 0,
+          "expected": 0,
+          "actual": 1
+        },
+        {
+          "a": 6,
+          "b": 32768,
+          "decimal": 0,
+          "expected": 0,
+          "actual": 1
+        }
+      ]
+    },
+    {
+      "mode": "unknown",
+      "function": "signed_eq",
+      "cases": 66048,
+      "phases": [
+        "before",
+        "after"
+      ],
+      "wrong": [
+        8535,
+        0
+      ],
+      "cycles": [
+        2377488,
+        5322698
+      ],
+      "first_old_failures": [
+        {
+          "a": 1,
+          "b": 257,
+          "decimal": 0,
+          "expected": 0,
+          "actual": 1
+        },
+        {
+          "a": 9,
+          "b": 265,
+          "decimal": 1,
+          "expected": 0,
+          "actual": 1
+        },
+        {
+          "a": 17,
+          "b": 273,
+          "decimal": 0,
+          "expected": 0,
+          "actual": 1
+        }
+      ]
+    },
+    {
+      "mode": "unknown",
+      "function": "signed_ne",
+      "cases": 66048,
+      "phases": [
+        "before",
+        "after"
+      ],
+      "wrong": [
+        8535,
+        0
+      ],
+      "cycles": [
+        2312432,
+        5223502
+      ],
+      "first_old_failures": [
+        {
+          "a": 1,
+          "b": 257,
+          "decimal": 0,
+          "expected": 1,
+          "actual": 0
+        },
+        {
+          "a": 9,
+          "b": 265,
+          "decimal": 1,
+          "expected": 1,
+          "actual": 0
+        },
+        {
+          "a": 17,
+          "b": 273,
+          "decimal": 0,
+          "expected": 1,
+          "actual": 0
+        }
+      ]
+    },
+    {
+      "mode": "static",
+      "function": "eq",
+      "cases": 66048,
+      "phases": [
+        "after"
+      ],
+      "wrong": [
+        0
+      ],
+      "cycles": [
+        1486598
+      ],
+      "first_old_failures": []
+    },
+    {
+      "mode": "static",
+      "function": "ne",
+      "cases": 66048,
+      "phases": [
+        "after"
+      ],
+      "wrong": [
+        0
+      ],
+      "cycles": [
+        1387402
+      ],
+      "first_old_failures": []
+    },
+    {
+      "mode": "static",
+      "function": "lt",
+      "cases": 66048,
+      "phases": [
+        "after"
+      ],
+      "wrong": [
+        0
+      ],
+      "cycles": [
+        1445098
+      ],
+      "first_old_failures": []
+    },
+    {
+      "mode": "static",
+      "function": "le",
+      "cases": 66048,
+      "phases": [
+        "after"
+      ],
+      "wrong": [
+        0
+      ],
+      "cycles": [
+        1544294
+      ],
+      "first_old_failures": []
+    },
+    {
+      "mode": "static",
+      "function": "gt",
+      "cases": 66048,
+      "phases": [
+        "after"
+      ],
+      "wrong": [
+        0
+      ],
+      "cycles": [
+        1569223
+      ],
+      "first_old_failures": []
+    },
+    {
+      "mode": "static",
+      "function": "ge",
+      "cases": 66048,
+      "phases": [
+        "after"
+      ],
+      "wrong": [
+        0
+      ],
+      "cycles": [
+        1428902
+      ],
+      "first_old_failures": []
+    },
+    {
+      "mode": "static",
+      "function": "signed_eq",
+      "cases": 66048,
+      "phases": [
+        "after"
+      ],
+      "wrong": [
+        0
+      ],
+      "cycles": [
+        1486598
+      ],
+      "first_old_failures": []
+    },
+    {
+      "mode": "static",
+      "function": "signed_ne",
+      "cases": 66048,
+      "phases": [
+        "after"
+      ],
+      "wrong": [
+        0
+      ],
+      "cycles": [
+        1387402
+      ],
+      "first_old_failures": []
+    }
+  ],
+  "method": "All 16-bit left inputs with eight mapped right-operand families; all pairs of sixteen boundary values in both decimal modes. Known FP, variable unknown FP and static-reference programs; complete frame sizes are phase-specific.",
+  "sha256": {
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round146/native/compare.py": "5ff60a55c89b4d3af30e4738a9dab5d94520e469f02a1ab238d3b0e21665cefd",
+    "tests/fixtures/emu/lang/pass/parity/abi/stack_word_types.zp64": "7c044ecf9e7d421a1aef5469b04f49735ac326a96edb2ca7c74fab6007c71c86",
+    "build/opt-after/round146/native/compare-known.zp64": "7c044ecf9e7d421a1aef5469b04f49735ac326a96edb2ca7c74fab6007c71c86",
+    "build/opt-after/round146/zp64c-before": "03889acb249c5f454a3db82f76aca282902f9b3c9a742fe22debd02bd62d3938",
+    "build/opt-after/round146/native/compare-known-before.prg": "bc6f2ee8d157d6cd55b2877df6d18bd891ccee9ed40cabf547072b779493dac7",
+    "build/opt-after/round146/native/compare-known-before.prg.asm": "ffa108dbebd492a2ff0abfeeffbed6e863c0e34f31be72581998f37d49c8c061",
+    "build/opt-after/round146/native/compare-known-before.prg.labels": "20bc95dbaea0cfa3fc471e8534c1f279c1fc6fc60a841875c75b241e6b168df6",
+    "build/opt-after/round145/describe": "6f7c4b73a57378bc4e06750dbc639610db5323913881321bf23c546026117d2f",
+    "build/opt-after/round146/native/frames-compare-known-before.tsv": "5ecefec6aa8166f98d5d8532e4365ac2c0549a2ad2902864eb4db65580736614",
+    "build/opt-after/round146/zp64c-after": "d4dc2c70c96fc4e50f074e2d22a72ef681fd7b22afe4b413f164f49683a60073",
+    "build/opt-after/round146/native/compare-known-after.prg": "703a8d7569ff9321da44af9acabfbd59d0f5e84c90c5666c8f333649d88c0c39",
+    "build/opt-after/round146/native/compare-known-after.prg.asm": "57c8d67e44a3431462f4f54e9ccf2d141d75b72416c7a62317a3a60ea8346a1c",
+    "build/opt-after/round146/native/compare-known-after.prg.labels": "391fbb575e89f3247e876214df22f62b355b01102fe0042b23312c18ee2102d1",
+    "build/opt-after/round146/describe": "83e27a9875e74420510b73209d65c69976f03613f7aefef321c9f115a00913cf",
+    "build/opt-after/round146/native/frames-compare-known-after.tsv": "e10a5debac1508d427dbfcd767ce065d1ae8dea964c333d21198862cf7c4b2a5",
+    "build/opt-after/round146/native/compare-unknown.zp64": "bf92e95afe40f22d46abda1803dfa8221f30e972156877651409e29dac095b56",
+    "build/opt-after/round146/native/compare-unknown-before.prg": "50d1a6344ff6c608c550af2256257d412cb46bcf6207637da2f0e640a415ee4a",
+    "build/opt-after/round146/native/compare-unknown-before.prg.asm": "d15bdbc771bed7ca2e6d61df01be0f076128db316fbb080fed535f8ea5ed5a5a",
+    "build/opt-after/round146/native/compare-unknown-before.prg.labels": "1a8deca3b744e3cdb714dd5e921886f0b4096b870b6ae47e8a4e3f61cab07bdf",
+    "build/opt-after/round146/native/frames-compare-unknown-before.tsv": "f95e07a18921f07af15e8b7fa830c782fb4fa049ab5d9fac61556c74ed699f69",
+    "build/opt-after/round146/native/compare-unknown-after.prg": "77083e12f768ae6af7c57a6a7c2ebaae9ad5330ec000cf23f1193d3c42ae294d",
+    "build/opt-after/round146/native/compare-unknown-after.prg.asm": "bed30f1473339e8ec3a462ab28d9e48dd05ca7a3a086cd72acf6c98d521834ca",
+    "build/opt-after/round146/native/compare-unknown-after.prg.labels": "5c8911db69ba4d76e8e250453ce188f182e2b265c80f5af3e409b4afdfe79ea6",
+    "build/opt-after/round146/native/frames-compare-unknown-after.tsv": "f95e07a18921f07af15e8b7fa830c782fb4fa049ab5d9fac61556c74ed699f69",
+    "build/opt-after/round146/native/compare-static.zp64": "2225413bd57adc2b68e08e110f6fef9ab196e0e150cc29f74522a2b2539fdebe",
+    "build/opt-after/round146/native/compare-static-after.prg": "24bf7675f366833488b51b96ab95401692b8fb6e5aa7e5e1705a3e5c5fad269d",
+    "build/opt-after/round146/native/compare-static-after.prg.asm": "5fac10f3bad15dc5b615543ea9c8b8bd53b5e73fa9490a468680a8e55db0cacd",
+    "build/opt-after/round146/native/compare-static-after.prg.labels": "8119a69b261e158fe7040989b2142e719cbebb0a654044783b59d5b7af46a30b",
+    "build/opt-after/round146/native/frames-compare-static-after.tsv": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+}

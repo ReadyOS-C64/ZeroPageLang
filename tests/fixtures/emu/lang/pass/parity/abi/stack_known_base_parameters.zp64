@@ -1,0 +1,30 @@
+const test6502 = @import("test6502");
+
+memory {
+    region frames: c64 at 0xc8ff size 128;
+    stack in frames zp sp 0xe0 fp 0xe2;
+}
+
+fn mix(a: u16, b: u8, c: u16, enabled: bool) callconv(.stack) u16 {
+    if (enabled) {
+        if (b < 128) { return a - c; }
+        return c - a;
+    }
+    if (b < 128) { return c - a; }
+    return a - c;
+}
+
+fn early(n: u16, b: u8) callconv(.static) u16 {
+    return mix(n + 0xff, b, n - 1, true);
+}
+
+fn late(n: u16, b: u8) callconv(.static) u16 {
+    return mix(@as(u16, n), b, n + 1, false);
+}
+
+export fn main() void {
+    test6502.expectEqualU16(1, 0xff00, early(0xffff, 255));
+    test6502.expectEqualU16(2, 1, late(0xffff, 0));
+    test6502.expectEqualU16(3, 0x0100, early(0x7fff, 0));
+    test6502.expectEqualU16(4, 0xffff, late(0x8000, 255));
+}

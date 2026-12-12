@@ -1,0 +1,176 @@
+{
+  "status": "success",
+  "native_calls_per_phase": 6809,
+  "before_compiler": {
+    "path": "build/oscar-workloads-agent/zero-page-workloads/zp64c-before",
+    "sha256": "4af8e01b89d602ddc73364fe316ecbe17f74af9962926764811b694dba327def"
+  },
+  "after_compiler": {
+    "path": "build/oscar-workloads-agent/zero-page-workloads/zp64c-after",
+    "sha256": "2c620f4d4f7e7dc39d9ba16afcbd028e27d2e4c6edfc094f696a6e7a16a0305c"
+  },
+  "kernels": [
+    {
+      "kernel": "active_index_chain:walk",
+      "cases": 27,
+      "before_cycles": 11475,
+      "after_cycles": 11475,
+      "delta_cycles": 0,
+      "before_average_cycles": 425.0,
+      "after_average_cycles": 425.0
+    },
+    {
+      "kernel": "bounded_reduction:exits",
+      "cases": 256,
+      "before_cycles": 340725,
+      "after_cycles": 340725,
+      "delta_cycles": 0,
+      "before_average_cycles": 1330.95703125,
+      "after_average_cycles": 1330.95703125
+    },
+    {
+      "kernel": "bounded_reduction:grouped",
+      "cases": 768,
+      "before_cycles": 69313362,
+      "after_cycles": 61088082,
+      "delta_cycles": -8225280,
+      "before_average_cycles": 90251.7734375,
+      "after_average_cycles": 79541.7734375
+    },
+    {
+      "kernel": "bounded_reduction:rolled",
+      "cases": 768,
+      "before_cycles": 70546176,
+      "after_cycles": 62320896,
+      "delta_cycles": -8225280,
+      "before_average_cycles": 91857.0,
+      "after_average_cycles": 81147.0
+    },
+    {
+      "kernel": "bounded_relations:countRelations",
+      "cases": 45,
+      "before_cycles": 73602,
+      "after_cycles": 73602,
+      "delta_cycles": 0,
+      "before_average_cycles": 1635.6,
+      "after_average_cycles": 1635.6
+    },
+    {
+      "kernel": "odd_constant_multiply:masked",
+      "cases": 262,
+      "before_cycles": 544174,
+      "after_cycles": 475792,
+      "delta_cycles": -68382,
+      "before_average_cycles": 2077.0,
+      "after_average_cycles": 1816.0
+    },
+    {
+      "kernel": "odd_constant_multiply:times10",
+      "cases": 262,
+      "before_cycles": 166894,
+      "after_cycles": 145672,
+      "delta_cycles": -21222,
+      "before_average_cycles": 637.0,
+      "after_average_cycles": 556.0
+    },
+    {
+      "kernel": "odd_constant_multiply:times3",
+      "cases": 262,
+      "before_cycles": 166894,
+      "after_cycles": 145672,
+      "delta_cycles": -21222,
+      "before_average_cycles": 637.0,
+      "after_average_cycles": 556.0
+    },
+    {
+      "kernel": "odd_constant_multiply:times5",
+      "cases": 262,
+      "before_cycles": 166894,
+      "after_cycles": 145672,
+      "delta_cycles": -21222,
+      "before_average_cycles": 637.0,
+      "after_average_cycles": 556.0
+    },
+    {
+      "kernel": "odd_constant_multiply:times7",
+      "cases": 262,
+      "before_cycles": 173444,
+      "after_cycles": 150650,
+      "delta_cycles": -22794,
+      "before_average_cycles": 662.0,
+      "after_average_cycles": 575.0
+    },
+    {
+      "kernel": "odd_constant_multiply:times9",
+      "cases": 262,
+      "before_cycles": 166894,
+      "after_cycles": 145672,
+      "delta_cycles": -21222,
+      "before_average_cycles": 637.0,
+      "after_average_cycles": 556.0
+    },
+    {
+      "kernel": "page_cross_copy:copyWindow",
+      "cases": 30,
+      "before_cycles": 665010,
+      "after_cycles": 634170,
+      "delta_cycles": -30840,
+      "before_average_cycles": 22167.0,
+      "after_average_cycles": 21139.0
+    },
+    {
+      "kernel": "short_scalar_calls:caller",
+      "cases": 1536,
+      "before_cycles": 390144,
+      "after_cycles": 364032,
+      "delta_cycles": -26112,
+      "before_average_cycles": 254.0,
+      "after_average_cycles": 237.0
+    },
+    {
+      "kernel": "short_scalar_calls:choose",
+      "cases": 1536,
+      "before_cycles": 394752,
+      "after_cycles": 370176,
+      "delta_cycles": -24576,
+      "before_average_cycles": 257.0,
+      "after_average_cycles": 241.0
+    },
+    {
+      "kernel": "short_scalar_calls:ordered",
+      "cases": 256,
+      "before_cycles": 58624,
+      "after_cycles": 54528,
+      "delta_cycles": -4096,
+      "before_average_cycles": 229.0,
+      "after_average_cycles": 213.0
+    },
+    {
+      "kernel": "wide_index_rebase:fill",
+      "cases": 5,
+      "before_cycles": 231835,
+      "after_cycles": 221595,
+      "delta_cycles": -10240,
+      "before_average_cycles": 46367.0,
+      "after_average_cycles": 44319.0
+    },
+    {
+      "kernel": "wide_index_rebase:indexBytes",
+      "cases": 5,
+      "before_cycles": 249755,
+      "after_cycles": 239515,
+      "delta_cycles": -10240,
+      "before_average_cycles": 49951.0,
+      "after_average_cycles": 47903.0
+    },
+    {
+      "kernel": "wide_index_rebase:retainLast",
+      "cases": 5,
+      "before_cycles": 143795,
+      "after_cycles": 141225,
+      "delta_cycles": -2570,
+      "before_average_cycles": 28759.0,
+      "after_average_cycles": 28245.0
+    }
+  ]
+}

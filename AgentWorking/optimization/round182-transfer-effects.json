@@ -1,0 +1,102 @@
+{
+  "status": "green",
+  "paired_cases": 524288,
+  "rows": [
+    {
+      "transfer": "tax",
+      "source": "a",
+      "destination": "x",
+      "operand": "absolute",
+      "paired_cases": 65536,
+      "cycles": [
+        4,
+        2
+      ]
+    },
+    {
+      "transfer": "tax",
+      "source": "a",
+      "destination": "x",
+      "operand": "immediate",
+      "paired_cases": 65536,
+      "cycles": [
+        2,
+        2
+      ]
+    },
+    {
+      "transfer": "tay",
+      "source": "a",
+      "destination": "y",
+      "operand": "absolute",
+      "paired_cases": 65536,
+      "cycles": [
+        4,
+        2
+      ]
+    },
+    {
+      "transfer": "tay",
+      "source": "a",
+      "destination": "y",
+      "operand": "immediate",
+      "paired_cases": 65536,
+      "cycles": [
+        2,
+        2
+      ]
+    },
+    {
+      "transfer": "txa",
+      "source": "x",
+      "destination": "a",
+      "operand": "absolute",
+      "paired_cases": 65536,
+      "cycles": [
+        4,
+        2
+      ]
+    },
+    {
+      "transfer": "txa",
+      "source": "x",
+      "destination": "a",
+      "operand": "immediate",
+      "paired_cases": 65536,
+      "cycles": [
+        2,
+        2
+      ]
+    },
+    {
+      "transfer": "tya",
+      "source": "y",
+      "destination": "a",
+      "operand": "absolute",
+      "paired_cases": 65536,
+      "cycles": [
+        4,
+        2
+      ]
+    },
+    {
+      "transfer": "tya",
+      "source": "y",
+      "destination": "a",
+      "operand": "immediate",
+      "paired_cases": 65536,
+      "cycles": [
+        2,
+        2
+      ]
+    }
+  ],
+  "method": "Real unchanged NMOS Peddle engine: all256 byte values \u00d7 all256 incoming status seeds for each of four legal transfers, against both absolute and immediate loads. Vary non-source registers and every SP; compare exact A/X/Y/P/SP and the explicit NZ-only definition, including decimal/interrupt/carry/overflow inputs after normal hardware status normalization. Validate actual PC increments and4\u21922 absolute/2\u21922 immediate cycle counts. This instruction-domain check is separate from freshly executed original-source/hardware protocols; no new source inputs or inactive hardware exemption is inferred.",
+  "sha256": {
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round182/transfer-effects.py": "ac60d1e3e445635285bcd002f11952efd830e575c5c491c6761bc6c963ccd608",
+    "build/opt-after/round13/peddle-profile.dylib": "a16fc2bf1029caf7c2e4e8c75902e930780d722ff30029a4c170a6e1960ffe49",
+    "build/opt-after/round182/prototype/6.prg": "fc8bb4272f44db1a8ddb7fd88112650a1bcdc80cfdeaa61ca08320d6e181d2d9",
+    "third_party/peddle/zeropage_peddle.cpp": "03f9dba3029d025c8185a1237e0feb15dbb7752c5687897921bb9e379adfb063",
+    "third_party/peddle/zeropage_peddle.h": "59766344ca517ec6c5c5ee12ebd0ab235013d8c3cddced2434b2ff8af47d07d5"
+  }
+}

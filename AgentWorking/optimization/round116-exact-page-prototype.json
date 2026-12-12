@@ -1,0 +1,513 @@
+{
+  "status": "measured_prototype",
+  "compiler_sha256": "9f329ca66ca3a97c7b96b0c1b044d2adfc5b742d1d29e44c6603e15ff530e08b",
+  "rows": [
+    {
+      "name": "page-implicit",
+      "counts": [
+        256
+      ],
+      "prg_bytes": [
+        370,
+        339
+      ],
+      "samples": [
+        {
+          "flags": 32,
+          "cycles": [
+            [
+              3541
+            ],
+            [
+              3321
+            ]
+          ],
+          "whole_program_cycles": [
+            3864,
+            3644
+          ]
+        },
+        {
+          "flags": 36,
+          "cycles": [
+            [
+              3541
+            ],
+            [
+              3321
+            ]
+          ],
+          "whole_program_cycles": [
+            3864,
+            3644
+          ]
+        },
+        {
+          "flags": 102,
+          "cycles": [
+            [
+              3541
+            ],
+            [
+              3321
+            ]
+          ],
+          "whole_program_cycles": [
+            3864,
+            3644
+          ]
+        },
+        {
+          "flags": 227,
+          "cycles": [
+            [
+              3541
+            ],
+            [
+              3321
+            ]
+          ],
+          "whole_program_cycles": [
+            3864,
+            3644
+          ]
+        }
+      ],
+      "files": {
+        "build/opt-after/round116/exact-page-prototype/page-implicit/case.zp64": "49e5c02429db2acd2a091278e2a69c9d94be55c1d88f3cb21e7718e993e74523",
+        "build/opt-after/round116/exact-page-prototype/page-implicit/before.prg": "fe64a3800d4198ba2437dc0e31dbdc4e79968fec192fea417ca7c7edf6c6af58",
+        "build/opt-after/round116/exact-page-prototype/page-implicit/after.prg": "1e09e0fb409df95e927d303d49d2c238d5b6d186aa8813cc59e4e265e57362ea",
+        "build/opt-after/round116/exact-page-prototype/page-implicit/after.prg.asm": "2588106ad6ccaf6681fa224d55a764d5c15b6b3e65e65fd3c5c43d838601c201",
+        "build/opt-after/round116/exact-page-prototype/page-implicit/after.prg.labels": "cb814900789dc2f9909f85a8bf88ba58468f261b8f85eb329639d2d7643ef6dd",
+        "build/opt-after/round116/exact-page-prototype/page-implicit/after.prg.zpmap.json": "cab951f0438cf2d2999ff90114e1ecb7f4a09bcc3c0e7522f8919b533256bab0"
+      }
+    },
+    {
+      "name": "page-remapped",
+      "counts": [
+        256
+      ],
+      "prg_bytes": [
+        431,
+        400
+      ],
+      "samples": [
+        {
+          "flags": 32,
+          "cycles": [
+            [
+              3539
+            ],
+            [
+              3382
+            ]
+          ],
+          "whole_program_cycles": [
+            4215,
+            4058
+          ]
+        },
+        {
+          "flags": 36,
+          "cycles": [
+            [
+              3539
+            ],
+            [
+              3382
+            ]
+          ],
+          "whole_program_cycles": [
+            4215,
+            4058
+          ]
+        },
+        {
+          "flags": 102,
+          "cycles": [
+            [
+              3539
+            ],
+            [
+              3382
+            ]
+          ],
+          "whole_program_cycles": [
+            4215,
+            4058
+          ]
+        },
+        {
+          "flags": 227,
+          "cycles": [
+            [
+              3539
+            ],
+            [
+              3382
+            ]
+          ],
+          "whole_program_cycles": [
+            4215,
+            4058
+          ]
+        }
+      ],
+      "files": {
+        "build/opt-after/round116/exact-page-prototype/page-remapped/case.zp64": "bb7ed9d3d26085714a8a03e4f7ac4c402762031855c26cb44a460f726ee1cf59",
+        "build/opt-after/round116/exact-page-prototype/page-remapped/before.prg": "de49115e8a38155104b9999c8893518d159c8e1c675a1b610a7291560357746f",
+        "build/opt-after/round116/exact-page-prototype/page-remapped/after.prg": "6359423b001dabdbf71f61af0e6b5d1a68c66dbf2a34c4b9b840105f3e9d59ea",
+        "build/opt-after/round116/exact-page-prototype/page-remapped/after.prg.asm": "76ab44dfd94321ae2422108071478da6876f5214b3c944b0939673decec79e96",
+        "build/opt-after/round116/exact-page-prototype/page-remapped/after.prg.labels": "2cec415afa61c8b91c35e54cc273b0289861254ce4af2d7be9d587e686938ca2",
+        "build/opt-after/round116/exact-page-prototype/page-remapped/after.prg.zpmap.json": "9e103936bc89d575441e3d545cd701e090e61c644eb1eff9c593aa31e5ee7a53"
+      }
+    },
+    {
+      "name": "page-forward-overlap",
+      "counts": [
+        256,
+        256
+      ],
+      "prg_bytes": [
+        448,
+        417
+      ],
+      "samples": [
+        {
+          "flags": 32,
+          "cycles": [
+            [
+              3539,
+              3539
+            ],
+            [
+              3319,
+              3319
+            ]
+          ],
+          "whole_program_cycles": [
+            7992,
+            7552
+          ]
+        },
+        {
+          "flags": 36,
+          "cycles": [
+            [
+              3539,
+              3539
+            ],
+            [
+              3319,
+              3319
+            ]
+          ],
+          "whole_program_cycles": [
+            7992,
+            7552
+          ]
+        },
+        {
+          "flags": 102,
+          "cycles": [
+            [
+              3539,
+              3539
+            ],
+            [
+              3319,
+              3319
+            ]
+          ],
+          "whole_program_cycles": [
+            7992,
+            7552
+          ]
+        },
+        {
+          "flags": 227,
+          "cycles": [
+            [
+              3539,
+              3539
+            ],
+            [
+              3319,
+              3319
+            ]
+          ],
+          "whole_program_cycles": [
+            7992,
+            7552
+          ]
+        }
+      ],
+      "files": {
+        "build/opt-after/round116/exact-page-prototype/page-forward-overlap/case.zp64": "31b2c4a81e5ce4d286ca8dfb87d4b265c55546eba2a284dcca1651652700ca92",
+        "build/opt-after/round116/exact-page-prototype/page-forward-overlap/before.prg": "8027b394e70576040d2025b3477ecfa7958a51d9635b7f326e5393429cd13814",
+        "build/opt-after/round116/exact-page-prototype/page-forward-overlap/after.prg": "6c215330314026ec1da8fbc875064d0015c252775aba863de74229d792c8b330",
+        "build/opt-after/round116/exact-page-prototype/page-forward-overlap/after.prg.asm": "ce92010318d3c3b0243b6df0bac2ba85ebb3b53f23350c1f7b64ccd7d7634608",
+        "build/opt-after/round116/exact-page-prototype/page-forward-overlap/after.prg.labels": "3b58715e2503b185b72bc0ab99834341a56482cab2b9434f67ba983e910ef3dd",
+        "build/opt-after/round116/exact-page-prototype/page-forward-overlap/after.prg.zpmap.json": "2880f8125a48e1c80dd7991d9727382e1c465e4474fb9cb6f6c46cd96de000fd"
+      }
+    },
+    {
+      "name": "page-backward-overlap",
+      "counts": [
+        256,
+        256
+      ],
+      "prg_bytes": [
+        448,
+        417
+      ],
+      "samples": [
+        {
+          "flags": 32,
+          "cycles": [
+            [
+              3540,
+              3540
+            ],
+            [
+              3320,
+              3320
+            ]
+          ],
+          "whole_program_cycles": [
+            7994,
+            7554
+          ]
+        },
+        {
+          "flags": 36,
+          "cycles": [
+            [
+              3540,
+              3540
+            ],
+            [
+              3320,
+              3320
+            ]
+          ],
+          "whole_program_cycles": [
+            7994,
+            7554
+          ]
+        },
+        {
+          "flags": 102,
+          "cycles": [
+            [
+              3540,
+              3540
+            ],
+            [
+              3320,
+              3320
+            ]
+          ],
+          "whole_program_cycles": [
+            7994,
+            7554
+          ]
+        },
+        {
+          "flags": 227,
+          "cycles": [
+            [
+              3540,
+              3540
+            ],
+            [
+              3320,
+              3320
+            ]
+          ],
+          "whole_program_cycles": [
+            7994,
+            7554
+          ]
+        }
+      ],
+      "files": {
+        "build/opt-after/round116/exact-page-prototype/page-backward-overlap/case.zp64": "7aac296570235ca36794283cace4a761bb580f55241ad6def6b304bc394bc246",
+        "build/opt-after/round116/exact-page-prototype/page-backward-overlap/before.prg": "fbae9f11db297f67a0b922ed7313f4f3228d70b3a723be830f9ba49b106a2eef",
+        "build/opt-after/round116/exact-page-prototype/page-backward-overlap/after.prg": "0a90891b435773d61c0cc2bb809b98c8c8b202f297fc91fe5cefe986d4784f13",
+        "build/opt-after/round116/exact-page-prototype/page-backward-overlap/after.prg.asm": "c9a831659f4abe7b273aef70c59e8234def23b04e8ca48a528ef74b142ad51f3",
+        "build/opt-after/round116/exact-page-prototype/page-backward-overlap/after.prg.labels": "3b58715e2503b185b72bc0ab99834341a56482cab2b9434f67ba983e910ef3dd",
+        "build/opt-after/round116/exact-page-prototype/page-backward-overlap/after.prg.zpmap.json": "e630d3e58bd428950eb2a68bc88af73d281f185e421dd39b675609c4c070e1bd"
+      }
+    },
+    {
+      "name": "page-aligned",
+      "counts": [
+        256,
+        256
+      ],
+      "prg_bytes": [
+        444,
+        413
+      ],
+      "samples": [
+        {
+          "flags": 32,
+          "cycles": [
+            [
+              3286,
+              3286
+            ],
+            [
+              3066,
+              3066
+            ]
+          ],
+          "whole_program_cycles": [
+            7362,
+            6922
+          ]
+        },
+        {
+          "flags": 36,
+          "cycles": [
+            [
+              3286,
+              3286
+            ],
+            [
+              3066,
+              3066
+            ]
+          ],
+          "whole_program_cycles": [
+            7362,
+            6922
+          ]
+        },
+        {
+          "flags": 102,
+          "cycles": [
+            [
+              3286,
+              3286
+            ],
+            [
+              3066,
+              3066
+            ]
+          ],
+          "whole_program_cycles": [
+            7362,
+            6922
+          ]
+        },
+        {
+          "flags": 227,
+          "cycles": [
+            [
+              3286,
+              3286
+            ],
+            [
+              3066,
+              3066
+            ]
+          ],
+          "whole_program_cycles": [
+            7362,
+            6922
+          ]
+        }
+      ],
+      "files": {
+        "build/opt-after/round116/exact-page-prototype/page-aligned/case.zp64": "70e4011b519d83a33c699f2768642d95c9c69d12d160b99650bd7b1030a6e052",
+        "build/opt-after/round116/exact-page-prototype/page-aligned/before.prg": "e0e18092dea6e7f3297ef9151dee37417717c33d62b836277f8c6338dba4b879",
+        "build/opt-after/round116/exact-page-prototype/page-aligned/after.prg": "303a99b6d139c5cbc4d34d7a365b4ca377b0504d8056702ea5ce680602680a41",
+        "build/opt-after/round116/exact-page-prototype/page-aligned/after.prg.asm": "9a5988dde3298a00bcb9c79a5d34322c537f08f33549e7d332321211cfcc7898",
+        "build/opt-after/round116/exact-page-prototype/page-aligned/after.prg.labels": "b10e11281824e98e2b71284859f7dc1058e66b172b10a6fca2fe9904509e1dac",
+        "build/opt-after/round116/exact-page-prototype/page-aligned/after.prg.zpmap.json": "5257072bc9bbf24f1eef9bbb8b63a6d4b5b4c05fcdf48cc413634306716ef10c"
+      }
+    },
+    {
+      "name": "page-ram-edge",
+      "counts": [
+        256
+      ],
+      "prg_bytes": [
+        370,
+        339
+      ],
+      "samples": [
+        {
+          "flags": 32,
+          "cycles": [
+            [
+              3543
+            ],
+            [
+              3323
+            ]
+          ],
+          "whole_program_cycles": [
+            3866,
+            3646
+          ]
+        },
+        {
+          "flags": 36,
+          "cycles": [
+            [
+              3543
+            ],
+            [
+              3323
+            ]
+          ],
+          "whole_program_cycles": [
+            3866,
+            3646
+          ]
+        },
+        {
+          "flags": 102,
+          "cycles": [
+            [
+              3543
+            ],
+            [
+              3323
+            ]
+          ],
+          "whole_program_cycles": [
+            3866,
+            3646
+          ]
+        },
+        {
+          "flags": 227,
+          "cycles": [
+            [
+              3543
+            ],
+            [
+              3323
+            ]
+          ],
+          "whole_program_cycles": [
+            3866,
+            3646
+          ]
+        }
+      ],
+      "files": {
+        "build/opt-after/round116/exact-page-prototype/page-ram-edge/case.zp64": "334b8d1c65db63c3174e97c41779ce60054662dabb7f3761933b81c45ad02cb6",
+        "build/opt-after/round116/exact-page-prototype/page-ram-edge/before.prg": "98da18b33e763ebfb513ab1b38a49a1a0ec5b097b604ad2b4079e09755d0e873",
+        "build/opt-after/round116/exact-page-prototype/page-ram-edge/after.prg": "09df681ce39be7934ac00c45ef4442416b7f5fe265513c21037c7e76a0268eb0",
+        "build/opt-after/round116/exact-page-prototype/page-ram-edge/after.prg.asm": "90e34cd77a9356db21d60d74b51f1e89c0f5a741117f51f3f9cd7cee3713f090",
+        "build/opt-after/round116/exact-page-prototype/page-ram-edge/after.prg.labels": "cb814900789dc2f9909f85a8bf88ba58468f261b8f85eb329639d2d7643ef6dd",
+        "build/opt-after/round116/exact-page-prototype/page-ram-edge/after.prg.zpmap.json": "59a4b5f9273ed12f3e1c975e3c0714af21d6b0a5ee0a53224d0017f95f55d5df"
+      }
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+"""Bind independent two-stage proofs for every changed corpus input."""
+import json,sys
+from pathlib import Path
+sys.path.insert(0,'build/opt-after/round201/proof');from bind import bind
+sys.path.insert(0,'scripts');from optimization_report import digest
+w=Path('build/opt-after/round201');before=json.loads((w/'corpus-before.json').read_text());after=json.loads((w/'corpus-after.json').read_text());changes=json.loads((w/'corpus-changes.json').read_text());prior=list(json.loads(Path('build/opt-after/round200/corpus-changes.json').read_text()));files=[Path(__file__)];rows=[]
+for source,delta in changes.items():
+ index=prior.index(source);folder=w/'corpus-proof'/Path(source).stem;images=[Path(d[source]['artifact'])for d in(before,after)];files+=bind(Path(source),images,w/'corpus-probe'/(str(index)+'-0.asm'),folder=folder,entry='zeropage_entry');cert=json.loads((folder/'certificate.json').read_text());saved=sum(2 if r['arg']else 1 for r in cert['pure_deletions'])+3*len(cert['owned_reloads']);assert -saved==delta['bytes'];rows.append(dict(source=source,certificate=str(folder/'certificate.json'),pure_deletions=cert['pure_deletions'],owned_reloads=cert['owned_reloads'],bytes_saved=saved));print(source,'bound',saved,flush=True)
+(w/'corpus-proof.json').write_text(json.dumps(dict(status='green',rows=rows,method='Each actual R200-to-R201 corpus change independently binds pure full-output/source def-use on the actual intermediate assembly and owned-byte/simultaneous-NZ facts on the final stage. Every retained token, logical source context and source/data geometry is preserved. Intermediate section facts come from real assembler boundary anchors, not invented compiler maps. These are static transformation proofs, not fresh dynamic corpus source-domain counts.',sha256={str(p):digest(p)for p in files}),indent=2)+'\n')

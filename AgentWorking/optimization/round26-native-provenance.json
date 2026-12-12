@@ -1,0 +1,599 @@
+{
+  "format": "zeropage-r26-dead-call-storage-native-provenance-v1",
+  "status": "success",
+  "created_utc": "2026-11-10T12:05:29.879812+00:00",
+  "compilers": {
+    "before": {
+      "path": "build/dead-storage-qa-agent/zp64c-before",
+      "sha256": "74043c800387a49afd1c7eb3a99939ab4a316e73d09fbc2bba2f34527fff4cfb"
+    },
+    "after": {
+      "path": "build/dead-storage-qa-agent/zp64c-after",
+      "pin": "build/opt-after/round26/zp64c",
+      "sha256": "5ff2000987a753555fe799cbac626f83466bbe60c7f37809cf5553ecefc8a28e"
+    }
+  },
+  "source_count": 11,
+  "native_pairs": 28800,
+  "decimal_pairs": 13920,
+  "families": {
+    "focused": {
+      "pairs": 10560,
+      "decimal_pairs": 5280
+    },
+    "reused": {
+      "pairs": 18240,
+      "decimal_pairs": 8640
+    }
+  },
+  "sources": [
+    {
+      "family": "focused",
+      "variant": "mixed",
+      "source": "tests/fixtures/optimization/last_word_argument_mixed.zp64",
+      "source_sha256": "823cfc5dcec2d53a939f0d19a15614f2a71637bfc19bb6751c119f7a20a63437",
+      "artifacts": {
+        "before": {
+          "": {
+            "path": "build/dead-storage-qa-agent/before/last_word_argument_mixed.prg",
+            "sha256": "b2714bfc4ecd3b1ed50a9236fc65e78816e3615947041d3ba7c546e28e6fb71d"
+          },
+          ".asm": {
+            "path": "build/dead-storage-qa-agent/before/last_word_argument_mixed.prg.asm",
+            "sha256": "d81fb300ce70e2e68850937f1c3403f9afe82832e08816c08e24ed8414d8418e"
+          },
+          ".labels": {
+            "path": "build/dead-storage-qa-agent/before/last_word_argument_mixed.prg.labels",
+            "sha256": "e8e5cacb8bfd67d3bd767c4fc415ff582127596dc7ef2db30eb0d62a69c52cbc"
+          },
+          ".zpmap.json": {
+            "path": "build/dead-storage-qa-agent/before/last_word_argument_mixed.prg.zpmap.json",
+            "sha256": "ce6781dc69ced44ea9a4c09a2015bd135cd914af9ffc19f3d532270e102e1d53"
+          }
+        },
+        "after": {
+          "": {
+            "path": "build/dead-storage-qa-agent/after/last_word_argument_mixed.prg",
+            "sha256": "f95f46781daf06e1dcdafb622bf1240f027357eb23fbb30e17b87f32013d7de0"
+          },
+          ".asm": {
+            "path": "build/dead-storage-qa-agent/after/last_word_argument_mixed.prg.asm",
+            "sha256": "56f975620a2745bbc7b0e0218f33c5b647ac691b9052261008684cdf92496f0f"
+          },
+          ".labels": {
+            "path": "build/dead-storage-qa-agent/after/last_word_argument_mixed.prg.labels",
+            "sha256": "e437c0e9236f99a1c60b0bbb41d6f836608e0add2661c98825083b87907fdfb9"
+          },
+          ".zpmap.json": {
+            "path": "build/dead-storage-qa-agent/after/last_word_argument_mixed.prg.zpmap.json",
+            "sha256": "94c8cf29a5b7fda737600ab6d8e8a414eeb5b9d5a346ce52a718b297c4334c31"
+          }
+        }
+      }
+    },
+    {
+      "family": "focused",
+      "variant": "reserved",
+      "source": "tests/fixtures/optimization/last_word_argument_reserved.zp64",
+      "source_sha256": "69ce86891c9824dc72e385b9a6fc10ecf00832d5fa440138e1c70a9417512717",
+      "artifacts": {
+        "before": {
+          "": {
+            "path": "build/dead-storage-qa-agent/before/last_word_argument_reserved.prg",
+            "sha256": "008c02f44750b140b40ffc4a9bb1401a33deec39f9875e6da2e82461be3fb4fe"
+          },
+          ".asm": {
+            "path": "build/dead-storage-qa-agent/before/last_word_argument_reserved.prg.asm",
+            "sha256": "e1d55b4276b4c6bc333fd5c21cb2f9a274bd67d2995802b710dca013f509b4f7"
+          },
+          ".labels": {
+            "path": "build/dead-storage-qa-agent/before/last_word_argument_reserved.prg.labels",
+            "sha256": "99163769e29780c148725239ee7140a61e4534088f8108e653376521dbaf0afa"
+          },
+          ".zpmap.json": {
+            "path": "build/dead-storage-qa-agent/before/last_word_argument_reserved.prg.zpmap.json",
+            "sha256": "a40d06a7ab81df53aa1c46a1d1e175abfd6eddf7cec0d5f00918ffc33781900a"
+          }
+        },
+        "after": {
+          "": {
+            "path": "build/dead-storage-qa-agent/after/last_word_argument_reserved.prg",
+            "sha256": "0852074f6dcc6b62ebe1cbe4f3b15471a4726f82d49a9cff352248cb5a63136f"
+          },
+          ".asm": {
+            "path": "build/dead-storage-qa-agent/after/last_word_argument_reserved.prg.asm",
+            "sha256": "1bfe0486399303c5fa738672baef9945441d68ca6cffa59dde570cb678b5cbaa"
+          },
+          ".labels": {
+            "path": "build/dead-storage-qa-agent/after/last_word_argument_reserved.prg.labels",
+            "sha256": "91b213a9438a1e07c1689dbf0d53e96be388d99a39f718befd6ead9736eb254a"
+          },
+          ".zpmap.json": {
+            "path": "build/dead-storage-qa-agent/after/last_word_argument_reserved.prg.zpmap.json",
+            "sha256": "62f8b5c20e38241d41670a89c4cf3ee14d1f40ce09fe0d8807511e5ff084dfda"
+          }
+        }
+      }
+    },
+    {
+      "family": "focused",
+      "variant": "rom_roundtrip",
+      "source": "tests/fixtures/optimization/last_word_argument_rom_roundtrip.zp64",
+      "source_sha256": "b9480571cabd64f5c1023bee0bb385a9e5a569e4d8ed94e4568a63e460e4651f",
+      "artifacts": {
+        "before": {
+          "": {
+            "path": "build/dead-storage-qa-agent/before/last_word_argument_rom_roundtrip.prg",
+            "sha256": "62a1574b6ad481b7208a8cd55e698b8cf6819fa17fac25d93c6668fd3fdfa59c"
+          },
+          ".asm": {
+            "path": "build/dead-storage-qa-agent/before/last_word_argument_rom_roundtrip.prg.asm",
+            "sha256": "5b2348ec3dff381398856c3442fcee57666c45debab9bd596f9760039196b952"
+          },
+          ".labels": {
+            "path": "build/dead-storage-qa-agent/before/last_word_argument_rom_roundtrip.prg.labels",
+            "sha256": "639e28873af8bc5d35a0780ec3af7d35f8fa358a2d897e9927b0e3a994eaf521"
+          },
+          ".zpmap.json": {
+            "path": "build/dead-storage-qa-agent/before/last_word_argument_rom_roundtrip.prg.zpmap.json",
+            "sha256": "37fa0462122681d6c3350abd78cab66e02ebb1a8e6fbdab9bdc880787613ef6a"
+          }
+        },
+        "after": {
+          "": {
+            "path": "build/dead-storage-qa-agent/after/last_word_argument_rom_roundtrip.prg",
+            "sha256": "aefe79c43c79c8e487cc0fd13c2d88efa1ead98e1dc7aded6b02d68f9ebe74ec"
+          },
+          ".asm": {
+            "path": "build/dead-storage-qa-agent/after/last_word_argument_rom_roundtrip.prg.asm",
+            "sha256": "66832d42a336d150cde0f442ad67995ae56cc970fc4e89a18db891efb6f12ecf"
+          },
+          ".labels": {
+            "path": "build/dead-storage-qa-agent/after/last_word_argument_rom_roundtrip.prg.labels",
+            "sha256": "a55d2b11ad438b4fc4b672dd6e89b6508e30d3d010d99655fd0bec0fbb1fb455"
+          },
+          ".zpmap.json": {
+            "path": "build/dead-storage-qa-agent/after/last_word_argument_rom_roundtrip.prg.zpmap.json",
+            "sha256": "f62a35c49ff6b2109441099fae446790a481c5b2a139f6fa43ab2346e199379f"
+          }
+        }
+      }
+    },
+    {
+      "family": "focused",
+      "variant": "values",
+      "source": "tests/fixtures/optimization/last_word_argument_values.zp64",
+      "source_sha256": "913caadd9208dbb8737e01708287268c5b2e2b4c1a111436b7aef496e12ff83a",
+      "artifacts": {
+        "before": {
+          "": {
+            "path": "build/dead-storage-qa-agent/before/last_word_argument_values.prg",
+            "sha256": "88716cc9d26cb465eb5b16e944c53854b6ddea3837efe167465f052090c3f248"
+          },
+          ".asm": {
+            "path": "build/dead-storage-qa-agent/before/last_word_argument_values.prg.asm",
+            "sha256": "e13bf89789fd538e3f7184028266ee4ef48178859c6b04e1f7a28ff1625cc0a6"
+          },
+          ".labels": {
+            "path": "build/dead-storage-qa-agent/before/last_word_argument_values.prg.labels",
+            "sha256": "95e66eeffaa1ca64e4352357ad0d5d19051aea6b591592b49a1d53b766725f1c"
+          },
+          ".zpmap.json": {
+            "path": "build/dead-storage-qa-agent/before/last_word_argument_values.prg.zpmap.json",
+            "sha256": "fde62c3664492c0b2ecacf856287bbdee8506f26b7b71ba669911c5541a9dbd8"
+          }
+        },
+        "after": {
+          "": {
+            "path": "build/dead-storage-qa-agent/after/last_word_argument_values.prg",
+            "sha256": "2e1752fa93ecb42cc3f44f6fc80ef813e95adfc9bc39bf2855ae0e0f0c3489aa"
+          },
+          ".asm": {
+            "path": "build/dead-storage-qa-agent/after/last_word_argument_values.prg.asm",
+            "sha256": "db52cfd4b317bcfb799db9501b11658859c141fd1be70784bccf139c7e952629"
+          },
+          ".labels": {
+            "path": "build/dead-storage-qa-agent/after/last_word_argument_values.prg.labels",
+            "sha256": "537d10783f4d5cda33078c377d8ffd56db5ccecf3ceba6beb62be452dbfc4dd4"
+          },
+          ".zpmap.json": {
+            "path": "build/dead-storage-qa-agent/after/last_word_argument_values.prg.zpmap.json",
+            "sha256": "45ef67a46d31c2b4c8c9ea3d48d32dd137f837d814defde8c3615689ac1fbcbe"
+          }
+        }
+      }
+    },
+    {
+      "family": "reused",
+      "variant": "alias",
+      "source": "tests/fixtures/optimization/call_argument_alias.zp64",
+      "source_sha256": "302768d7b7f776920959937ba0f8ba6154428fdd82504fd9f87e3558f7954e64",
+      "artifacts": {
+        "before": {
+          "": {
+            "path": "build/dead-storage-qa-agent/before/call_argument_alias.prg",
+            "sha256": "0c07d4cf3e15fda506e6dafa8eb374e19d43254f22c1cba226e0d5c2c9b3a52d"
+          },
+          ".asm": {
+            "path": "build/dead-storage-qa-agent/before/call_argument_alias.prg.asm",
+            "sha256": "72441892cfea2ae127a3db265367bc92356d4a124f6919dcd15d0af5dcca0d47"
+          },
+          ".labels": {
+            "path": "build/dead-storage-qa-agent/before/call_argument_alias.prg.labels",
+            "sha256": "f86a3cfe4f494be85b0bede7ebb491a5c5a3d3347f95a5e62afd167bc8aac44f"
+          },
+          ".zpmap.json": {
+            "path": "build/dead-storage-qa-agent/before/call_argument_alias.prg.zpmap.json",
+            "sha256": "f7d351f290eb9890adf3865c388008a65b741f9c8d2a4905f1d26131376a929a"
+          }
+        },
+        "after": {
+          "": {
+            "path": "build/dead-storage-qa-agent/after/call_argument_alias.prg",
+            "sha256": "bb7d2ab65ca64a7fdfbf70788f4df243da756bb46cfbb6f9ce1f82a33ea230e2"
+          },
+          ".asm": {
+            "path": "build/dead-storage-qa-agent/after/call_argument_alias.prg.asm",
+            "sha256": "6e42651aad398b14f1e42ff5353c3c4878aee638b02e34d5e547c711cd4d5d4b"
+          },
+          ".labels": {
+            "path": "build/dead-storage-qa-agent/after/call_argument_alias.prg.labels",
+            "sha256": "7f48cb012f381e59e2e90becfe099f08f07ffa83b18e16a4800c3cdd091d92d7"
+          },
+          ".zpmap.json": {
+            "path": "build/dead-storage-qa-agent/after/call_argument_alias.prg.zpmap.json",
+            "sha256": "d0b701d0118073be7b3913933ea0246dfcd25e92e9e601ea41b1f09d051b6410"
+          }
+        }
+      }
+    },
+    {
+      "family": "reused",
+      "variant": "asm",
+      "source": "tests/fixtures/optimization/call_argument_asm.zp64",
+      "source_sha256": "d9614eb03eb2599e4ff66bda202505c06907ef8d07e91f512a3c330231a8d6b4",
+      "artifacts": {
+        "before": {
+          "": {
+            "path": "build/dead-storage-qa-agent/before/call_argument_asm.prg",
+            "sha256": "e13bb1d030ab643b510e2520ee07498b60bec3991831fcb02214dac38f1d881a"
+          },
+          ".asm": {
+            "path": "build/dead-storage-qa-agent/before/call_argument_asm.prg.asm",
+            "sha256": "d7287a19934e4c690a42f9bef029d341943c8309181eac3a313b7f14ed6fdae9"
+          },
+          ".labels": {
+            "path": "build/dead-storage-qa-agent/before/call_argument_asm.prg.labels",
+            "sha256": "38d1039b3dd32d2511421ffeb6f4a6958c98ccdda55c382d48cb72b88044ec13"
+          },
+          ".zpmap.json": {
+            "path": "build/dead-storage-qa-agent/before/call_argument_asm.prg.zpmap.json",
+            "sha256": "285abd9f9a49a9d8e048fbd34e80a54b1789de2dbecb1d3c152d77d80a24780f"
+          }
+        },
+        "after": {
+          "": {
+            "path": "build/dead-storage-qa-agent/after/call_argument_asm.prg",
+            "sha256": "e13bb1d030ab643b510e2520ee07498b60bec3991831fcb02214dac38f1d881a"
+          },
+          ".asm": {
+            "path": "build/dead-storage-qa-agent/after/call_argument_asm.prg.asm",
+            "sha256": "d7287a19934e4c690a42f9bef029d341943c8309181eac3a313b7f14ed6fdae9"
+          },
+          ".labels": {
+            "path": "build/dead-storage-qa-agent/after/call_argument_asm.prg.labels",
+            "sha256": "38d1039b3dd32d2511421ffeb6f4a6958c98ccdda55c382d48cb72b88044ec13"
+          },
+          ".zpmap.json": {
+            "path": "build/dead-storage-qa-agent/after/call_argument_asm.prg.zpmap.json",
+            "sha256": "2b8331ad20557774bc2a03330e8352c0ef49bf9e6bf7dda59dc783ffb045b3e9"
+          }
+        }
+      }
+    },
+    {
+      "family": "reused",
+      "variant": "boundaries",
+      "source": "tests/fixtures/optimization/call_argument_boundaries.zp64",
+      "source_sha256": "f6b20412590b54ee0e9be5e0beef359d0840373f1ebea79a6ca5e2f8ac9af903",
+      "artifacts": {
+        "before": {
+          "": {
+            "path": "build/dead-storage-qa-agent/before/call_argument_boundaries.prg",
+            "sha256": "d6df4473f70d160acca34e6286b7b0df5014723715cdf1a1c4d70dbd9a866ecd"
+          },
+          ".asm": {
+            "path": "build/dead-storage-qa-agent/before/call_argument_boundaries.prg.asm",
+            "sha256": "1dd6ace9874ae8264e3ad5b935ffdc9097c5fd1565049a8c62c76842c6fa4c23"
+          },
+          ".labels": {
+            "path": "build/dead-storage-qa-agent/before/call_argument_boundaries.prg.labels",
+            "sha256": "ba033570e89e0543ad578379475cbf5b60a67f76a1bb0f1377192abfdca6bf35"
+          },
+          ".zpmap.json": {
+            "path": "build/dead-storage-qa-agent/before/call_argument_boundaries.prg.zpmap.json",
+            "sha256": "0bc929b0492b0be64b536670abbd2c01c45b10802e1196898d0ce3766acdecf1"
+          }
+        },
+        "after": {
+          "": {
+            "path": "build/dead-storage-qa-agent/after/call_argument_boundaries.prg",
+            "sha256": "d6df4473f70d160acca34e6286b7b0df5014723715cdf1a1c4d70dbd9a866ecd"
+          },
+          ".asm": {
+            "path": "build/dead-storage-qa-agent/after/call_argument_boundaries.prg.asm",
+            "sha256": "1dd6ace9874ae8264e3ad5b935ffdc9097c5fd1565049a8c62c76842c6fa4c23"
+          },
+          ".labels": {
+            "path": "build/dead-storage-qa-agent/after/call_argument_boundaries.prg.labels",
+            "sha256": "ba033570e89e0543ad578379475cbf5b60a67f76a1bb0f1377192abfdca6bf35"
+          },
+          ".zpmap.json": {
+            "path": "build/dead-storage-qa-agent/after/call_argument_boundaries.prg.zpmap.json",
+            "sha256": "b39b4bdacdd5e5187a316d24dd319dceb38ccb2159463ef0f78252dd0a292893"
+          }
+        }
+      }
+    },
+    {
+      "family": "reused",
+      "variant": "module",
+      "source": "tests/fixtures/optimization/call_argument_module.zp64",
+      "source_sha256": "3533f23bafd773b3c378fe6525cc2d2c531112024c75774c7f2a08600823dde7",
+      "artifacts": {
+        "before": {
+          "": {
+            "path": "build/dead-storage-qa-agent/before/call_argument_module.prg",
+            "sha256": "681e37a480d5621c0dbb2955b9dbf3c4c0c51bd3f96b0b95c12ae24ff9a0ca86"
+          },
+          ".asm": {
+            "path": "build/dead-storage-qa-agent/before/call_argument_module.prg.asm",
+            "sha256": "5dfdf3151835e7078da9c352974f11b9acc3431d396660d742b27f4370eef791"
+          },
+          ".labels": {
+            "path": "build/dead-storage-qa-agent/before/call_argument_module.prg.labels",
+            "sha256": "3a3e52f081d69e08bf4ae080545ca15c1e45e5be5b28c08f3710c6761f5d6edb"
+          },
+          ".zpmap.json": {
+            "path": "build/dead-storage-qa-agent/before/call_argument_module.prg.zpmap.json",
+            "sha256": "238484f17b85d6db2b9a614a72902726c571f09d6ae3c7b345435b2d72387f63"
+          }
+        },
+        "after": {
+          "": {
+            "path": "build/dead-storage-qa-agent/after/call_argument_module.prg",
+            "sha256": "681e37a480d5621c0dbb2955b9dbf3c4c0c51bd3f96b0b95c12ae24ff9a0ca86"
+          },
+          ".asm": {
+            "path": "build/dead-storage-qa-agent/after/call_argument_module.prg.asm",
+            "sha256": "5dfdf3151835e7078da9c352974f11b9acc3431d396660d742b27f4370eef791"
+          },
+          ".labels": {
+            "path": "build/dead-storage-qa-agent/after/call_argument_module.prg.labels",
+            "sha256": "3a3e52f081d69e08bf4ae080545ca15c1e45e5be5b28c08f3710c6761f5d6edb"
+          },
+          ".zpmap.json": {
+            "path": "build/dead-storage-qa-agent/after/call_argument_module.prg.zpmap.json",
+            "sha256": "2ed14393813b3b74566f24892c0fd7df4a26fc937b886d1d70eb7aa382c0f5c2"
+          }
+        }
+      }
+    },
+    {
+      "family": "reused",
+      "variant": "nested",
+      "source": "tests/fixtures/optimization/call_argument_nested.zp64",
+      "source_sha256": "b8d68c1c0b0965ff20aa9fdae3932dec29e8f311e47bdbc055d3f09862980d18",
+      "artifacts": {
+        "before": {
+          "": {
+            "path": "build/dead-storage-qa-agent/before/call_argument_nested.prg",
+            "sha256": "4bd0aa522fc4c5f4baf1e108add4124212c981eaa40d35b2f3dc4511c7f55976"
+          },
+          ".asm": {
+            "path": "build/dead-storage-qa-agent/before/call_argument_nested.prg.asm",
+            "sha256": "c8f6058092c762b93c52d96dbe09d83a8f07716c81f32c634e6227c23991e8dc"
+          },
+          ".labels": {
+            "path": "build/dead-storage-qa-agent/before/call_argument_nested.prg.labels",
+            "sha256": "46cb08b8f54e74152b8b86691d9c8c39d93fecf6684dab9e02fd45476339d507"
+          },
+          ".zpmap.json": {
+            "path": "build/dead-storage-qa-agent/before/call_argument_nested.prg.zpmap.json",
+            "sha256": "338a1bfd87a16f965968877e9062f61856af5bcd6d76ee99aee652c06e24c96b"
+          }
+        },
+        "after": {
+          "": {
+            "path": "build/dead-storage-qa-agent/after/call_argument_nested.prg",
+            "sha256": "2d3555f8adaea58cbc724b36b54cd4d0a21df1942d8173f215417fda5110a3d5"
+          },
+          ".asm": {
+            "path": "build/dead-storage-qa-agent/after/call_argument_nested.prg.asm",
+            "sha256": "ab29948d4b582065669278762bc5221341bbff060dcb74b9f773e2dc4aab50b5"
+          },
+          ".labels": {
+            "path": "build/dead-storage-qa-agent/after/call_argument_nested.prg.labels",
+            "sha256": "4951a48f3998eefeeb838149bcbe6301044defec9f5ba4ed91d6c66e4e38a31e"
+          },
+          ".zpmap.json": {
+            "path": "build/dead-storage-qa-agent/after/call_argument_nested.prg.zpmap.json",
+            "sha256": "2208b132aeab27195cb4b9675c433bf1af63fd361b17237835fd33bdb0798348"
+          }
+        }
+      }
+    },
+    {
+      "family": "reused",
+      "variant": "resident",
+      "source": "tests/fixtures/optimization/call_argument_resident.zp64",
+      "source_sha256": "3e553dee8e21ac3b081f4b728f8a688c26fa2c23df3e46789de147b87756214d",
+      "artifacts": {
+        "before": {
+          "": {
+            "path": "build/dead-storage-qa-agent/before/call_argument_resident.prg",
+            "sha256": "03029941a9e95f85d5e5b3f639294cd97b06dfc13ea25c79ad40efadf69cbb2f"
+          },
+          ".asm": {
+            "path": "build/dead-storage-qa-agent/before/call_argument_resident.prg.asm",
+            "sha256": "c60a2396869d668bf478c6bace73aa9187e8a947a97454b9b62fe2248fbc537e"
+          },
+          ".labels": {
+            "path": "build/dead-storage-qa-agent/before/call_argument_resident.prg.labels",
+            "sha256": "065654cdfb71352debc2a571a87d78bbc28cf8fa382b403693076598cf437779"
+          },
+          ".zpmap.json": {
+            "path": "build/dead-storage-qa-agent/before/call_argument_resident.prg.zpmap.json",
+            "sha256": "7689e2720cf0decdac1ec9c1a941af0a0a2129fc721a6adb796755c86bd54b8c"
+          }
+        },
+        "after": {
+          "": {
+            "path": "build/dead-storage-qa-agent/after/call_argument_resident.prg",
+            "sha256": "358e72a2749dcb0757bdd72840611ef60cf38de90047faaec75ca2e89e8fd3e9"
+          },
+          ".asm": {
+            "path": "build/dead-storage-qa-agent/after/call_argument_resident.prg.asm",
+            "sha256": "fba5310ddadab913d005c9c5aee2b606d7b77ccc54306be879821011ef9585cb"
+          },
+          ".labels": {
+            "path": "build/dead-storage-qa-agent/after/call_argument_resident.prg.labels",
+            "sha256": "e361bcde9f6eb0a903d1dddf6ed0171e22bba3008eaa28fc979b45801c3e85fd"
+          },
+          ".zpmap.json": {
+            "path": "build/dead-storage-qa-agent/after/call_argument_resident.prg.zpmap.json",
+            "sha256": "f3ece26f2a8aa43307cf7172d7205f309d483ff82a5f1b3a86175dba93d519e1"
+          }
+        }
+      }
+    },
+    {
+      "family": "reused",
+      "variant": "values",
+      "source": "tests/fixtures/optimization/call_argument_values.zp64",
+      "source_sha256": "4c639171749bd33f0c01649d4bc1347d5d47a34b05412b1ec69e46294d92b5da",
+      "artifacts": {
+        "before": {
+          "": {
+            "path": "build/dead-storage-qa-agent/before/call_argument_values.prg",
+            "sha256": "c33f3f5926439c763e12622de2beec19ac4d079e0247d25e4ed5b47a95c54dfe"
+          },
+          ".asm": {
+            "path": "build/dead-storage-qa-agent/before/call_argument_values.prg.asm",
+            "sha256": "20eb22b9295c20115c01bc2e637fe14aac6f28a267834222896d2ad110c261e0"
+          },
+          ".labels": {
+            "path": "build/dead-storage-qa-agent/before/call_argument_values.prg.labels",
+            "sha256": "9085007f36bbbb781422954526c2706891654c15729e89af7724d1b03d2a82fb"
+          },
+          ".zpmap.json": {
+            "path": "build/dead-storage-qa-agent/before/call_argument_values.prg.zpmap.json",
+            "sha256": "068450445c7de3d9796dfc74e199520459e7de164501f44c3b0c72270c4fc63d"
+          }
+        },
+        "after": {
+          "": {
+            "path": "build/dead-storage-qa-agent/after/call_argument_values.prg",
+            "sha256": "9abf6bfd3ebabf8652cd5929889fceb56c5754a4162354d2e550b4cedc318673"
+          },
+          ".asm": {
+            "path": "build/dead-storage-qa-agent/after/call_argument_values.prg.asm",
+            "sha256": "d24279cc9c70093140c97488f75eb53040fbf87f96a745ad296df48311af0383"
+          },
+          ".labels": {
+            "path": "build/dead-storage-qa-agent/after/call_argument_values.prg.labels",
+            "sha256": "4ee07bbfb442ed3511557e7b5d941fc06f0728a1449815a0fcf2c9c545782556"
+          },
+          ".zpmap.json": {
+            "path": "build/dead-storage-qa-agent/after/call_argument_values.prg.zpmap.json",
+            "sha256": "e95c56dc68917fa72693a45aa82bcfed060477c7852dc64bfae601fb6df6563e"
+          }
+        }
+      }
+    }
+  ],
+  "storage_summary": {
+    "artifacts": 11,
+    "changed": 8,
+    "slots_removed": 9,
+    "declared_bytes_removed": 18
+  },
+  "verifiers": {
+    "focused": {
+      "path": "build/dead-storage-qa-agent/verify-focused-frozen.py",
+      "sha256": "c523e422073b3ed77b3e535f03c58e1d9c206a2314e2adcd900aa10a08a4151a"
+    },
+    "reused": {
+      "path": "build/dead-storage-qa-agent/verify-reused-frozen.py",
+      "sha256": "df619879cf1b7274a1d2ee9423bca3ec3107be6ac18c70c19ce6a1a5ff642c7c"
+    },
+    "focused_entries": {
+      "path": "build/dead-storage-qa-agent/verify-focused-entries.py",
+      "sha256": "8e1b61bc96114499b5104b906711bd93dd8f8fcc6f81d8beaba7ad5d65f7aba3"
+    },
+    "reused_entries": {
+      "path": "build/dead-storage-qa-agent/verify-reused-entries.py",
+      "sha256": "05b40d4b1f27849d227073032afc6d5c0d2ef0c751945024c576453ea040b2fa"
+    },
+    "storage": {
+      "path": "build/dead-storage-qa-agent/verify-storage-frozen.py",
+      "sha256": "ea607b1c52bcee465c3434657332dfa8acb605d458522b46fc6c807a9f120a49"
+    }
+  },
+  "proof_artifacts": {
+    "build/dead-storage-qa-agent/focused-proof.json": "4f706f504b494be182201eec16f38ed28534d13eeae983d2a0bb8cd148d22584",
+    "build/dead-storage-qa-agent/reused-proof.json": "d7e8b495d4d01faa02dd319ac46243c08e89ade30f2a7f9c4b2a7be9c32253ae",
+    "build/dead-storage-qa-agent/entry-partitions.json": "c92317b8e4509c4c83a1014c9e509f4c7bf33a75bc0d72b4a2af53859d54ad5b",
+    "build/dead-storage-qa-agent/storage-proof.json": "a0c7a40b43cfba735c8726db9aa80c095e879a95939bc300da4f0b8b617b6aeb",
+    "build/dead-storage-qa-agent/validator-mocks/proof.json": "559f76c4f5a01a6f6000295e7de0c82106541c64082b51dc652be6e02fc0c64f",
+    "build/dead-storage-qa-agent/before-manifest.json": "557ed02a236510f807d8866cc3c9b5551845073174b71060ad25a701db35ad2c",
+    "build/dead-storage-qa-agent/after-manifest.json": "60c88cf4019494bdbdde8b4005a269aafdba17f9d347513f44a597c9cdc0b993",
+    "build/dead-storage-qa-agent/corpus-storage-proof.json": "25642d676f238754931847098f8f2d98d983e58a01e592ab8a145c026cc2fc1a",
+    "build/dead-storage-qa-agent/corpus-storage-proof.log": "6a93471779d0a018596f7f197f94e0e6522345906c4df460c32099587baa0018",
+    "build/dead-storage-qa-agent/storage-proof-bundle.json": "a203379f24359d249927752f7141dbe5462a08f65cbf0b037492de42a460d8c9"
+  },
+  "data_only_scope": "All11 symbolic instruction streams and every meaningful assembly line remain identical after only independently approved unused compiler:scratch call_arg_N label+.word0 deletions. Nine slots/eighteen declared bytes removed acrosseight artifacts. LiveZP claims and all source/function/other data layouts unchanged. Module/ASM/placement guardedpairs require binaryidentity.",
+  "alias_scope": "Zero own-name uses is not the proof by itself: allcapture refs directwithin0/+1, verified postZP aliascells use exactmap addresses/sizes, other compilerScratch or directsourceobject out-of-bounds refs pin deletion. Fourteen private textualmocks reject crossbase/address/index/indirect/data/unknown hazards, accept bounded refs and declarationaliases; not nativecase counts.",
+  "native_scope": "Unchanged R25drivers compare complete raw preJSR andexitAXYP/SP, independently expectedscalar returns/reservedapplicationeffects, named sourceobject widths/values, explicittypedpointer identities and fixedRAM/livecallerstack canaries. No blanketRAM/frame masks.",
+  "entry_scope": "Twenty mainentry before/after runs compare completefinalAXYP/SP andallnamedobjects. NestedmainRTS+cleanup execute, finaltopRTS not executed; assertionhooks independently checked/intercepted. Nine programtimings unchanged, reserved729\u2192727. Nativekernel totals unchanged.",
+  "decimal_scope": "All64 C/Z/I/D/V/N patterns atword boundaries with fixedexternal pointers andbitwise/storage semantics; oldsoftwarestack/module rows D0only. No unrelatedBCD frameaddress arithmetic.",
+  "vice_scope": "No R26 VICE run orclaim: data-onlybatch. PriorR25 actualROM gate is not relabeled asR26 evidence.",
+  "frozen_utc": "2026-11-10T12:07:58.580369+00:00",
+  "production_pass": {
+    "path": "src/codegen/tass64/dead_call_storage.zig",
+    "sha256": "c5a4176d441d54987403992a61f22fd063d308095dcc895a1743264afee13336"
+  },
+  "full_corpus_storage_summary": {
+    "artifacts": 288,
+    "changed": 63,
+    "slots_removed": 92,
+    "declared_bytes_removed": 184,
+    "actual_prg_delta": -184,
+    "guarded_binary_identical": 92,
+    "retained_unused_words": 2
+  },
+  "source_control_scope": "All 288 frozen rows independently retain symbolic instruction/operand streams and every meaningful directive/data line except the proven dead compiler capture definitions. All live ZP claims and noncompiler-scratch map data records match. Fourteen verifier mocks test cross-base and source-frame alias rejection, bounded directrefs and claimed postZP alias acceptance.",
+  "full_corpus_command": "python3 build/dead-storage-qa-agent/verify-storage-frozen.py --before build/opt-after/round25/artifacts --before build/opt-after/round25/comparison --after build/opt-after/round26/artifacts --after build/opt-after/round26/comparison --output build/dead-storage-qa-agent/corpus-storage-proof.json",
+  "retained_unused_cases": [
+    {
+      "artifact": "build/opt-after/round26/artifacts/tests_fixtures_emu_lang_pass_parity_pointers_many_item_pointers_zp64.prg",
+      "slots": [
+        {
+          "label": "zeropage_call_arg_0",
+          "symbolic_uses": 0
+        }
+      ],
+      "classification": "Conservative decline: own-symbol unused, but production storage/layout proof did not admit removal. No post-ZP family escape found by independent validator; no guard weakened to force removal."
+    },
+    {
+      "artifact": "build/opt-after/round26/artifacts/tests_fixtures_emu_lang_pass_parity_unit_lowering_optimization_switch_results_zp64.prg",
+      "slots": [
+        {
+          "label": "zeropage_call_arg_1",
+          "symbolic_uses": 0
+        }
+      ],
+      "classification": "Conservative decline: own-symbol unused, but production storage/layout proof did not admit removal. No post-ZP family escape found by independent validator; no guard weakened to force removal."
+    }
+  ]
+}

@@ -1,0 +1,190 @@
+--- a/src/codegen/tass64/regional_control.zig
++++ b/src/codegen/tass64/regional_control.zig
+@@ -62,13 +62,22 @@
+     }
+ };
+ 
+-/// Allocate into the caller's short-lived arena. This shares R237's exact
+-/// source/native admission, rather than weakening normal whole-image passes.
++/// Retain the original scope for consumers whose pure-source coverage and
++/// benefit have not yet been established. Avoid repeating their expensive
++/// source scans on programs for which they currently produce no improvement.
+ pub fn prepare(a: std.mem.Allocator, program: ast.Program, assembly: []const u8) !?Context {
++    if (std.mem.indexOf(u8, assembly, "; inline asm") == null) return null;
++    return prepareSourceApplication(a, program, assembly);
++}
++
++/// Allocate into the caller's short-lived arena. Control flow, return tails
++/// and store scheduling share R237's complete source/native admission for pure
++/// programs too. Absence of assembly supplies no additional observer or entry;
++/// every original ownership, control, interface and physical check still runs.
++pub fn prepareSourceApplication(a: std.mem.Allocator, program: ast.Program, assembly: []const u8) !?Context {
+     const options = program.zeropage_options;
+     if (program.zeropage_module != null or options.modules != null or options.stack != null or options.memory.placements.len != 0 or
+-        options.abi.functions.len != 0 or options.abi.default_frame != .static or options.zero_page.declared or options.image.load_addr < 0x0801 or
+-        std.mem.indexOf(u8, assembly, "; inline asm") == null) return null;
++        options.abi.functions.len != 0 or options.abi.default_frame != .static or options.zero_page.declared or options.image.load_addr < 0x0801) return null;
+     for (program.functions) |f| if (f.exported and !same(f.name, "main")) return null;
+     const index_bytes = try @import("placement_domains.zig").boundedLeafIndexBytes(a, program, .{ .start = options.image.load_addr, .end = 0x8000 }) orelse return null;
+     var lines: std.ArrayList([]const u8) = .empty;
+@@ -112,7 +121,7 @@
+     var arena = std.heap.ArenaAllocator.init(allocator);
+     defer arena.deinit();
+     const a = arena.allocator();
+-    const context = try prepare(a, program, assembly) orelse return null;
++    const context = try prepareSourceApplication(a, program, assembly) orelse return null;
+     var output: std.Io.Writer.Allocating = .init(a);
+     var copied: usize = 0;
+     var changed = false;
+--- a/src/codegen/tass64/regional_return_tails.zig
++++ b/src/codegen/tass64/regional_return_tails.zig
+@@ -16,7 +16,7 @@
+     var arena = std.heap.ArenaAllocator.init(allocator);
+     defer arena.deinit();
+     const a = arena.allocator();
+-    const context = try regions.prepare(a, program, assembly) orelse return null;
++    const context = try regions.prepareSourceApplication(a, program, assembly) orelse return null;
+     var out: std.Io.Writer.Allocating = .init(a);
+     var copied: usize = 0;
+     var changed = false;
+@@ -48,6 +48,6 @@
+     }
+     if (!changed) return null;
+     for (context.lines[copied..]) |line| try out.writer.print("{s}\n", .{line});
+-    if (try regions.prepare(a, program, out.written()) == null) return null;
++    if (try regions.prepareSourceApplication(a, program, out.written()) == null) return null;
+     return try allocator.dupe(u8, out.written());
+ }
+--- a/src/codegen/tass64/store_value_scheduling.zig
++++ b/src/codegen/tass64/store_value_scheduling.zig
+@@ -145,7 +145,7 @@
+     var arena = std.heap.ArenaAllocator.init(allocator);
+     defer arena.deinit();
+     const a = arena.allocator();
+-    const ctx = try regions.prepare(a, program, assembly) orelse return null;
++    const ctx = try regions.prepareSourceApplication(a, program, assembly) orelse return null;
+     // Resolve the actual canonical scratch pair/word, including uniqueness
+     // and policy ownership. This is the same gate as pointer forwarding.
+     if (!try pointer.permitsStoreSchedulingScratch(a, program, ctx.lines, ctx.model)) return null;
+@@ -175,6 +175,6 @@
+     }
+     if (!changed) return null;
+     for (ctx.lines[copied..]) |line| try out.writer.print("{s}\n", .{line});
+-    if (try regions.prepare(a, program, out.written()) == null) return null;
++    if (try regions.prepareSourceApplication(a, program, out.written()) == null) return null;
+     return try allocator.dupe(u8, out.written());
+ }
+--- a/src/regional_control_tests.zig
++++ b/src/regional_control_tests.zig
+@@ -5,6 +5,111 @@
+ const a = std.testing.allocator;
+ fn read(path: []const u8) ![]u8 {
+     return std.Io.Dir.cwd().readFileAlloc(std.testing.io, path, a, .limited(65536));
++}
++test "regional control pure source admission preserves full declarations and actual calls" {
++    const source = try read("tests/fixtures/emu/lang/pass/parity/arrays_for_switch/switch_scalars.zp64");
++    defer a.free(source);
++    const parsed = try parser.parseSource(a, source);
++    defer parsed.deinit(a);
++    const inventory = try std.json.Stringify.valueAlloc(a, parsed.program, .{});
++    defer a.free(inventory);
++    const before = try pipeline.emitBeforeRegionalControlForTest(a, parsed.program);
++    defer a.free(before);
++    try std.testing.expect(std.mem.indexOf(u8, before, "; inline asm") == null);
++    var arena = std.heap.ArenaAllocator.init(a);
++    defer arena.deinit();
++    try std.testing.expect(try pass.prepare(arena.allocator(), parsed.program, before) == null);
++    try std.testing.expect(try pass.prepareSourceApplication(arena.allocator(), parsed.program, before) != null);
++    const after = (try pass.rewrite(a, parsed.program, before)) orelse return error.MissingPureRegionOptimization;
++    defer a.free(after);
++    try std.testing.expect(std.mem.indexOf(u8, after, "; fixed-extent regional jump threading owner=classifyWord ") != null);
++    try std.testing.expect(std.mem.indexOf(u8, after, "; fixed-extent regional control owner=classifyWord ") != null);
++    for (parsed.program.functions) |f| {
++        const call = try std.fmt.allocPrint(a, "    jsr {s}\n", .{f.name});
++        defer a.free(call);
++        try std.testing.expectEqual(std.mem.count(u8, before, call), std.mem.count(u8, after, call));
++    }
++    const unchanged = try std.json.Stringify.valueAlloc(a, parsed.program, .{});
++    defer a.free(unchanged);
++    try std.testing.expectEqualStrings(inventory, unchanged);
++}
++test "regional control pure source retains public configured and physical observation exclusions" {
++    const source = try read("tests/fixtures/emu/lang/pass/parity/arrays_for_switch/switch_scalars.zp64");
++    defer a.free(source);
++    for ([_][2][]const u8{
++        .{ "fn classifyWord(", "export fn classifyWord(" },
++        .{ "export fn main() void {", "export fn main() void {const watch:*volatile u8=@ptrFromInt(0x081c);_=watch.*;" },
++        .{ "export fn main() void {", "export fn main() void {const watch:*volatile u8=@ptrFromInt(0x0100);_=watch.*;" },
++        .{ "export fn main() void {", "export fn main() void {const watch:*volatile u8=@ptrFromInt(0x00fb);_=watch.*;" },
++    }) |pair| {
++        const altered = try std.mem.replaceOwned(u8, a, source, pair[0], pair[1]);
++        defer a.free(altered);
++        const parsed = try parser.parseSource(a, altered);
++        defer parsed.deinit(a);
++        const before = try pipeline.emitBeforeRegionalControlForTest(a, parsed.program);
++        defer a.free(before);
++        var arena = std.heap.ArenaAllocator.init(a);
++        defer arena.deinit();
++        try std.testing.expect(try pass.prepareSourceApplication(arena.allocator(), parsed.program, before) == null);
++    }
++    const parsed = try parser.parseSource(a, source);
++    defer parsed.deinit(a);
++    const before = try pipeline.emitBeforeRegionalControlForTest(a, parsed.program);
++    defer a.free(before);
++    var arena = std.heap.ArenaAllocator.init(a);
++    defer arena.deinit();
++    var configured = parsed.program;
++    configured.zeropage_options.zero_page.declared = true;
++    try std.testing.expect(try pass.prepareSourceApplication(arena.allocator(), configured, before) == null);
++    configured = parsed.program;
++    configured.zeropage_options.abi.default_frame = .stack;
++    try std.testing.expect(try pass.prepareSourceApplication(arena.allocator(), configured, before) == null);
++}
++test "regional control pure native input retains entry and unknown annotation exclusions" {
++    const source = try read("tests/fixtures/emu/lang/pass/parity/arrays_for_switch/switch_scalars.zp64");
++    defer a.free(source);
++    const parsed = try parser.parseSource(a, source);
++    defer parsed.deinit(a);
++    const before = try pipeline.emitBeforeRegionalControlForTest(a, parsed.program);
++    defer a.free(before);
++    for ([_][]const u8{
++        "    jsr classifyWord+1\n",
++        "    jsr $2000\n",
++        "    jmp (classifyWord)\n",
++        "; zeropage_future_physical_observer\n    jsr classifyWord\n",
++    }) |replacement| {
++        try std.testing.expect(std.mem.indexOf(u8, before, "    jsr classifyWord\n") != null);
++        const altered = try std.mem.replaceOwned(u8, a, before, "    jsr classifyWord\n", replacement);
++        defer a.free(altered);
++        var arena = std.heap.ArenaAllocator.init(a);
++        defer arena.deinit();
++        try std.testing.expect(try pass.prepareSourceApplication(arena.allocator(), parsed.program, altered) == null);
++    }
++}
++test "regional control pure admission also exposes certified store scheduling without source changes" {
++    for ([_][]const u8{
++        "tests/fixtures/emu/lang/pass/parity/pointers/volatile_pointer_indexing.zp64",
++        "tests/fixtures/emu/lang/pass/parity/unit_lowering/optimization_loop_invariants.zp64",
++    }) |path| {
++        const source = try read(path);
++        defer a.free(source);
++        const parsed = try parser.parseSource(a, source);
++        defer parsed.deinit(a);
++        const inventory = try std.json.Stringify.valueAlloc(a, parsed.program, .{});
++        defer a.free(inventory);
++        const before = try pipeline.emitBeforeStoreSchedulingForTest(a, parsed.program);
++        defer a.free(before);
++        const after = try pipeline.emitProgram(a, parsed.program);
++        defer a.free(after);
++        try std.testing.expect(std.mem.indexOf(u8, before, "; inline asm") == null);
++        try std.testing.expect(std.mem.indexOf(u8, before, "; store value scheduling ") == null);
++        try std.testing.expect(std.mem.indexOf(u8, after, "; store value scheduling ") != null);
++        try std.testing.expectEqual(std.mem.count(u8, before, "    pha\n") - 1, std.mem.count(u8, after, "    pha\n"));
++        try std.testing.expectEqual(std.mem.count(u8, before, "    pla\n") - 1, std.mem.count(u8, after, "    pla\n"));
++        const unchanged = try std.json.Stringify.valueAlloc(a, parsed.program, .{});
++        defer a.free(unchanged);
++        try std.testing.expectEqualStrings(inventory, unchanged);
++    }
+ }
+ test "regional control simplifies actual application leaves loops and real calling functions" {
+     for ([_][]const u8{ "sampleapps/tictactoe/tictactoe.zp64", "sampleapps/tictactoe/tictactoe_idiomatic.zp64" }) |path| {

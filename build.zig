@@ -33,6 +33,14 @@ pub fn build(b: *std.Build) void {
     const optimization_report_tests = b.addSystemCommand(&.{ "python3", "-B", "-m", "unittest", "discover", "-s", "scripts", "-p", "test_optimization_report.py" });
     const optimization_report_test_step = b.step("optimization-report-test", "Test optimization measurement and comparison reports");
     optimization_report_test_step.dependOn(&optimization_report_tests.step);
+    const byte_protocol_tests = b.addSystemCommand(&.{ "python3", "-B", "-m", "unittest", "discover", "-s", "scripts", "-p", "test_byte_call_protocol.py" });
+    const byte_protocol_test_step = b.step("byte-call-protocol-test", "Test byte calling benchmark oracles");
+    byte_protocol_test_step.dependOn(&byte_protocol_tests.step);
+    optimization_report_test_step.dependOn(&byte_protocol_tests.step);
+    const real_call_tests = b.addSystemCommand(&.{ "python3", "-B", "-m", "unittest", "discover", "-s", "scripts", "-p", "test_real_call_calibration.py" });
+    const real_call_test_step = b.step("real-call-calibration-test", "Test explicit static/stack benchmark contracts and history");
+    real_call_test_step.dependOn(&real_call_tests.step);
+    optimization_report_test_step.dependOn(&real_call_tests.step);
 
     const e2e_cmd = b.addSystemCommand(&.{ "bash", "scripts/verify_small_demos.sh", "--skip-build" });
     e2e_cmd.step.dependOn(b.getInstallStep());

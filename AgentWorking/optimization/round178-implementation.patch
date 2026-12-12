@@ -1,0 +1,161 @@
+--- a/src/codegen/tass64/word_shift_high_zero.zig
++++ b/src/codegen/tass64/word_shift_high_zero.zig
+@@ -90,11 +90,12 @@
+             bounded_only = false;
+             continue;
+         }
+-        if (zero_x and low_a and zeroHighMaskBridge(graph, index)) {
++        if (zeroHighMaskBridge(graph, index)) {
+             // The original local LDX proof stopped at TAX. This extra X fact
+             // is only enrolled for label-free bounded shifts, so it cannot
+             // consume a previous round's general-packet scratch serial.
+             bounded_only = true;
++            zero_x = true; // AND #0/TAX proves this independently of incoming X.
+             index += 4;
+             continue;
+         }
+@@ -180,3 +181,58 @@
+     }
+     return try out.toOwnedSlice();
+ }
++
++/// Remove only redundant high-byte mask arithmetic, after bounded shifts have
++/// consumed the intact emitter bridge. PHA/PLA and their physical events stay;
++/// their final NZ and the unchanged X/C/V/D/I make a flag-demand query needless.
++pub fn rewriteZeroHighMasks(a: std.mem.Allocator, program: ast.Program, assembly: []const u8) !?[]u8 {
++    if (std.mem.indexOf(u8, assembly, "    txa") == null) return null;
++    const options = program.zeropage_options;
++    if (program.zeropage_module != null or options.modules != null or options.memory.placements.len != 0) return null;
++    var graph = try layout.parseForSize(a, assembly);
++    defer graph.deinit(a);
++    if (!graph.complete) return null;
++    const removed = try a.alloc(bool, graph.raw.items.len);
++    defer a.free(removed);
++    @memset(removed, false);
++    var zero_x = false;
++    var scope: usize = 0;
++    var changed = false;
++    var index: usize = 0;
++    while (index < graph.nodes.items.len) : (index += 1) {
++        const node = graph.nodes.items[index];
++        if (node.scope != scope) zero_x = false;
++        scope = node.scope;
++        if (node.zone != .code or node.runtime or layout.label(node.text) != null) {
++            zero_x = false;
++            continue;
++        }
++        if (zeroHighMaskBridge(graph, index)) {
++            if (zero_x) {
++                for (graph.nodes.items[index + 1 ..][0..3]) |part| removed[part.index] = true;
++                changed = true;
++            }
++            // Even a retained bridge establishes zero for a subsequent mask.
++            zero_x = true;
++            index += 4;
++            continue;
++        }
++        const inst = machine.Instruction.parse(node.text) orelse {
++            zero_x = false;
++            continue;
++        };
++        const effect = inst.effects();
++        if (effect.barrier or effect.writes & machine.x != 0) zero_x = false;
++        if (inst.op == .ldx and inst.operand == .immediate)
++            zero_x = machine.integer(inst.operand.immediate) == 0;
++    }
++    if (!changed or !try image.permitsPrivateStackRewriteWithOverflowTrap(a, graph, program)) return null;
++    var out: std.Io.Writer.Allocating = .init(a);
++    errdefer out.deinit();
++    for (graph.raw.items, removed, 0..) |raw, drop, i| {
++        if (drop) continue;
++        try out.writer.writeAll(raw);
++        if (i + 1 < graph.raw.items.len) try out.writer.writeByte('\n');
++    }
++    return try out.toOwnedSlice();
++}
+--- a/src/word_shift_high_zero_tests.zig
++++ b/src/word_shift_high_zero_tests.zig
+@@ -243,7 +243,7 @@
+         defer a.free(body);
+         try check(source, body, 0);
+     }
+-    try check(source, "    lda $c100\n    and #127\n" ++ mask_bridge ++ shift, 0);
++    try checkBounded("    lda $c100\n    and #127\n" ++ mask_bridge, false, "");
+     try check(source, "    ldx #0\n    lda $c100\n    and #255\n" ++ mask_bridge ++ shift, 0);
+     try check(source, "    ldx #0\n    lda $c100\n    and #127\n" ++ mask_bridge ++ "    pla\n" ++ shift, 0);
+ }
+@@ -256,3 +256,57 @@
+     try std.testing.expect(std.mem.indexOf(u8, result, "zeropage_shift_high_zero_0_done:") != null);
+     try std.testing.expect(std.mem.indexOf(u8, result, "zeropage_shift_high_zero_1_done:") == null);
+ }
++
++fn checkMasks(text: []const u8, body: []const u8, expected: ?[]const u8) !void {
++    const parsed = try parser.parseSource(a, text);
++    defer parsed.deinit(a);
++    const input = try std.mem.concat(a, u8, &.{ head, body, tail });
++    defer a.free(input);
++    const result = try pass.rewriteZeroHighMasks(a, parsed.program, input);
++    defer if (result) |v| a.free(v);
++    if (expected) |want| {
++        const output = try std.mem.concat(a, u8, &.{ head, want, tail });
++        defer a.free(output);
++        try std.testing.expectEqualStrings(output, result orelse return error.ExpectedMaskCleanup);
++    } else try std.testing.expect(result == null);
++}
++test "zero high masks retain PHA PLA and every live register and flag output" {
++    try checkMasks("export fn f() void {} export fn main() void {f();}", "    ldx #0\n    lda $c100\n" ++ mask_bridge, "    ldx #0\n    lda $c100\n    pha\n    pla\n");
++    try checkMasks(source, "    ldx #0\n    lda $c100\n" ++ mask_bridge ++ "    php\n    pla\n", "    ldx #0\n    lda $c100\n    pha\n    pla\n    php\n    pla\n");
++}
++test "zero high masks do not remove high clearing for unknown or nonzero X" {
++    try checkMasks(source, "    lda $c100\n" ++ mask_bridge, null);
++    try checkMasks(source, "    ldx #1\n    lda $c100\n" ++ mask_bridge, null);
++    try checkMasks(source, "    ldx $c101\n    lda $c100\n" ++ mask_bridge, null);
++}
++test "retained unknown high mask proves zero for a later mask" {
++    try checkMasks(source, "    ldx $c101\n    lda $c100\n" ++ mask_bridge ++ mask_bridge, "    ldx $c101\n    lda $c100\n" ++ mask_bridge ++ "    pha\n    pla\n");
++}
++test "zero high masks reject source events entries high bits and X clobbers" {
++    for ([_][]const u8{ "    jsr helper\n", "    inx\n", "joined:\n", "    sei\n", "    cld\n" }) |barrier| {
++        const body = try std.mem.concat(a, u8, &.{ "    ldx #0\n    lda $c100\n", barrier, mask_bridge });
++        defer a.free(body);
++        try checkMasks(source, body, null);
++    }
++    for ([_][]const u8{ "    and #1\n", "inside:\n    and #0\n", "; zeropage_private_local_store owner=f binding=x label=f_x byte=0 register=a\n    and #0\n" }) |replacement| {
++        const bridge = try std.mem.replaceOwned(u8, a, mask_bridge, "    and #0\n", replacement);
++        defer a.free(bridge);
++        const body = try std.mem.concat(a, u8, &.{ "    ldx #0\n    lda $c100\n", bridge });
++        defer a.free(body);
++        try checkMasks(source, body, null);
++    }
++}
++test "zero high masks keep image and physical stack observers" {
++    for ([_][]const u8{ "0x2000", "0x0100" }) |address| {
++        const text = try std.fmt.allocPrint(a, "fn f() void {{}} export fn main() void {{const p:*volatile u8=@ptrFromInt({s});_=p.*;f();}}", .{address});
++        defer a.free(text);
++        try checkMasks(text, "    ldx #0\n    lda $c100\n" ++ mask_bridge, null);
++    }
++}
++test "widened word masks prove X zero independently of every incoming high byte" {
++    for ([_]bool{ false, true }) |hardware| {
++        try checkBounded("    ldx $c101\n    lda $c100\n    and #127\n" ++ mask_bridge, hardware, "");
++        try checkBounded("    ldx #255\n    lda $c100\n    and #127\n" ++ mask_bridge, hardware, "");
++        try checkBounded("    ldx $c101\n    lda $c100\n" ++ mask_bridge ++ "    lsr\n", hardware, "");
++    }
++}
+--- a/src/codegen/tass64/pipeline.zig
++++ b/src/codegen/tass64/pipeline.zig
+@@ -662,6 +662,14 @@
+             allocator.free(optimized);
+             optimized = rewritten;
+         }
++        const high_masks = word_shift_high_zero.rewriteZeroHighMasks(allocator, program, optimized) catch |err| {
++            allocator.free(optimized);
++            return err;
++        };
++        if (high_masks) |rewritten| {
++            allocator.free(optimized);
++            optimized = rewritten;
++        }
+         const backedges = short_branches.threadBackedges(allocator, optimized) catch |err| {
+             allocator.free(optimized);
+             return err;

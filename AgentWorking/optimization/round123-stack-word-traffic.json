@@ -1,0 +1,98 @@
+{
+  "compiler_sha256": "c3d28186281dc7e856497536d9ed4bf126b85952fdb92b528619573bb38acbda",
+  "baseline_compiler_sha256": "2800097857bba5e665ce4d09824b8c2ca46d247d7df0bedf7756347e469040f8",
+  "common_artifacts": 308,
+  "timed_common": 302,
+  "changed_prgs": [
+    "examples/small/27_stack_main_border.zp64",
+    "examples/small/28_static_calls_stack_helper.zp64",
+    "examples/small/30_stack_main_calls_static_helper.zp64",
+    "examples/small/31_stack_calls_stack_helper.zp64",
+    "examples/small/32_stack_recursive_border.zp64",
+    "tests/fixtures/emu/lang/pass/optimization_reference/abi_calls/branch_stack.zp64",
+    "tests/fixtures/emu/lang/pass/optimization_reference/abi_calls/leaf_stack.zp64",
+    "tests/fixtures/emu/lang/pass/optimization_reference/abi_calls/nested_stack.zp64",
+    "tests/fixtures/emu/lang/pass/parity/abi/software_stack_main.zp64",
+    "tests/fixtures/emu/lang/pass/parity/abi/stack_recursion.zp64",
+    "tests/fixtures/emu/lang/pass/parity/abi/stack_to_stack_bridge.zp64",
+    "tests/fixtures/emu/lang/pass/parity/abi/stack_to_static_bridge.zp64",
+    "tests/fixtures/emu/lang/pass/parity/abi/static_to_stack_bridge.zp64",
+    "tests/fixtures/emu/lang/pass/parity/arrays_for_switch/compound_index_once.zp64",
+    "tests/fixtures/emu/lang/pass/parity/pointers/pending_index_values.zp64"
+  ],
+  "size_delta": -368,
+  "cycles_delta": -9691,
+  "larger": 0,
+  "slower": [],
+  "saved_module_and_placement_prgs_equal": 103,
+  "zero_page_policy_and_equates_equal": 308,
+  "label_sequences_equal": 308,
+  "focused_vice": [
+    {
+      "plan": "build/opt-after/round123/vice/27_stack_main_border.vice.yaml",
+      "manifest": "/Users/karlprosserpp/dev/c64projects/zig64/logs/vice_auto_20261113_134517/manifest.json",
+      "steps": 2,
+      "sha256": {
+        "build/opt-after/round123/vice/27_stack_main_border.prg": "604e12fb2b47c1bd81ab76f72cbed22e1c960cc9d8568f26169b4e82ef1b08f1",
+        "build/opt-after/round123/vice/27_stack_main_border.vice.yaml": "4b199ef43f8632414ecd3680306b7e5e965ef72eb344fc21303444e2cfdb5503",
+        "/Users/karlprosserpp/dev/c64projects/zig64/logs/vice_auto_20261113_134517/manifest.json": "348907d56199a8c1f69190ade79d90cbdc88242ceb915031d3c9b52d3c25996e"
+      }
+    },
+    {
+      "plan": "build/opt-after/round123/vice/28_static_calls_stack_helper.vice.yaml",
+      "manifest": "/Users/karlprosserpp/dev/c64projects/zig64/logs/vice_auto_20261113_134518/manifest.json",
+      "steps": 2,
+      "sha256": {
+        "build/opt-after/round123/vice/28_static_calls_stack_helper.prg": "76a4fd9acbb42728ed6f27976fa87fa41295bea241d449667f9d98bdedf1379b",
+        "build/opt-after/round123/vice/28_static_calls_stack_helper.vice.yaml": "ae5a00376008345d097f46d7a7f51d90c5a3a0d0bcdd16423df2f2aedca6e18c",
+        "/Users/karlprosserpp/dev/c64projects/zig64/logs/vice_auto_20261113_134518/manifest.json": "ebe2da07c5dd2aa3f9b80a6f326ecafe1a679ddc65f52c33037a37649c91ffeb"
+      }
+    },
+    {
+      "plan": "build/opt-after/round123/vice/30_stack_main_calls_static_helper.vice.yaml",
+      "manifest": "/Users/karlprosserpp/dev/c64projects/zig64/logs/vice_auto_20261113_134519/manifest.json",
+      "steps": 2,
+      "sha256": {
+        "build/opt-after/round123/vice/30_stack_main_calls_static_helper.prg": "79864460e4f08ee75eec1b1f53a12cbfb3a10cedd6e635062f96a8a8a964c61f",
+        "build/opt-after/round123/vice/30_stack_main_calls_static_helper.vice.yaml": "2e557946f61885c3f29a5d89c7c3022bbb327cf778b466affa15757ba60d7dd6",
+        "/Users/karlprosserpp/dev/c64projects/zig64/logs/vice_auto_20261113_134519/manifest.json": "39cb00e479e8b9f4501c97daff7e01bce930d05f8f5ad3f4dab2085e9ab378fd"
+      }
+    },
+    {
+      "plan": "build/opt-after/round123/vice/31_stack_calls_stack_helper.vice.yaml",
+      "manifest": "/Users/karlprosserpp/dev/c64projects/zig64/logs/vice_auto_20261113_134520/manifest.json",
+      "steps": 2,
+      "sha256": {
+        "build/opt-after/round123/vice/31_stack_calls_stack_helper.prg": "9c5b20c325ebc5a2f6d18ec49f391d12e9eae06d0a06bc69402b45bc397c748b",
+        "build/opt-after/round123/vice/31_stack_calls_stack_helper.vice.yaml": "c12046267e253b3d3464a42466028a732e7638285a273e4902da017d749e6adb",
+        "/Users/karlprosserpp/dev/c64projects/zig64/logs/vice_auto_20261113_134520/manifest.json": "37be5c921716dba1ad3c801648e167b5e956f0cec4f1dd91d9d9edff98b51757"
+      }
+    },
+    {
+      "plan": "build/opt-after/round123/vice/32_stack_recursive_border.vice.yaml",
+      "manifest": "/Users/karlprosserpp/dev/c64projects/zig64/logs/vice_auto_20261113_134521/manifest.json",
+      "steps": 2,
+      "sha256": {
+        "build/opt-after/round123/vice/32_stack_recursive_border.prg": "e1ae4a1bca2fc4ec46fa4544d977ab0244f5dd8bba78bb1cc1520ae0b7292db8",
+        "build/opt-after/round123/vice/32_stack_recursive_border.vice.yaml": "464bcad0834d59746f8b4fd955c1f71157bf4d2021eb4dfc7e97f3538cbe7126",
+        "/Users/karlprosserpp/dev/c64projects/zig64/logs/vice_auto_20261113_134521/manifest.json": "71882c7873b35e13cd37cd16a28f7e3e164d9cb3690dca0f3156521a21a7f678"
+      }
+    }
+  ],
+  "standard_vice_inputs_identical": 92,
+  "native_word_replay": "build/opt-after/round123/native/replay.json",
+  "overflow_boundary": [
+    {
+      "mode": "before",
+      "trap": 2223,
+      "cycles": 59,
+      "software_sp": 51451
+    },
+    {
+      "mode": "after",
+      "trap": 2210,
+      "cycles": 57,
+      "software_sp": 51451
+    }
+  ]
+}

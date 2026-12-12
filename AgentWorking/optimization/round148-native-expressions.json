@@ -1,0 +1,137 @@
+{
+  "cases": 590848,
+  "rows": [
+    {
+      "function": "widen",
+      "cases": 65536,
+      "before_mismatches": 0,
+      "after_mismatches": 0,
+      "first_before_failures": [],
+      "before_cycles": 393216,
+      "after_cycles": 393216
+    },
+    {
+      "function": "local_widen",
+      "cases": 256,
+      "before_mismatches": 0,
+      "after_mismatches": 0,
+      "first_before_failures": [],
+      "before_cycles": 6656,
+      "after_cycles": 6656
+    },
+    {
+      "function": "cast_byte",
+      "cases": 256,
+      "before_mismatches": 0,
+      "after_mismatches": 0,
+      "first_before_failures": [],
+      "before_cycles": 3072,
+      "after_cycles": 3072
+    },
+    {
+      "function": "call_widen",
+      "cases": 256,
+      "before_mismatches": 0,
+      "after_mismatches": 0,
+      "first_before_failures": [],
+      "before_cycles": 46336,
+      "after_cycles": 46336
+    },
+    {
+      "function": "static_call_widen",
+      "cases": 256,
+      "before_mismatches": 0,
+      "after_mismatches": 0,
+      "first_before_failures": [],
+      "before_cycles": 37120,
+      "after_cycles": 37120
+    },
+    {
+      "function": "mixed_word",
+      "cases": 65536,
+      "before_mismatches": 0,
+      "after_mismatches": 0,
+      "first_before_failures": [],
+      "before_cycles": 3801088,
+      "after_cycles": 2883584
+    },
+    {
+      "function": "nested_left",
+      "cases": 65536,
+      "before_mismatches": 0,
+      "after_mismatches": 0,
+      "first_before_failures": [],
+      "before_cycles": 7077888,
+      "after_cycles": 5636096
+    },
+    {
+      "function": "nested_right",
+      "cases": 65536,
+      "before_mismatches": 0,
+      "after_mismatches": 0,
+      "first_before_failures": [],
+      "before_cycles": 5898240,
+      "after_cycles": 4456448
+    },
+    {
+      "function": "nested_both",
+      "cases": 65536,
+      "before_mismatches": 0,
+      "after_mismatches": 0,
+      "first_before_failures": [],
+      "before_cycles": 8978432,
+      "after_cycles": 7077888
+    },
+    {
+      "function": "nested_byte",
+      "cases": 65536,
+      "before_mismatches": 0,
+      "after_mismatches": 0,
+      "first_before_failures": [],
+      "before_cycles": 4194304,
+      "after_cycles": 3932160
+    },
+    {
+      "function": "compared",
+      "cases": 65536,
+      "before_mismatches": 0,
+      "after_mismatches": 0,
+      "first_before_failures": [],
+      "before_cycles": 5176832,
+      "after_cycles": 4652544
+    },
+    {
+      "function": "call_words",
+      "cases": 65536,
+      "before_mismatches": 0,
+      "after_mismatches": 0,
+      "first_before_failures": [],
+      "before_cycles": 29884416,
+      "after_cycles": 28573696
+    },
+    {
+      "function": "call_bytes",
+      "cases": 65536,
+      "before_mismatches": 0,
+      "after_mismatches": 0,
+      "first_before_failures": [],
+      "before_cycles": 24576000,
+      "after_cycles": 24576000
+    }
+  ],
+  "sha256": {
+    "tests/fixtures/emu/lang/pass/parity/abi/stack_expression_values.zp64": "b365fa3733d6adedc40d428f34d0f045249de3a05f9db828943badcce837fb23",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round148/native/expressions.py": "2a8a51a013083a36b129ca8cbac0dbae09d7a2798c4dc3e75af844d44018305c",
+    "build/opt-after/round148/zp64c-before": "f982681a32bc05b744a917066fa71148f38f32c0330498ec61ab1812acabe1aa",
+    "build/opt-after/round148/native/before.prg": "a98cdd4da94d6cb355a28ca7cc682900f1074df2708cf0f3d916663ceef6c714",
+    "build/opt-after/round148/native/before.prg.asm": "ee60296bc5a263379d41814d97ee828adb68c7918fbab9bce59adc23c9cbbbdf",
+    "build/opt-after/round148/native/before.prg.labels": "068bb19b3cb674196b7e9563fb8383d1499cb7e5f1f698b68ea550c98d91541f",
+    "build/opt-after/round148/zp64c-after": "deca62d7dd2c3dfd2297cbb56b96037dda8db63786e764546eefd6591ed3d0d5",
+    "build/opt-after/round148/native/after.prg": "edf63f7aaea761a4ca796e07d20c4a5c606a37be69785dfdf016cb98e9d07802",
+    "build/opt-after/round148/native/after.prg.asm": "1922d2aad36e4a889045b9f405ed8c6a3c7e50f8468d37ee17fdcdc2871423bd",
+    "build/opt-after/round148/native/after.prg.labels": "5846b675aec7a4dd880489d0f36c4619b21a77f7f7219605de814fadb63ada0e",
+    "build/opt-after/round148/native/frames-values.tsv": "37df3a6751a313650db7038688268cc3951697d37660ef4060220a5baac2c34c",
+    "build/opt-after/round148/describe": "2209465e228d254a02ba94342c10ccd1fb05aa6bc2b6ae6716cdb8bafdde7d34",
+    "build/opt-after/round148/describe.zig": "9ee7e0e1778c1975401e5ac81b93ac0f0cb0cca35890189cc89fc6c42fcdc480"
+  }
+}

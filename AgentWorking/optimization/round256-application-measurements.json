@@ -1,0 +1,654 @@
+{
+  "status": "green",
+  "total_pairs": 1492518,
+  "rows": [
+    {
+      "name": "original",
+      "modes": {
+        "renderer": {
+          "status": "green",
+          "pairs": 4608,
+          "cycles": [
+            108338072,
+            103112600
+          ],
+          "regressions": 0,
+          "worst_positive_delta": 0,
+          "hardware_peak": [
+            6,
+            6
+          ],
+          "source_boundaries": [
+            1751040,
+            1751040
+          ],
+          "full_parameter_bytes": [
+            5400576,
+            5400576
+          ],
+          "observed_source_masks": [
+            33030144,
+            33030144
+          ],
+          "real_jsrs": [
+            502272,
+            502272
+          ],
+          "validated_return_payload_bytes": [
+            1004544,
+            1004544
+          ],
+          "actual_raw_hardware_byte_differences": 4608,
+          "independent_board_oracles": [
+            4608,
+            4608
+          ],
+          "private_scratch_write_events": [
+            0,
+            0
+          ],
+          "private_scratch_value_changes": [
+            0,
+            0
+          ],
+          "private_scratch_read_events": [
+            0,
+            0
+          ],
+          "recurrence_relation": {
+            "starts_before": 41472,
+            "starts_after": 41472,
+            "exits_before": 373248,
+            "exits_after": 373248,
+            "private_writes_before": 746496,
+            "private_writes_after": 746496
+          },
+          "schedule_relation": {
+            "actual_packets_per_phase": 746496,
+            "old_actual_pops": 746496,
+            "new_delayed_loads": 746496,
+            "old_removed_push_writes": 746496
+          },
+          "percent_fewer_cycles": 4.823301636750554,
+          "valid_game_samples": {
+            "cases": 54,
+            "cycles": [
+              1262988,
+              1201752
+            ],
+            "percent_fewer_cycles": 4.848502123535614,
+            "scope": "Included existing subset, not additional timing samples or exhaustive legal game states."
+          },
+          "cycles_saved_per_board": 1134,
+          "cumulative_since_R251": {
+            "before_cycles": 133408346,
+            "after_cycles": 103112600,
+            "percent_fewer_cycles": 22.70903351129171
+          }
+        },
+        "startup": {
+          "status": "green",
+          "pairs": 32,
+          "cycles": [
+            1021152,
+            984864
+          ],
+          "regressions": 0,
+          "worst_positive_delta": 0,
+          "hardware_peak": [
+            10,
+            10
+          ],
+          "source_boundaries": [
+            12576,
+            12576
+          ],
+          "full_parameter_bytes": [
+            38784,
+            38784
+          ],
+          "observed_source_masks": [
+            1610481664,
+            1610481664
+          ],
+          "real_jsrs": [
+            3808,
+            3808
+          ],
+          "validated_return_payload_bytes": [
+            7616,
+            7616
+          ],
+          "actual_raw_hardware_byte_differences": 0,
+          "independent_board_oracles": [
+            32,
+            32
+          ],
+          "private_scratch_write_events": [
+            0,
+            0
+          ],
+          "private_scratch_value_changes": [
+            0,
+            0
+          ],
+          "private_scratch_read_events": [
+            0,
+            0
+          ],
+          "recurrence_relation": {
+            "starts_before": 288,
+            "starts_after": 288,
+            "exits_before": 2592,
+            "exits_after": 2592,
+            "private_writes_before": 5184,
+            "private_writes_after": 5184
+          },
+          "schedule_relation": {
+            "actual_packets_per_phase": 5184,
+            "old_actual_pops": 5184,
+            "new_delayed_loads": 5184,
+            "old_removed_push_writes": 5184
+          },
+          "percent_fewer_cycles": 3.5536335432922783,
+          "cycles_per_case": [
+            31911,
+            30777
+          ]
+        },
+        "keys": {
+          "status": "green",
+          "pairs": 272,
+          "cycles": [
+            24978051,
+            24117345
+          ],
+          "regressions": 0,
+          "worst_positive_delta": 0,
+          "hardware_peak": [
+            16,
+            16
+          ],
+          "source_boundaries": [
+            305914,
+            305914
+          ],
+          "full_parameter_bytes": [
+            937590,
+            937590
+          ],
+          "observed_source_masks": [
+            2147483647,
+            2147483647
+          ],
+          "real_jsrs": [
+            94383,
+            94383
+          ],
+          "validated_return_payload_bytes": [
+            188766,
+            188766
+          ],
+          "actual_raw_hardware_byte_differences": 0,
+          "independent_board_oracles": [
+            759,
+            759
+          ],
+          "private_scratch_write_events": [
+            0,
+            0
+          ],
+          "private_scratch_value_changes": [
+            0,
+            0
+          ],
+          "private_scratch_read_events": [
+            0,
+            0
+          ],
+          "recurrence_relation": {
+            "starts_before": 6831,
+            "starts_after": 6831,
+            "exits_before": 61479,
+            "exits_after": 61479,
+            "private_writes_before": 122958,
+            "private_writes_after": 122958
+          },
+          "schedule_relation": {
+            "actual_packets_per_phase": 122958,
+            "old_actual_pops": 122958,
+            "new_delayed_loads": 122958,
+            "old_removed_push_writes": 122958
+          },
+          "percent_fewer_cycles": 3.4458493178671112,
+          "timing_scope": "Explicit GETIN key/release environment, not real C64 elapsed-gameplay time."
+        },
+        "kernels": {
+          "status": "green",
+          "pairs": 741347,
+          "cycles": [
+            56341651,
+            56341651
+          ],
+          "regressions": 0,
+          "worst_positive_delta": 0,
+          "hardware_peak": [
+            2,
+            2
+          ],
+          "source_boundaries": [
+            1482694,
+            1482694
+          ],
+          "full_parameter_bytes": [
+            4276108,
+            4276108
+          ],
+          "observed_source_masks": [
+            7413760,
+            7413760
+          ],
+          "real_jsrs": [
+            741347,
+            741347
+          ],
+          "validated_return_payload_bytes": [
+            1482694,
+            1482694
+          ],
+          "actual_raw_hardware_byte_differences": 0,
+          "independent_board_oracles": [
+            0,
+            0
+          ],
+          "private_scratch_write_events": [
+            0,
+            0
+          ],
+          "private_scratch_value_changes": [
+            0,
+            0
+          ],
+          "private_scratch_read_events": [
+            0,
+            0
+          ],
+          "recurrence_relation": {
+            "starts_before": 0,
+            "starts_after": 0,
+            "exits_before": 0,
+            "exits_after": 0,
+            "private_writes_before": 0,
+            "private_writes_after": 0
+          },
+          "schedule_relation": {
+            "actual_packets_per_phase": 0,
+            "old_actual_pops": 0,
+            "new_delayed_loads": 0,
+            "old_removed_push_writes": 0
+          },
+          "percent_fewer_cycles": 0.0
+        }
+      },
+      "declared_source_functions": 31,
+      "observed_source_functions": 31
+    },
+    {
+      "name": "idiomatic",
+      "modes": {
+        "renderer": {
+          "status": "green",
+          "pairs": 4608,
+          "cycles": [
+            109333400,
+            104107928
+          ],
+          "regressions": 0,
+          "worst_positive_delta": 0,
+          "hardware_peak": [
+            6,
+            6
+          ],
+          "source_boundaries": [
+            1751040,
+            1751040
+          ],
+          "full_parameter_bytes": [
+            5336064,
+            5336064
+          ],
+          "observed_source_masks": [
+            33030144,
+            33030144
+          ],
+          "real_jsrs": [
+            502272,
+            502272
+          ],
+          "validated_return_payload_bytes": [
+            1004544,
+            1004544
+          ],
+          "actual_raw_hardware_byte_differences": 4608,
+          "independent_board_oracles": [
+            4608,
+            4608
+          ],
+          "private_scratch_write_events": [
+            0,
+            0
+          ],
+          "private_scratch_value_changes": [
+            0,
+            0
+          ],
+          "private_scratch_read_events": [
+            0,
+            0
+          ],
+          "recurrence_relation": {
+            "starts_before": 41472,
+            "starts_after": 41472,
+            "exits_before": 373248,
+            "exits_after": 373248,
+            "private_writes_before": 746496,
+            "private_writes_after": 746496
+          },
+          "schedule_relation": {
+            "actual_packets_per_phase": 746496,
+            "old_actual_pops": 746496,
+            "new_delayed_loads": 746496,
+            "old_removed_push_writes": 746496
+          },
+          "percent_fewer_cycles": 4.779392207687683,
+          "valid_game_samples": {
+            "cases": 54,
+            "cycles": [
+              1274652,
+              1213416
+            ],
+            "percent_fewer_cycles": 4.804134775609348,
+            "scope": "Included existing subset, not additional timing samples or exhaustive legal game states."
+          },
+          "cycles_saved_per_board": 1134,
+          "cumulative_since_R251": {
+            "before_cycles": 134713742,
+            "after_cycles": 104107928,
+            "percent_fewer_cycles": 22.719147687249308
+          }
+        },
+        "startup": {
+          "status": "green",
+          "pairs": 32,
+          "cycles": [
+            1020704,
+            984416
+          ],
+          "regressions": 0,
+          "worst_positive_delta": 0,
+          "hardware_peak": [
+            10,
+            10
+          ],
+          "source_boundaries": [
+            12576,
+            12576
+          ],
+          "full_parameter_bytes": [
+            37888,
+            37888
+          ],
+          "observed_source_masks": [
+            1610481664,
+            1610481664
+          ],
+          "real_jsrs": [
+            3808,
+            3808
+          ],
+          "validated_return_payload_bytes": [
+            7616,
+            7616
+          ],
+          "actual_raw_hardware_byte_differences": 0,
+          "independent_board_oracles": [
+            32,
+            32
+          ],
+          "private_scratch_write_events": [
+            0,
+            0
+          ],
+          "private_scratch_value_changes": [
+            0,
+            0
+          ],
+          "private_scratch_read_events": [
+            0,
+            0
+          ],
+          "recurrence_relation": {
+            "starts_before": 288,
+            "starts_after": 288,
+            "exits_before": 2592,
+            "exits_after": 2592,
+            "private_writes_before": 5184,
+            "private_writes_after": 5184
+          },
+          "schedule_relation": {
+            "actual_packets_per_phase": 5184,
+            "old_actual_pops": 5184,
+            "new_delayed_loads": 5184,
+            "old_removed_push_writes": 5184
+          },
+          "percent_fewer_cycles": 3.555193278364732,
+          "cycles_per_case": [
+            31897,
+            30763
+          ]
+        },
+        "keys": {
+          "status": "green",
+          "pairs": 272,
+          "cycles": [
+            24966325,
+            24105619
+          ],
+          "regressions": 0,
+          "worst_positive_delta": 0,
+          "hardware_peak": [
+            16,
+            16
+          ],
+          "source_boundaries": [
+            305914,
+            305914
+          ],
+          "full_parameter_bytes": [
+            916338,
+            916338
+          ],
+          "observed_source_masks": [
+            2147483647,
+            2147483647
+          ],
+          "real_jsrs": [
+            94383,
+            94383
+          ],
+          "validated_return_payload_bytes": [
+            188766,
+            188766
+          ],
+          "actual_raw_hardware_byte_differences": 0,
+          "independent_board_oracles": [
+            759,
+            759
+          ],
+          "private_scratch_write_events": [
+            0,
+            0
+          ],
+          "private_scratch_value_changes": [
+            0,
+            0
+          ],
+          "private_scratch_read_events": [
+            0,
+            0
+          ],
+          "recurrence_relation": {
+            "starts_before": 6831,
+            "starts_after": 6831,
+            "exits_before": 61479,
+            "exits_after": 61479,
+            "private_writes_before": 122958,
+            "private_writes_after": 122958
+          },
+          "schedule_relation": {
+            "actual_packets_per_phase": 122958,
+            "old_actual_pops": 122958,
+            "new_delayed_loads": 122958,
+            "old_removed_push_writes": 122958
+          },
+          "percent_fewer_cycles": 3.4474677390444963,
+          "timing_scope": "Explicit GETIN key/release environment, not real C64 elapsed-gameplay time."
+        },
+        "kernels": {
+          "status": "green",
+          "pairs": 741347,
+          "cycles": [
+            56435554,
+            56435554
+          ],
+          "regressions": 0,
+          "worst_positive_delta": 0,
+          "hardware_peak": [
+            2,
+            2
+          ],
+          "source_boundaries": [
+            1482694,
+            1482694
+          ],
+          "full_parameter_bytes": [
+            4276108,
+            4276108
+          ],
+          "observed_source_masks": [
+            7413760,
+            7413760
+          ],
+          "real_jsrs": [
+            741347,
+            741347
+          ],
+          "validated_return_payload_bytes": [
+            1482694,
+            1482694
+          ],
+          "actual_raw_hardware_byte_differences": 0,
+          "independent_board_oracles": [
+            0,
+            0
+          ],
+          "private_scratch_write_events": [
+            0,
+            0
+          ],
+          "private_scratch_value_changes": [
+            0,
+            0
+          ],
+          "private_scratch_read_events": [
+            0,
+            0
+          ],
+          "recurrence_relation": {
+            "starts_before": 0,
+            "starts_after": 0,
+            "exits_before": 0,
+            "exits_after": 0,
+            "private_writes_before": 0,
+            "private_writes_after": 0
+          },
+          "schedule_relation": {
+            "actual_packets_per_phase": 0,
+            "old_actual_pops": 0,
+            "new_delayed_loads": 0,
+            "old_removed_push_writes": 0
+          },
+          "percent_fewer_cycles": 0.0
+        }
+      },
+      "declared_source_functions": 31,
+      "observed_source_functions": 31
+    }
+  ],
+  "per_phase_totals": {
+    "source_boundaries": [
+      7104448,
+      7104448
+    ],
+    "full_parameter_bytes": [
+      21219456,
+      21219456
+    ],
+    "real_jsrs": [
+      2683620,
+      2683620
+    ],
+    "validated_return_payload_bytes": [
+      5367240,
+      5367240
+    ]
+  },
+  "actual_selected_calls_per_phase": 874638,
+  "recurrence_groups": 97182,
+  "selected_private_cache_writes": [
+    1749276,
+    1749276
+  ],
+  "method": "Fresh current normal CLI complete images independently reconstructed. Both phases already have R255 recurrences and R254 masks; compare full raw flags at ALL actual physical/source/call/inline cuts, full parameters, real JSR PC+2/SP/RTS and all ordinary/cache writes in order. Scheduled packets compare full raw entry/exit CPU/SP/value/address prestate, validate actual old PHA/PLA/value/SP and new delayed load, remove only old selected push writes from comparison HW journal/shadow. Every final raw HW difference requires exact omitted push last-writer provenance; actual CPU reads use raw memory only. Cache writes are no longer exempt because both algorithms are equal. 1749276actual push/pop pairs removed, unchanged call count/full source interfaces/final ordinary RAM/output writes. HW peaks unchanged in current whole-app matrix; seven cycles per executed packet, decimal-safe. No normal sampled regressions. Original/prior/additive/static-stack/size/resource histories remain separate.",
+  "sha256": {
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round256/native-record.py": "73d5bd969a30203c512f86627a86e0344722cee7071c158bfa0b8052d835ef4c",
+    "build/opt-after/round256/native": "25b684266a94b61ef2d67c03c0b3b68cdb7145b7f4ca682d7a6d2a852c9a7197",
+    "build/opt-after/round256/native.cpp": "e8eb4cf756f707426ed44b99a3cd5e99ebb736ef4290bed44907ce6f7186d8ec",
+    "build/opt-after/round256/native-build.py": "b544d38b36b422d3de4475a91f2af4dd394713497e43bd919c9189a126d39610",
+    "build/opt-after/round256/native-build-evidence.json": "db889baed2c2e21fb3807c253bcf55a87f6d3a8f49c45f1337fce09a958c2684",
+    "build/opt-after/round256/native-plans.json": "72a46190a2ea9713fdbeacb9849ffbe5f31abdcc0be861c0b494a2bd59b32a75",
+    "build/opt-after/round256/binding-proof.json": "9b788025219e02b71e5dc35b133228528142c15c1da80b7a56add19ab7f1da99",
+    "build/opt-after/round256/source-inventory.json": "c9bab9b864f18211124efaa8ff4b9e5a69802d41507af620755b8e0313a9148f",
+    "build/opt-after/round256/compiler-build-evidence.json": "3397f5f3b531879bc9bdb1bc584d3efb7f7c5b180c2e8ef870ed05c4b2d32fa7",
+    "build/opt-after/round256/native-original-renderer.log": "06bd86d64672115e1904019f68fb6098e497e5303ac5f421ab56b10d0e198525",
+    "build/opt-after/round256/native-original-renderer.jsonl": "5d279f92a7146a51d0a681ec103300b96d8d9bc2b2c0aaaf15a3b68528da47b8",
+    "build/opt-after/round256/native-original-renderer-diagnostics.log": "64cd0ce89d8f58c60b5896ab2a434421b5686e1d8b1ccdd288571ccc510d9cc4",
+    "build/opt-after/round256/native-original-startup.log": "2a4b594e4ed46295be7cfc25c9ae54059e9453d01ddab68b51141f828350859c",
+    "build/opt-after/round256/native-original-startup.jsonl": "8da13962d09c0a27b17f121fdb9e5924e81b528936f7480df74edd5cc225bb34",
+    "build/opt-after/round256/native-original-startup-diagnostics.log": "460f128f822a24566282fcaeef4d39af6405a49a2970697d6df3e5d89d31c539",
+    "build/opt-after/round256/native-original-keys.log": "833a3fa5dda3950803416fb9f835570d67fca547cd2a0deca8b7d935703c2002",
+    "build/opt-after/round256/native-original-keys.jsonl": "e58f6b866d51e7c5ec46559dd3711796f64ce1bd7e121ccfb8337efd2c9ecf38",
+    "build/opt-after/round256/native-original-keys-diagnostics.log": "d815189b4c32a5742e4594779260a04f79dac66ccdb512d359e09cbd8aae4911",
+    "build/opt-after/round256/native-original-kernels.log": "f8b48ecf83a1a55a04d089053fc9658d17e2c6ff3f6cb0f2f9a2b1180fbdac93",
+    "build/opt-after/round256/native-original-kernels.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "build/opt-after/round256/native-original-kernels-diagnostics.log": "3307a862a4e0150d987617f0f6a1b565ba8e04db0f68aea0b8e6a9cffb39f3b3",
+    "build/opt-after/round256/native-original.plan": "ccf83f0afa1e41bd6e2c2ceef7fef5f7d520bf8ce0326653500fb526465c753f",
+    "build/opt-after/round256/applications/tictactoe_original-before.prg": "c12fe15de168bcf2db917300a72d47c64469697fe34bfe03b53c6927d381d554",
+    "build/opt-after/round256/applications/tictactoe_original-after.prg": "0ab812a9e3cc763bfee2c663716f224f189295e581165ad2bbb7a7dcb24b55d1",
+    "build/opt-after/round256/native-idiomatic-renderer.log": "bbdaded68726e1ed32dec0fbbf4dba2d6d2fc8e6b327ff4185f816062dec51e9",
+    "build/opt-after/round256/native-idiomatic-renderer.jsonl": "f3d67f0669b08618376fa90895f985c72612470f5da0beb9d619147a67568376",
+    "build/opt-after/round256/native-idiomatic-renderer-diagnostics.log": "64cd0ce89d8f58c60b5896ab2a434421b5686e1d8b1ccdd288571ccc510d9cc4",
+    "build/opt-after/round256/native-idiomatic-startup.log": "00fd7438ce2db071279322984076b6ecbba4680a368d1dfcc1594bc5212468b7",
+    "build/opt-after/round256/native-idiomatic-startup.jsonl": "28bef08c9944ae53d6d90b8ed2d4d562dfac6c837e1b69683cfdf2ddd15b5887",
+    "build/opt-after/round256/native-idiomatic-startup-diagnostics.log": "460f128f822a24566282fcaeef4d39af6405a49a2970697d6df3e5d89d31c539",
+    "build/opt-after/round256/native-idiomatic-keys.log": "ce52c7b8971d3dd805a49104d77895bf642b5337be8d598d37cc02d5c2c6f0f3",
+    "build/opt-after/round256/native-idiomatic-keys.jsonl": "e01239ebabcb546d276f45c0a8776bdada3517b2730192f1d83a950f6a287aa9",
+    "build/opt-after/round256/native-idiomatic-keys-diagnostics.log": "d815189b4c32a5742e4594779260a04f79dac66ccdb512d359e09cbd8aae4911",
+    "build/opt-after/round256/native-idiomatic-kernels.log": "a8532ea4fb22d03a220dd77324349a08a8324f338f4c3c1ac9a03d867e25900e",
+    "build/opt-after/round256/native-idiomatic-kernels.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "build/opt-after/round256/native-idiomatic-kernels-diagnostics.log": "3307a862a4e0150d987617f0f6a1b565ba8e04db0f68aea0b8e6a9cffb39f3b3",
+    "build/opt-after/round256/native-idiomatic.plan": "895c236c94a04cf530d675858ae4f1f498e6e1e51c742a968ff8945886cdc337",
+    "build/opt-after/round256/applications/tictactoe_idiomatic-before.prg": "00c787da2c1c63922505018906228a0b8c7e1b28e35d6ca58cf120905899f2be",
+    "build/opt-after/round256/applications/tictactoe_idiomatic-after.prg": "663d74e20b36bca59a216ac2b536f3a2f56c7d3763cffb0d3feda73c4206c59b"
+  }
+}

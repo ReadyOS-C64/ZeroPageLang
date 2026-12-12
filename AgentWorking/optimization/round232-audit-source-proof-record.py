@@ -1,0 +1,14 @@
+import json,sys
+from pathlib import Path
+sys.path.insert(0,'scripts');from run_call_calibration import sha
+w=Path('build/opt-after/round232/source-proof')
+for name in('inventory-proof.json','binding-proof.json'):
+ d=json.load(open(w/name));assert d['status']=='green'
+ for p,h in d['sha256'].items():assert sha(p)==h,p
+result=json.loads((w/'native-run.log').read_text());assert result['pairs']==74240 and result['physical_helper_calls_per_phase']==445440 and result['full_parameter_bytes_per_phase']==[2672640,2672640]and result['source_word_register_publications']==[16699392,0]and result['whole_program_hw_peak']==[6,6]
+curves=json.load(open(w/'kernel-cycles.json'));assert len(curves['rows'])==256 and curves['regression_cases']==curves['worst_positive_delta']==[0,0,0];assert all(all(y<=x for x,y in zip(r['before'],r['after'],strict=True))for r in curves['rows'])
+csv='count,sum3_before,sum3_after,sum7_before,sum7_after,sum256_before,sum256_after\n'
+for r in curves['rows']:csv+=','.join(map(str,[r['count'],*[v for xy in zip(r['before'],r['after'])for v in xy]]))+'\n'
+(w/'kernel-cycles.csv').write_text(csv)
+files=[Path(__file__),w/'compare.cpp',w/'compare',w/'native-build.log',w/'native-run.log',w/'native.plan',w/'binding-proof.json',w/'inventory-proof.json',w/'kernel-cycles.json',w/'kernel-cycles.csv']
+(w/'proof.json').write_text(json.dumps(dict(status='green',result=result,kernel_cycles=curves,method='Both unchanged original stack additions normal CLI programs, full source frame plans9/9/11 identical and twelve zero-byte current equates independently bound to actual original full slots/FP. Actual FP/SP/capacity/full countbyte+seedword checked at all six real helper entries AND returns. All65536wordseeds atcount1,16wordedges at everybytecount,32binaryflag contexts over16word/ninecountedges/fourSP positions:74240program pairs/445440real calls/2672640parameterbytes perphase. Original iterative arithmetic/AX and full index/total RAM values, twelve ordered outputs,read-only inputs/caller stack/code/write bounds checked. Entire program and ALL helper entry/return raw AXYP/SP exactly equal. Saved16699392real term AX publications verified; current closed reduction explicitly has NO original iteration publications, no fake source snapshots or RAM values. Every actual JSR/RTS PC/SP/returnbyte and PHA/PLA payload validated; private hardware/scratch contents may differ. All256count helper body timing curves independently measured at actual source entry through RTS, callerJSR excluded; each of two calls and all sampled seed/status/SP contexts agree per count. No per-helper regressions in this sweep. Native QA cycle pools are not headline workload scores; no mid-execution source/input/CPU substitution, decimal or IRQ timing equivalence. Original static/stack256case benchmarking remains separate.',sha256={str(p):sha(p)for p in files}),indent=2)+'\n')

@@ -1,0 +1,13 @@
+import json,hashlib,shutil,subprocess,os
+from pathlib import Path
+w=Path('build/opt-after/round267');sha=lambda p:hashlib.sha256(Path(p).read_bytes()).hexdigest();build=json.loads((w/'initial-build-proof.json').read_text());assert all(sha(p)==h for p,h in build['production_sha256'].items());assert sha(w/'zp64c-candidate')==build['compiler_sha256'];shutil.copy2(w/'zp64c-candidate',w/'zp64c-after');bench=json.loads((w/'benchmark-controls.json').read_text());measured=bench['compiler_sha256'];rows=[]
+for i,r in enumerate(bench['rows']+bench['additional']):
+ dest=w/'final-emissions'/str(i)/'workload.prg';dest.parent.mkdir(parents=True,exist_ok=True);p=subprocess.run([str(w/'zp64c-after'),'compile',r['source'],'-o',str(dest)],capture_output=True,text=True,env=dict(os.environ,ZEROPAGE_64TASS=str(Path('../zeropage-tooling/bin/64tass').resolve())));Path(str(dest)+'.log').write_text(p.stdout+p.stderr);p.check_returncode()
+ for suffix in('','.asm','.labels'):assert Path(r['artifact']+suffix).read_bytes()==Path(str(dest)+suffix).read_bytes()
+ maps=[json.loads(Path(str(p)+'.zpmap.json').read_text())for p in[r['artifact'],dest]]
+ for m in maps:m['prg'].pop('path')
+ assert maps[0]==maps[1];rows.append(dict(name=r['name'],source=r['source'],reference=r['artifact'],current=str(dest),sha256=sha(dest)))
+(w/'final-emission-rebind.json').write_text(json.dumps(dict(status='green',measured_compiler_sha256=measured,final_compiler_sha256=sha(w/'zp64c-after'),rows=rows,method='After adjusting one obsolete backend assertion for intentionally removed unread link writes, recompiled the checked CLI from final source and freshly reproduced every prior measured/unchanged image, ASM,labels and full normalized resource map. No new target change or timing claim; native/benchmark evidence transfers by exact identity. Full host suite separately rerun against final CLI.'),indent=2)+'\n');bench['measured_compiler_sha256']=measured;bench['compiler_sha256']=sha(w/'zp64c-after');bench['final_emission_rebind']=str(w/'final-emission-rebind.json');(w/'benchmark-controls.json').write_text(json.dumps(bench,indent=2)+'\n')
+for name in ['compiler-build-evidence.json','host-runner-proof.json','host-final.log','host-safe-runner.log','host-metric-changes.json']:
+ if (w/name).exists():shutil.copy2(w/name,w/('before-final-test-'+name))
+(w/'compiler-build-evidence.json').write_text(json.dumps(dict(status='green',runtime_safety_checks=True,host_build_mode='ReleaseSafe',sha256=build['production_sha256']),indent=2)+'\n');s=(w/'host-runner.py').read_text().replace('build/opt-after/round264/host-final.log','build/opt-after/round266/host-final.log');(w/'host-runner.py').write_text(s);print('All38final normal CLI emissions exact measured candidate',flush=True)

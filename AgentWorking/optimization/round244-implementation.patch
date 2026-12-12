@@ -1,0 +1,381 @@
+--- a/src/codegen/tass64/parity_membership.zig
++++ b/src/codegen/tass64/parity_membership.zig
+@@ -0,0 +1,242 @@
++const std = @import("std");
++const ast = @import("../../ast.zig");
++const machine = @import("instruction.zig");
++const layout = @import("branch_layout.zig");
++const storage = @import("storage_model.zig");
++const regions = @import("regional_control.zig");
++fn same(a: []const u8, b: []const u8) bool {
++    return std.mem.eql(u8, a, b);
++}
++fn trim(s: []const u8) []const u8 {
++    return std.mem.trim(u8, s, " \t\r");
++}
++fn immediate(node: layout.Line, op: machine.Op, value: u32) bool {
++    const inst = machine.Instruction.parse(node.text) orelse return false;
++    return inst.op == op and inst.operand == .immediate and machine.integer(inst.operand.immediate) == value;
++}
++const Source = struct { name: ?[]const u8 = null, count: u16 = 0 };
++fn progression(expr: ast.Expr, source: *Source, depth: usize) bool {
++    if (depth > 128) return false;
++    if (expr == .bool_or) return progression(expr.bool_or.lhs.*, source, depth + 1) and progression(expr.bool_or.rhs.*, source, depth + 1);
++    if (expr != .eq or expr.eq.lhs.* != .value or expr.eq.rhs.* != .value) return false;
++    const lhs = expr.eq.lhs.value;
++    const rhs = expr.eq.rhs.value;
++    if (lhs != .ident or rhs != .int or source.count >= 128 or rhs.int != source.count * 2) return false;
++    if (source.name) |name| {
++        if (!same(name, lhs.ident)) return false;
++    } else source.name = lhs.ident;
++    source.count += 1;
++    return true;
++}
++fn collect(a: std.mem.Allocator, body: []const ast.Stmt, found: *std.ArrayList(Source), depth: usize) anyerror!void {
++    if (depth > 64) return;
++    for (body) |stmt| switch (stmt) {
++        .return_expr => |expr| {
++            var one: Source = .{};
++            if (progression(expr, &one, 0) and one.count >= 3) try found.append(a, one);
++        },
++        .if_stmt => |branch| {
++            try collect(a, branch.then_body, found, depth + 1);
++            try collect(a, branch.else_body, found, depth + 1);
++        },
++        else => {},
++    };
++}
++fn load(node: layout.Line, symbol: []const u8) bool {
++    const inst = machine.Instruction.parse(node.text) orelse return false;
++    return inst.op == .lda and inst.operand == .direct and inst.operand.direct.offset == 0 and same(inst.operand.direct.name, symbol) and same(trim(node.text[3..]), symbol);
++}
++fn targetOf(graph: layout.Analysis, node: layout.Line, op: machine.Op) ?usize {
++    const inst = machine.Instruction.parse(node.text) orelse return null;
++    if (inst.op != op or inst.operand != .direct or inst.operand.direct.offset != 0) return null;
++    return graph.target(inst.operand.direct.name);
++}
++// Exact widths for this restricted pure decision, not a loose layout bound.
++// The only direct load is the certified ordinary 0200+ byte, hence absolute.
++fn width(node: layout.Line, symbol: []const u8) ?usize {
++    if (layout.label(node.text) != null) return 0;
++    const inst = machine.Instruction.parse(node.text) orelse return null;
++    if (load(node, symbol)) return 3;
++    return switch (inst.op) {
++        .lda, .cmp => if (inst.operand == .immediate and (machine.integer(inst.operand.immediate) orelse return null) <= 255) 2 else null,
++        .beq, .bne => if (inst.operand == .direct and inst.operand.direct.offset == 0) 2 else null,
++        .jmp => if (inst.operand == .direct and inst.operand.direct.offset == 0) 3 else null,
++        .sec, .rts => if (inst.operand == .none) 1 else null,
++        else => null,
++    };
++}
++const State = struct {
++    a: u8 = 0xa7,
++    c: bool,
++    n: bool = false,
++    z: bool = false,
++    fn nz(self: *State, value: u8) void {
++        self.n = value & 128 != 0;
++        self.z = value == 0;
++    }
++};
++// Whitelist means X/Y/V/D/I/SP and all memory remain unchanged, even along
++// unreachable native paths. Actual source result AND A/C/N/Z are proved over
++// every byte and incoming carry. No source range narrowing or CPU mask.
++fn evaluate(graph: layout.Analysis, first: usize, end: usize, input: u8, carry: bool) ?State {
++    var state = State{ .c = carry };
++    var pc = first;
++    var steps: usize = 0;
++    while (steps < graph.nodes.items.len * 4) : (steps += 1) {
++        if (pc < first or pc > end) return null;
++        const node = graph.nodes.items[pc];
++        if (layout.label(node.text) != null) {
++            pc += 1;
++            continue;
++        }
++        const inst = machine.Instruction.parse(node.text) orelse return null;
++        switch (inst.op) {
++            .lda => {
++                state.a = if (inst.operand == .direct) input else @intCast(machine.integer(inst.operand.immediate) orelse return null);
++                state.nz(state.a);
++            },
++            .cmp => {
++                const value: u8 = @intCast(machine.integer(inst.operand.immediate) orelse return null);
++                state.c = state.a >= value;
++                state.nz(state.a -% value);
++            },
++            .sec => state.c = true,
++            .jmp, .beq, .bne => {
++                const take = inst.op == .jmp or (if (inst.op == .beq) state.z else !state.z);
++                if (take) {
++                    pc = graph.target(inst.operand.direct.name) orelse return null;
++                    continue;
++                }
++            },
++            .rts => return if (pc == end) state else null,
++            else => return null,
++        }
++        pc += 1;
++    }
++    return null;
++}
++
++/// Replace a source-bound even finite-membership decision with a guarded bit
++/// test. Exact interior fill keeps original zero fast-path/tail addresses,
++/// source entries/RTS, all calls and physical return bytes unchanged.
++pub fn rewrite(allocator: std.mem.Allocator, program: ast.Program, assembly: []const u8) !?[]u8 {
++    if (std.mem.indexOf(u8, assembly, "; bounded parity membership ") != null) return null;
++    var arena = std.heap.ArenaAllocator.init(allocator);
++    defer arena.deinit();
++    const a = arena.allocator();
++    const context = try regions.prepare(a, program, assembly) orelse return null;
++    var cursor: usize = 0;
++    while (cursor < context.lines.len) : (cursor += 1) {
++        const owner = storage.sectionOwner(trim(context.lines[cursor]), "code") orelse continue;
++        const f = program.findFunction(owner) orelse continue;
++        if (f.exported or f.return_type != .bool) continue;
++        var end = cursor + 1;
++        while (end < context.lines.len and !std.mem.startsWith(u8, trim(context.lines[end]), "; zeropage_section_end ")) : (end += 1) {}
++        if (end == context.lines.len) return null;
++        const graph = try layout.parseForSize(a, try std.mem.join(a, "\n", context.lines[cursor .. end + 1]));
++        if (!context.admits(owner, cursor, end, graph)) continue;
++        var sources: std.ArrayList(Source) = .empty;
++        try collect(a, f.body, &sources, 0);
++        for (sources.items) |source| {
++            const name = source.name orelse continue;
++            var typed = false;
++            for (f.params) |param| if (same(param.name, name) and param.ty == .u8) {
++                typed = true;
++            };
++            if (!typed) continue;
++            const symbol = try std.fmt.allocPrint(a, "{s}_{s}", .{ owner, name });
++            const loc = context.model.resolveObject(.{ .name = symbol }, 1) orelse continue;
++            const physical = context.bounds.frames[loc.frame] orelse continue;
++            if (!same(context.model.frames.items[loc.frame].owner, owner) or physical.first < 0x200 or physical.end >= 0x8000) continue;
++            const ns = graph.nodes.items;
++            for (ns, 0..) |node, first| {
++                if (first + 3 >= ns.len or !load(node, symbol) or !immediate(ns[first + 1], .cmp, 0)) continue;
++                const fast = targetOf(graph, ns[first + 2], .beq) orelse continue;
++                if (fast <= first + 3) continue;
++                var finish = fast;
++                while (finish < ns.len and !same(ns[finish].text, "rts")) : (finish += 1) {}
++                if (finish == ns.len or finish < 6) continue;
++                const false_label = layout.label(ns[finish - 6].text) orelse continue;
++                const true_label = layout.label(ns[finish - 3].text) orelse continue;
++                const done_label = layout.label(ns[finish - 1].text) orelse continue;
++                if (!immediate(ns[finish - 5], .lda, 0) or !immediate(ns[finish - 2], .lda, 1) or targetOf(graph, ns[finish - 4], .jmp) != finish - 1) continue;
++                var safe = true;
++                var bytes: usize = 0;
++                var false_offset: usize = 0;
++                for (ns[first .. finish + 1], first..) |one, at| {
++                    const size = width(one, symbol) orelse {
++                        safe = false;
++                        break;
++                    };
++                    if (at >= first + 3 and at < fast) bytes += size;
++                    if (at < finish - 6) false_offset += size;
++                    const inst = machine.Instruction.parse(one.text) orelse continue;
++                    if (inst.op == .jmp or layout.conditional(inst.op)) {
++                        const to = graph.target(inst.operand.direct.name) orelse {
++                            safe = false;
++                            break;
++                        };
++                        if (to < first or to > finish) safe = false;
++                    } else if (inst.op == .rts and at != finish) safe = false;
++                }
++                if (!safe or bytes < 12 or false_offset < 11 or false_offset - 11 > 127) continue;
++                // No retained control may bypass the new guard via a removed
++                // interior decision label. The zero branch targets the retained
++                // fast suffix, outside the edited half-open interval.
++                for (ns, 0..) |one, at| {
++                    if (at >= first + 3 and at < fast) continue;
++                    const inst = machine.Instruction.parse(one.text) orelse continue;
++                    if (inst.op != .jmp and inst.op != .jsr and !layout.conditional(inst.op)) continue;
++                    if (inst.operand != .direct) {
++                        safe = false;
++                        break;
++                    }
++                    if (graph.target(inst.operand.direct.name)) |to| if (to >= first + 3 and to < fast) {
++                        safe = false;
++                    };
++                }
++                if (!safe) continue;
++                for (graph.raw.items[ns[first + 3].index..ns[fast].index]) |raw| if (std.mem.startsWith(u8, trim(raw), "; zeropage_")) {
++                    safe = false;
++                };
++                if (!safe) continue;
++                const last: u16 = (source.count - 1) * 2;
++                for (0..256) |value| {
++                    const expected: u8 = @intFromBool(value <= last and value % 2 == 0);
++                    for ([_]bool{ false, true }) |carry| {
++                        const result = evaluate(graph, first, finish, @intCast(value), carry) orelse {
++                            safe = false;
++                            break;
++                        };
++                        if (result.a != expected or !result.c or result.n or result.z != (expected == 0)) safe = false;
++                    }
++                    if (!safe) break;
++                }
++                if (!safe) continue;
++                // Verify the retained zero target really executes the exact
++                // original SEC/JMP-to-one fast path, not an edited interior.
++                var target = fast;
++                while (target < finish and layout.label(ns[target].text) != null) : (target += 1) {}
++                if (target + 1 >= finish or !same(ns[target].text, "sec") or targetOf(graph, ns[target + 1], .jmp) != graph.target(true_label)) continue;
++                var out: std.Io.Writer.Allocating = .init(a);
++                for (graph.raw.items, 0..) |raw, at| {
++                    if (at == ns[first + 3].index) try out.writer.print("; bounded parity membership owner={s} source={s} last={d} interior_padding={d}\n    cmp #{d}\n    bcs {s}\n    and #1\n    eor #1\n    sec\n    jmp {s}\n", .{ owner, symbol, last, bytes - 12, last + 1, false_label, done_label });
++                    if (at == ns[fast].index) {
++                        try out.writer.print("; fixed-extent parity membership padding bytes={d}\n", .{bytes - 12});
++                        for (0..bytes - 12) |_| try out.writer.writeAll("    nop\n");
++                    }
++                    if (at >= ns[first + 3].index and at < ns[fast].index and machine.Instruction.parse(trim(raw)) != null) continue;
++                    try out.writer.print("{s}\n", .{raw});
++                }
++                if (!context.admits(owner, cursor, end, try layout.parseForSize(a, out.written()))) continue;
++                var full: std.Io.Writer.Allocating = .init(a);
++                for (context.lines[0..cursor]) |raw| try full.writer.print("{s}\n", .{raw});
++                try full.writer.writeAll(out.written());
++                for (context.lines[end + 1 ..]) |raw| try full.writer.print("{s}\n", .{raw});
++                return try allocator.dupe(u8, full.written());
++            }
++        }
++        cursor = end;
++    }
++    return null;
++}
+--- a/src/codegen/tass64/pipeline.zig
++++ b/src/codegen/tass64/pipeline.zig
+@@ -98,7 +98,11 @@
+ 
+ // The final-only bypass is an internal test view of earlier value passes.
+ // Ordinary CLI emission always uses .final and includes structural recurrence.
+-const Stop = enum { before_unreachable, before_single_call_leaf, without_closed_recurrence, without_closed_affine, before_stack_affine, before_regional_pointer, before_selector_word_add, before_loop_stack, before_regional_control, without_regional_boolean, before_regional_ram, before_transient_stack, before_stack_prefix, before_loop_formals, before_loop_bytes, final };
++const Stop = enum { before_unreachable, before_single_call_leaf, without_closed_recurrence, without_closed_affine, before_stack_affine, before_regional_pointer, before_selector_word_add, before_loop_stack, before_regional_control, without_regional_boolean, before_regional_ram, before_transient_stack, before_stack_prefix, before_loop_formals, before_loop_bytes, before_membership, final };
++
++pub fn emitBeforeMembershipForTest(allocator: std.mem.Allocator, program: ast.Program) ![]u8 {
++    return emitProgramInternal(allocator, program, .{}, null, .before_membership);
++}
+ 
+ pub fn emitBeforeLoopBytesForTest(allocator: std.mem.Allocator, program: ast.Program) ![]u8 {
+     return emitProgramInternal(allocator, program, .{}, null, .before_loop_bytes);
+@@ -1109,6 +1113,15 @@
+         return err;
+     };
+     if (loop_bytes) |text| {
++        allocator.free(optimized);
++        optimized = text;
++    }
++    if (@import("builtin").is_test and stop == .before_membership) return optimized;
++    const membership = @import("parity_membership.zig").rewrite(allocator, program, optimized) catch |err| {
++        allocator.free(optimized);
++        return err;
++    };
++    if (membership) |text| {
+         allocator.free(optimized);
+         optimized = text;
+     }
+--- a/src/parity_membership_tests.zig
++++ b/src/parity_membership_tests.zig
+@@ -0,0 +1,92 @@
++const std = @import("std");
++const parser = @import("parser.zig");
++const pipeline = @import("codegen/tass64/pipeline.zig");
++const pass = @import("codegen/tass64/parity_membership.zig");
++const a = std.testing.allocator;
++fn read(path: []const u8) ![]u8 {
++    return std.Io.Dir.cwd().readFileAlloc(std.testing.io, path, a, .limited(65536));
++}
++test "parity membership keeps full applications source types calls and ordered original labels" {
++    for ([_][]const u8{ "sampleapps/tictactoe/tictactoe.zp64", "sampleapps/tictactoe/tictactoe_idiomatic.zp64" }) |path| {
++        const source = try read(path);
++        defer a.free(source);
++        const parsed = try parser.parseSource(a, source);
++        defer parsed.deinit(a);
++        const original = try std.json.Stringify.valueAlloc(a, parsed.program.functions, .{});
++        defer a.free(original);
++        const before = try pipeline.emitBeforeMembershipForTest(a, parsed.program);
++        defer a.free(before);
++        const after = try pipeline.emitProgram(a, parsed.program);
++        defer a.free(after);
++        try std.testing.expect(std.mem.indexOf(u8, after, "; bounded parity membership owner=glyphFilled source=glyphFilled_pixel last=8") != null);
++        for (parsed.program.functions) |f| {
++            const call = try std.fmt.allocPrint(a, "    jsr {s}\n", .{f.name});
++            defer a.free(call);
++            try std.testing.expectEqual(std.mem.count(u8, before, call), std.mem.count(u8, after, call));
++        }
++        var old = std.mem.splitScalar(u8, before, '\n');
++        var new = std.mem.splitScalar(u8, after, '\n');
++        while (old.next()) |line| if (std.mem.endsWith(u8, line, ":")) {
++            const next = while (new.next()) |other| {
++                if (std.mem.endsWith(u8, other, ":")) break other;
++            } else return error.MissingLabel;
++            try std.testing.expectEqualStrings(line, next);
++        };
++        const final = try std.json.Stringify.valueAlloc(a, parsed.program.functions, .{});
++        defer a.free(final);
++        try std.testing.expectEqualStrings(original, final);
++        const again = try pass.rewrite(a, parsed.program, after);
++        defer if (again) |s| a.free(s);
++        try std.testing.expect(again == null);
++    }
++}
++test "parity membership rejects changed truth carry external entry and memory effects" {
++    const source = try read("sampleapps/tictactoe/tictactoe.zp64");
++    defer a.free(source);
++    const parsed = try parser.parseSource(a, source);
++    defer parsed.deinit(a);
++    const before = try pipeline.emitBeforeMembershipForTest(a, parsed.program);
++    defer a.free(before);
++    for ([_][2][]const u8{
++        .{ "    cmp #8\n    beq cmp_78_true", "    cmp #9\n    beq cmp_78_true" },
++        .{ "cmp_78_false:\n    sec", "cmp_78_false:\n    clc" },
++        .{ "cmp_74_false:\n", "cmp_74_false:\n    sta glyphFilled_pixel\n" },
++        .{ "cmp_74_false:\n", "cmp_74_false:\n    lda $df00\n" },
++        .{ "cmp_74_false:\n", "cmp_74_false:\n    lda glyphFilled_pixel,x\n" },
++        .{ "cmp_74_false:\n", "cmp_74_false:\n    jsr glyphFilled\n" },
++        .{ "cmp_74_false:\n", "cmp_74_false:\n; zeropage_future_observer\n" },
++        .{ "glyphFilled:\n", "glyphFilled:\n    jmp bool_or_73_rhs\n" },
++        .{ "    jsr glyphFilled\n", "    jsr bool_or_73_rhs\n" },
++        .{ "cmp_74_false:\n", "cmp_74_false:\n    jmp cmp_74_false\n" },
++    }) |pair| {
++        try std.testing.expect(std.mem.indexOf(u8, before, pair[0]) != null);
++        const changed = try std.mem.replaceOwned(u8, a, before, pair[0], pair[1]);
++        defer a.free(changed);
++        const result = try pass.rewrite(a, parsed.program, changed);
++        defer if (result) |s| a.free(s);
++        try std.testing.expect(result == null);
++    }
++}
++test "parity membership retains public source domain mismatches and physical observer fallbacks" {
++    const source = try read("sampleapps/tictactoe/tictactoe_idiomatic.zp64");
++    defer a.free(source);
++    for ([_][2][]const u8{
++        .{ "fn glyphFilled(", "export fn glyphFilled(" },
++        .{ "pixel == 6 or pixel == 8", "pixel == 6 or pixel == 9" },
++        .{ "pixel == 0 or pixel == 2", "pixel == 1 or pixel == 2" },
++        .{ "pixel == 6 or pixel == 8", "pixel == 6 or selected" },
++        .{ "    lda @color", "    lda $0100" },
++        .{ "export fn main() void {", "export fn main() void {const watch:*volatile u8=@ptrFromInt(0x081c);_=watch.*;" },
++    }) |pair| {
++        try std.testing.expect(std.mem.indexOf(u8, source, pair[0]) != null);
++        const changed = try std.mem.replaceOwned(u8, a, source, pair[0], pair[1]);
++        defer a.free(changed);
++        const parsed = try parser.parseSource(a, changed);
++        defer parsed.deinit(a);
++        const before = try pipeline.emitBeforeMembershipForTest(a, parsed.program);
++        defer a.free(before);
++        const result = try pass.rewrite(a, parsed.program, before);
++        defer if (result) |s| a.free(s);
++        try std.testing.expect(result == null);
++    }
++}
+--- a/src/root.zig
++++ b/src/root.zig
+@@ -17,6 +17,7 @@
+     _ = @import("regional_boolean_tests.zig");
+     _ = @import("loop_formal_invariant_tests.zig");
+     _ = @import("loop_formal_byte_tests.zig");
++    _ = @import("parity_membership_tests.zig");
+     _ = @import("regional_ram_availability_tests.zig");
+     _ = @import("codegen/tass64/leaf_region_layout.zig");
+     _ = @import("codegen/tass64/selected_byte_register.zig");

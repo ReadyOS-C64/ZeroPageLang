@@ -1,0 +1,169 @@
+{
+  "status": "green",
+  "paired_cases": 2097152,
+  "decimal_cases": 1048576,
+  "rows": [
+    {
+      "name": "a",
+      "selected": true,
+      "observed": {
+        "cases": 524288,
+        "binary_oracles": 524288,
+        "cycles": [
+          13631488,
+          11534336
+        ],
+        "gain_range": [
+          4,
+          4
+        ],
+        "peak": [
+          0,
+          0
+        ],
+        "software_peak": [
+          0,
+          0
+        ],
+        "dead_frame_byte_differences": 0,
+        "max_dead_frame_bytes": 0,
+        "virtual_assignment_events": 0,
+        "source_boundary_value_checks": 0
+      }
+    },
+    {
+      "name": "x",
+      "selected": true,
+      "observed": {
+        "cases": 524288,
+        "binary_oracles": 524288,
+        "cycles": [
+          13631488,
+          11534336
+        ],
+        "gain_range": [
+          4,
+          4
+        ],
+        "peak": [
+          0,
+          0
+        ],
+        "software_peak": [
+          0,
+          0
+        ],
+        "dead_frame_byte_differences": 0,
+        "max_dead_frame_bytes": 0,
+        "virtual_assignment_events": 0,
+        "source_boundary_value_checks": 0
+      }
+    },
+    {
+      "name": "y",
+      "selected": true,
+      "observed": {
+        "cases": 524288,
+        "binary_oracles": 524288,
+        "cycles": [
+          13631488,
+          11534336
+        ],
+        "gain_range": [
+          4,
+          4
+        ],
+        "peak": [
+          0,
+          0
+        ],
+        "software_peak": [
+          0,
+          0
+        ],
+        "dead_frame_byte_differences": 0,
+        "max_dead_frame_bytes": 0,
+        "virtual_assignment_events": 0,
+        "source_boundary_value_checks": 0
+      }
+    },
+    {
+      "name": "live-nz",
+      "selected": false,
+      "observed": {
+        "cases": 524288,
+        "binary_oracles": 524288,
+        "cycles": [
+          12582912,
+          12582912
+        ],
+        "gain_range": [
+          0,
+          0
+        ],
+        "peak": [
+          0,
+          0
+        ],
+        "software_peak": [
+          0,
+          0
+        ],
+        "dead_frame_byte_differences": 0,
+        "max_dead_frame_bytes": 0,
+        "virtual_assignment_events": 0,
+        "source_boundary_value_checks": 0
+      }
+    }
+  ],
+  "method": "Actual production-function output assembled in both phases for A/X/Y store/reload pairs and live-NZ fallback. Each of65536 input words runs under eight explicit status contexts (four D-set), with four hardware SP contexts. Independent seed-word oracle, exact AXYP/SP, all ordinary memory outside image plus mapped scratch, every hardware byte and ordered hardware bus access. No internal JSR so no return-byte identity is used. All stores remain. Three-byte/four-cycle saving only for dead-NZ packets; live-NZ images remain byte-identical.",
+  "sha256": {
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round176/raw/generate.py": "1a95f08c9eec265938e4ec5341f06e94f3eec5979f7618d009e4ab38c23efbb6",
+    "build/opt-after/round176/raw/generator.zig": "d8e1081834fc499ab30f2582d22c834dd6895ab3308a9190b30c421bd429b105",
+    "build/opt-after/round176/raw/generator.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "build/opt-after/round176/raw/compare.cpp": "dedaf37c8af9cdbdb442cd33c8b4d5c27b49edde2ccc30f246735389eca0f29e",
+    "build/opt-after/round176/raw/compare": "69b18d107dc9cd2f97c0c6551a51362d6bd04f06fbaf0ec28d0753b230b22170",
+    "build/opt-after/round176/raw/build.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "src/codegen/tass64/scratch_reloads.zig": "cee58530b47c4dc9fd29f91d04c89ee6cb6802b51ffd7af7cd5780b47a1adb40",
+    "build/opt-after/round176/raw/a-before.asm": "e75d3306176c2fdfbca479342a48545a564eb04c65ae14868c28e3f937e2aee7",
+    "build/opt-after/round176/raw/a-before.prg": "ae3244dd6cc0abc08de4e447456011e4d2ffb75ff42a0580639c02ab63742243",
+    "build/opt-after/round176/raw/a-before.prg.labels": "b3205b4d24bfba1ccffb7806f4d8dbc35e39d454ca0e38e9f1143bed3f269345",
+    "build/opt-after/round176/raw/a-before-assemble.log": "0f3c2707c5997af8a8fdd36c74adf120efd585ce425cf843bfe0d288ce0917a3",
+    "build/opt-after/round176/raw/a-after.asm": "d3beaf41f722218f1598b9c37263f5074e40bc7ff507e0e13028e4af9f30295b",
+    "build/opt-after/round176/raw/a-after.prg": "235ce586a0447d9d4abada812b3f770a19b4e15cd4d06171722ec2ab0731f211",
+    "build/opt-after/round176/raw/a-after.prg.labels": "fbd4aa23006fe089d32fe60221e8c0deca5b6110a4e9354f396f5699d2c30572",
+    "build/opt-after/round176/raw/a-after-assemble.log": "e06cfc041cf1744b0e07bb7d84e063e69debba6a13eaf28c1a8e38b7a7e4ce7d",
+    "build/opt-after/round176/raw/a.txt": "9ba0bd2e3282f1fee86f7ebee256b81e3e42b39e522537957d26f0bac2cf7cdb",
+    "build/opt-after/round176/raw/a-compare.log": "3e3769c12af82d39676f6261e39add34d265ea3e0f82b34e32aadb4305785f4c",
+    "build/opt-after/round176/raw/x-before.asm": "ac66c66c60f630c8915d4190ef86f5733ca8f92971dfc10c580e7c971e81fef5",
+    "build/opt-after/round176/raw/x-before.prg": "f61b5843e884ab367d7e6471a111c2c2587847d92e3ef3c6793aab4d9f5e8685",
+    "build/opt-after/round176/raw/x-before.prg.labels": "b3205b4d24bfba1ccffb7806f4d8dbc35e39d454ca0e38e9f1143bed3f269345",
+    "build/opt-after/round176/raw/x-before-assemble.log": "2d30a39789421e22771064e28cbdafdb82be435c9158f8efe4a85450043351f2",
+    "build/opt-after/round176/raw/x-after.asm": "3f8e475fb2e3f92309341302bb52d7689b4d087df938b540c581cf5ca77f977a",
+    "build/opt-after/round176/raw/x-after.prg": "b45c61f35f9710cb90de27501f0fc35ad760be950078f57988fef3a196f3d8ce",
+    "build/opt-after/round176/raw/x-after.prg.labels": "fbd4aa23006fe089d32fe60221e8c0deca5b6110a4e9354f396f5699d2c30572",
+    "build/opt-after/round176/raw/x-after-assemble.log": "51211307c2f2288750b0ac41aa4bdfacc0b96f5cf6a74232e76eb628cfc3f559",
+    "build/opt-after/round176/raw/x.txt": "9ba0bd2e3282f1fee86f7ebee256b81e3e42b39e522537957d26f0bac2cf7cdb",
+    "build/opt-after/round176/raw/x-compare.log": "3e3769c12af82d39676f6261e39add34d265ea3e0f82b34e32aadb4305785f4c",
+    "build/opt-after/round176/raw/y-before.asm": "37b74b7ef9a99ef205bf8f596eb7a2627dc08116624f5bffbedf9cdd78537cbd",
+    "build/opt-after/round176/raw/y-before.prg": "864843d2236de983843b39213bc12590691e1868e09c4c546ce734dbe29e4d09",
+    "build/opt-after/round176/raw/y-before.prg.labels": "b3205b4d24bfba1ccffb7806f4d8dbc35e39d454ca0e38e9f1143bed3f269345",
+    "build/opt-after/round176/raw/y-before-assemble.log": "0d031779e2b39452c958672db0815f16902d60fa6a956463ceff38dee319a306",
+    "build/opt-after/round176/raw/y-after.asm": "278e92cd96a44e0ac7670cfaf32ea68a9157484ca80634aacfdf5a72d4f53690",
+    "build/opt-after/round176/raw/y-after.prg": "751fa2226d5ff8f58a24b3b3d6733d39945be3c26c9e9d1279094a1443ca9ba7",
+    "build/opt-after/round176/raw/y-after.prg.labels": "fbd4aa23006fe089d32fe60221e8c0deca5b6110a4e9354f396f5699d2c30572",
+    "build/opt-after/round176/raw/y-after-assemble.log": "cab336781dfd0eff6c23acc970c3a331b5c017f6c282b0f007aeff6fc5d15e55",
+    "build/opt-after/round176/raw/y.txt": "9ba0bd2e3282f1fee86f7ebee256b81e3e42b39e522537957d26f0bac2cf7cdb",
+    "build/opt-after/round176/raw/y-compare.log": "3e3769c12af82d39676f6261e39add34d265ea3e0f82b34e32aadb4305785f4c",
+    "build/opt-after/round176/raw/live-nz-before.asm": "2288135e478b3b9213c248f610a2ba878a637309e546e2d596749a957027f701",
+    "build/opt-after/round176/raw/live-nz-before.prg": "939151bd47ef0911dee6704c573aec21c2b30c6c6a866d8a268b733822713162",
+    "build/opt-after/round176/raw/live-nz-before.prg.labels": "b6858afd4ef803f4f66b03eef4a3536f6b2584f3e7767da9b1e0c756c559aee9",
+    "build/opt-after/round176/raw/live-nz-before-assemble.log": "7a98dc816c731c5e8fa5a9ceb0b188f9eca9c03ed3b18bb021737e33c7c1c61e",
+    "build/opt-after/round176/raw/live-nz-after.asm": "2288135e478b3b9213c248f610a2ba878a637309e546e2d596749a957027f701",
+    "build/opt-after/round176/raw/live-nz-after.prg": "939151bd47ef0911dee6704c573aec21c2b30c6c6a866d8a268b733822713162",
+    "build/opt-after/round176/raw/live-nz-after.prg.labels": "b6858afd4ef803f4f66b03eef4a3536f6b2584f3e7767da9b1e0c756c559aee9",
+    "build/opt-after/round176/raw/live-nz-after-assemble.log": "969364e1ed72745a34e66ca39b9785d59eebb7760402bacc4bb2ae7cee70bad2",
+    "build/opt-after/round176/raw/live-nz.txt": "c8daa4f921f639c7cbb86c704110aa768bbad69b7e30671ed1211549a6b9d2ea",
+    "build/opt-after/round176/raw/live-nz-compare.log": "1e7bcbda9d7b18bc010f371dae85622c6e9b38cdd078a4a4e3f1a4a052a285cf"
+  }
+}

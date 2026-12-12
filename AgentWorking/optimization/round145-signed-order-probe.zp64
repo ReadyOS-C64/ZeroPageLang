@@ -1,0 +1,3 @@
+memory { region frames: c64 at 0xc800 size 128; stack in frames; }
+fn less(a: i16, b: i16) callconv(.stack) bool { return a < b; }
+export fn main() void { _ = less(@as(i16, 0x8000), @as(i16, 0x7fff)); }

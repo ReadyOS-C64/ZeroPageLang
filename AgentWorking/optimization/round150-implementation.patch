@@ -1,0 +1,136 @@
+--- a/src/codegen/tass64/frame_layout.zig
++++ b/src/codegen/tass64/frame_layout.zig
+@@ -429,8 +429,10 @@
+     }
+ 
+     fn directMathBytes(selected: DirectOperand, wide: bool) u2 {
+-        if (!wide) return 0;
+-        if (selected == .literal and selected.literal & 255 == 0) return 0;
++        // Private word literals keep their low result in Y regardless of FP.
++        // Slot operands retain scratch: shrinking frames can change the
++        // numeric context equality that allowed an absolute RHS before.
++        if (!wide or selected == .literal) return 0;
+         return 1;
+     }
+ 
+@@ -874,7 +876,7 @@
+         defer layout.deinit(std.testing.allocator);
+         try expectSlot(layout, "zeropage_call_arg_0", .compiler_scratch, 5, 2);
+         try std.testing.expectEqual(index != 0, layout.findSlot("zeropage_call_arg_1") != null);
+-        try std.testing.expectEqual(@as(u16, if (index == 0) 8 else 11), layout.byte_size);
++        try std.testing.expectEqual(@as(u16, if (index == 0) 7 else 11), layout.byte_size);
+     }
+ }
+ 
+@@ -957,7 +959,7 @@
+         .{ .name = "zero", .scratch = 0, .total = 1 },
+         .{ .name = "condition", .scratch = 0, .total = 1 },
+         .{ .name = "value", .scratch = 1, .total = 2 },
+-        .{ .name = "direct", .scratch = 1, .total = 3 },
++        .{ .name = "direct", .scratch = 0, .total = 2 },
+         .{ .name = "page", .scratch = 0, .total = 2 },
+         .{ .name = "nested", .scratch = 2, .total = 4 },
+         .{ .name = "byte_nested", .scratch = 1, .total = 2 },
+--- a/src/codegen/tass64/backend_tests.zig
++++ b/src/codegen/tass64/backend_tests.zig
+@@ -628,7 +628,7 @@
+ 
+     try std.testing.expect(std.mem.indexOf(u8, asm_text, "zeropage_stack_sp = $f3") != null);
+     try std.testing.expect(std.mem.indexOf(u8, asm_text, "zeropage_stack_fp = $f5") != null);
+-    try std.testing.expect(std.mem.indexOf(u8, asm_text, "lda #$04\n    sta zeropage_stack_sp\n    lda #$00\n    sta zeropage_stack_fp") != null);
++    try std.testing.expect(std.mem.indexOf(u8, asm_text, "lda #$03\n    sta zeropage_stack_sp\n    lda #$00\n    sta zeropage_stack_fp") != null);
+     try std.testing.expect(std.mem.indexOf(u8, asm_text, "lda #$c8\n    sta zeropage_stack_sp+1") != null);
+     try std.testing.expect(std.mem.indexOf(u8, asm_text, "sta $c800") != null);
+     try std.testing.expect(std.mem.indexOf(u8, asm_text, "lda $c800") != null);
+@@ -1243,7 +1243,7 @@
+     try expectContainsInOrder(assembly, &.{ "plus:", "clc\n    ldy #$02\n    adc (zeropage_stack_fp),y", "txa\n    ldy #$03\n    adc (zeropage_stack_fp),y", "relay:" });
+ }
+ 
+-test "unknown private FP uses Y for literal high operands without changing frames" {
++test "unknown private FP uses Y for literal high operands without scratch" {
+     const a = std.testing.allocator;
+     const parsed = try parser.parseSource(a,
+         \\memory { region frames: c64 at 0xc8ff size 128; stack in frames; }
+@@ -1257,8 +1257,62 @@
+     try expectContainsInOrder(assembly, &.{ "step:", "ldy #$01\n    lda (zeropage_stack_fp),y\n    tax", "adc #$03\n    tay\n    txa\n    adc #$00\n    tax\n    tya\n    rts", "relay:" });
+     var layout = try frame_layout.planFunction(a, parsed.program, parsed.program.findFunction("step").?, .stack);
+     defer layout.deinit(a);
+-    try std.testing.expectEqual(@as(u16, 3), layout.byte_size);
+-    try std.testing.expectEqual(@as(u16, 1), layout.findSlot("zeropage_math_tmp").?.size);
++    try std.testing.expectEqual(@as(u16, 2), layout.byte_size);
++    try std.testing.expect(layout.findSlot("zeropage_math_tmp") == null);
++}
++
++test "private literal math elides scratch but mixed and slot math retain it" {
++    const a = std.testing.allocator;
++    const parsed = try parser.parseSource(a,
++        \\memory { region frames: c64 at 0xc8ff size 128; stack in frames; }
++        \\fn literal(n: u16) callconv(.stack) u16 { return n - 0x8101; }
++        \\fn local(n: u16) callconv(.stack) u16 { var value: u16 = n; value += 3; value -= 1; return value; }
++        \\fn slot(a: u16, b: u16) callconv(.stack) u16 { return a + b; }
++        \\fn mixed(n: u8) callconv(.stack) u16 { return n + 1; }
++        \\fn nested(n: u16) callconv(.stack) u16 { return n + (n + 1); }
++        \\export fn main() void { _ = literal(0x0100); _ = local(0xffff); _ = slot(255,1); _ = mixed(255); _ = nested(0x8000); }
++    );
++    defer parsed.deinit(a);
++    const assembly = try pipeline.emitUnoptimizedAssembly(a, parsed.program);
++    defer a.free(assembly);
++    for ([_]struct { name: []const u8, bytes: u16, scratch: u16 }{
++        .{ .name = "literal", .bytes = 2, .scratch = 0 },
++        .{ .name = "local", .bytes = 4, .scratch = 0 },
++        .{ .name = "slot", .bytes = 5, .scratch = 1 },
++        .{ .name = "mixed", .bytes = 3, .scratch = 2 },
++        .{ .name = "nested", .bytes = 4, .scratch = 2 },
++    }) |expected| {
++        var layout = try frame_layout.planFunction(a, parsed.program, parsed.program.findFunction(expected.name).?, .stack);
++        defer layout.deinit(a);
++        try std.testing.expectEqual(expected.bytes, layout.byte_size);
++        if (expected.scratch == 0) {
++            try std.testing.expect(layout.findSlot("zeropage_math_tmp") == null);
++        } else try std.testing.expectEqual(expected.scratch, layout.findSlot("zeropage_math_tmp").?.size);
++    }
++}
++
++test "literal frame scratch remains part of public and observable layouts" {
++    const a = std.testing.allocator;
++    const body =
++        \\const test6502 = @import("test6502");
++        \\memory { region frames: c64 at 0xc8ff size 128; stack in frames; }
++        \\fn literal(n: u16) callconv(.stack) u16 { return n + 3; }
++    ;
++    for ([_][]const u8{
++        "export fn main() void { _ = literal(255); test6502.expectMemU8(1, 0xf7, 0); }",
++        "module literal_api abi 1 { export literal; }\nexport fn main() void {}",
++    }) |tail| {
++        const text = try std.mem.concat(a, u8, &.{ body, tail });
++        defer a.free(text);
++        const parsed = try parser.parseSource(a, text);
++        defer parsed.deinit(a);
++        const assembly = try pipeline.emitUnoptimizedAssembly(a, parsed.program);
++        defer a.free(assembly);
++        var layout = try frame_layout.planFunction(a, parsed.program, parsed.program.findFunction("literal").?, .stack);
++        defer layout.deinit(a);
++        try std.testing.expectEqual(@as(u16, 4), layout.byte_size);
++        try std.testing.expectEqual(@as(u16, 2), layout.findSlot("zeropage_math_tmp").?.size);
++    }
+ }
+ 
+ test "relative word high operands keep the low memory save" {
+--- /dev/null
++++ b/tests/fixtures/emu/lang/pass/parity/abi/stack_word_literal_scratch_exact.zp64
+@@ -0,0 +1,15 @@
++const test6502 = @import("test6502");
++memory { region frames: c64 at 0xcffe size 2; stack in frames zp sp 0xe0 fp 0xe2; }
++fn add(n: u16) callconv(.stack) u16 { return n + 3; }
++fn subtract(n: u16) callconv(.stack) u16 { return n - 0x8101; }
++fn compound() callconv(.stack) u16 {
++    var value: u16 = 0xffff;
++    value += 3;
++    value -= 1;
++    return value;
++}
++export fn main() void {
++    test6502.expectEqualU16(1, 2, add(0xffff));
++    test6502.expectEqualU16(2, 0x7fff, subtract(0x0100));
++    test6502.expectEqualU16(3, 1, compound());
++}

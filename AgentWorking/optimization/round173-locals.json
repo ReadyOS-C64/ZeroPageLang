@@ -1,0 +1,333 @@
+{
+  "status": "green",
+  "paired_calls": 458752,
+  "rows": [
+    {
+      "profile": "known",
+      "prefix": 0,
+      "observed": {
+        "cases": 65536,
+        "binary_oracles": 65536,
+        "cycles": [
+          14811136,
+          14811136
+        ],
+        "gain_range": [
+          0,
+          0
+        ],
+        "peak": [
+          4,
+          4
+        ],
+        "software_peak": [
+          10,
+          10
+        ],
+        "dead_frame_byte_differences": 0,
+        "max_dead_frame_bytes": 0,
+        "virtual_assignment_events": 0,
+        "source_boundary_value_checks": 0
+      }
+    },
+    {
+      "profile": "relative",
+      "prefix": 0,
+      "observed": {
+        "cases": 65536,
+        "binary_oracles": 65536,
+        "cycles": [
+          23527424,
+          23527424
+        ],
+        "gain_range": [
+          0,
+          0
+        ],
+        "peak": [
+          4,
+          4
+        ],
+        "software_peak": [
+          10,
+          10
+        ],
+        "dead_frame_byte_differences": 0,
+        "max_dead_frame_bytes": 0,
+        "virtual_assignment_events": 0,
+        "source_boundary_value_checks": 0
+      }
+    },
+    {
+      "profile": "relative",
+      "prefix": 4,
+      "observed": {
+        "cases": 65536,
+        "binary_oracles": 65536,
+        "cycles": [
+          24182784,
+          24182784
+        ],
+        "gain_range": [
+          0,
+          0
+        ],
+        "peak": [
+          4,
+          4
+        ],
+        "software_peak": [
+          14,
+          14
+        ],
+        "dead_frame_byte_differences": 0,
+        "max_dead_frame_bytes": 0,
+        "virtual_assignment_events": 0,
+        "source_boundary_value_checks": 0
+      }
+    },
+    {
+      "profile": "exported",
+      "prefix": 0,
+      "observed": {
+        "cases": 65536,
+        "binary_oracles": 65536,
+        "cycles": [
+          38141952,
+          38141952
+        ],
+        "gain_range": [
+          0,
+          0
+        ],
+        "peak": [
+          4,
+          4
+        ],
+        "software_peak": [
+          14,
+          14
+        ],
+        "dead_frame_byte_differences": 0,
+        "max_dead_frame_bytes": 0,
+        "virtual_assignment_events": 0,
+        "source_boundary_value_checks": 0
+      }
+    },
+    {
+      "profile": "exported",
+      "prefix": 7,
+      "observed": {
+        "cases": 65536,
+        "binary_oracles": 65536,
+        "cycles": [
+          37748736,
+          37748736
+        ],
+        "gain_range": [
+          0,
+          0
+        ],
+        "peak": [
+          4,
+          4
+        ],
+        "software_peak": [
+          21,
+          21
+        ],
+        "dead_frame_byte_differences": 0,
+        "max_dead_frame_bytes": 0,
+        "virtual_assignment_events": 0,
+        "source_boundary_value_checks": 0
+      }
+    },
+    {
+      "profile": "exported",
+      "prefix": 127,
+      "observed": {
+        "cases": 65536,
+        "binary_oracles": 65536,
+        "cycles": [
+          37748736,
+          37748736
+        ],
+        "gain_range": [
+          0,
+          0
+        ],
+        "peak": [
+          4,
+          4
+        ],
+        "software_peak": [
+          141,
+          141
+        ],
+        "dead_frame_byte_differences": 0,
+        "max_dead_frame_bytes": 0,
+        "virtual_assignment_events": 0,
+        "source_boundary_value_checks": 0
+      }
+    },
+    {
+      "profile": "exported",
+      "prefix": 193,
+      "observed": {
+        "cases": 65536,
+        "binary_oracles": 65536,
+        "cycles": [
+          37748736,
+          37748736
+        ],
+        "gain_range": [
+          0,
+          0
+        ],
+        "peak": [
+          4,
+          4
+        ],
+        "software_peak": [
+          207,
+          207
+        ],
+        "dead_frame_byte_differences": 0,
+        "max_dead_frame_bytes": 0,
+        "virtual_assignment_events": 0,
+        "source_boundary_value_checks": 0
+      }
+    }
+  ],
+  "method": "Runtime-volatile input variants make every word argument source-reachable for exhaustive private calls. Known prefix zero; relative zero/four derived from actual relay plus saved link; exported zero/seven/127/193 controls retain arbitrary callers and identical images. Original fixed-input sources/images are retained and before images reproduce R172; actual-main proof executes those original programs separately. Each compiler is paired on identical variant source. All source locals, parameters, writes, raw callee state, returns, links, ownership, caller canaries and ordinary RAM checked without weakening the native comparator.",
+  "sha256": {
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round173/native/locals.py": "cf8ebf9e7f400c93c20426c238e60132f08982d3d4d767d3a91cc6cf5fe9f133",
+    "build/opt-after/round173/native/compare.cpp": "1432a6a315a9c2a5bc436d95aa61cbb1460489c3347f0ddc51030371b275f397",
+    "build/opt-after/round173/native/compare": "48ee33c6cbab0c570a547a81dcce7648609e351c00d779d2c55102e9210bfe21",
+    "build/opt-after/round173/zp64c-before": "c04f7fd4a14f5245ed1f786516185c4a87fa0c95b631cb520128226b0e78df9d",
+    "build/opt-after/round173/zp64c-after": "76cc37e1b03143c6e83ae51b4872780f39beb5e74225632040020adef03df6e7",
+    "build/opt-after/round172/native/locals-known.zp64": "742d1450da94f7109f6b4cc0857100367862e0ec39e5699b1e2039c34ed85f3b",
+    "build/opt-after/round173/native/locals-known.zp64": "742d1450da94f7109f6b4cc0857100367862e0ec39e5699b1e2039c34ed85f3b",
+    "build/opt-after/round173/native/locals-known-before.prg": "b65b78f02132498b3ef70535f0fef17845fdb21da531d7fe57b4064942f145d1",
+    "build/opt-after/round173/native/locals-known-before.prg.asm": "bd21d2e648db839b8553f17f5987c1d5a81a35cbee7e9dcc0e588e65e4b0df50",
+    "build/opt-after/round173/native/locals-known-before.prg.labels": "04da33aa36dc68238c35cb0d89632d35f43335e65abb998aa6d22767dd823174",
+    "build/opt-after/round173/native/locals-known-before.prg.zpmap.json": "3b0b9143861e48f1eb794867001e6d3fd0546cfb59c0d710608029f8adf475b9",
+    "build/opt-after/round173/native/locals-known-after.prg": "b65b78f02132498b3ef70535f0fef17845fdb21da531d7fe57b4064942f145d1",
+    "build/opt-after/round173/native/locals-known-after.prg.asm": "bd21d2e648db839b8553f17f5987c1d5a81a35cbee7e9dcc0e588e65e4b0df50",
+    "build/opt-after/round173/native/locals-known-after.prg.labels": "04da33aa36dc68238c35cb0d89632d35f43335e65abb998aa6d22767dd823174",
+    "build/opt-after/round173/native/locals-known-after.prg.zpmap.json": "a9d389958c9df91c248fad550518f0329bc273cb6c8be3e8266ed9f1ac7aef6c",
+    "build/opt-after/round173/native/locals-runtime-known.zp64": "ccf8d14fb5722800819eeb33594d91553eed5a64a522a3fcd99f2497960dc53b",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round173/native/support.py": "e44c090da2fef73a885b9263b5a7967f5afc1869a3f8dd7934caabd413cdea86",
+    "build/opt-after/round173/native/frame_metadata.py": "f04a1f46cffdca2cb0b705b409e54b45b3b83970c27139412ad5a2e788079310",
+    "src/codegen/tass64/frame_layout.zig": "4d118877fb4a21c936d6366182aa474a00c0603b56c26336198f4fb8803897f8",
+    "build/opt-after/round173/frame_layout-before.zig": "4d118877fb4a21c936d6366182aa474a00c0603b56c26336198f4fb8803897f8",
+    "src/codegen/tass64/placement_domains.zig": "2fbaefb8d291bb183be285eea6c5c4185e06569039177b4d9538602a899bda16",
+    "build/opt-after/round173/native/locals-runtime-known-before-layouts.json": "c9605a11e2550928852940012ba61c5d22bbcfb182e1c4fc90d4f4a2e9bbf6eb",
+    "build/opt-after/round173/native/locals-runtime-known-before-layouts.generator.zig": "93e335c6446b9cfcdd61f0737f6fd038310b1e63790e73fc3353676e27e6ea71",
+    "build/opt-after/round173/native/locals-runtime-known-before-layouts.generator.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "build/opt-after/round173/native/locals-runtime-known-after-layouts.json": "c9605a11e2550928852940012ba61c5d22bbcfb182e1c4fc90d4f4a2e9bbf6eb",
+    "build/opt-after/round173/native/locals-runtime-known-after-layouts.generator.zig": "a89efed3e0f834e0351ce255ffbd7e310148fff52afee615b0699f54834b1dd7",
+    "build/opt-after/round173/native/locals-runtime-known-after-layouts.generator.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "build/opt-after/round173/native/locals-runtime-known-before.prg": "4518ae97e081acb306793b473a4cb5e18b3fd6a2a8140dda1021a6ffa989b135",
+    "build/opt-after/round173/native/locals-runtime-known-before.prg.asm": "5ce2e6b48276112aa2c233ee2d4765626f8ff40db6108df250bbca812b01084a",
+    "build/opt-after/round173/native/locals-runtime-known-before.prg.labels": "89b46ce2666b7e5f3d114e6b8ab7e110554bd717011dca954ad216a59a42b8d6",
+    "build/opt-after/round173/native/locals-runtime-known-before.prg.zpmap.json": "cff441919028c016cf56d024b4142eea7afa3f588b40cdfb4714c70fa62c2b7f",
+    "build/opt-after/round173/native/locals-runtime-known-after.prg": "4518ae97e081acb306793b473a4cb5e18b3fd6a2a8140dda1021a6ffa989b135",
+    "build/opt-after/round173/native/locals-runtime-known-after.prg.asm": "5ce2e6b48276112aa2c233ee2d4765626f8ff40db6108df250bbca812b01084a",
+    "build/opt-after/round173/native/locals-runtime-known-after.prg.labels": "89b46ce2666b7e5f3d114e6b8ab7e110554bd717011dca954ad216a59a42b8d6",
+    "build/opt-after/round173/native/locals-runtime-known-after.prg.zpmap.json": "ac3a6dfd257e316da11a7b8d75f8b6333c3ff4e9497232ac791407b7bcdf2420",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round173/native/assignments.py": "c299d7c84450be0b3889482cd6c952d67e27ce876f146fba8711d504a3471531",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round173/native/allocation.py": "8f0f90680d427fc21fe5031934b2bd2f820a5b906b7f38fdea93783583a83eb3",
+    "build/opt-after/round173/native/locals-runtime-known-0-annotated.asm": "dde3c97c6be146bffb94919b2205dcb8fe77655c146fc8501d18915a1f652a8a",
+    "build/opt-after/round173/native/locals-runtime-known-0-annotated.prg": "4518ae97e081acb306793b473a4cb5e18b3fd6a2a8140dda1021a6ffa989b135",
+    "build/opt-after/round173/native/locals-runtime-known-0-annotated.prg.labels": "2897bfcca4f992229ae700a3878b09ccec571d015f720d916280227bceb56df0",
+    "build/opt-after/round173/native/locals-runtime-known-0-annotated.log": "03ff94c1924d20fa0ad8a38f8895bbe91fdaa9d9007aedd73aa9c454319fed1b",
+    "build/opt-after/round173/native/locals-runtime-known-1-annotated.asm": "dde3c97c6be146bffb94919b2205dcb8fe77655c146fc8501d18915a1f652a8a",
+    "build/opt-after/round173/native/locals-runtime-known-1-annotated.prg": "4518ae97e081acb306793b473a4cb5e18b3fd6a2a8140dda1021a6ffa989b135",
+    "build/opt-after/round173/native/locals-runtime-known-1-annotated.prg.labels": "2897bfcca4f992229ae700a3878b09ccec571d015f720d916280227bceb56df0",
+    "build/opt-after/round173/native/locals-runtime-known-1-annotated.log": "1b1c6d40c9c678ab28e90560a016aae44ac19b5c10ee15c027dca453f14bbac3",
+    "build/opt-after/round173/native/locals-runtime-known-assignments.json": "f4a57598038013a174091311e46c14934300257a48d3a1c2251648c87ff41ad6",
+    "build/opt-after/round173/native/locals-runtime-known-0.txt": "90cef2938894121deab8db82dd5719e97648d4906d413ffe37b28c0c2921cafa",
+    "build/opt-after/round173/native/locals-runtime-known-0.log": "3e50d913322fd49649609236e036b641526fc30c3edacf3e87f861a8c19c7502",
+    "build/opt-after/round172/native/locals-relative.zp64": "2a1519f66a4022480ba3a30fe40f2e003ff35e88442a4fb928639f93dd851cfc",
+    "build/opt-after/round173/native/locals-relative.zp64": "2a1519f66a4022480ba3a30fe40f2e003ff35e88442a4fb928639f93dd851cfc",
+    "build/opt-after/round173/native/locals-relative-before.prg": "80dd0deef236dc0a06546485d5f7132c908810bf0a2fd03a67b99c6b7baaa973",
+    "build/opt-after/round173/native/locals-relative-before.prg.asm": "67c96393cd7fbc39bce7891e668ae48a0927d4f57f2b40f38d34fa1c1b05ad75",
+    "build/opt-after/round173/native/locals-relative-before.prg.labels": "e343fae5e131ede6165b225904f1bdebe14da04d50bb8fce0f2f770f983f6ad4",
+    "build/opt-after/round173/native/locals-relative-before.prg.zpmap.json": "3918394410c6d3bae654620af3706fc938b0e37f2b094b8c92d0158122a038f9",
+    "build/opt-after/round173/native/locals-relative-after.prg": "80dd0deef236dc0a06546485d5f7132c908810bf0a2fd03a67b99c6b7baaa973",
+    "build/opt-after/round173/native/locals-relative-after.prg.asm": "67c96393cd7fbc39bce7891e668ae48a0927d4f57f2b40f38d34fa1c1b05ad75",
+    "build/opt-after/round173/native/locals-relative-after.prg.labels": "e343fae5e131ede6165b225904f1bdebe14da04d50bb8fce0f2f770f983f6ad4",
+    "build/opt-after/round173/native/locals-relative-after.prg.zpmap.json": "5b356cbd4a2aa42988e0f434891229b035cb71731c412979dc8aa16061523508",
+    "build/opt-after/round173/native/locals-runtime-relative.zp64": "331a1199e50c3864a68f17379f0b6c4fe69d959aaee1042c5dd292784b023b4b",
+    "build/opt-after/round173/native/locals-runtime-relative-before-layouts.json": "51cc87429da63d018b0e393a5546d4929e97e16fe1df286aa3a395cfc5ced970",
+    "build/opt-after/round173/native/locals-runtime-relative-before-layouts.generator.zig": "b70c73486a153f99ff53add7a28f60da71293a6936dd4231d4bac7e659bc21a8",
+    "build/opt-after/round173/native/locals-runtime-relative-before-layouts.generator.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "build/opt-after/round173/native/locals-runtime-relative-after-layouts.json": "51cc87429da63d018b0e393a5546d4929e97e16fe1df286aa3a395cfc5ced970",
+    "build/opt-after/round173/native/locals-runtime-relative-after-layouts.generator.zig": "1bae67d5ed6ed97472abf3f15fc8a2dd49e934d6f4c94c1988b3c50d2c872818",
+    "build/opt-after/round173/native/locals-runtime-relative-after-layouts.generator.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "build/opt-after/round173/native/locals-runtime-relative-before.prg": "72ac8b59f3bc4c6978d5f408a0765a2a83c2c61e60a0b8d3aa859db8948d8d59",
+    "build/opt-after/round173/native/locals-runtime-relative-before.prg.asm": "16b103da5b02764973a7e3590bc3ca044b259644a469b722bd4b7933065caefc",
+    "build/opt-after/round173/native/locals-runtime-relative-before.prg.labels": "73f0e3a45204a8f00c3abfd141eb954d0f8e51f4b796c8a16e90728e4f5989e1",
+    "build/opt-after/round173/native/locals-runtime-relative-before.prg.zpmap.json": "ece86cd400ad5741cfbd4c1d5986d31348b0db42a4b964fce2716304241df911",
+    "build/opt-after/round173/native/locals-runtime-relative-after.prg": "72ac8b59f3bc4c6978d5f408a0765a2a83c2c61e60a0b8d3aa859db8948d8d59",
+    "build/opt-after/round173/native/locals-runtime-relative-after.prg.asm": "16b103da5b02764973a7e3590bc3ca044b259644a469b722bd4b7933065caefc",
+    "build/opt-after/round173/native/locals-runtime-relative-after.prg.labels": "73f0e3a45204a8f00c3abfd141eb954d0f8e51f4b796c8a16e90728e4f5989e1",
+    "build/opt-after/round173/native/locals-runtime-relative-after.prg.zpmap.json": "333411268efe3ac102e4ae345cd2ae5b2cd33bfd1b346ef1af56923ff8a40c2f",
+    "build/opt-after/round173/native/locals-runtime-relative-0-annotated.asm": "6ff2818737e73f1efe90b4f23cfe352f624a28ab4a3e5b7e60dcf81948d2fc70",
+    "build/opt-after/round173/native/locals-runtime-relative-0-annotated.prg": "72ac8b59f3bc4c6978d5f408a0765a2a83c2c61e60a0b8d3aa859db8948d8d59",
+    "build/opt-after/round173/native/locals-runtime-relative-0-annotated.prg.labels": "487556dce920403e45e420899f7196125e7932ac6b7d57c20b9a6d37dd8d54c1",
+    "build/opt-after/round173/native/locals-runtime-relative-0-annotated.log": "5e2eea63258e261a3ea16210b68162e48d3c9a60a1b6321ea9caee9551aabc17",
+    "build/opt-after/round173/native/locals-runtime-relative-1-annotated.asm": "6ff2818737e73f1efe90b4f23cfe352f624a28ab4a3e5b7e60dcf81948d2fc70",
+    "build/opt-after/round173/native/locals-runtime-relative-1-annotated.prg": "72ac8b59f3bc4c6978d5f408a0765a2a83c2c61e60a0b8d3aa859db8948d8d59",
+    "build/opt-after/round173/native/locals-runtime-relative-1-annotated.prg.labels": "487556dce920403e45e420899f7196125e7932ac6b7d57c20b9a6d37dd8d54c1",
+    "build/opt-after/round173/native/locals-runtime-relative-1-annotated.log": "19509111814f19f1b2b624f4870f1e23a2a41a8020fcdc243077a3cf5cf395d4",
+    "build/opt-after/round173/native/locals-runtime-relative-assignments.json": "f93b9207d9aa02018a53ceb4c4fdb2a7ced588ad121ab9dcca681f6976aeb7b8",
+    "build/opt-after/round173/native/locals-runtime-relative-0.txt": "501d2fe7528ed13120627414f7aa67e74c18db96437c75b158325f3ded8919aa",
+    "build/opt-after/round173/native/locals-runtime-relative-0.log": "c88482c9e8011fa1f713d4eaa3a6c9cb6b474b783f96da34b43521fd07119f56",
+    "build/opt-after/round173/native/locals-runtime-relative-4.txt": "aec6ef70e9e80ab82cd1d930262b30f77e33edc833634c69bf230becda877913",
+    "build/opt-after/round173/native/locals-runtime-relative-4.log": "c88e584c13db16199f02f7ad13fa2d1fdc560653c37ebab4bac58a4297624520",
+    "build/opt-after/round172/native/locals-exported.zp64": "b502c1f361ab83153b47009062dfda6854300dbe33db92445a9d1b0221363674",
+    "build/opt-after/round173/native/locals-exported.zp64": "b502c1f361ab83153b47009062dfda6854300dbe33db92445a9d1b0221363674",
+    "build/opt-after/round173/native/locals-exported-before.prg": "0959f6e064f19be9b01757672333e9dbca35d4ae61991e1e35f7e997a05dd52d",
+    "build/opt-after/round173/native/locals-exported-before.prg.asm": "c94ebc01290e00d68a6b31ce2ed42c4a369753a7399c9d8142b0b43be1b9659f",
+    "build/opt-after/round173/native/locals-exported-before.prg.labels": "fdd77bbffbd461d748cfc1b0afadfa6d3081c42fd6547d1281091cdc093f537b",
+    "build/opt-after/round173/native/locals-exported-before.prg.zpmap.json": "aa0c243839bcaaac99de79fcf1430b45dbf76eac2a51ce2bc9c0588ff834f4dd",
+    "build/opt-after/round173/native/locals-exported-after.prg": "0959f6e064f19be9b01757672333e9dbca35d4ae61991e1e35f7e997a05dd52d",
+    "build/opt-after/round173/native/locals-exported-after.prg.asm": "c94ebc01290e00d68a6b31ce2ed42c4a369753a7399c9d8142b0b43be1b9659f",
+    "build/opt-after/round173/native/locals-exported-after.prg.labels": "fdd77bbffbd461d748cfc1b0afadfa6d3081c42fd6547d1281091cdc093f537b",
+    "build/opt-after/round173/native/locals-exported-after.prg.zpmap.json": "807be898be1c13be58ccf1596a06df85ca261b90a156777e1829900824ff1b1f",
+    "build/opt-after/round173/native/locals-runtime-exported.zp64": "ac032dec3d6df513ab06d479225f65e42fc7ca2be172b9fd5e0a87d4c2605e0d",
+    "build/opt-after/round173/native/locals-runtime-exported-before-layouts.json": "87a1829471e6d9bbb11284c3b891b20e75a4be0b07f72fe50543d9214a48e781",
+    "build/opt-after/round173/native/locals-runtime-exported-before-layouts.generator.zig": "a4ffca5a07845d9ab476e55a1c97ba078d70ca4ad5e23d02c17db493d03fbfff",
+    "build/opt-after/round173/native/locals-runtime-exported-before-layouts.generator.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "build/opt-after/round173/native/locals-runtime-exported-after-layouts.json": "87a1829471e6d9bbb11284c3b891b20e75a4be0b07f72fe50543d9214a48e781",
+    "build/opt-after/round173/native/locals-runtime-exported-after-layouts.generator.zig": "7f3fe0d51075d6be2acfa30720d23e03838a666ba85acd3d24b0004cae5ed6a7",
+    "build/opt-after/round173/native/locals-runtime-exported-after-layouts.generator.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "build/opt-after/round173/native/locals-runtime-exported-before.prg": "605ae631f914bbe84de69832e261027fd83945ab4a0b6d8a97e032391a38441c",
+    "build/opt-after/round173/native/locals-runtime-exported-before.prg.asm": "70ea19dac906f9e371ba98aa9a8b0199c761b643c6c04358227b918187e2feb3",
+    "build/opt-after/round173/native/locals-runtime-exported-before.prg.labels": "77dac822133e1a3ab8b299782f86b433f2e35f06e30f15f7e58e3e8bff40d650",
+    "build/opt-after/round173/native/locals-runtime-exported-before.prg.zpmap.json": "812dd4f45a98d884995f4c318227f0b942eb2706fe68c6a35b3469dd910e3d62",
+    "build/opt-after/round173/native/locals-runtime-exported-after.prg": "605ae631f914bbe84de69832e261027fd83945ab4a0b6d8a97e032391a38441c",
+    "build/opt-after/round173/native/locals-runtime-exported-after.prg.asm": "70ea19dac906f9e371ba98aa9a8b0199c761b643c6c04358227b918187e2feb3",
+    "build/opt-after/round173/native/locals-runtime-exported-after.prg.labels": "77dac822133e1a3ab8b299782f86b433f2e35f06e30f15f7e58e3e8bff40d650",
+    "build/opt-after/round173/native/locals-runtime-exported-after.prg.zpmap.json": "0aa0eb08c357510eaf0f0a2fb47dcb9c36669b32d41f0720901233b715e8e237",
+    "build/opt-after/round173/native/locals-runtime-exported-0-annotated.asm": "8941ced2b47a78df2575c881ebda2cfaf47b7bb1e9bf91fcd1bae13215905932",
+    "build/opt-after/round173/native/locals-runtime-exported-0-annotated.prg": "605ae631f914bbe84de69832e261027fd83945ab4a0b6d8a97e032391a38441c",
+    "build/opt-after/round173/native/locals-runtime-exported-0-annotated.prg.labels": "4ef41cff46ae5d89f78c6d8eda3b05eaa9d8a3c7564e7f297d4ae2d200ebbbd0",
+    "build/opt-after/round173/native/locals-runtime-exported-0-annotated.log": "4b2f0d5820e50cd46c22978bc5db4c4729349301ef074feb1c89dd2c611949f2",
+    "build/opt-after/round173/native/locals-runtime-exported-1-annotated.asm": "8941ced2b47a78df2575c881ebda2cfaf47b7bb1e9bf91fcd1bae13215905932",
+    "build/opt-after/round173/native/locals-runtime-exported-1-annotated.prg": "605ae631f914bbe84de69832e261027fd83945ab4a0b6d8a97e032391a38441c",
+    "build/opt-after/round173/native/locals-runtime-exported-1-annotated.prg.labels": "4ef41cff46ae5d89f78c6d8eda3b05eaa9d8a3c7564e7f297d4ae2d200ebbbd0",
+    "build/opt-after/round173/native/locals-runtime-exported-1-annotated.log": "0d8fa9e43090ddaa08859f5c7dee35d75d95b8ca4330f25d7e04b3a068b31c31",
+    "build/opt-after/round173/native/locals-runtime-exported-assignments.json": "85b98a0c276acc7aeb69e2973d101dfb770151bc28f82ed5077b366999bb165e",
+    "build/opt-after/round173/native/locals-runtime-exported-0.txt": "3bd7ba089c2e9893a5c6e25ad75a5584b55f5a05433e550c7d1a894395965b4b",
+    "build/opt-after/round173/native/locals-runtime-exported-0.log": "9e807ba5f0d7ab13f727c64a7f2e2bb5e2dad760473010e0007ea5f7baf1f375",
+    "build/opt-after/round173/native/locals-runtime-exported-7.txt": "e6f37dce5338899d76a1756836f10392a2fb35dee35bc556fd8c64847cb56295",
+    "build/opt-after/round173/native/locals-runtime-exported-7.log": "78eef02e1a44f60d4ee3fd91151c3ae599dde1f091d9e6179829ab4f0dd545c2",
+    "build/opt-after/round173/native/locals-runtime-exported-127.txt": "fd2e1721669eb429e690a92f332341d304e4a51aa654a1b8a0a1009d69a77c24",
+    "build/opt-after/round173/native/locals-runtime-exported-127.log": "b87b440d65e5e091f2e48fa9cb16b97c9e8fbe44e92f999aa208707bb112e2ce",
+    "build/opt-after/round173/native/locals-runtime-exported-193.txt": "8d0d71d2851c322e047348ab558f78c66b66147c55691759438fd9ee5e1d50cf",
+    "build/opt-after/round173/native/locals-runtime-exported-193.log": "643f0bbf61da38f8d17f186b1a88bba03eabac08d0f0e22593560caefdb9b332"
+  }
+}

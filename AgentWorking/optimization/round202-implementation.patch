@@ -1,0 +1,501 @@
+--- /dev/null
++++ b/src/codegen/tass64/scalar_purity.zig
+@@ -0,0 +1,189 @@
++const std = @import("std");
++const ast = @import("../../ast.zig");
++const frames = @import("frame_layout.zig");
++
++/// Source effect proof for scalar computations. This does not prove machine
++/// aliases, readonly storage or CFG lifetime; each consumer must do that too.
++/// Unknown effects and recursive call closures fail closed.
++pub const Analysis = struct {
++    allocator: std.mem.Allocator,
++    program: ast.Program,
++    states: []State,
++    const State = enum { unknown, visiting, pure, impure };
++
++    pub fn init(a: std.mem.Allocator, program: ast.Program) !Analysis {
++        const states = try a.alloc(State, program.functions.len);
++        @memset(states, .unknown);
++        return .{ .allocator = a, .program = program, .states = states };
++    }
++    pub fn deinit(self: *Analysis) void {
++        self.allocator.free(self.states);
++    }
++    fn scalar(self: Analysis, ty: ast.Type) bool {
++        return switch (ty) {
++            .bool, .u8, .i8, .u16, .i16, .usize => true,
++            .custom => |name| self.program.findEnum(name) != null,
++            else => false,
++        };
++    }
++    fn binding(self: Analysis, plan: frames.FrameLayout, name: []const u8) bool {
++        const slot = plan.findSlot(name) orelse return false;
++        return (slot.kind == .param or slot.kind == .local) and self.scalar(slot.ty);
++    }
++    fn value(self: Analysis, plan: frames.FrameLayout, v: ast.Value) bool {
++        return switch (v) {
++            .int, .bool, .char, .enum_literal => true,
++            .ident => |name| self.binding(plan, name),
++            else => false,
++        };
++    }
++    fn call(self: *Analysis, plan: frames.FrameLayout, c: ast.CallExpr) anyerror!bool {
++        const target = self.program.findFunction(c.target) orelse return false;
++        if (target.params.len != c.args.len) return false;
++        for (c.args) |arg| if (!try self.expr(plan, arg)) return false;
++        return self.isPure(c.target);
++    }
++    fn expr(self: *Analysis, plan: frames.FrameLayout, e: ast.Expr) anyerror!bool {
++        return switch (e) {
++            .value => |v| self.value(plan, v),
++            .add,
++            .sub,
++            .mul,
++            .bit_and,
++            .bit_or,
++            .bit_xor,
++            .shl,
++            .shr,
++            .eq,
++            .ne,
++            .lt,
++            .lte,
++            .gt,
++            .gte,
++            .bool_and,
++            .bool_or,
++            => |b| try self.expr(plan, b.lhs.*) and try self.expr(plan, b.rhs.*),
++            .bit_not, .not => |inner| self.expr(plan, inner.*),
++            .as_cast => |cast| self.scalar(cast.ty) and try self.expr(plan, cast.expr.*),
++            .size_of, .align_of, .offset_of => true,
++            .call => |c| self.call(plan, c),
++            .if_expr => |i| i.payload_name == null and try self.expr(plan, i.condition.*) and
++                try self.expr(plan, i.then_expr.*) and try self.expr(plan, i.else_expr.*),
++            .switch_expr => |s| blk: {
++                if (!try self.expr(plan, s.operand.*)) break :blk false;
++                for (s.prongs) |p| {
++                    if (p.payload_name != null or !self.selectors(plan, p.selectors) or !try self.expr(plan, p.value)) break :blk false;
++                }
++                break :blk true;
++            },
++            .block_expr => |b| self.statements(plan, b.body),
++            else => false,
++        };
++    }
++    fn selectors(self: Analysis, plan: frames.FrameLayout, list: []const ast.SwitchSelector) bool {
++        for (list) |s| switch (s) {
++            .scalar => |v| if (!self.value(plan, v)) return false,
++            .range => |r| if (!self.value(plan, r.first) or !self.value(plan, r.last)) return false,
++            .else_prong => {},
++        };
++        return true;
++    }
++    fn statements(self: *Analysis, plan: frames.FrameLayout, body: []const ast.Stmt) anyerror!bool {
++        for (body) |s| switch (s) {
++            .var_decl => |v| if (!self.binding(plan, v.name) or !try self.expr(plan, v.init)) return false,
++            .assign => |v| if (!self.binding(plan, v.name) or !try self.expr(plan, v.value)) return false,
++            .add_assign,
++            .sub_assign,
++            .mul_assign,
++            .bit_and_assign,
++            .bit_or_assign,
++            .bit_xor_assign,
++            .shl_assign,
++            .shr_assign,
++            => |v| if (!self.binding(plan, v.name) or !try self.expr(plan, v.value)) return false,
++            .return_expr, .discard => |e| if (!try self.expr(plan, e)) return false,
++            .call => |c| if (!try self.call(plan, c)) return false,
++            .if_stmt => |i| if (i.payload_name != null or !try self.expr(plan, i.condition) or
++                !try self.statements(plan, i.then_body) or !try self.statements(plan, i.else_body)) return false,
++            .while_stmt => |loop| if (!try self.expr(plan, loop.condition) or !try self.statements(plan, loop.body)) return false,
++            .switch_stmt => |swt| {
++                if (!try self.expr(plan, swt.operand)) return false;
++                for (swt.prongs) |p| if (p.payload_name != null or !self.selectors(plan, p.selectors) or !try self.statements(plan, p.body)) return false;
++            },
++            .break_stmt, .continue_stmt => {},
++            .break_expr => |b| if (!try self.expr(plan, b.value)) return false,
++            else => return false,
++        };
++        return true;
++    }
++    pub fn isPure(self: *Analysis, name: []const u8) anyerror!bool {
++        for (self.program.functions, 0..) |f, index| {
++            if (!std.mem.eql(u8, f.name, name)) continue;
++            switch (self.states[index]) {
++                .pure => return true,
++                .impure, .visiting => return false,
++                .unknown => {},
++            }
++            self.states[index] = .visiting;
++            errdefer self.states[index] = .unknown;
++            var result = false;
++            defer self.states[index] = if (result) .pure else .impure;
++            if ((f.return_type != .void and !self.scalar(f.return_type)) or frames.effectivePolicy(self.program, name) != .static) return false;
++            for (f.params) |p| if (!self.scalar(p.ty)) return false;
++            var plan = frames.planFunction(self.allocator, self.program, f, .static) catch |err| switch (err) {
++                error.OutOfMemory => return err,
++                else => return false,
++            };
++            defer plan.deinit(self.allocator);
++            for (plan.slots) |slot| if ((slot.kind == .param or slot.kind == .local) and !self.scalar(slot.ty)) return false;
++            result = try self.statements(plan, f.body);
++            return result;
++        }
++        return false;
++    }
++};
++
++const parser = @import("../../parser.zig");
++const ta = std.testing.allocator;
++fn check(source: []const u8, name: []const u8, want: bool) !void {
++    const parsed = try parser.parseSource(ta, source);
++    defer parsed.deinit(ta);
++    var proof = try Analysis.init(ta, parsed.program);
++    defer proof.deinit();
++    try std.testing.expectEqual(want, try proof.isPure(name));
++    try std.testing.expectEqual(want, try proof.isPure(name));
++}
++test "scalar purity admits mutable scalars branches loops and pure calls" {
++    try check("fn mix(x:u16)u16{return x+3;}fn f(x:u16)u16{var a:u16=x;while(a<7){a+=1;}if(a==9){a=mix(a);}else{a+=2;}return a;}export fn main()void{}", "f", true);
++    try check("fn f(x:u8)u16{return switch(x){0=>@as(u16,3),else=>@as(u16,7)};}export fn main()void{}", "f", true);
++}
++test "scalar purity admits the actual nested benchmark source closure" {
++    const text = try std.Io.Dir.cwd().readFileAlloc(std.testing.io, "examples/benchmarks/calls/nested_static.zp64", ta, .limited(1024 * 1024));
++    defer ta.free(text);
++    const parsed = try parser.parseSource(ta, text);
++    defer parsed.deinit(ta);
++    var proof = try Analysis.init(ta, parsed.program);
++    defer proof.deinit();
++    try std.testing.expect(try proof.isPure("workload_update"));
++    try std.testing.expect(try proof.isPure("workload_run"));
++    try std.testing.expect(!try proof.isPure("benchmark"));
++}
++test "scalar purity rejects recursion pointers escaped storage unknown and asm effects" {
++    try check("fn f(x:u16)u16{return f(x);}export fn main()void{}", "f", false);
++    try check("fn f(x:u16)u16{return g(x);}fn g(x:u16)u16{return f(x);}export fn main()void{}", "f", false);
++    try check("fn f(x:*u16)u16{return x.*;}export fn main()void{}", "f", false);
++    try check("fn f(x:u16)u16{const p:*u16=&x;return p.*;}export fn main()void{}", "f", false);
++    try check("fn f(x:u16)u16{asm {\n nop\n}\n return x;}export fn main()void{}", "f", false);
++    try check("fn f(x:u16)u16{return missing(x);}export fn main()void{}", "f", false);
++    try check("fn f(x:u16)callconv(.stack)u16{return x;}export fn main()void{}", "f", false);
++}
++test "scalar purity rejects globals IO and an impure callee without tainting an independent function" {
++    try check("const n:u16=7;fn f(x:u16)u16{return x+n;}export fn main()void{}", "f", false);
++    const text = "fn io()u16{const p:*volatile u16=@ptrFromInt(0xc100);return p.*;}fn bad(x:u16)u16{return io()+x;}fn good(x:u16)u16{return x+1;}export fn main()void{}";
++    const parsed = try parser.parseSource(ta, text);
++    defer parsed.deinit(ta);
++    var proof = try Analysis.init(ta, parsed.program);
++    defer proof.deinit();
++    try std.testing.expect(!try proof.isPure("bad"));
++    try std.testing.expect(try proof.isPure("good"));
++}
+--- a/src/codegen/tass64/readonly_parameter_alias.zig
++++ b/src/codegen/tass64/readonly_parameter_alias.zig
+@@ -7,6 +7,9 @@
+ const image = @import("unreachable_code.zig");
+ const roots = @import("reachability.zig");
+ const calls = @import("call_argument_proof.zig");
++const purity = @import("scalar_purity.zig");
++const cfg = @import("cfg_dead_values.zig");
++const Mode = enum { early, closed };
+ 
+ fn same(a: []const u8, b: []const u8) bool {
+     return std.mem.eql(u8, a, b);
+@@ -46,7 +49,7 @@
+     return function.body[function.body.len - 1] == .return_expr;
+ }
+ 
+-const Span = struct { caller: []const u8, begin: usize, end: usize };
++const Span = struct { caller: []const u8, begin: usize, end: usize, physical: ?[]const u8 = null };
+ fn inlineSpan(lines: []const []const u8, name: []const u8) ?Span {
+     var owner: ?[]const u8 = null;
+     var result: ?Span = null;
+@@ -75,6 +78,118 @@
+     }
+     return if (!active) result else null;
+ }
++// Source ownership follows nested inline markers; physical CFG ownership does
++// not. Require one balanced logical site without changing legacy scope rules.
++fn closedSpan(a: std.mem.Allocator, program: ast.Program, lines: []const []const u8, name: []const u8) !?Span {
++    var logical: std.ArrayList([]const u8) = .empty;
++    defer logical.deinit(a);
++    var physical: ?[]const u8 = null;
++    var result: ?Span = null;
++    for (lines, 0..) |raw, index| {
++        const line = trim(raw);
++        if (storage.sectionOwner(line, "code")) |owner| {
++            if (physical != null or logical.items.len != 0 or program.findFunction(owner) == null) return null;
++            physical = owner;
++            try logical.append(a, owner);
++        } else if (std.mem.startsWith(u8, line, "; zeropage_section_end ") and physical != null) {
++            if (logical.items.len != 1) return null;
++            _ = logical.pop();
++            physical = null;
++        } else if (std.mem.startsWith(u8, line, "; zeropage_inline_begin function=")) {
++            const child = line["; zeropage_inline_begin function=".len..];
++            if (physical == null or logical.items.len == 0 or program.findFunction(child) == null) return null;
++            for (logical.items) |active| if (same(active, child)) return null;
++            if (same(child, name)) {
++                if (result != null) return null;
++                result = .{ .caller = logical.items[logical.items.len - 1], .physical = physical, .begin = index, .end = 0 };
++            }
++            try logical.append(a, child);
++        } else if (std.mem.startsWith(u8, line, "; zeropage_inline_end function=")) {
++            const child = line["; zeropage_inline_end function=".len..];
++            if (logical.items.len < 2 or !same(logical.items[logical.items.len - 1], child)) return null;
++            _ = logical.pop();
++            if (same(child, name)) {
++                if (result == null or result.?.end != 0) return null;
++                result.?.end = index;
++            }
++        }
++        if (std.mem.startsWith(u8, line, "; zeropage_private_")) {
++            if (logical.items.len == 0) return null;
++            const key = if (std.mem.startsWith(u8, line, "; zeropage_private_parameter_store ")) "caller=" else "owner=";
++            var fields = std.mem.tokenizeAny(u8, line, " \t");
++            var context: ?[]const u8 = null;
++            while (fields.next()) |field| if (std.mem.startsWith(u8, field, key)) {
++                if (context != null) return null;
++                context = field[key.len..];
++            };
++            if (!same(context orelse return null, logical.items[logical.items.len - 1])) return null;
++        }
++        if (line.len != 0 and line[0] != ';' and layout.tokenPresent(line, name)) return null;
++    }
++    if (physical != null or logical.items.len != 0 or (result != null and result.?.end == 0)) return null;
++    return result;
++}
++
++fn closedWindow(graph: layout.Analysis, model: storage.Model, query: *cfg.OutputQuery, span: Span, source: storage.Location, target: storage.Location, stores: usize) bool {
++    var scope: ?usize = null;
++    for (query.analysis.nodes.items[stores..span.end]) |node| if (node.boundary) return false;
++    for (graph.nodes.items) |node| {
++        if (node.index < stores or node.index >= span.end) continue;
++        if (node.zone != .code) return false;
++        if (scope) |id| {
++            if (node.scope != id) return false;
++        } else scope = node.scope;
++        if (layout.label(node.text) != null) continue;
++        const inst = machine.Instruction.parse(node.text) orelse return false;
++        if (layout.conditional(inst.op) or inst.op == .jmp) {
++            if (inst.operand != .direct or inst.operand.direct.offset != 0) return false;
++            const destination = graph.target(inst.operand.direct.name) orelse return false;
++            const index = graph.nodes.items[destination].index;
++            if (index < stores or index >= span.end or graph.nodes.items[destination].scope != node.scope) return false;
++            continue;
++        }
++        const effect = inst.effects();
++        if (effect.barrier or effect.memory == .stack or (effect.reads | effect.writes) & machine.sp != 0) return false;
++        switch (inst.operand) {
++            .none => {},
++            .immediate => |literal| if ((machine.integer(literal) orelse return false) > 255) return false,
++            .direct => |ref| {
++                if (model.resolve(ref, 1)) |location| {
++                    if (effect.memory == .write or effect.memory == .read_write) {
++                        if (!model.disjoint(source, 2, location, 1)) return false;
++                        if (!model.disjoint(target, 2, location, 1) and node.index != stores and node.index != stores + 1) return false;
++                    }
++                } else if (!storage.claimedScratch(graph.raw.items, ref)) return false;
++            },
++            else => return false,
++        }
++    }
++    if (scope == null) return false;
++    for (graph.nodes.items) |node| {
++        if (node.index < stores or node.index >= span.end) continue;
++        const label = layout.label(node.text) orelse continue;
++        for (graph.raw.items, 0..) |raw, index| {
++            const line = trim(raw);
++            if (line.len == 0 or line[0] == ';' or same(line, node.text) or !layout.tokenPresent(line, label)) continue;
++            const use = machine.Instruction.parse(line) orelse return false;
++            if (index < stores or index >= span.end or !(layout.conditional(use.op) or use.op == .jmp) or
++                use.operand != .direct or use.operand.direct.offset != 0 or !same(use.operand.direct.name, label)) return false;
++        }
++    }
++    // No path or address use from outside may enter the admitted window. Keep
++    // physical graph scopes intact; logical source context was checked above.
++    for (graph.nodes.items) |node| {
++        const inst = machine.Instruction.parse(node.text) orelse continue;
++        if (inst.op == .jsr or inst.op == .jmp or layout.conditional(inst.op)) {
++            if (inst.operand != .direct) return false;
++            const destination = graph.target(inst.operand.direct.name) orelse return false;
++            const index = graph.nodes.items[destination].index;
++            if (index >= stores and index < span.end and (node.index < stores or node.index >= span.end)) return false;
++        }
++    }
++    return true;
++}
++
+ fn ownedWord(model: storage.Model, owner: []const u8, label: []const u8) ?storage.Location {
+     const location = model.resolveObject(.{ .name = label }, 2) orelse return null;
+     const frame = model.frames.items[location.frame];
+@@ -174,7 +289,7 @@
+     return null;
+ }
+ 
+-fn verify(graph: layout.Analysis, model: storage.Model, span: Span, formal: []const u8, target: storage.Location, definition: usize, stores: usize, actual: SnapshotSource, source: storage.Location) bool {
++fn verify(graph: layout.Analysis, model: storage.Model, span: Span, formal: []const u8, target: storage.Location, definition: usize, stores: usize, actual: SnapshotSource, source: storage.Location, mode: Mode, query: ?*cfg.OutputQuery) bool {
+     const lines = graph.raw.items;
+     const snapshot = snapshotSource(lines, stores) orelse return false;
+     if (stores < 2 or stores + 1 >= span.begin or !model.disjoint(source, 2, target, 2) or
+@@ -236,6 +351,7 @@
+         }
+     }
+     if (reads == 0) return false;
++    if (mode == .closed) return closedWindow(graph, model, query.?, span, source, target, stores);
+     // Keep the validated source loads/publication and all raw producers. The
+     // certified read bytes equal the corresponding caller bytes. The full
+     // formal A/X value remains a source snapshot even in the low-only mode.
+@@ -283,7 +399,16 @@
+ /// arithmetic leaves. Static roots retain their complete ABI. Stack and managed
+ /// parameter reallocation are deliberately outside this proof.
+ pub fn rewrite(a: std.mem.Allocator, program: ast.Program, assembly: []const u8) !?[]u8 {
++    return rewriteInternal(a, program, assembly, .early);
++}
++
++pub fn rewriteLateClosed(a: std.mem.Allocator, program: ast.Program, assembly: []const u8) !?[]u8 {
++    return rewriteInternal(a, program, assembly, .closed);
++}
++
++fn rewriteInternal(a: std.mem.Allocator, program: ast.Program, assembly: []const u8, mode: Mode) !?[]u8 {
+     const options = program.zeropage_options;
++    if (mode == .closed and std.mem.indexOf(u8, assembly, "; zeropage_inline_begin function=") == null) return null;
+     if (program.zeropage_module != null or options.modules != null or options.stack != null or options.memory.placements.len != 0 or
+         options.abi.default_frame != .static or std.mem.indexOf(u8, assembly, "; inline asm") != null) return null;
+     for (options.abi.functions) |policy| if (policy.frame != .static) return null;
+@@ -297,10 +422,18 @@
+     var arena = std.heap.ArenaAllocator.init(a);
+     defer arena.deinit();
+     const temp = arena.allocator();
++    var source_purity: ?purity.Analysis = if (mode == .closed) try purity.Analysis.init(a, program) else null;
++    defer if (source_purity) |*p| p.deinit();
++    var source_query: ?cfg.OutputQuery = if (mode == .closed) try cfg.OutputQuery.initWithSourceConsumers(a, assembly) else null;
++    defer if (source_query) |*q| q.deinit();
++    if (mode == .closed) for (program.functions) |f| if (frames.effectivePolicy(program, f.name) != .static) return null;
+     var candidates: std.ArrayList(Candidate) = .empty;
+     for (program.functions) |function| {
+-        if (!eligible(program, function)) continue;
+-        const span = inlineSpan(graph.raw.items, function.name) orelse continue;
++        if (mode == .early) {
++            if (!eligible(program, function)) continue;
++        } else if (roots.rootReason(program, function) != null or function.return_type != .u16) continue;
++        const span = (if (mode == .closed) try closedSpan(temp, program, graph.raw.items, function.name) else inlineSpan(graph.raw.items, function.name)) orelse continue;
++        if (mode == .closed and !try source_purity.?.isPure(function.name)) continue;
+         const caller = program.findFunction(span.caller) orelse continue;
+         var plan = frames.planFunction(a, program, caller, .static) catch |err| switch (err) {
+             error.OutOfMemory => return err,
+@@ -323,7 +456,7 @@
+                         if (same(label, actual.name)) typed = true;
+                     }
+                 }
+-                if (!typed or allocation(graph, model, actual.name, source) == null or !verify(graph, model, span, formal, target, definition, stores, actual, source)) continue;
++                if (!typed or allocation(graph, model, actual.name, source) == null or !verify(graph, model, span, formal, target, definition, stores, actual, source, mode, if (source_query) |*q| q else null)) continue;
+                 try candidates.append(temp, .{ .caller = span.caller, .owner = function.name, .binding = param.name, .formal = formal, .actual = actual.name, .stores = stores, .definition = definition, .span = span, .equality_mask = actual.equality_mask });
+             }
+         }
+@@ -646,3 +779,87 @@
+     }
+     try checkLow(begin ++ packet ++ stores ++ body ++ test_tail, false);
+ }
++
++const closed_source = "fn mix(x:u16)u16{return x+1;}fn leaf(state:u16,input:u16)u16{var d:u16=input;d+=d;return state+mix(d);}fn run(seed:u16)u16{var state:u16=seed;state=leaf(state,3);return state;}fn benchmark()callconv(.static)void{_=run(5);}export fn main()void{benchmark();}";
++const closed_body =
++    \\; zeropage_inline_begin function=leaf
++    \\    lda leaf_state
++    \\    asl
++    \\    bcc alias_alt
++    \\    lda leaf_state+1
++    \\    jmp alias_done
++    \\alias_alt:
++    \\    lda leaf_state
++    \\alias_done:
++    \\; zeropage_inline_begin function=mix
++    \\    clc
++    \\    adc leaf_state
++    \\; zeropage_inline_end function=mix
++    \\; zeropage_inline_end function=leaf
++    \\
++;
++fn closedCheck(text: []const u8, want: bool) !void {
++    const parsed = try parser.parseSource(test_allocator, closed_source);
++    defer parsed.deinit(test_allocator);
++    const result = try rewriteLateClosed(test_allocator, parsed.program, text);
++    defer if (result) |r| test_allocator.free(r);
++    try std.testing.expectEqual(want, result != null);
++    if (result) |r| {
++        try std.testing.expect(std.mem.indexOf(u8, r, "caller=run owner=leaf binding=state label=leaf_state actual=run_state width=2") != null);
++        try std.testing.expect(std.mem.indexOf(u8, r, "    ; zeropage_private_parameter_store caller=run owner=leaf binding=state label=leaf_state byte=1 register=x") != null);
++        try std.testing.expect(std.mem.indexOf(u8, r, "leaf_state:\n") == null);
++        const begin = std.mem.indexOf(u8, r, "; zeropage_inline_begin function=leaf") orelse return error.MissingInlineContext;
++        try std.testing.expect(std.mem.indexOf(u8, r[begin..], "    lda run_state\n") != null);
++    }
++}
++test "closed parameter alias admits mutable pure nested source and a closed diamond" {
++    const text = head ++ closed_body ++ test_tail;
++    const parsed = try parser.parseSource(test_allocator, closed_source);
++    defer parsed.deinit(test_allocator);
++    try std.testing.expect((try rewrite(test_allocator, parsed.program, text)) == null);
++    try closedCheck(text, true);
++}
++test "closed parameter alias admits an internal loop without optimistic path equality" {
++    try closedCheck(head ++ "; zeropage_inline_begin function=leaf\nalias_loop:\n    lda leaf_state\n    bne alias_loop\n; zeropage_inline_end function=leaf\n" ++ test_tail, true);
++}
++test "closed parameter alias rejects incoming outgoing address and unbalanced logical edges" {
++    inline for ([_][]const u8{
++        "    jmp alias_alt\n", "    jsr alias_alt\n", "    lda #<alias_alt\n", "escape:\n    .word alias_alt\n",
++    }) |prefix| try closedCheck(prefix ++ head ++ closed_body ++ test_tail, false);
++    const exit = try std.mem.replaceOwned(u8, test_allocator, closed_body, "jmp alias_done", "jmp run");
++    defer test_allocator.free(exit);
++    const exiting = try std.mem.concat(test_allocator, u8, &.{ head, exit, test_tail });
++    defer test_allocator.free(exiting);
++    try closedCheck(exiting, false);
++    const unbalanced = try std.mem.replaceOwned(u8, test_allocator, closed_body, "inline_end function=mix", "inline_end function=leaf");
++    defer test_allocator.free(unbalanced);
++    const invalid = try std.mem.concat(test_allocator, u8, &.{ head, unbalanced, test_tail });
++    defer test_allocator.free(invalid);
++    try closedCheck(invalid, false);
++}
++test "closed parameter alias rejects clobbers hardware mode calls and unknown source consumers" {
++    for ([_][]const u8{
++        "    inc run_state\n", "    sta run_state+1\n", "    sta leaf_state\n", "    pha\n    pla\n", "    php\n    plp\n", "    tsx\n", "    txs\n", "    sed\n", "    jsr mix\n", "; zeropage_future_consumer register=a\n",
++    }) |middle| {
++        const text = try std.mem.concat(test_allocator, u8, &.{ head, middle, closed_body, test_tail });
++        defer test_allocator.free(text);
++        try closedCheck(text, false);
++    }
++    const wrong = head ++ "; zeropage_private_local_store owner=leaf binding=d label=leaf_d byte=0 register=a\n" ++ closed_body ++ test_tail;
++    try closedCheck(wrong, false);
++}
++
++test "closed byte alias retains a distinct full formal high and rejects every high read" {
++    const parsed = try parser.parseSource(test_allocator, closed_source);
++    defer parsed.deinit(test_allocator);
++    const diamond = "; zeropage_inline_begin function=leaf\n    lda leaf_state\n    beq low_else\n    clc\n    adc #5\n    jmp low_done\nlow_else:\n    lda leaf_state\nlow_done:\n    txa\n; zeropage_inline_end function=leaf\n";
++    const input = low_head ++ diamond ++ test_tail;
++    const result = (try rewriteLateClosed(test_allocator, parsed.program, input)) orelse return error.ExpectedClosedByteAlias;
++    defer test_allocator.free(result);
++    try std.testing.expect(std.mem.indexOf(u8, result, "zeropage_readonly_parameter_byte_alias caller=run owner=leaf binding=state label=leaf_state actual=run_state width=2 read_mask=1") != null);
++    try std.testing.expect(std.mem.indexOf(u8, result, "    ldx #129\n    lda run_state\n") != null);
++    try std.testing.expect(std.mem.indexOf(u8, result, "byte=1 register=x") != null);
++    const high_read = try std.mem.replaceOwned(u8, test_allocator, input, "    txa\n", "    lda leaf_state+1\n");
++    defer test_allocator.free(high_read);
++    try std.testing.expect((try rewriteLateClosed(test_allocator, parsed.program, high_read)) == null);
++}
+--- a/src/codegen/tass64/pipeline.zig
++++ b/src/codegen/tass64/pipeline.zig
+@@ -809,6 +809,14 @@
+             optimized = text;
+         }
+     }
++    const closed_parameters = @import("readonly_parameter_alias.zig").rewriteLateClosed(allocator, program, optimized) catch |err| {
++        allocator.free(optimized);
++        return err;
++    };
++    if (closed_parameters) |text| {
++        allocator.free(optimized);
++        optimized = text;
++    }
+     return optimized;
+ }
+ 

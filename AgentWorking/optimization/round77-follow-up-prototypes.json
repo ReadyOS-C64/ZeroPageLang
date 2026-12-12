@@ -1,0 +1,1009 @@
+{
+  "compiler_sha256": "9e66cf195ae23386b151621cd9b802963e8be94ca044cebe73b42f03a72f3284",
+  "word_store_sha256": "a5f50f8ebfd34ccd0cb53535587b4e46dcfa5ad9c92fe0c8d3a0d11a6a8747ea",
+  "short_saves_sha256": "3262f2fc5be91f1dd488a7c3061eb1e20345e13b54085c227cd4e26ddbe9f507",
+  "word_store": {
+    "status": "prototype",
+    "compiler_sha256": "9e66cf195ae23386b151621cd9b802963e8be94ca044cebe73b42f03a72f3284",
+    "profiles": [
+      {
+        "profile": "resident",
+        "sites": [
+          {
+            "port": "$c110",
+            "alu": "adc",
+            "high": "adc benchmark_value+1",
+            "leaf": "; zeropage_inline_end function=times3",
+            "save": "tay"
+          },
+          {
+            "port": "$c112",
+            "alu": "adc",
+            "high": "adc benchmark_value+1",
+            "leaf": "; zeropage_inline_end function=times5",
+            "save": "tay"
+          },
+          {
+            "port": "$c114",
+            "alu": "sbc",
+            "high": "sbc benchmark_value+1",
+            "leaf": "; zeropage_inline_end function=times7",
+            "save": "tay"
+          },
+          {
+            "port": "$c116",
+            "alu": "adc",
+            "high": "adc benchmark_value+1",
+            "leaf": "; zeropage_inline_end function=times9",
+            "save": "tay"
+          }
+        ],
+        "cases": 262,
+        "prg_bytes": [
+          462,
+          446
+        ],
+        "cycles": [
+          183400,
+          175016
+        ],
+        "ordered_port_ops": 6812,
+        "artifacts": {
+          "build/opt-after/round77/calibration/artifacts/odd_constant_multiply/workload.prg": "9b17c520757c71bb1ec155823b628c0a7ca914306852bbd9c39f450546dc6e4d",
+          "build/opt-after/round77/next-word-store/resident.prg": "1c6890760d00ff647453e4c916bc41d77c66d69df9ba2f5340ed0b13460eeb8d",
+          "build/opt-after/round77/next-word-store/resident.prg.asm": "ae39ca72b1521a9e60586c1f29b6a1abb2f60826479565331991d3bc1f4cfb84"
+        }
+      },
+      {
+        "profile": "managed",
+        "sites": [
+          {
+            "port": "$c110",
+            "alu": "adc",
+            "high": "adc benchmark_value+1",
+            "leaf": "; zeropage_inline_end function=times3",
+            "save": "tay"
+          },
+          {
+            "port": "$c112",
+            "alu": "adc",
+            "high": "adc benchmark_value+1",
+            "leaf": "; zeropage_inline_end function=times5",
+            "save": "tay"
+          },
+          {
+            "port": "$c114",
+            "alu": "sbc",
+            "high": "sbc benchmark_value+1",
+            "leaf": "; zeropage_inline_end function=times7",
+            "save": "tay"
+          },
+          {
+            "port": "$c116",
+            "alu": "adc",
+            "high": "adc benchmark_value+1",
+            "leaf": "; zeropage_inline_end function=times9",
+            "save": "tay"
+          }
+        ],
+        "cases": 262,
+        "prg_bytes": [
+          488,
+          476
+        ],
+        "cycles": [
+          169776,
+          162440
+        ],
+        "ordered_port_ops": 6812,
+        "artifacts": {
+          "build/opt-after/round77/managed-calibration/r77/workload.prg": "b2c5faa4745e0c2583c27176f8fa41cd52d1590aa514e18c06f67a1bdfb1f188",
+          "build/opt-after/round77/next-word-store/managed.prg": "4b2c2bc96b117d31aed52b3e462d2e8b57048bd5390592a2b6e46c9a38c05ba2",
+          "build/opt-after/round77/next-word-store/managed.prg.asm": "cf13692d6052594844883ef256c0aeb2d2965ed968ac61f65a9d1af010737e6c"
+        }
+      }
+    ],
+    "corpus": [],
+    "scope": "Identical calibrated source inputs and output port transfers, including indexed dummy reads. Production must prove high operands and scratch disjoint from the volatile destination."
+  },
+  "short_saves": {
+    "status": "prototype",
+    "compiler_sha256": "9e66cf195ae23386b151621cd9b802963e8be94ca044cebe73b42f03a72f3284",
+    "profiles": [
+      {
+        "profile": "resident",
+        "sites": [
+          {
+            "line": 196,
+            "kind": "tay",
+            "producer": "and #31"
+          },
+          {
+            "line": 204,
+            "kind": "adjacent"
+          },
+          {
+            "line": 210,
+            "kind": "tay",
+            "producer": "and #63"
+          },
+          {
+            "line": 247,
+            "kind": "tay",
+            "producer": "and #127"
+          }
+        ],
+        "cases": 262,
+        "prg_bytes": [
+          462,
+          456
+        ],
+        "cycles": [
+          183400,
+          178946
+        ],
+        "artifacts": {
+          "build/opt-after/round77/calibration/artifacts/odd_constant_multiply/workload.prg": "9b17c520757c71bb1ec155823b628c0a7ca914306852bbd9c39f450546dc6e4d",
+          "build/opt-after/round77/next-short-saves/resident.prg": "40a419dda49dbf24138e6a0e22f3450d4b8fb19243cd9e19563089d434fb9f80",
+          "build/opt-after/round77/next-short-saves/resident.prg.asm": "7816cb576209c42e7e021a58dcfa0452a2ca4b494015d91f5cc34392d16b1a55"
+        }
+      },
+      {
+        "profile": "managed",
+        "sites": [
+          {
+            "line": 189,
+            "kind": "tay",
+            "producer": "and #31"
+          },
+          {
+            "line": 197,
+            "kind": "adjacent"
+          },
+          {
+            "line": 203,
+            "kind": "tay",
+            "producer": "and #63"
+          },
+          {
+            "line": 240,
+            "kind": "tay",
+            "producer": "and #127"
+          }
+        ],
+        "cases": 262,
+        "prg_bytes": [
+          488,
+          482
+        ],
+        "cycles": [
+          169776,
+          165322
+        ],
+        "artifacts": {
+          "build/opt-after/round77/managed-calibration/r77/workload.prg": "b2c5faa4745e0c2583c27176f8fa41cd52d1590aa514e18c06f67a1bdfb1f188",
+          "build/opt-after/round77/next-short-saves/managed.prg": "68154bf89b76df4360b3f612338e77d3a94b3488d8fa1aa2f3e3ebee33934799",
+          "build/opt-after/round77/next-short-saves/managed.prg.asm": "080c5f2db27a0046608262a30035963eef5934e10d0fb8c7123d5d43904a1454"
+        }
+      }
+    ],
+    "summary": {
+      "images": 24,
+      "sites": 72,
+      "assembled": 24,
+      "bytes_saved": 66,
+      "paired": 23,
+      "cycles_saved": 17777,
+      "slower": []
+    },
+    "corpus": [
+      {
+        "source": "tests/fixtures/emu/lang/pass/integration/tictactoe_core.zp64",
+        "sites": [
+          {
+            "line": 1711,
+            "kind": "adjacent"
+          }
+        ],
+        "artifacts": {
+          "build/opt-after/round77/artifacts/tests_fixtures_emu_lang_pass_integration_tictactoe_core_zp64.prg": "73aa16e00a631c9c2659e49ca45761c3e9dc044f43903bf2aa46db0e017703bc",
+          "build/opt-after/round77/next-short-saves/corpus/tests_fixtures_emu_lang_pass_integration_tictactoe_core_zp64.prg": "bfa8145f38b6cf5871f2c9bd9518774e0ba9e8a1fe30a8da362d9198401ad848"
+        },
+        "sizes": [
+          3974,
+          3974
+        ],
+        "cycles": [
+          479114,
+          473444
+        ]
+      },
+      {
+        "source": "tests/fixtures/emu/lang/pass/optimization_reference/affine_reduction.zp64",
+        "sites": [
+          {
+            "line": 120,
+            "kind": "adjacent"
+          },
+          {
+            "line": 183,
+            "kind": "adjacent"
+          }
+        ],
+        "artifacts": {
+          "build/opt-after/round77/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_affine_reduction_zp64.prg": "83fd0146b1f43731bcefef62e8d00f335937d7c53e8c7b20a166d9a5c0ffd3a5",
+          "build/opt-after/round77/next-short-saves/corpus/tests_fixtures_emu_lang_pass_optimization_reference_affine_reduction_zp64.prg": "1760bfa666bbaf20eaab44f518364bc39565ddc4e5ad7ebea5ade76030b18a76"
+        },
+        "sizes": [
+          387,
+          387
+        ],
+        "cycles": [
+          25351,
+          25326
+        ]
+      },
+      {
+        "source": "tests/fixtures/emu/lang/pass/optimization_reference/counted_struct_byte_copy.zp64",
+        "sites": [
+          {
+            "line": 139,
+            "kind": "adjacent"
+          }
+        ],
+        "artifacts": {
+          "build/opt-after/round77/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_counted_struct_byte_copy_zp64.prg": "f817454aa743b23c45f7cb22281765c7f7856f24cc409cf1b4a987330a690d27",
+          "build/opt-after/round77/next-short-saves/corpus/tests_fixtures_emu_lang_pass_optimization_reference_counted_struct_byte_copy_zp64.prg": "1cfe349d0d6ffcd7987cf1fcb61ecab650dd4d78762994bfb1d4f3b6c4885e82"
+        },
+        "sizes": [
+          444,
+          444
+        ],
+        "cycles": [
+          3693,
+          3533
+        ]
+      },
+      {
+        "source": "tests/fixtures/emu/lang/pass/optimization_reference/grouped_affine_reduction.zp64",
+        "sites": [
+          {
+            "line": 117,
+            "kind": "adjacent"
+          },
+          {
+            "line": 249,
+            "kind": "adjacent"
+          }
+        ],
+        "artifacts": {
+          "build/opt-after/round77/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_grouped_affine_reduction_zp64.prg": "270b9c6a85277fe643afbf119c966d6b3486141f0cad6cda0dfe09d08a7e7dcb",
+          "build/opt-after/round77/next-short-saves/corpus/tests_fixtures_emu_lang_pass_optimization_reference_grouped_affine_reduction_zp64.prg": "99b1947ddd270ccff95790155e886f4e1524c607affe37ab21029caac9b29247"
+        },
+        "sizes": [
+          688,
+          688
+        ],
+        "cycles": [
+          15955,
+          15940
+        ]
+      },
+      {
+        "source": "tests/fixtures/emu/lang/pass/optimization_reference/local_register_boolean_folds.zp64",
+        "sites": [
+          {
+            "line": 38,
+            "kind": "adjacent"
+          },
+          {
+            "line": 49,
+            "kind": "pha",
+            "producer": "lda setHigh_word"
+          },
+          {
+            "line": 97,
+            "kind": "pha",
+            "producer": "and #63"
+          }
+        ],
+        "artifacts": {
+          "build/opt-after/round77/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_local_register_boolean_folds_zp64.prg": "86b581530da99099969f3d3e0ff148826dd70d3c613749cd72874d6a62c08fec",
+          "build/opt-after/round77/next-short-saves/corpus/tests_fixtures_emu_lang_pass_optimization_reference_local_register_boolean_folds_zp64.prg": "edba56ba0b96a6fdc234aa02c86d679ef8f66e8f6af01d6c57e72297e26c17c2"
+        },
+        "sizes": [
+          213,
+          209
+        ],
+        "cycles": [
+          428,
+          402
+        ]
+      },
+      {
+        "source": "tests/fixtures/emu/lang/pass/optimization_reference/masked_multiply_ranges.zp64",
+        "sites": [
+          {
+            "line": 81,
+            "kind": "pha",
+            "producer": "and #31"
+          },
+          {
+            "line": 89,
+            "kind": "adjacent"
+          },
+          {
+            "line": 95,
+            "kind": "pha",
+            "producer": "and #63"
+          },
+          {
+            "line": 132,
+            "kind": "pha",
+            "producer": "and #127"
+          },
+          {
+            "line": 180,
+            "kind": "pha",
+            "producer": "and #40"
+          },
+          {
+            "line": 188,
+            "kind": "adjacent"
+          },
+          {
+            "line": 194,
+            "kind": "pha",
+            "producer": "and #41"
+          },
+          {
+            "line": 224,
+            "kind": "pha",
+            "producer": "and #191"
+          }
+        ],
+        "artifacts": {
+          "build/opt-after/round77/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_masked_multiply_ranges_zp64.prg": "1432c2c70bf93f1c2bac07bdef349a3317420f5c2d4dce6b10b8d37c6b5d2104",
+          "build/opt-after/round77/next-short-saves/corpus/tests_fixtures_emu_lang_pass_optimization_reference_masked_multiply_ranges_zp64.prg": "fc9099842196217dc9e27c749b8b7332b49fa7ec644b58569f0e275509099ee2"
+        },
+        "sizes": [
+          495,
+          483
+        ],
+        "cycles": [
+          2390,
+          2208
+        ]
+      },
+      {
+        "source": "tests/fixtures/emu/lang/pass/optimization_reference/oscar64_odd_constant_multiply.zp64",
+        "sites": [
+          {
+            "line": 677,
+            "kind": "pha",
+            "producer": "and #31"
+          },
+          {
+            "line": 700,
+            "kind": "pha",
+            "producer": "and #63"
+          },
+          {
+            "line": 747,
+            "kind": "pha",
+            "producer": "and #127"
+          }
+        ],
+        "artifacts": {
+          "build/opt-after/round77/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_oscar64_odd_constant_multiply_zp64.prg": "7a93c56ec004a896d23070eb55bf5aac1bf3e511d96ddaa531eeb17ffc1eb747",
+          "build/opt-after/round77/next-short-saves/corpus/tests_fixtures_emu_lang_pass_optimization_reference_oscar64_odd_constant_multiply_zp64.prg": "6b676149bb981aec18bce895017df5663aba9bd385efba2f2c8605707713b291"
+        },
+        "sizes": [
+          1557,
+          1551
+        ],
+        "cycles": [
+          7306,
+          7264
+        ]
+      },
+      {
+        "source": "tests/fixtures/emu/lang/pass/optimization_reference/oscar64_short_scalar_calls.zp64",
+        "sites": [
+          {
+            "line": 172,
+            "kind": "pha",
+            "producer": "and #1"
+          }
+        ],
+        "artifacts": {
+          "build/opt-after/round77/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_oscar64_short_scalar_calls_zp64.prg": "cfa51842d769af372dca0debf959e2c2369a140fed28cd0eb823d0553b0a42e0",
+          "build/opt-after/round77/next-short-saves/corpus/tests_fixtures_emu_lang_pass_optimization_reference_oscar64_short_scalar_calls_zp64.prg": "7a033385344efe84e4d33bcdcfbed660584583c076f7873b3ddf322b317e1792"
+        },
+        "sizes": [
+          485,
+          483
+        ],
+        "cycles": [
+          1689,
+          1682
+        ]
+      },
+      {
+        "source": "tests/fixtures/emu/lang/pass/optimization_reference/oscar64_wide_index_rebase.zp64",
+        "sites": [
+          {
+            "line": 59,
+            "kind": "adjacent"
+          },
+          {
+            "line": 364,
+            "kind": "adjacent"
+          },
+          {
+            "line": 477,
+            "kind": "adjacent"
+          }
+        ],
+        "artifacts": {
+          "build/opt-after/round77/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_oscar64_wide_index_rebase_zp64.prg": "e0977d00bc70ffbeb3e5c96a7d92f39d18b12b21af4b85da15b04e8740236b96",
+          "build/opt-after/round77/next-short-saves/corpus/tests_fixtures_emu_lang_pass_optimization_reference_oscar64_wide_index_rebase_zp64.prg": "6070d861c12299351105b36b82b87dda8dc5f9bb62250874980111d5593eb87c"
+        },
+        "sizes": [
+          879,
+          879
+        ],
+        "cycles": [
+          325203,
+          325188
+        ]
+      },
+      {
+        "source": "tests/fixtures/emu/lang/pass/optimization_reference/private_leaf_coalescing.zp64",
+        "sites": [
+          {
+            "line": 77,
+            "kind": "pha",
+            "producer": "and #31"
+          },
+          {
+            "line": 85,
+            "kind": "adjacent"
+          },
+          {
+            "line": 91,
+            "kind": "pha",
+            "producer": "and #63"
+          }
+        ],
+        "artifacts": {
+          "build/opt-after/round77/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_private_leaf_coalescing_zp64.prg": "4ebb5fcbc7a09f8e6d608f817f2108aa705d8a53014588d66cf26942c2fa6eb4",
+          "build/opt-after/round77/next-short-saves/corpus/tests_fixtures_emu_lang_pass_optimization_reference_private_leaf_coalescing_zp64.prg": "033776cc302560bc74696fa5b547cc4f2cedde692e80d52bab2336d94785cf81"
+        },
+        "sizes": [
+          257,
+          253
+        ],
+        "cycles": [
+          4302,
+          4283
+        ]
+      },
+      {
+        "source": "tests/fixtures/emu/lang/pass/optimization_reference/scalars_oscar64_odd_constant_multiply.zp64",
+        "sites": [
+          {
+            "line": 665,
+            "kind": "pha",
+            "producer": "and #31"
+          },
+          {
+            "line": 688,
+            "kind": "pha",
+            "producer": "and #63"
+          },
+          {
+            "line": 735,
+            "kind": "pha",
+            "producer": "and #127"
+          }
+        ],
+        "artifacts": {
+          "build/opt-after/round77/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_scalars_oscar64_odd_constant_multiply_zp64.prg": "74ffd7bfe3be2ea68e4ba1aef1db1b523f3baef75a31a60343f555c54d714782",
+          "build/opt-after/round77/next-short-saves/corpus/tests_fixtures_emu_lang_pass_optimization_reference_scalars_oscar64_odd_constant_multiply_zp64.prg": "02d46e599f5fd6505f2b07ea0a46093fc0e8b669d1a297e169424a2e78c9c13a"
+        },
+        "sizes": [
+          1448,
+          1442
+        ],
+        "cycles": [
+          7463,
+          7421
+        ]
+      },
+      {
+        "source": "tests/fixtures/emu/lang/pass/optimization_reference/scalars_oscar64_short_scalar_calls.zp64",
+        "sites": [
+          {
+            "line": 172,
+            "kind": "pha",
+            "producer": "and #1"
+          }
+        ],
+        "artifacts": {
+          "build/opt-after/round77/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_scalars_oscar64_short_scalar_calls_zp64.prg": "d2122d427ea424fca0dafdd30041461a475398fc83206555e0a5bed364788960",
+          "build/opt-after/round77/next-short-saves/corpus/tests_fixtures_emu_lang_pass_optimization_reference_scalars_oscar64_short_scalar_calls_zp64.prg": "9923fcb131a4c1e74482b4218bb4e6499c09f4dc0edb8176c6cec2787d925db7"
+        },
+        "sizes": [
+          474,
+          472
+        ],
+        "cycles": [
+          2445,
+          2439
+        ]
+      },
+      {
+        "source": "tests/fixtures/emu/lang/pass/optimization_reference/scalars_oscar64_wide_index_rebase.zp64",
+        "sites": [
+          {
+            "line": 60,
+            "kind": "adjacent"
+          },
+          {
+            "line": 362,
+            "kind": "adjacent"
+          },
+          {
+            "line": 476,
+            "kind": "adjacent"
+          }
+        ],
+        "artifacts": {
+          "build/opt-after/round77/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_scalars_oscar64_wide_index_rebase_zp64.prg": "5a6080c0a614948440613b626e41ead3316adec0e5105145fa341310ed216d9c",
+          "build/opt-after/round77/next-short-saves/corpus/tests_fixtures_emu_lang_pass_optimization_reference_scalars_oscar64_wide_index_rebase_zp64.prg": "9521a05b4a180afb365ec0de42469cf56379d0b191796123f8beabe86ff36a7a"
+        },
+        "sizes": [
+          900,
+          900
+        ],
+        "cycles": [
+          319152,
+          319137
+        ]
+      },
+      {
+        "source": "tests/fixtures/emu/lang/pass/optimization_reference/scalars_tictactoe_core.zp64",
+        "sites": [
+          {
+            "line": 1700,
+            "kind": "adjacent"
+          }
+        ],
+        "artifacts": {
+          "build/opt-after/round77/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_scalars_tictactoe_core_zp64.prg": "d6ca7fbf6f275650c975a3a24ee49965f3df9add447bf0f03919baa7d1834522",
+          "build/opt-after/round77/next-short-saves/corpus/tests_fixtures_emu_lang_pass_optimization_reference_scalars_tictactoe_core_zp64.prg": "3720e67f0155fa1766a88999630e7143f83019c7c6390bb498c85efc0f78dbb5"
+        },
+        "sizes": [
+          3659,
+          3659
+        ],
+        "cycles": [
+          466263,
+          460593
+        ]
+      },
+      {
+        "source": "tests/fixtures/emu/lang/pass/optimization_reference/wide_index_transform.zp64",
+        "sites": [
+          {
+            "line": 96,
+            "kind": "adjacent"
+          },
+          {
+            "line": 242,
+            "kind": "adjacent"
+          }
+        ],
+        "artifacts": {
+          "build/opt-after/round77/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_wide_index_transform_zp64.prg": "416c9583d156b8aec461944de1c06dd05a58381b5d8bc0fd944209ba9024ebb2",
+          "build/opt-after/round77/next-short-saves/corpus/tests_fixtures_emu_lang_pass_optimization_reference_wide_index_transform_zp64.prg": "5205f8f480d0c5608052fe271a1b910616bb3922c1391c0b72b38c07e27aa65c"
+        },
+        "sizes": [
+          993,
+          993
+        ],
+        "cycles": [
+          70472,
+          70462
+        ]
+      },
+      {
+        "source": "tests/fixtures/emu/lang/pass/optimization_reference/wide_page_read_transform.zp64",
+        "sites": [
+          {
+            "line": 112,
+            "kind": "adjacent"
+          }
+        ],
+        "artifacts": {
+          "build/opt-after/round77/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_wide_page_read_transform_zp64.prg": "90c309ef4d9b8696a32f5186746f208d4375ed8ff30147747db8b85aed2ee6f2",
+          "build/opt-after/round77/next-short-saves/corpus/tests_fixtures_emu_lang_pass_optimization_reference_wide_page_read_transform_zp64.prg": "b835d4bd13c3843ed64565619c7251e2a7a5dcbf93870aaebdc76a42f89c3873"
+        },
+        "sizes": [
+          516,
+          516
+        ],
+        "cycles": [
+          30238,
+          30233
+        ]
+      },
+      {
+        "source": "tests/fixtures/emu/lang/pass/optimization_reference/zero_page_oscar64_odd_constant_multiply.zp64",
+        "sites": [
+          {
+            "line": 670,
+            "kind": "pha",
+            "producer": "and #31"
+          },
+          {
+            "line": 693,
+            "kind": "pha",
+            "producer": "and #63"
+          },
+          {
+            "line": 740,
+            "kind": "pha",
+            "producer": "and #127"
+          }
+        ],
+        "artifacts": {
+          "build/opt-after/round77/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_zero_page_oscar64_odd_constant_multiply_zp64.prg": "243e10f0d2d549605231f23b4880bdad154182cd7f52f7cf38d4b1cd31e9ef58",
+          "build/opt-after/round77/next-short-saves/corpus/tests_fixtures_emu_lang_pass_optimization_reference_zero_page_oscar64_odd_constant_multiply_zp64.prg": "94c89db4fdb9c9307ab6ec1c92a99e04b5b75d3db1f82a0eea21375fb9e9e7a9"
+        },
+        "sizes": [
+          1484,
+          1478
+        ],
+        "cycles": [
+          7153,
+          7111
+        ]
+      },
+      {
+        "source": "tests/fixtures/emu/lang/pass/optimization_reference/zero_page_oscar64_short_scalar_calls.zp64",
+        "sites": [
+          {
+            "line": 177,
+            "kind": "pha",
+            "producer": "and #1"
+          }
+        ],
+        "artifacts": {
+          "build/opt-after/round77/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_zero_page_oscar64_short_scalar_calls_zp64.prg": "ecc5302f97afbd4a213756b456e69d17579aeda2f154a00e95cc37ae00eb1a61",
+          "build/opt-after/round77/next-short-saves/corpus/tests_fixtures_emu_lang_pass_optimization_reference_zero_page_oscar64_short_scalar_calls_zp64.prg": "4e75de253a09e930010d0c1c485007f1171ed151ec8a306c86d2cd32bc87cff3"
+        },
+        "sizes": [
+          540,
+          538
+        ],
+        "cycles": [
+          1898,
+          1891
+        ]
+      },
+      {
+        "source": "tests/fixtures/emu/lang/pass/optimization_reference/zero_page_oscar64_wide_index_rebase.zp64",
+        "sites": [
+          {
+            "line": 60,
+            "kind": "adjacent"
+          },
+          {
+            "line": 362,
+            "kind": "adjacent"
+          },
+          {
+            "line": 476,
+            "kind": "adjacent"
+          }
+        ],
+        "artifacts": {
+          "build/opt-after/round77/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_zero_page_oscar64_wide_index_rebase_zp64.prg": "5a6080c0a614948440613b626e41ead3316adec0e5105145fa341310ed216d9c",
+          "build/opt-after/round77/next-short-saves/corpus/tests_fixtures_emu_lang_pass_optimization_reference_zero_page_oscar64_wide_index_rebase_zp64.prg": "9521a05b4a180afb365ec0de42469cf56379d0b191796123f8beabe86ff36a7a"
+        },
+        "sizes": [
+          900,
+          900
+        ],
+        "cycles": [
+          319152,
+          319137
+        ]
+      },
+      {
+        "source": "tests/fixtures/emu/lang/pass/optimization_reference/zero_page_tictactoe_core.zp64",
+        "sites": [
+          {
+            "line": 1716,
+            "kind": "adjacent"
+          }
+        ],
+        "artifacts": {
+          "build/opt-after/round77/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_zero_page_tictactoe_core_zp64.prg": "b73d40f8fefd985df257b93431fdee33b2ea6a72ce45b23c55100a149269b11e",
+          "build/opt-after/round77/next-short-saves/corpus/tests_fixtures_emu_lang_pass_optimization_reference_zero_page_tictactoe_core_zp64.prg": "4293da93bf6ce68ecd63c369c5db09a41bfd75e52575cbf5acabcf5742c092e4"
+        },
+        "sizes": [
+          3985,
+          3985
+        ],
+        "cycles": [
+          478044,
+          472374
+        ]
+      },
+      {
+        "source": "tests/fixtures/emu/lang/pass/parity/pointers/pointer_struct_address_optimization.zp64",
+        "sites": [
+          {
+            "line": 276,
+            "kind": "adjacent"
+          }
+        ],
+        "artifacts": {
+          "build/opt-after/round77/artifacts/tests_fixtures_emu_lang_pass_parity_pointers_pointer_struct_address_optimization_zp64.prg": "3a965457111f4d083567af2d680b1c1417868ad64ef05a8e070abcb3d3aa9702",
+          "build/opt-after/round77/next-short-saves/corpus/tests_fixtures_emu_lang_pass_parity_pointers_pointer_struct_address_optimization_zp64.prg": "cea6b0b30227c5c36d7c87660ddf75c25373967662b6597bd3b9698335f9f7fc"
+        },
+        "sizes": [
+          659,
+          659
+        ],
+        "cycles": [
+          1010,
+          1005
+        ]
+      },
+      {
+        "source": "tests/fixtures/emu/lang/pass/parity/scalars/bitwise_shifts.zp64",
+        "sites": [
+          {
+            "line": 24,
+            "kind": "pha",
+            "producer": "and #1"
+          },
+          {
+            "line": 32,
+            "kind": "adjacent"
+          },
+          {
+            "line": 35,
+            "kind": "adjacent"
+          },
+          {
+            "line": 41,
+            "kind": "adjacent"
+          },
+          {
+            "line": 44,
+            "kind": "adjacent"
+          },
+          {
+            "line": 49,
+            "kind": "pha",
+            "producer": "and #14"
+          },
+          {
+            "line": 53,
+            "kind": "pha",
+            "producer": "and #28"
+          },
+          {
+            "line": 73,
+            "kind": "pha",
+            "producer": "and #4"
+          },
+          {
+            "line": 92,
+            "kind": "adjacent"
+          },
+          {
+            "line": 94,
+            "kind": "pha",
+            "producer": "and #3"
+          },
+          {
+            "line": 124,
+            "kind": "pha",
+            "producer": "and maskByte_mask"
+          },
+          {
+            "line": 140,
+            "kind": "adjacent"
+          },
+          {
+            "line": 143,
+            "kind": "adjacent"
+          },
+          {
+            "line": 451,
+            "kind": "pha",
+            "producer": "and #1"
+          },
+          {
+            "line": 490,
+            "kind": "adjacent"
+          },
+          {
+            "line": 500,
+            "kind": "pha",
+            "producer": "and #15"
+          }
+        ],
+        "artifacts": {
+          "build/opt-after/round77/artifacts/tests_fixtures_emu_lang_pass_parity_scalars_bitwise_shifts_zp64.prg": "091a7713fe34e1376e1a099ddc13d0a538578fbf16ca51c74cd2ccca1208ac88",
+          "build/opt-after/round77/next-short-saves/corpus/tests_fixtures_emu_lang_pass_parity_scalars_bitwise_shifts_zp64.prg": "acc7dd245e3f2ec6950ca9bca9f66e66fc35ab6d8fa104601c2d1adc0228cbea"
+        },
+        "sizes": [
+          1454,
+          1438
+        ],
+        "cycles": [
+          3491,
+          3396
+        ]
+      },
+      {
+        "source": "tests/fixtures/emu/lang/pass/parity/scalars/operator_precedence_extra.zp64",
+        "sites": [
+          {
+            "line": 71,
+            "kind": "adjacent"
+          },
+          {
+            "line": 74,
+            "kind": "adjacent"
+          },
+          {
+            "line": 80,
+            "kind": "adjacent"
+          },
+          {
+            "line": 83,
+            "kind": "adjacent"
+          },
+          {
+            "line": 88,
+            "kind": "pha",
+            "producer": "and #14"
+          },
+          {
+            "line": 92,
+            "kind": "pha",
+            "producer": "and #28"
+          }
+        ],
+        "artifacts": {
+          "build/opt-after/round77/artifacts/tests_fixtures_emu_lang_pass_parity_scalars_operator_precedence_extra_zp64.prg": "f4498e7f3532e980189f6cdd5612dd52a3d2553a12c819258e135b9fb0f3e296",
+          "build/opt-after/round77/next-short-saves/corpus/tests_fixtures_emu_lang_pass_parity_scalars_operator_precedence_extra_zp64.prg": "f2881e966d1a584abda1b64824758fd9c7873c43ec1c7365ccbdf08b733ee810"
+        },
+        "sizes": [
+          709,
+          705
+        ],
+        "cycles": [
+          1154,
+          1120
+        ]
+      },
+      {
+        "source": "tests/fixtures/emu/lang/pass/parity/unit_lowering/optimization_direct_operands.zp64",
+        "sites": [
+          {
+            "line": 123,
+            "kind": "pha",
+            "producer": "and andByte_b"
+          },
+          {
+            "line": 137,
+            "kind": "adjacent"
+          },
+          {
+            "line": 149,
+            "kind": "adjacent"
+          }
+        ],
+        "artifacts": {
+          "build/opt-after/round77/artifacts/tests_fixtures_emu_lang_pass_parity_unit_lowering_optimization_direct_operands_zp64.prg": "43a16830b6e40be89705f8bbecf75ddb282818cd433198277b867861828ff24d",
+          "build/opt-after/round77/next-short-saves/corpus/tests_fixtures_emu_lang_pass_parity_unit_lowering_optimization_direct_operands_zp64.prg": "41b2e5735c3e8cbb0d6f17e5262ff43fdc32032526d4a20e87d6a3f8396bc97a"
+        },
+        "sizes": [
+          1233,
+          1231
+        ],
+        "limits": [
+          "zp"
+        ]
+      }
+    ],
+    "scope": "Prototype for immediate X loads and adjacent stack saves. Production must verify operand modes, flag definitions, Y liveness, and stack observers."
+  },
+  "combined": [
+    {
+      "profile": "resident",
+      "cases": 262,
+      "sites": [
+        {
+          "line": 184,
+          "kind": "tay",
+          "producer": "and #31"
+        },
+        {
+          "line": 192,
+          "kind": "adjacent"
+        },
+        {
+          "line": 198,
+          "kind": "tay",
+          "producer": "and #63"
+        },
+        {
+          "line": 235,
+          "kind": "tay",
+          "producer": "and #127"
+        }
+      ],
+      "prg_bytes": [
+        462,
+        440
+      ],
+      "cycles": [
+        183400,
+        170562
+      ],
+      "artifacts": {
+        "build/opt-after/round77/calibration/artifacts/odd_constant_multiply/workload.prg": "9b17c520757c71bb1ec155823b628c0a7ca914306852bbd9c39f450546dc6e4d",
+        "build/opt-after/round77/next-word-store/resident.prg": "1c6890760d00ff647453e4c916bc41d77c66d69df9ba2f5340ed0b13460eeb8d",
+        "build/opt-after/round77/next-word-store/resident-then-short-saves.prg": "f4f88e68a9e984885689955e25737fad2f707183f8e90af6e94283952b692b25"
+      }
+    },
+    {
+      "profile": "managed",
+      "cases": 262,
+      "sites": [
+        {
+          "line": 177,
+          "kind": "tay",
+          "producer": "and #31"
+        },
+        {
+          "line": 185,
+          "kind": "adjacent"
+        },
+        {
+          "line": 191,
+          "kind": "tay",
+          "producer": "and #63"
+        },
+        {
+          "line": 228,
+          "kind": "tay",
+          "producer": "and #127"
+        }
+      ],
+      "prg_bytes": [
+        488,
+        470
+      ],
+      "cycles": [
+        169776,
+        157986
+      ],
+      "artifacts": {
+        "build/opt-after/round77/managed-calibration/r77/workload.prg": "b2c5faa4745e0c2583c27176f8fa41cd52d1590aa514e18c06f67a1bdfb1f188",
+        "build/opt-after/round77/next-word-store/managed.prg": "4b2c2bc96b117d31aed52b3e462d2e8b57048bd5390592a2b6e46c9a38c05ba2",
+        "build/opt-after/round77/next-word-store/managed-then-short-saves.prg": "e51cf24ed954734deb57f18d61d6db6bc24d1d40f55903a2655c9c332bf1b266"
+      }
+    }
+  ]
+}

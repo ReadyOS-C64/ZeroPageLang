@@ -1,0 +1,406 @@
+--- a/src/codegen/tass64/stack_pointer_proof.zig
++++ b/src/codegen/tass64/stack_pointer_proof.zig
+@@ -150,11 +150,19 @@
+         return null; // Ordinary disjoint external data has unknown contents.
+     }
+ 
+-    fn named(self: *Engine, reference: machine.Symbol) !?usize {
++    fn numericAccess(self: *Engine, address: u32, raw: usize) !?usize {
++        const result = try self.numeric(address);
++        // Capture every proved numeric effective address, including external
++        // RAM. This does not grant private-stack membership (accesses[]).
++        self.access_bounds[raw].include(@intCast(address));
++        return result;
++    }
++
++    fn named(self: *Engine, reference: machine.Symbol, raw: usize) !?usize {
+         if (self.bindings.get(reference.name)) |base| {
+             const address = @as(i64, base) + reference.offset;
+             if (address < 0 or address > 65535) return error.Unproven;
+-            return self.numeric(@intCast(address));
++            return self.numericAccess(@intCast(address), raw);
+         }
+         const location = self.model.resolve(reference, 1) orelse return error.Unproven;
+         const frame = self.model.frames.items[location.frame];
+@@ -164,8 +172,8 @@
+ 
+     fn cell(self: *Engine, state: State, operand: machine.Operand, raw: usize) !?usize {
+         return switch (operand) {
+-            .address => |address| try self.numeric(address),
+-            .direct => |reference| try self.named(reference),
++            .address => |address| try self.numericAccess(address, raw),
++            .direct => |reference| try self.named(reference, raw),
+             .indirect => |text| indirect: {
+                 if (!std.mem.startsWith(u8, text, "(") or !std.mem.endsWith(u8, text, "),y")) return error.Unproven;
+                 const name = text[1 .. text.len - 3];
+@@ -181,7 +189,7 @@
+                     self.accesses[raw] = true;
+                     self.access_bounds[raw].include(@intCast(address));
+                 }
+-                break :indirect try self.numeric(address);
++                break :indirect try self.numericAccess(address, raw);
+             },
+             .unknown => indexed: {
+                 // The general effects parser deliberately leaves numeric
+@@ -198,7 +206,7 @@
+                 const register: usize = if (std.mem.eql(u8, index, "x")) 1 else if (std.mem.eql(u8, index, "y")) 2 else return error.Unproven;
+                 const value = state.registers[register] orelse return error.Unproven;
+                 if (base < 256 or base > 65535 or base + value > 65535) return error.Unproven;
+-                break :indexed try self.numeric(base + value);
++                break :indexed try self.numericAccess(base + value, raw);
+             },
+             else => error.Unproven,
+         };
+@@ -383,6 +391,10 @@
+     return proveInternal(a, graph, model, null, functions, true);
+ }
+ 
++pub fn proveStatic(a: std.mem.Allocator, graph: layout.Analysis, model: *const storage.Model, functions: []const loops.Function) !?Certificate {
++    return proveInternal(a, graph, model, null, functions, false);
++}
++
+ fn proveInternal(a: std.mem.Allocator, graph: layout.Analysis, model: *const storage.Model, domain: ?private.Domain, functions: []const loops.Function, capture_loads: bool) !?Certificate {
+     var arena = std.heap.ArenaAllocator.init(a);
+     defer arena.deinit();
+--- a/src/codegen/tass64/pipeline.zig
++++ b/src/codegen/tass64/pipeline.zig
+@@ -45,6 +45,7 @@
+ const stack_fixed_access = @import("stack_fixed_access.zig");
+ const stack_pointer_constants = @import("stack_pointer_constants.zig");
+ const word_add_packets = @import("word_add_packets.zig");
++const private_local_stores = @import("private_local_stores.zig");
+ const short_saves = @import("short_saves.zig");
+ const word_store = @import("word_store.zig");
+ const fixed_word_load = @import("fixed_word_load.zig");
+@@ -626,6 +627,14 @@
+             allocator.free(optimized);
+             optimized = rewritten;
+         }
++        const private_stores = private_local_stores.rewrite(allocator, program, optimized) catch |err| {
++            allocator.free(optimized);
++            return err;
++        };
++        if (private_stores) |rewritten| {
++            allocator.free(optimized);
++            optimized = rewritten;
++        }
+         const backedges = short_branches.threadBackedges(allocator, optimized) catch |err| {
+             allocator.free(optimized);
+             return err;
+--- a/src/codegen/tass64/boolean_materialization_backend_tests.zig
++++ b/src/codegen/tass64/boolean_materialization_backend_tests.zig
+@@ -78,6 +78,10 @@
+     if (try @import("stack_pointer_constants.zig").rewrite(allocator, program, current)) |forwarded| {
+         allocator.free(current);
+         current = forwarded;
++    }
++    if (try @import("private_local_stores.zig").rewrite(allocator, program, current)) |pruned| {
++        allocator.free(current);
++        current = pruned;
+     }
+     return current;
+ }
+--- a/src/root.zig
++++ b/src/root.zig
+@@ -74,6 +74,7 @@
+     _ = @import("word_add_packet_tests.zig");
+     _ = @import("arena_load_value_tests.zig");
+     _ = @import("managed_load_value_tests.zig");
++    _ = @import("private_local_store_tests.zig");
+     _ = @import("codegen/tass64/short_saves.zig");
+     _ = @import("codegen/tass64/literal_pointer_io.zig");
+     _ = @import("codegen/tass64/word_store.zig");
+--- /dev/null
++++ b/src/codegen/tass64/private_local_stores.zig
+@@ -0,0 +1,180 @@
++const std = @import("std");
++const ast = @import("../../ast.zig");
++const machine = @import("instruction.zig");
++const layout = @import("branch_layout.zig");
++const storage = @import("storage_model.zig");
++const frames = @import("frame_layout.zig");
++const loops = @import("loop_invariants.zig");
++const pointers = @import("stack_pointer_proof.zig");
++const private = @import("private_stack_memory.zig");
++const image = @import("unreachable_code.zig");
++
++const Local = struct {
++    owner: []const u8,
++    binding: []const u8,
++    label: []const u8,
++    location: storage.Location,
++    width: u16,
++    dead: bool = true,
++    writes: usize = 0,
++};
++
++fn plainStore(inst: machine.Instruction) bool {
++    return inst.op == .sta or inst.op == .stx or inst.op == .sty;
++}
++
++fn overlaps(local: Local, other: storage.Location) bool {
++    return local.location.frame == other.frame and other.offset >= local.location.offset and
++        other.offset < local.location.offset + local.width;
++}
++
++fn numericDisjoint(model: *const storage.Model, local: Local, bounds: pointers.PointerBounds) bool {
++    if (bounds != .known) return false;
++    const frame = model.frames.items[local.location.frame];
++    // Locations of symbolic objects are intervals until assembly. Checking
++    // the entire containing frame also protects moved local addresses.
++    return bounds.known.maximum < frame.lower or bounds.known.minimum >= frame.upper;
++}
++
++/// Remove only writes to complete, typed, ordinary, source-private static
++/// locals with no remaining machine reads. Keep their allocation and all
++/// producers. Comments mark exact elided assignments for debugging/proof;
++/// they emit no bytes and never introduce a control entry.
++pub fn rewrite(a: std.mem.Allocator, program: ast.Program, assembly: []const u8) !?[]u8 {
++    const options = program.zeropage_options;
++    if (program.zeropage_module != null or options.modules != null or options.memory.placements.len != 0) return null;
++    for (program.functions) |function| if (function.exported and !std.mem.eql(u8, function.name, "main")) return null;
++    var graph = try layout.parseForSize(a, assembly);
++    defer graph.deinit(a);
++    if (!graph.complete) return null;
++    var model = storage.Model.init(a);
++    defer model.deinit();
++    try model.collectWithPromotedParameters(assembly, graph.raw.items);
++    var locals: std.ArrayList(Local) = .empty;
++    defer {
++        for (locals.items) |local| a.free(local.label);
++        locals.deinit(a);
++    }
++    for (program.functions) |function| {
++        if (frames.effectivePolicy(program, function.name) != .static) continue;
++        var plan = frames.planFunction(a, program, function, .static) catch |err| switch (err) {
++            error.OutOfMemory => return err,
++            else => continue, // Unsupported proof shape is not a language error.
++        };
++        defer plan.deinit(a);
++        for (plan.slots) |slot| {
++            if (slot.kind != .local or slot.size == 0 or slot.size > 2) continue;
++            switch (slot.ty) {
++                .bool, .u8, .i8, .u16, .i16, .usize => {},
++                .custom => |name| if (program.findEnum(name) == null) continue,
++                else => continue,
++            }
++            const label = try std.fmt.allocPrint(a, "{s}_{s}", .{ function.name, slot.name });
++            errdefer a.free(label);
++            const location = model.resolveObject(.{ .name = label }, slot.size) orelse {
++                a.free(label);
++                continue;
++            };
++            const frame = model.frames.items[location.frame];
++            if (!std.mem.eql(u8, frame.owner, function.name) or !frame.valid or !frame.ordinary_ram or frame.lower < 0x200 or frame.upper > 0xa000) {
++                a.free(label);
++                continue;
++            }
++            // Earlier lifetime coalescing can give different source objects
++            // the same storage label address. Keep those writes until the
++            // logical assignment proof can distinguish the source lifetimes.
++            var aliases = model.labels.iterator();
++            var unique = true;
++            while (aliases.next()) |alias| {
++                const other = alias.value_ptr.*;
++                if (!std.mem.eql(u8, alias.key_ptr.*, label) and other.frame == location.frame and
++                    other.offset >= location.offset and other.offset < location.offset + slot.size) unique = false;
++            }
++            if (!unique) {
++                a.free(label);
++                continue;
++            }
++            try locals.append(a, .{ .owner = function.name, .binding = slot.name, .label = label, .location = location, .width = slot.size });
++        }
++    }
++    if (locals.items.len == 0) return null;
++    // Audit every retained direct read, not just loads in the owning helper.
++    // Any non-instruction use (address constant, equate, data expression) of
++    // the object's spelling escapes this first proof and keeps its stores.
++    for (graph.raw.items) |raw| {
++        const text = std.mem.trim(u8, raw, " \t\r");
++        if (text.len == 0 or text[0] == ';') continue;
++        const inst = machine.Instruction.parse(text);
++        for (locals.items) |*local| {
++            if (!local.dead) continue;
++            if (layout.label(text)) |label| if (std.mem.eql(u8, label, local.label)) continue;
++            if (inst) |op| {
++                if (op.operand == .direct) {
++                    if (model.resolve(op.operand.direct, 1)) |target| {
++                        if (overlaps(local.*, target)) {
++                            if (plainStore(op)) local.writes += 1 else local.dead = false;
++                            continue;
++                        }
++                    }
++                }
++            }
++            if (layout.tokenPresent(text, local.label)) local.dead = false;
++        }
++    }
++    var candidates: usize = 0;
++    for (locals.items) |local| if (local.dead and local.writes != 0) {
++        candidates += 1;
++    };
++    if (candidates == 0) return null;
++    if (!try image.permitsPrivateStackRewriteWithOverflowTrap(a, graph, program)) return null;
++    const has_stack = std.mem.indexOf(u8, assembly, "zeropage_stack_sp") != null;
++    const domain: ?private.Domain = if (has_stack) (try private.prove(a, program, graph.raw.items)) orelse return null else null;
++    if (!has_stack) {
++        if (options.abi.default_frame != .static) return null;
++        for (options.abi.functions) |policy| if (policy.frame != .static) return null;
++    }
++    var functions = try loops.collectFunctions(a, graph.raw.items);
++    defer functions.deinit(a);
++    const proof = if (domain) |arena| try pointers.prove(a, graph, &model, arena, functions.items) else try pointers.proveStatic(a, graph, &model, functions.items);
++    const certificate = proof orelse return null;
++    defer certificate.deinit(a);
++    for (graph.nodes.items) |node| {
++        const inst = machine.Instruction.parse(node.text) orelse continue;
++        // Direct cells have exact symbolic identities. Immediate and control
++        // operands cannot dereference storage. Every other effective address
++        // must be numerically proved disjoint from the candidate frame.
++        if (inst.operand == .none or inst.operand == .immediate or inst.op == .jsr or inst.op == .jmp or layout.conditional(inst.op)) continue;
++        if (inst.operand == .direct and model.resolve(inst.operand.direct, 1) != null) continue;
++        for (locals.items) |*local| if (local.dead and !numericDisjoint(&model, local.*, certificate.access_bounds[node.index])) {
++            local.dead = false;
++        };
++    }
++    var out: std.Io.Writer.Allocating = .init(a);
++    errdefer out.deinit();
++    var changed = false;
++    for (graph.raw.items, 0..) |raw, index| {
++        const inst = machine.Instruction.parse(std.mem.trim(u8, raw, " \t\r"));
++        var selected: ?Local = null;
++        var byte: u32 = 0;
++        if (inst) |op| if (plainStore(op) and op.operand == .direct) {
++            if (model.resolve(op.operand.direct, 1)) |target| for (locals.items) |local| {
++                if (local.dead and overlaps(local, target)) {
++                    selected = local;
++                    byte = target.offset - local.location.offset;
++                    break;
++                }
++            };
++        };
++        if (selected) |local| {
++            const reg: u8 = if (inst.?.op == .sta) 'a' else if (inst.?.op == .stx) 'x' else 'y';
++            try out.writer.print("    ; zeropage_private_local_store owner={s} binding={s} label={s} byte={d} register={c}", .{ local.owner, local.binding, local.label, byte, reg });
++            changed = true;
++        } else try out.writer.writeAll(raw);
++        if (index + 1 < graph.raw.items.len) try out.writer.writeByte('\n');
++    }
++    if (!changed) {
++        out.deinit();
++        return null;
++    }
++    return try out.toOwnedSlice();
++}
+--- /dev/null
++++ b/src/private_local_store_tests.zig
+@@ -0,0 +1,108 @@
++const std = @import("std");
++const parser = @import("parser.zig");
++const pass = @import("codegen/tass64/private_local_stores.zig");
++const a = std.testing.allocator;
++const source = "fn f(param:u8) callconv(.static) void {var value:u16=0;_=value;_=param;} export fn main() void {f(1);}";
++const prefix = "* = $2000\n; zeropage_section_begin owner=function:main kind=code\nmain:\n    jsr f\n    rts\n; zeropage_section_end owner=function:main kind=code\n; zeropage_section_begin owner=function:f kind=code\nf:\n";
++const suffix = "    rts\n; zeropage_section_end owner=function:f kind=code\n; zeropage_section_begin owner=function:f kind=static_frame\nf_param:\n    .byte 0\nf_value:\n    .word 0\n; zeropage_section_end owner=function:f kind=static_frame\n";
++
++fn check(text: []const u8, body: []const u8, tail: []const u8, drops: usize) !void {
++    const parsed = try parser.parseSource(a, text);
++    defer parsed.deinit(a);
++    const input = try std.mem.concat(a, u8, &.{ prefix, body, tail });
++    defer a.free(input);
++    const result = try pass.rewrite(a, parsed.program, input);
++    defer if (result) |value| a.free(value);
++    if (drops == 0) {
++        if (result != null) std.debug.print("unexpected store rewrite: {s}\n", .{body});
++        try std.testing.expect(result == null);
++        return;
++    }
++    const output = result orelse return error.ExpectedPrivateStoreElision;
++    try std.testing.expectEqual(drops, std.mem.count(u8, output, "; zeropage_private_local_store owner=f binding=value label=f_value "));
++    // Every differing line must be exactly an owned byte store replaced by
++    // its matching zero-byte assignment marker. No producer/label/data changes.
++    var old = std.mem.splitScalar(u8, input, '\n');
++    var new = std.mem.splitScalar(u8, output, '\n');
++    var removed: usize = 0;
++    while (old.next()) |line| {
++        const changed = new.next() orelse return error.MissingOutputLine;
++        if (std.mem.eql(u8, line, changed)) continue;
++        const low = std.mem.endsWith(u8, line, " f_value");
++        const high = std.mem.endsWith(u8, line, " f_value+1");
++        try std.testing.expect(low or high);
++        const reg: u8 = if (std.mem.startsWith(u8, line, "    sta ")) 'a' else if (std.mem.startsWith(u8, line, "    stx ")) 'x' else if (std.mem.startsWith(u8, line, "    sty ")) 'y' else return error.RemovedNonStore;
++        const marker = try std.fmt.allocPrint(a, "    ; zeropage_private_local_store owner=f binding=value label=f_value byte={d} register={c}", .{ @as(u8, if (high) 1 else 0), reg });
++        defer a.free(marker);
++        try std.testing.expectEqualStrings(marker, changed);
++        removed += 1;
++    }
++    try std.testing.expect(new.next() == null);
++    try std.testing.expectEqual(drops, removed);
++}
++
++test "private locals remove whole unread scalar writes with producers flags and allocation retained" {
++    try check(source, "    lda $c100\n    ldx #$80\n    sta f_value\n    stx f_value+1\n    tay\n    sta f_value\n    sty f_value+1\n    bmi done\ndone:\n", suffix, 4);
++}
++
++test "private locals retain both word halves for any low high arithmetic or RMW read" {
++    for ([_][]const u8{ "    lda f_value\n", "    ldx f_value+1\n", "    cmp f_value\n", "    adc f_value+1\n", "    inc f_value\n", "    ldy f_value+1\n" }) |read| {
++        const body = try std.mem.concat(a, u8, &.{ "    sta f_value\n    stx f_value+1\n", read });
++        defer a.free(body);
++        try check(source, body, suffix, 0);
++    }
++}
++
++test "private locals audit cross helper branch loop and address escape reads" {
++    const body = "    sta f_value\n    stx f_value+1\n";
++    for ([_][]const u8{ "    lda $c100\n    beq later\n    jmp done\nlater:\n    lda f_value\ndone:\n", "loop:\n    lda f_value\n    bne loop\n", "    lda #<f_value\n", "    lda f_value-1,x\n" }) |read| {
++        const full = try std.mem.concat(a, u8, &.{ body, read });
++        defer a.free(full);
++        try check(source, full, suffix, 0);
++    }
++    const tail = suffix ++ "; zeropage_section_begin owner=function:g kind=code\ng:\n    lda f_value+1\n    rts\n; zeropage_section_end owner=function:g kind=code\n";
++    try check(source ++ " fn g() void {}", body, tail, 0);
++    try check(source, body, suffix ++ "alias = f_value\n", 0);
++    try check(source, body, suffix ++ "pointer:\n    .word f_value\n", 0);
++}
++
++test "private locals retain parameters return storage and unproved symbolic slots" {
++    try check(source, "    sta f_param\n    sta compiler_tmp\n    sta f_value\n    stx f_value+1\n", suffix ++ "; zeropage_section_begin owner=compiler kind=scratch\ncompiler_tmp:\n    .byte 0\n; zeropage_section_end owner=compiler kind=scratch\n", 2);
++    const no_local = "fn f(param:u8) callconv(.static) void {_=param;} export fn main() void {f(1);}";
++    try check(no_local, "    sta f_value\n", suffix, 0);
++    const short = try std.mem.replaceOwned(u8, a, suffix, "    .word 0\n", "    .byte 0\n");
++    defer a.free(short);
++    try check(source, "    sta f_value\n", short, 0);
++    const wrong_owner = try std.mem.replaceOwned(u8, a, suffix, "owner=function:f kind=static_frame", "owner=function:g kind=static_frame");
++    defer a.free(wrong_owner);
++    try check(source, "    sta f_value\n", wrong_owner, 0);
++}
++
++test "private locals require complete disjoint effective addresses and closed effects" {
++    try check(source, "    ldy #0\n    lda $c100,y\n    sta f_value\n    stx f_value+1\n", suffix, 2);
++    // Status publication is retained exactly; removing STA/STX changes no flag.
++    try check(source, "    php\n    pla\n    sta f_value\n    stx f_value+1\n", suffix, 2);
++    for ([_][]const u8{ "    ldy $c100\n    lda $c100,y\n", "    lda (unknown),y\n", "    lda $200a\n", "    jsr opaque\n", "    tsx\n", "    lda $d020\n" }) |effect| {
++        const body = try std.mem.concat(a, u8, &.{ effect, "    sta f_value\n    stx f_value+1\n" });
++        defer a.free(body);
++        try check(source, body, suffix, 0);
++    }
++}
++
++test "private locals preserve exported module and source observer domains" {
++    const body = "    sta f_value\n    stx f_value+1\n";
++    try check(source ++ " export fn external() void {}", body, suffix, 0);
++    for ([_][]const u8{ "0x2000", "0x0100" }) |address| {
++        const main = try std.fmt.allocPrint(a, "f(1);const p:*volatile u8=@ptrFromInt({s});_=p.*;", .{address});
++        defer a.free(main);
++        const text = try std.mem.replaceOwned(u8, a, source, "f(1);", main);
++        defer a.free(text);
++        try check(text, body, suffix, 0);
++    }
++}
++
++test "private locals require an unambiguous source object rather than coalesced label aliases" {
++    const tail = try std.mem.replaceOwned(u8, a, suffix, "f_value:\n", "alias:\nf_value:\n");
++    defer a.free(tail);
++    try check(source, "    sta f_value\n    stx f_value+1\n", tail, 0);
++}

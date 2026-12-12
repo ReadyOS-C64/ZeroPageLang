@@ -1,6 +1,7 @@
 const std = @import("std");
 const ast = @import("../../ast.zig");
 const parser = @import("../../parser.zig");
+const frame_layout = @import("frame_layout.zig");
 const module_sidecars = @import("module_sidecars.zig");
 const pipeline = @import("pipeline.zig");
 const runtime = @import("runtime.zig");
@@ -50,17 +51,21 @@ test "selects immediate byte and word arithmetic without math scratch" {
         \\fn leftPlus(value: u8) u8 { return 17 + value; }
         \\fn minus(value: u16) u16 { return value - 257; }
         \\export fn main() void {
-        \\    _ = plus(1);
-        \\    _ = leftPlus(1);
+        \\    const byte: *volatile u8 = @ptrFromInt(0xc100);
+        \\    byte.* = plus(1);
+        \\    byte.* = leftPlus(1);
         \\    _ = minus(512);
         \\}
     );
     defer parsed.deinit(std.testing.allocator);
     const asm_text = try emitProgram(std.testing.allocator, parsed.program);
     defer std.testing.allocator.free(asm_text);
-    try std.testing.expect(std.mem.indexOf(u8, asm_text, "lda plus_value\n    clc\n    adc #17\n") != null);
-    try std.testing.expect(std.mem.indexOf(u8, asm_text, "lda leftPlus_value\n    clc\n    adc #17\n") != null);
-    try std.testing.expect(std.mem.indexOf(u8, asm_text, "sec\n    sbc #1\n    pha\n    lda minus_value+1\n    sbc #1\n    tax\n    pla\n") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "; zeropage_inline_begin function=plus\n    clc\n    adc #17\n") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "; zeropage_inline_begin function=leftPlus\n    clc\n    adc #17\n") != null);
+    const before = try pipeline.emitBeforeSingleCallLeaf(std.testing.allocator, parsed.program);
+    defer std.testing.allocator.free(before);
+    try std.testing.expect(std.mem.indexOf(u8, before, "sec\n    sbc #1\n    pha\n    lda minus_value+1\n    sbc #1\n    tax\n    pla\n") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "sec\n    sbc #1\n    pha\n    lda #$02\n    sbc #1\n    tax\n    pla\n") != null);
     try std.testing.expect(std.mem.indexOf(u8, asm_text, "zeropage_math_tmp:") == null);
 }
 
@@ -206,10 +211,14 @@ test "comparisons select immediate and static operands without staging" {
     defer parsed.deinit(std.testing.allocator);
     const assembly = try emitProgram(std.testing.allocator, parsed.program);
     defer std.testing.allocator.free(assembly);
-    try std.testing.expect(std.mem.indexOf(u8, assembly, "lda byte_value\n    cmp #128\n") != null);
+    const before = try pipeline.emitBeforeSingleCallLeaf(std.testing.allocator, parsed.program);
+    defer std.testing.allocator.free(before);
+    try std.testing.expect(std.mem.indexOf(u8, before, "lda byte_value\n    cmp #128\n") != null);
+    try std.testing.expect(std.mem.indexOf(u8, assembly, "lda #$01\n    cmp #128\n") != null);
     try expectContainsInOrder(assembly, &.{ "word:", "cpx word_b+1", "bne cmp_word_", "cmp word_b" });
     try expectContainsInOrder(assembly, &.{ "mixed:", "cpx #0", "bne cmp_word_", "cmp mixed_b" });
-    try std.testing.expect(std.mem.indexOf(u8, assembly, "lda mark_value\n    cmp #240\n") != null);
+    try std.testing.expect(std.mem.indexOf(u8, before, "lda mark_value\n    cmp #240\n") != null);
+    try std.testing.expect(std.mem.indexOf(u8, assembly, "mark:\n    cmp #240\n") != null);
     try std.testing.expect(std.mem.indexOf(u8, assembly, "zeropage_math_tmp") == null);
 }
 
@@ -274,7 +283,7 @@ test "array initializer temporaries and RAM reloads use flag-aware cleanup" {
     defer std.testing.allocator.free(assembly);
     try std.testing.expect(std.mem.indexOf(u8, assembly, "stack_pairs=2 reloads=") != null);
     try std.testing.expect(std.mem.indexOf(u8, assembly, "    pha\n    pla\n") == null);
-    try std.testing.expectEqual(@as(usize, 1), std.mem.count(u8, assembly, "lda make_items+0"));
+    try std.testing.expectEqual(@as(usize, 0), std.mem.count(u8, assembly, "lda make_items+0"));
     try std.testing.expect(std.mem.indexOf(u8, assembly, "lda make_first") == null);
     try std.testing.expect(std.mem.indexOf(u8, assembly, "lda make_second") == null);
 }
@@ -627,10 +636,10 @@ test "emits leaf main on ZeroPage software stack" {
 
     try std.testing.expect(std.mem.indexOf(u8, asm_text, "zeropage_stack_sp = $f3") != null);
     try std.testing.expect(std.mem.indexOf(u8, asm_text, "zeropage_stack_fp = $f5") != null);
-    try std.testing.expect(std.mem.indexOf(u8, asm_text, "lda #$00\n    sta zeropage_stack_sp") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "lda #$03\n    sta zeropage_stack_sp\n    lda #$00\n    sta zeropage_stack_fp") != null);
     try std.testing.expect(std.mem.indexOf(u8, asm_text, "lda #$c8\n    sta zeropage_stack_sp+1") != null);
-    try std.testing.expect(std.mem.indexOf(u8, asm_text, "sta (zeropage_stack_fp),y") != null);
-    try std.testing.expect(std.mem.indexOf(u8, asm_text, "lda (zeropage_stack_fp),y") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "sta $c800") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "lda $c800") != null);
     try std.testing.expect(std.mem.indexOf(u8, asm_text, "sta $d020") != null);
     try std.testing.expect(std.mem.indexOf(u8, asm_text, "main_border:") == null);
     try std.testing.expect(std.mem.indexOf(u8, asm_text, "; zeropage_section_begin owner=function:main kind=static_frame") == null);
@@ -664,25 +673,34 @@ test "emits static caller to ZeroPage software stack helper bridge" {
 
     try std.testing.expect(std.mem.indexOf(u8, asm_text, "zeropage_stack_sp = $f3") != null);
     try std.testing.expect(std.mem.indexOf(u8, asm_text, "zeropage_stack_fp = $f5") != null);
-    try std.testing.expect(std.mem.indexOf(u8, asm_text, "sta (zeropage_stack_fp),y") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "stx $c801") != null);
     try std.testing.expect(std.mem.indexOf(u8, asm_text, "jsr add8") != null);
     try std.testing.expect(std.mem.indexOf(u8, asm_text, "jsr add16") != null);
     try std.testing.expect(std.mem.indexOf(u8, asm_text, "zeropage_stack_ret_lo:") == null);
     try std.testing.expect(std.mem.indexOf(u8, asm_text, "zeropage_stack_ret_hi:") == null);
     try std.testing.expect(std.mem.indexOf(u8, asm_text, "; zeropage_section_begin owner=function:add8 kind=code lifetime=static address=near") != null);
     try std.testing.expect(std.mem.indexOf(u8, asm_text, "; zeropage_section_begin owner=function:add8 kind=static_frame") == null);
-    try expectContainsInOrder(asm_text, &.{
+    // Private pointer high bytes stay initialized. An unread SP restoration
+    // between these real calls can disappear before the next complete frame.
+    const bridge_before_call_inputs = try pipeline.emitBeforeCallInputsForTest(std.testing.allocator, parsed.program);
+    defer std.testing.allocator.free(bridge_before_call_inputs);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "; call input dead value ") != null);
+    try expectContainsInOrder(bridge_before_call_inputs, &.{
         "main:",
         "sta zeropage_stack_fp",
-        "adc #$05",
-        "stx zeropage_stack_sp",
-        "sta (zeropage_stack_fp),y",
+        "lda #$03\n    sta zeropage_stack_sp",
+        "sta $c800",
+        "sta $c801",
         "jsr add8",
-        "ldy zeropage_stack_fp\n    sty zeropage_stack_sp",
-        "ldy zeropage_stack_fp+1\n    sty zeropage_stack_sp+1",
+        "ldy #$c8",
         "jsr add16",
-        "ldy zeropage_stack_fp\n    sty zeropage_stack_sp",
+        "ldy #$00\n    sty zeropage_stack_sp",
     });
+    try expectContainsInOrder(asm_text, &.{ "main:", "jsr add8", "jsr add16" });
+    try std.testing.expectEqual(@as(usize, 1), std.mem.count(u8, asm_text, "    sta zeropage_stack_sp+1\n"));
+    try std.testing.expectEqual(@as(usize, 1), std.mem.count(u8, asm_text, "    sta zeropage_stack_fp+1\n"));
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "    sty zeropage_stack_sp+1\n") == null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "    stx zeropage_stack_sp+1\n") == null);
 }
 
 test "static stack return cells survive register and resident address observations" {
@@ -744,13 +762,15 @@ test "emits ZeroPage software stack caller to static helper bridge" {
     try std.testing.expect(std.mem.indexOf(u8, asm_text, "zeropage_stack_fp = $f5") != null);
     try std.testing.expect(std.mem.indexOf(u8, asm_text, "sta add8_a") != null);
     try std.testing.expect(std.mem.indexOf(u8, asm_text, "sta add16_a\n    stx add16_a+1") != null);
-    try std.testing.expect(std.mem.indexOf(u8, asm_text, "sta (zeropage_stack_sp),y") != null);
-    try std.testing.expect(std.mem.indexOf(u8, asm_text, "lda (zeropage_stack_sp),y") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "sta (zeropage_stack_sp),y") == null);
     try std.testing.expect(std.mem.indexOf(u8, asm_text, "jsr add8") != null);
     try std.testing.expect(std.mem.indexOf(u8, asm_text, "jsr add16") != null);
     try std.testing.expect(std.mem.indexOf(u8, asm_text, "zeropage_stack_ret_lo:") != null);
     try std.testing.expect(std.mem.indexOf(u8, asm_text, "zeropage_stack_ret_hi:") != null);
-    try expectContainsInOrder(asm_text, &.{
+    // Verify the original bridge at the real pre-optimization checkpoint.
+    const before = try pipeline.emitBeforeSingleCallLeaf(std.testing.allocator, parsed.program);
+    defer std.testing.allocator.free(before);
+    try expectContainsInOrder(before, &.{
         "main:",
         "sta add8_a",
         "sta add8_b",
@@ -768,6 +788,26 @@ test "emits ZeroPage software stack caller to static helper bridge" {
         "lda zeropage_stack_ret_lo",
         "ldx zeropage_stack_ret_hi",
     });
+    // Preserve the reservation, actual calls and complete return operations.
+    // The earlier checkpoint above retains the full saved-link bridge;
+    // final code omits its globally unread payload writes and proved dead call-input definitions. Startup and
+    // every call still publish the same required software FP/SP values.
+    const bridge_before_call_inputs = try pipeline.emitBeforeCallInputsForTest(std.testing.allocator, parsed.program);
+    defer std.testing.allocator.free(bridge_before_call_inputs);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "; call input dead value ") != null);
+    try expectContainsInOrder(bridge_before_call_inputs, &.{
+        "main:",                     "sta add8_a",                "sta add8_b",
+        "sta zeropage_stack_sp",     "lda #$c8\n    jsr add8",    "sta zeropage_stack_ret_lo",
+        "sta zeropage_stack_sp",     "ldy #$00",                  "iny",
+        "lda #$05\n    sta $c800",   "sta add16_a",               "jsr add16",
+        "stx zeropage_stack_ret_hi", "lda zeropage_stack_ret_lo", "ldx #$01",
+    });
+    try expectContainsInOrder(asm_text, &.{ "main:", "jsr add8", "jsr add16" });
+    try expectContainsInOrder(asm_text, &.{ "sta add8_a", "sta add8_b", "jsr add8", "sta zeropage_stack_ret_lo", "sta add16_a", "jsr add16", "stx zeropage_stack_ret_hi" });
+    try std.testing.expectEqual(@as(usize, 1), std.mem.count(u8, asm_text, "    sta zeropage_stack_sp+1\n"));
+    try std.testing.expectEqual(@as(usize, 1), std.mem.count(u8, asm_text, "    sta zeropage_stack_fp+1\n"));
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "    sty zeropage_stack_sp+1\n") == null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "    stx zeropage_stack_sp+1\n") == null);
 }
 
 test "emits stack caller to imported static helper label" {
@@ -833,19 +873,26 @@ test "emits ZeroPage software stack caller to stack helper bridge" {
 
     try std.testing.expect(std.mem.indexOf(u8, asm_text, "zeropage_stack_sp = $f3") != null);
     try std.testing.expect(std.mem.indexOf(u8, asm_text, "zeropage_stack_fp = $f5") != null);
-    try std.testing.expect(std.mem.indexOf(u8, asm_text, "sta (zeropage_stack_sp),y") != null);
+    const before = try pipeline.emitBeforeSingleCallLeaf(std.testing.allocator, parsed.program);
+    defer std.testing.allocator.free(before);
+    try std.testing.expect(std.mem.indexOf(u8, before, "sta (zeropage_stack_sp),y") != null);
+    var main_frame = try frame_layout.planFunction(std.testing.allocator, parsed.program, parsed.program.findFunction("main").?, .stack);
+    defer main_frame.deinit(std.testing.allocator);
+    const parameter_store = try std.fmt.allocPrint(std.testing.allocator, "sta ${x:0>4}", .{@as(u32, 0xc800) + main_frame.byte_size + 2});
+    defer std.testing.allocator.free(parameter_store);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, parameter_store) != null);
     try std.testing.expect(std.mem.indexOf(u8, asm_text, "jsr add8") != null);
     try std.testing.expect(std.mem.indexOf(u8, asm_text, "jsr add16") != null);
     try std.testing.expect(std.mem.indexOf(u8, asm_text, "zeropage_stack_ret_lo:") == null);
     try std.testing.expect(std.mem.indexOf(u8, asm_text, "zeropage_stack_ret_hi:") == null);
     try std.testing.expect(std.mem.indexOf(u8, asm_text, "; zeropage_section_begin owner=function:add8 kind=static_frame") == null);
-    try expectContainsInOrder(asm_text, &.{
+    try expectContainsInOrder(before, &.{
         "main:",
-        "sta (zeropage_stack_fp),y",
-        "lda (zeropage_stack_fp),y",
+        "sta $c803",
+        "lda $c803",
         "sta (zeropage_stack_sp),y",
         "sta zeropage_stack_fp",
-        "adc #$04",
+        "adc #$02",
         "jsr add8\n    pha",
         "sec\n    lda zeropage_stack_fp\n    sbc #$02\n    sta zeropage_stack_sp",
         "lda zeropage_stack_fp+1\n    sbc #0\n    sta zeropage_stack_sp+1",
@@ -855,6 +902,16 @@ test "emits ZeroPage software stack caller to stack helper bridge" {
         "jsr add16\n    pha",
         "sta zeropage_stack_fp+1\n    pla",
     });
+    // Unread transient SP/FP restorations between calls can disappear.
+    // Real calls and all direct parameter/link stores remain ordered.
+    try expectContainsInOrder(asm_text, &.{
+        "main:",     parameter_store,      "sta zeropage_stack_fp", "jsr add8",
+        "sta $c800", "jsr add16\n    pha",
+    });
+    try std.testing.expectEqual(@as(usize, 1), std.mem.count(u8, asm_text, "    sta zeropage_stack_sp+1\n"));
+    try std.testing.expectEqual(@as(usize, 1), std.mem.count(u8, asm_text, "    sta zeropage_stack_fp+1\n"));
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "    sty zeropage_stack_sp+1\n") == null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "    stx zeropage_stack_sp+1\n") == null);
 }
 
 test "nested stack return uses cells when the hardware stack page is observed" {
@@ -881,7 +938,7 @@ test "nested stack return uses cells when the hardware stack page is observed" {
     });
 }
 
-test "nested stack bridge checks caller link and callee frame together" {
+test "nested stack bridge checks combined size and elides proved exact fit guard" {
     const parsed = try parser.parseSource(std.testing.allocator,
         \\pub const zeropage_options = .{
         \\    .stack = .{ .base = 0xc8fa, .size = 6 },
@@ -891,12 +948,20 @@ test "nested stack bridge checks caller link and callee frame together" {
         \\export fn main() void { _ = identity(0x805a); }
     );
     defer parsed.deinit(std.testing.allocator);
-    const assembly = try emitProgram(std.testing.allocator, parsed.program);
-    defer std.testing.allocator.free(assembly);
-    try std.testing.expectEqual(@as(usize, 2), std.mem.count(u8, assembly, "_overflow:\n    jmp zeropage_stack_overflow_trap"));
-    try expectContainsInOrder(assembly, &.{
+    const before = try pipeline.emitBeforeSingleCallLeaf(std.testing.allocator, parsed.program);
+    defer std.testing.allocator.free(before);
+    try std.testing.expectEqual(@as(usize, 1), std.mem.count(u8, before, "_overflow:\n    jmp zeropage_stack_overflow_trap"));
+    try expectContainsInOrder(before, &.{
         "adc #$04\n    tax\n    lda zeropage_stack_sp+1",
         "zeropage_stack_guard_1_ok:",
+        "    sta (zeropage_stack_sp),y",
+        "    jsr identity",
+    });
+    const assembly = try emitProgram(std.testing.allocator, parsed.program);
+    defer std.testing.allocator.free(assembly);
+    try std.testing.expectEqual(@as(usize, 0), std.mem.count(u8, assembly, "_overflow:\n    jmp zeropage_stack_overflow_trap"));
+    try expectContainsInOrder(assembly, &.{
+        "zeropage_stack_guard_1_overflow:\nzeropage_stack_guard_1_ok:",
         "    sta (zeropage_stack_sp),y",
         "    jsr identity",
     });
@@ -925,14 +990,14 @@ test "stack bridges forward typed frame slots and stage computed arguments" {
     try expectContainsInOrder(assembly[direct..staged], &.{
         guard,
         "sta zeropage_stack_sp+1",
-        "ldy #$01\n    lda (zeropage_stack_fp),y\n    tax\n    ldy #$00\n    lda (zeropage_stack_fp),y",
-        "ldy #$02\n    lda (zeropage_stack_fp),y\n    ldy #$02\n    sta (zeropage_stack_sp),y",
+        "ldx $c8f7\n    lda $c8f6",
+        "lda $c8f8\n    ldy #$02\n    sta (zeropage_stack_sp),y",
         "jsr pair",
     });
     try expectContainsInOrder(assembly[staged..], &.{
-        "ldy #$03\n    sta (zeropage_stack_fp),y",
+        "sta $c8f9\n    stx $c8fa",
         guard,
-        "ldy #$04\n    lda (zeropage_stack_fp),y\n    tax",
+        "ldx $c8fa",
         "jsr pair",
     });
 }
@@ -955,8 +1020,8 @@ test "stack word forwarding preserves the last wide argument in X" {
     try expectContainsInOrder(assembly[relay..], &.{
         "ldy #$00\n    lda (zeropage_stack_fp),y\n    ldy #$00\n    sta (zeropage_stack_sp),y",
         "ldy #$01\n    lda (zeropage_stack_fp),y\n    ldy #$01\n    sta (zeropage_stack_sp),y",
-        "ldy #$03\n    lda (zeropage_stack_fp),y\n    tax\n    ldy #$02",
-        "ldy #$04\n    lda (zeropage_stack_fp),y\n    ldy #$04\n    sta (zeropage_stack_sp),y",
+        "ldx $c8fb\n    lda $c8fa",
+        "lda $c8fc\n    ldy #$04\n    sta (zeropage_stack_sp),y",
         "jsr worker",
     });
 }
@@ -1022,7 +1087,14 @@ test "emits stack caller to imported stack helper label" {
     defer std.testing.allocator.free(asm_text);
 
     try std.testing.expect(std.mem.indexOf(u8, asm_text, "jsr math_add8") != null);
-    try std.testing.expect(std.mem.indexOf(u8, asm_text, "sta (zeropage_stack_sp),y") != null);
+    const before = try pipeline.emitBeforeSingleCallLeaf(std.testing.allocator, program);
+    defer std.testing.allocator.free(before);
+    try std.testing.expect(std.mem.indexOf(u8, before, "sta (zeropage_stack_sp),y") != null);
+    var main_frame = try frame_layout.planFunction(std.testing.allocator, program, program.findFunction("main").?, .stack);
+    defer main_frame.deinit(std.testing.allocator);
+    const parameter_store = try std.fmt.allocPrint(std.testing.allocator, "sta ${x:0>4}", .{@as(u32, 0xc800) + main_frame.byte_size + 2});
+    defer std.testing.allocator.free(parameter_store);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, parameter_store) != null);
     try std.testing.expect(std.mem.indexOf(u8, asm_text, "; zeropage_section_begin owner=function:math_add8 kind=static_frame") == null);
 }
 
@@ -1033,7 +1105,8 @@ test "compacts stack word traffic and drops only the impossible zero-limit branc
         \\    .abi = .{ .functions = .{ .mix = .{ .frame = .stack } } },
         \\};
         \\fn mix(a: u16, b: u16) u16 { return a - (b + 1); }
-        \\export fn main() void { _ = mix(0x8000, 1); }
+        \\fn driver() callconv(.static) void { _ = mix(0x8000, 1); }
+        \\export fn main() void {}
     ;
     const a = std.testing.allocator;
     for ([_]struct { text: []const u8, compact: bool }{
@@ -1073,9 +1146,612 @@ test "direct stack word arithmetic keeps the staging path for stack observers" {
         defer parsed.deinit(a);
         const assembly = try pipeline.emitUnoptimizedAssembly(a, parsed.program);
         defer a.free(assembly);
-        const direct = "    sec\n    ldy #$02\n    sbc (zeropage_stack_fp),y";
+        const direct = "    sec\n    sbc $c802";
         try std.testing.expectEqual(variant.direct, std.mem.indexOf(u8, assembly, direct) != null);
     }
+}
+
+test "known base bridge writes only changed pointer bytes and retains dynamic IDs" {
+    const a = std.testing.allocator;
+    const parsed = try parser.parseSource(a,
+        \\memory { region frames: c64 at 0xc8ff size 128; stack in frames zp sp 0xe0 fp 0xe2; }
+        \\fn driver(n: u16) callconv(.static) u16 { return nested(n); }
+        \\fn leaf(n: u16) callconv(.stack) u16 { return n + 0x0100; }
+        \\fn nested(n: u16) callconv(.stack) u16 { return leaf(n); }
+        \\export fn main() void { _ = driver(0x815a); }
+    );
+    defer parsed.deinit(a);
+    const assembly = try pipeline.emitUnoptimizedAssembly(a, parsed.program);
+    defer a.free(assembly);
+    try expectContainsInOrder(assembly, &.{ "zeropage_stack_sp = $e0", "zeropage_stack_fp = $e2", "driver:\n    lda #$01\n    sta zeropage_stack_sp\n    lda #$c9\n    sta zeropage_stack_sp+1", "jsr nested" });
+    try std.testing.expect(std.mem.indexOf(u8, assembly, "zeropage_stack_guard_0_") == null);
+    try std.testing.expect(std.mem.indexOf(u8, assembly, "zeropage_stack_guard_1_ok:") != null);
+}
+
+test "known base bridge keeps undersized reservation and general mixed entry" {
+    const a = std.testing.allocator;
+    const parsed = try parser.parseSource(a,
+        \\memory { region frames: c64 at 0xc8ff size 1; stack in frames; }
+        \\fn leaf(n: u16) callconv(.stack) u16 { return n; }
+        \\export fn main() void { _ = leaf(0x815a); }
+    );
+    defer parsed.deinit(a);
+    const assembly = try pipeline.emitUnoptimizedAssembly(a, parsed.program);
+    defer a.free(assembly);
+    try expectContainsInOrder(assembly, &.{ "main:", "lda zeropage_stack_sp\n    sta zeropage_stack_fp", "adc #$02", "zeropage_stack_guard_0_ok:" });
+    const mixed = try parser.parseSource(a,
+        \\memory { region frames: c64 at 0xc800 size 128; stack in frames; }
+        \\fn leaf(n: u16) callconv(.stack) u16 { return n; }
+        \\fn driver(n: u16) callconv(.static) u16 { return leaf(n); }
+        \\fn active(n: u16) callconv(.stack) u16 { return driver(n); }
+        \\export fn main() void { _ = driver(0x815a); _ = active(0x815a); }
+    );
+    defer mixed.deinit(a);
+    const mixed_assembly = try pipeline.emitUnoptimizedAssembly(a, mixed.program);
+    defer a.free(mixed_assembly);
+    const start = std.mem.indexOf(u8, mixed_assembly, "driver:\n").?;
+    try expectContainsInOrder(mixed_assembly[start..], &.{ "driver:\n    lda zeropage_stack_sp\n    sta zeropage_stack_fp", "adc #$02", "jsr leaf" });
+}
+
+test "known base bridge preserves late publication and zero frame" {
+    const a = std.testing.allocator;
+    const parsed = try parser.parseSource(a,
+        \\memory { region frames: c64 at 0xc800 size 128; stack in frames; }
+        \\fn leaf(n: u16) callconv(.stack) u16 { return n; }
+        \\fn empty() callconv(.stack) void {}
+        \\export fn main() void { _ = leaf(@as(u16, 0x815a)); empty(); }
+    );
+    defer parsed.deinit(a);
+    const assembly = try pipeline.emitUnoptimizedAssembly(a, parsed.program);
+    defer a.free(assembly);
+    try expectContainsInOrder(assembly, &.{ "main:", "ldx #129", "lda #90", "sta $c800\n    stx $c801", "lda #$02\n    sta zeropage_stack_sp\n    jsr leaf", "jsr empty" });
+    try std.testing.expect(std.mem.indexOf(u8, assembly, "zeropage_stack_guard_") == null);
+    try std.testing.expect(std.mem.indexOf(u8, assembly, "zeropage_stack_overflow_trap:") == null);
+}
+
+test "known frame parameters use typed direct stores across pages in argument order" {
+    const a = std.testing.allocator;
+    for ([_][]const u8{ "n", "@as(u16, n)" }, 0..) |argument, late| {
+        const source = try std.fmt.allocPrint(a,
+            \\memory {{ region frames: c64 at 0xc8ff size 7; stack in frames zp sp 0xe0 fp 0xe2; }}
+            \\fn mix(a: u16, b: u8, c: u16, enabled: bool) callconv(.stack) u16 {{ if (enabled) {{ return a - c; }} return c; }}
+            \\fn drive(n: u16, b: u8) callconv(.static) u16 {{ return mix({s}, b, n + 1, true); }}
+            \\export fn main() void {{ _ = drive(0x815a, 7); }}
+        , .{argument});
+        defer a.free(source);
+        const parsed = try parser.parseSource(a, source);
+        defer parsed.deinit(a);
+        const assembly = try pipeline.emitUnoptimizedAssembly(a, parsed.program);
+        defer a.free(assembly);
+        const begin = std.mem.indexOf(u8, assembly, "drive:\n").?;
+        const end = std.mem.indexOfPos(u8, assembly, begin, "    jsr mix\n").?;
+        const bridge = assembly[begin..end];
+        try expectContainsInOrder(bridge, &.{ "sta $c8ff\n    stx $c900", "lda drive_b\n    sta $c901", "sta $c902\n    stx $c903", "lda #1\n    sta $c904" });
+        const publish = std.mem.indexOf(u8, bridge, "sta zeropage_stack_sp\n").?;
+        const first_store = std.mem.indexOf(u8, bridge, "sta $c8ff\n").?;
+        try std.testing.expectEqual(late != 0, publish > first_store);
+        try std.testing.expect(std.mem.indexOf(u8, bridge, "(zeropage_stack_fp),y") == null);
+    }
+}
+
+test "known frame parameter stores retain general addressing for opaque observers" {
+    const a = std.testing.allocator;
+    const parsed = try parser.parseSource(a,
+        \\const test6502 = @import("test6502");
+        \\memory { region frames: c64 at 0xc8ff size 8; stack in frames; }
+        \\fn leaf(n: u16) callconv(.stack) u16 { return n; }
+        \\export fn main() void { _ = leaf(0x815a); test6502.expectMemU8(1, 0xc8ff, 0x5a); }
+    );
+    defer parsed.deinit(a);
+    const assembly = try pipeline.emitUnoptimizedAssembly(a, parsed.program);
+    defer a.free(assembly);
+    const begin = std.mem.indexOf(u8, assembly, "main:\n").?;
+    const end = std.mem.indexOfPos(u8, assembly, begin, "    jsr leaf\n").?;
+    try std.testing.expect(std.mem.indexOf(u8, assembly[begin..end], "sta (zeropage_stack_fp),y") != null);
+    try std.testing.expect(std.mem.indexOf(u8, assembly[begin..end], "sta $c8ff") == null);
+}
+
+test "stack word comparisons compare both bytes without decimal arithmetic" {
+    const a = std.testing.allocator;
+    for ([_]bool{ false, true }) |observed| {
+        const source = try std.fmt.allocPrint(a,
+            \\const test6502 = @import("test6502");
+            \\memory {{ region frames: c64 at 0xc8ff size 128; stack in frames; }}
+            \\fn less(a: u16, b: u16) callconv(.stack) bool {{ return a < b; }}
+            \\fn branch(a: u16, b: u16) callconv(.stack) u8 {{ if (a < b) {{ return 1; }} return 2; }}
+            \\export fn main() void {{ _ = less(0x0200, 0x0101); _ = branch(0x0200, 0x0101); {s} }}
+        , .{if (observed) "test6502.expectMemU8(1, 0xf7, 0);" else ""});
+        defer a.free(source);
+        const parsed = try parser.parseSource(a, source);
+        defer parsed.deinit(a);
+        const assembly = try pipeline.emitUnoptimizedAssembly(a, parsed.program);
+        defer a.free(assembly);
+        if (observed) {
+            try expectContainsInOrder(assembly, &.{ "less:", "pha\n    txa\n    ldy #$05\n    cmp (zeropage_stack_fp),y", "pla\n    dey\n    cmp (zeropage_stack_fp),y", "stack_cmp_0_word_high:\n    pla\n    ora #1", "stack_cmp_0_flags:" });
+        } else {
+            try expectContainsInOrder(assembly, &.{ "less:", "lda $c900\n    cmp $c902\n    bne stack_cmp_0_flags\n    lda $c8ff\n    cmp $c901\nstack_cmp_0_flags:" });
+        }
+        try std.testing.expect(std.mem.indexOf(u8, assembly, "if_1_else:") != null);
+        var layout = try frame_layout.planFunction(a, parsed.program, parsed.program.findFunction("less").?, .stack);
+        defer layout.deinit(a);
+        try std.testing.expectEqual(@as(u16, if (observed) 6 else 4), layout.byte_size);
+        if (observed) {
+            try std.testing.expectEqual(@as(u16, 2), layout.findSlot("zeropage_math_tmp").?.size);
+        } else try std.testing.expect(layout.findSlot("zeropage_math_tmp") == null);
+    }
+}
+
+test "known stack arithmetic uses complete absolute operands without unused scratch" {
+    const a = std.testing.allocator;
+    const parsed = try parser.parseSource(a,
+        \\memory { region frames: c64 at 0xc8ff size 128; stack in frames; }
+        \\fn plus(a: u16, b: u16) callconv(.stack) u16 { return a + b; }
+        \\fn minus(a: u16, b: u16) callconv(.stack) u16 { return a - b; }
+        \\fn widen(n: u8) callconv(.stack) u16 { return n + 1; }
+        \\export fn main() void { _ = plus(255, 1); _ = minus(256, 1); _ = widen(255); }
+    );
+    defer parsed.deinit(a);
+    const assembly = try pipeline.emitUnoptimizedAssembly(a, parsed.program);
+    defer a.free(assembly);
+    try expectContainsInOrder(assembly, &.{ "plus:", "clc\n    adc $c901\n    tay\n    txa\n    adc $c902\n    tax\n    tya", "minus:", "sec\n    sbc $c901\n    tay\n    txa\n    sbc $c902\n    tax\n    tya", "widen:", "clc\n    adc #$01\n    tay\n    txa\n    adc #$00\n    tax\n    tya" });
+    var layout = try frame_layout.planFunction(a, parsed.program, parsed.program.findFunction("plus").?, .stack);
+    defer layout.deinit(a);
+    var original = try frame_layout.planFunctionWithReservedWordScratch(a, parsed.program, parsed.program.findFunction("plus").?, .stack);
+    defer original.deinit(a);
+    try std.testing.expectEqual(@as(u16, 5), original.byte_size);
+    try std.testing.expectEqual(@as(u16, 1), original.findSlot("zeropage_math_tmp").?.size);
+    try std.testing.expectEqual(@as(u16, 4), layout.byte_size);
+    try std.testing.expect(layout.findSlot("zeropage_math_tmp") == null);
+}
+
+test "conflicting stack arithmetic contexts retain relative RHS reads" {
+    const a = std.testing.allocator;
+    const parsed = try parser.parseSource(a,
+        \\memory { region frames: c64 at 0xc8ff size 128; stack in frames; }
+        \\fn plus(a: u16, b: u16) callconv(.stack) u16 { return a + b; }
+        \\fn relay(a: u16, b: u16) callconv(.stack) u16 { return plus(a, b); }
+        \\export fn main() void { _ = plus(255, 1); _ = relay(255, 1); }
+    );
+    defer parsed.deinit(a);
+    const assembly = try pipeline.emitUnoptimizedAssembly(a, parsed.program);
+    defer a.free(assembly);
+    try expectContainsInOrder(assembly, &.{ "plus:", "clc\n    ldy #$02\n    adc (zeropage_stack_fp),y", "txa\n    ldy #$03\n    adc (zeropage_stack_fp),y", "relay:" });
+}
+
+test "unknown private FP uses Y for literal high operands without scratch" {
+    const a = std.testing.allocator;
+    const parsed = try parser.parseSource(a,
+        \\memory { region frames: c64 at 0xc8ff size 128; stack in frames; }
+        \\fn step(n: u16) callconv(.stack) u16 { return n + 3; }
+        \\fn relay(n: u16) callconv(.stack) u16 { return step(n); }
+        \\export fn main() void { _ = step(0xffff); _ = relay(0x7fff); }
+    );
+    defer parsed.deinit(a);
+    const assembly = try pipeline.emitUnoptimizedAssembly(a, parsed.program);
+    defer a.free(assembly);
+    try expectContainsInOrder(assembly, &.{ "step:", "ldy #$01\n    lda (zeropage_stack_fp),y\n    tax", "adc #$03\n    tay\n    txa\n    adc #$00\n    tax\n    tya\n    rts", "relay:" });
+    var layout = try frame_layout.planFunction(a, parsed.program, parsed.program.findFunction("step").?, .stack);
+    defer layout.deinit(a);
+    try std.testing.expectEqual(@as(u16, 2), layout.byte_size);
+    try std.testing.expect(layout.findSlot("zeropage_math_tmp") == null);
+}
+
+test "private known slot and literal math elide scratch while nonliteral math retains it" {
+    const a = std.testing.allocator;
+    const parsed = try parser.parseSource(a,
+        \\memory { region frames: c64 at 0xc8ff size 128; stack in frames; }
+        \\fn literal(n: u16) callconv(.stack) u16 { return n - 0x8101; }
+        \\fn local(n: u16) callconv(.stack) u16 { var value: u16 = n; value += 3; value -= 1; return value; }
+        \\fn slot(a: u16, b: u16) callconv(.stack) u16 { return a + b; }
+        \\fn mixed(n: u8) callconv(.stack) u16 { return n + 1; }
+        \\fn nested(n: u16) callconv(.stack) u16 { return n + (n + 1); }
+        \\export fn main() void { _ = literal(0x0100); _ = local(0xffff); _ = slot(255,1); _ = mixed(255); _ = nested(0x8000); }
+    );
+    defer parsed.deinit(a);
+    const assembly = try pipeline.emitUnoptimizedAssembly(a, parsed.program);
+    defer a.free(assembly);
+    for ([_]struct { name: []const u8, bytes: u16, scratch: u16 }{
+        .{ .name = "literal", .bytes = 2, .scratch = 0 },
+        .{ .name = "local", .bytes = 4, .scratch = 0 },
+        .{ .name = "slot", .bytes = 4, .scratch = 0 },
+        .{ .name = "mixed", .bytes = 1, .scratch = 0 },
+        .{ .name = "nested", .bytes = 4, .scratch = 2 },
+    }) |expected| {
+        var layout = try frame_layout.planFunction(a, parsed.program, parsed.program.findFunction(expected.name).?, .stack);
+        defer layout.deinit(a);
+        try std.testing.expectEqual(expected.bytes, layout.byte_size);
+        if (expected.scratch == 0) {
+            try std.testing.expect(layout.findSlot("zeropage_math_tmp") == null);
+        } else try std.testing.expectEqual(expected.scratch, layout.findSlot("zeropage_math_tmp").?.size);
+    }
+}
+
+test "literal frame scratch remains part of public and observable layouts" {
+    const a = std.testing.allocator;
+    const body =
+        \\const test6502 = @import("test6502");
+        \\memory { region frames: c64 at 0xc8ff size 128; stack in frames; }
+        \\fn literal(n: u16) callconv(.stack) u16 { return n + 3; }
+    ;
+    for ([_][]const u8{
+        "export fn main() void { _ = literal(255); test6502.expectMemU8(1, 0xf7, 0); }",
+        "module literal_api abi 1 { export literal; }\nexport fn main() void {}",
+    }) |tail| {
+        const text = try std.mem.concat(a, u8, &.{ body, tail });
+        defer a.free(text);
+        const parsed = try parser.parseSource(a, text);
+        defer parsed.deinit(a);
+        const assembly = try pipeline.emitUnoptimizedAssembly(a, parsed.program);
+        defer a.free(assembly);
+        var layout = try frame_layout.planFunction(a, parsed.program, parsed.program.findFunction("literal").?, .stack);
+        defer layout.deinit(a);
+        try std.testing.expectEqual(@as(u16, 4), layout.byte_size);
+        try std.testing.expectEqual(@as(u16, 2), layout.findSlot("zeropage_math_tmp").?.size);
+    }
+}
+
+test "relative word high operands keep the low memory save" {
+    const a = std.testing.allocator;
+    const parsed = try parser.parseSource(a,
+        \\memory { region frames: c64 at 0xc8ff size 128; stack in frames; }
+        \\fn plus(a: u16, b: u16) callconv(.stack) u16 { return a + b; }
+        \\fn relay(a: u16, b: u16) callconv(.stack) u16 { return plus(a, b); }
+        \\export fn main() void { _ = plus(255, 1); _ = relay(255, 1); }
+    );
+    defer parsed.deinit(a);
+    const assembly = try pipeline.emitUnoptimizedAssembly(a, parsed.program);
+    defer a.free(assembly);
+    const start = std.mem.indexOf(u8, assembly, "plus:\n").?;
+    const end = std.mem.indexOfPos(u8, assembly, start, "relay:\n").?;
+    const body = assembly[start..end];
+    try expectContainsInOrder(body, &.{ "adc (zeropage_stack_fp),y", "ldy #$04\n    sta (zeropage_stack_fp),y", "txa\n    ldy #$03\n    adc (zeropage_stack_fp),y", "ldy #$04\n    lda (zeropage_stack_fp),y" });
+    try std.testing.expect(std.mem.indexOf(u8, body, "    tay\n") == null);
+}
+
+test "stable word compares omit staging with conflicting frame contexts" {
+    const a = std.testing.allocator;
+    const parsed = try parser.parseSource(a,
+        \\memory { region frames: c64 at 0xc8ff size 128; stack in frames; }
+        \\fn compare(a: u16, b: u16) callconv(.stack) bool { return a >= b; }
+        \\fn nested(a: u16, b: u16) callconv(.stack) bool { return compare(a, b); }
+        \\fn literal(a: u16) callconv(.stack) bool { return a < 0x8100; }
+        \\export fn main() void { _ = compare(0x8000, 0x7fff); _ = nested(0x8000, 0x7fff); _ = literal(0x80ff); }
+    );
+    defer parsed.deinit(a);
+    const assembly = try pipeline.emitUnoptimizedAssembly(a, parsed.program);
+    defer a.free(assembly);
+    try expectContainsInOrder(assembly, &.{ "compare:\n    ldy #$01\n    lda (zeropage_stack_fp),y\n    ldy #$03\n    cmp (zeropage_stack_fp),y\n    bne stack_cmp_0_flags\n    ldy #$00\n    lda (zeropage_stack_fp),y\n    ldy #$02\n    cmp (zeropage_stack_fp),y\nstack_cmp_0_flags:", "literal:", "lda $c900\n    cmp #$81", "lda $c8ff\n    cmp #$00" });
+    for ([_][]const u8{ "compare", "literal" }) |name| {
+        var layout = try frame_layout.planFunction(a, parsed.program, parsed.program.findFunction(name).?, .stack);
+        defer layout.deinit(a);
+        try std.testing.expect(layout.findSlot("zeropage_math_tmp") == null);
+    }
+}
+
+test "effectful word comparisons keep scratch while stable mixed slots consume extension" {
+    const a = std.testing.allocator;
+    const parsed = try parser.parseSource(a,
+        \\memory { region frames: c64 at 0xc8ff size 128; stack in frames; }
+        \\fn bump(n: u16) callconv(.stack) u16 { return n + 1; }
+        \\fn mixed(a: u16, b: u8) callconv(.stack) bool { return a < b; }
+        \\fn effect(a: u16, b: u16) callconv(.stack) bool { return bump(a) < b; }
+        \\export fn main() void { _ = mixed(0x0100, 255); _ = effect(0x0100, 255); }
+    );
+    defer parsed.deinit(a);
+    const assembly = try pipeline.emitUnoptimizedAssembly(a, parsed.program);
+    defer a.free(assembly);
+    try expectContainsInOrder(assembly, &.{ "effect:", "jsr bump", "cpx", "stack_cmp_1_flags:" });
+    for ([_][]const u8{ "mixed", "effect" }) |name| {
+        var layout = try frame_layout.planFunction(a, parsed.program, parsed.program.findFunction(name).?, .stack);
+        defer layout.deinit(a);
+        if (std.mem.eql(u8, name, "mixed")) {
+            try std.testing.expect(layout.findSlot("zeropage_math_tmp") == null);
+            try std.testing.expectEqual(@as(u16, 3), layout.byte_size);
+        } else {
+            try std.testing.expectEqual(@as(u16, 2), layout.findSlot("zeropage_math_tmp").?.size);
+        }
+    }
+}
+
+test "stack returns share declared widths with frame planning" {
+    const a = std.testing.allocator;
+    const parsed = try parser.parseSource(a,
+        \\memory { region frames: c64 at 0xc8ff size 128; stack in frames; }
+        \\fn wide(a: u8, b: u8) callconv(.stack) u16 { return a + b; }
+        \\fn narrow(n: u8) callconv(.stack) u16 { return @as(u8, n + 1); }
+        \\fn implicit(n: u8) callconv(.stack) u16 { return n; }
+        \\fn small() callconv(.stack) u16 { return 7; }
+        \\export fn main() void { _ = wide(255, 255); _ = narrow(255); _ = implicit(255); _ = small(); }
+    );
+    defer parsed.deinit(a);
+    const assembly = try pipeline.emitUnoptimizedAssembly(a, parsed.program);
+    defer a.free(assembly);
+    try expectContainsInOrder(assembly, &.{ "wide:", "ldx #0\n    lda $c900\n    sta $c901\n    stx $c902", "narrow:", "adc #$01\n    ldx #0\n    ora #0\n    rts", "implicit:\n    ldx #0\n    lda $c8ff\n    rts", "small:\n    ldx #$00\n    lda #$07\n    rts" });
+    var wide = try frame_layout.planFunction(a, parsed.program, parsed.program.findFunction("wide").?, .stack);
+    defer wide.deinit(a);
+    var narrow = try frame_layout.planFunction(a, parsed.program, parsed.program.findFunction("narrow").?, .stack);
+    defer narrow.deinit(a);
+    try std.testing.expectEqual(@as(u16, 4), wide.byte_size);
+    try std.testing.expectEqual(@as(u16, 2), wide.findSlot("zeropage_math_tmp").?.size);
+    try std.testing.expectEqual(@as(u16, 1), narrow.byte_size);
+    try std.testing.expect(narrow.findSlot("zeropage_math_tmp") == null);
+}
+
+test "stack comparison values and conditions reject signed ordering" {
+    const a = std.testing.allocator;
+    for ([_][]const u8{ "i8", "i16" }) |ty| {
+        for ([_][]const u8{ "<", "<=", ">", ">=" }) |op| {
+            for ([_]bool{ false, true }) |condition| {
+                const expression = try std.fmt.allocPrint(a, "a {s} b", .{op});
+                defer a.free(expression);
+                const statement = if (condition)
+                    try std.fmt.allocPrint(a, "if ({s}) {{ return true; }} return false;", .{expression})
+                else
+                    try std.fmt.allocPrint(a, "return {s};", .{expression});
+                defer a.free(statement);
+                const source = try std.fmt.allocPrint(a,
+                    \\memory {{ region frames: c64 at 0xc800 size 128; stack in frames; }}
+                    \\fn compare(a: {s}, b: {s}) callconv(.stack) bool {{ {s} }}
+                    \\export fn main() void {{ _ = compare(@as({s}, 0), @as({s}, 1)); }}
+                , .{ ty, ty, statement, ty, ty });
+                defer a.free(source);
+                const parsed = try parser.parseSource(a, source);
+                defer parsed.deinit(a);
+                try std.testing.expectError(error.UnsupportedSignedOrderedComparison, pipeline.emitUnoptimizedAssembly(a, parsed.program));
+            }
+        }
+    }
+}
+
+test "known stack frames load and store typed absolute operands" {
+    const a = std.testing.allocator;
+    const parsed = try parser.parseSource(a,
+        \\memory { region frames: c64 at 0xc8ff size 128; stack in frames zp sp 0xe0 fp 0xe2; }
+        \\fn leaf(n: u16) callconv(.stack) u16 { var value: u16 = n; value += 3; return value; }
+        \\fn widen(n: u8, adjacent: u8) callconv(.stack) u16 { return @as(u16, n); }
+        \\export fn main() void { _ = leaf(0x805a); _ = widen(0x5a, 0x81); }
+    );
+    defer parsed.deinit(a);
+    const assembly = try pipeline.emitUnoptimizedAssembly(a, parsed.program);
+    defer a.free(assembly);
+    try expectContainsInOrder(assembly, &.{ "leaf:\n    ldx $c900\n    lda $c8ff\n    sta $c901\n    stx $c902", "tay\n    txa", "tya\n    rts", "widen:\n    ldx #0\n    lda $c8ff\n    rts" });
+}
+
+test "conflicting frame contexts keep relative callee operands" {
+    const a = std.testing.allocator;
+    const parsed = try parser.parseSource(a,
+        \\memory { region frames: c64 at 0xc8ff size 128; stack in frames; }
+        \\fn leaf(n: u16) callconv(.stack) u16 { return n; }
+        \\fn first(n: u16) callconv(.stack) u16 { return leaf(n); }
+        \\fn second(n: u16) callconv(.stack) u16 { var value: u16 = n; return leaf(value); }
+        \\export fn main() void { _ = first(0x805a); _ = second(0x815a); }
+    );
+    defer parsed.deinit(a);
+    const assembly = try pipeline.emitUnoptimizedAssembly(a, parsed.program);
+    defer a.free(assembly);
+    try expectContainsInOrder(assembly, &.{ "leaf:\n    ldy #$01\n    lda (zeropage_stack_fp),y\n    tax\n    ldy #$00\n    lda (zeropage_stack_fp),y\n    rts", "first:\n", "ldx $c900\n    lda $c8ff", "second:\n    ldx $c900\n    lda $c8ff\n    sta $c901\n    stx $c902" });
+}
+
+test "stack word widening loads only the declared byte slot" {
+    const a = std.testing.allocator;
+    const parsed = try parser.parseSource(a,
+        \\memory { region frames: c64 at 0xc8ff size 64; stack in frames; }
+        \\fn widen(n: u8, adjacent: u8) callconv(.stack) u16 { return @as(u16, n); }
+        \\fn narrow(n: u8) callconv(.stack) u8 { return n + 1; }
+        \\fn called(n: u8) callconv(.stack) u16 { return @as(u16, narrow(n)); }
+        \\export fn main() void { _ = widen(0x5a, 0x81); _ = called(255); }
+    );
+    defer parsed.deinit(a);
+    const assembly = try pipeline.emitUnoptimizedAssembly(a, parsed.program);
+    defer a.free(assembly);
+    try expectContainsInOrder(assembly, &.{ "widen:\n    ldx #0\n    lda $c8ff\n    rts", "called:", "jsr narrow", "ldx #0\n    ora #0\n    rts" });
+}
+
+test "stack recursive operands directly read word rights and protect compound rights" {
+    const a = std.testing.allocator;
+    const parsed = try parser.parseSource(a,
+        \\memory { region frames: c64 at 0xc8ff size 64; stack in frames; }
+        \\fn word(a: u16, b: u16, c: u16) callconv(.stack) u16 { return (a + b) - c; }
+        \\fn staged(a: u16, b: u16, c: u16) callconv(.stack) u16 { return (a + b) - (c + b); }
+        \\fn byte(a: u8, b: u8, c: u8) callconv(.stack) u8 { return ((a + b) + c) - b; }
+        \\export fn main() void { _ = word(0x8000, 3, 1); _ = staged(0x8000, 3, 1); _ = byte(128, 3, 5); }
+    );
+    defer parsed.deinit(a);
+    const assembly = try pipeline.emitUnoptimizedAssembly(a, parsed.program);
+    defer a.free(assembly);
+    try expectContainsInOrder(assembly, &.{ "word:", "; zeropage_stack_word_operand owner=word rhs=c op=sub mode=absolute", "    sec\n    sbc $c903", "staged:", "    pha\n    txa\n    pha\n", "stx $c906\n    pla\n    tax\n    pla\n", "byte:", "    pha\n", "sta $c902\n    pla\n" });
+    for ([_]struct { name: []const u8, bytes: u16, scratch: u16 }{
+        .{ .name = "word", .bytes = 8, .scratch = 2 },
+        .{ .name = "staged", .bytes = 8, .scratch = 2 },
+        .{ .name = "byte", .bytes = 4, .scratch = 1 },
+    }) |expected| {
+        var layout = try frame_layout.planFunction(a, parsed.program, parsed.program.findFunction(expected.name).?, .stack);
+        defer layout.deinit(a);
+        try std.testing.expectEqual(expected.bytes, layout.byte_size);
+        try std.testing.expectEqual(expected.scratch, layout.findSlot("zeropage_math_tmp").?.size);
+    }
+}
+
+test "stack casts keep signed widening unsupported" {
+    const a = std.testing.allocator;
+    for ([_][]const u8{ "i16", "u16" }) |ty| {
+        const source = try std.fmt.allocPrint(a,
+            \\memory {{ region frames: c64 at 0xc800 size 64; stack in frames; }}
+            \\fn widen(n: i8) callconv(.stack) {s} {{ return @as({s}, n); }}
+            \\export fn main() void {{ _ = widen(@as(i8, 255)); }}
+        , .{ ty, ty });
+        defer a.free(source);
+        const parsed = try parser.parseSource(a, source);
+        defer parsed.deinit(a);
+        try std.testing.expectError(error.UnsupportedCast, pipeline.emitUnoptimizedAssembly(a, parsed.program));
+    }
+}
+
+test "stack scalar return forwards declarations assignments and compound results" {
+    const a = std.testing.allocator;
+    const parsed = try parser.parseSource(a,
+        \\memory { region frames: c64 at 0xc8ff size 128; stack in frames; }
+        \\fn decl(n: u8) callconv(.stack) u8 { const v: u8 = n + 3; return v; }
+        \\fn assign(n: u16) callconv(.stack) u16 { var v: u16 = 7; v = n - 0x8100; return v; }
+        \\fn compound(n: u16) callconv(.stack) u16 { var v: u16 = n; v += 0x8100; return v; }
+        \\fn parameter(n: u8) callconv(.stack) u8 { n += 3; return n; }
+        \\export fn main() void { _ = decl(254); _ = assign(0x815a); _ = compound(0x815a); _ = parameter(254); }
+    );
+    defer parsed.deinit(a);
+    const assembly = try pipeline.emitUnoptimizedAssembly(a, parsed.program);
+    defer a.free(assembly);
+    try expectContainsInOrder(assembly, &.{ "decl:", "adc #$03\n    rts", "assign:", "sbc #$81\n    tax\n    lda $c8ff\n    rts", "compound:", "adc #$81\n    tax\n    lda $c901\n    rts", "parameter:", "adc #$03\n    rts" });
+}
+
+test "stack forwarded main return retains pointer cleanup" {
+    const a = std.testing.allocator;
+    const parsed = try parser.parseSource(a,
+        \\memory { region frames: c64 at 0xc8ff size 4; stack in frames; }
+        \\export fn main() callconv(.stack) u16 { const v: u16 = 0x815a; return v; }
+    );
+    defer parsed.deinit(a);
+    const assembly = try pipeline.emitUnoptimizedAssembly(a, parsed.program);
+    defer a.free(assembly);
+    try expectContainsInOrder(assembly, &.{ "main:", "ldx #$81\n    lda #$5a\n    lda zeropage_stack_fp\n    sta zeropage_stack_sp\n    lda zeropage_stack_fp+1\n    sta zeropage_stack_sp+1\n    rts" });
+}
+
+test "stack forwarded call results restore low-byte flags" {
+    const a = std.testing.allocator;
+    const parsed = try parser.parseSource(a,
+        \\memory { region frames: c64 at 0xc8ff size 128; stack in frames; }
+        \\fn source(n: u16) callconv(.static) u16 { return n; }
+        \\fn forward(n: u16) callconv(.stack) u16 { const v: u16 = source(n); return v; }
+        \\fn byte(n: u8) callconv(.stack) u8 { return n; }
+        \\fn cast(n: u8) callconv(.stack) u8 { const v: u8 = @as(u8, byte(n)); return v; }
+        \\fn char_word() callconv(.stack) u16 { const v: u16 = 'A'; return v; }
+        \\export fn main() void { _ = forward(0x815a); _ = cast(0x81); _ = char_word(); }
+    );
+    defer parsed.deinit(a);
+    const assembly = try pipeline.emitUnoptimizedAssembly(a, parsed.program);
+    defer a.free(assembly);
+    try expectContainsInOrder(assembly, &.{ "forward:", "jsr source", "ora #0\n    rts", "cast:", "jsr byte", "ora #0\n    rts", "char_word:", "lda #$41\n    ldx #0\n    ora #0\n    rts" });
+}
+
+test "stack return forwarding keeps observer and different-slot stores" {
+    const a = std.testing.allocator;
+    const source =
+        \\const test6502 = @import("test6502");
+        \\memory { region frames: c64 at 0xc800 size 128; stack in frames; }
+        \\fn forward(n: u8) callconv(.stack) u8 { const v: u8 = n; return v; }
+        \\fn other(n: u8) callconv(.stack) u8 { var v: u8 = n; const keep: u8 = 7; v += 3; return keep; }
+        \\export fn main() void { _ = forward(7); _ = other(7);
+    ;
+    for ([_]struct { suffix: []const u8, direct: bool }{
+        .{ .suffix = "}", .direct = true },
+        .{ .suffix = "test6502.expectMemU8(1, 0xc801, 0); }", .direct = false },
+        .{ .suffix = "test6502.expectMemU8(1, 0xf7, 0); }", .direct = false },
+        .{ .suffix = "test6502.expectMemU8(1, 0x0900, 0); }", .direct = false },
+    }) |variant| {
+        const text = try std.mem.concat(a, u8, &.{ source, variant.suffix });
+        defer a.free(text);
+        const parsed = try parser.parseSource(a, text);
+        defer parsed.deinit(a);
+        const assembly = try pipeline.emitUnoptimizedAssembly(a, parsed.program);
+        defer a.free(assembly);
+        const direct = "forward:\n    lda $c800\n    rts";
+        try std.testing.expectEqual(variant.direct, std.mem.indexOf(u8, assembly, direct) != null);
+        const start = std.mem.indexOf(u8, assembly, "other:\n").?;
+        if (variant.direct) {
+            try expectContainsInOrder(assembly[start..], &.{ "sta $c801", "adc", "sta $c801", "lda $c802\n    rts" });
+        } else {
+            try expectContainsInOrder(assembly[start..], &.{ "sta (zeropage_stack_fp),y", "adc", "sta (zeropage_stack_fp),y", "ldy #$02\n    lda (zeropage_stack_fp),y\n    rts" });
+        }
+    }
+}
+
+test "stack word page constants update only the high byte" {
+    const a = std.testing.allocator;
+    const parsed = try parser.parseSource(a,
+        \\memory { region frames: c64 at 0xc8ff size 128; stack in frames; }
+        \\fn plus(a: u16) callconv(.stack) u16 { return a + 0x8100; }
+        \\fn minus(a: i16) callconv(.stack) i16 { return a - 0x0100; }
+        \\fn compound(a: u16) callconv(.stack) u16 { var v: u16 = a; v += 0xff00; return v; }
+        \\export fn main() void { _ = plus(0xff5a); _ = minus(0x015a); _ = compound(0x015a); }
+    );
+    defer parsed.deinit(a);
+    const assembly = try pipeline.emitUnoptimizedAssembly(a, parsed.program);
+    defer a.free(assembly);
+    try expectContainsInOrder(assembly, &.{ "plus:\n    lda $c900\n    clc\n    adc #$81\n    tax\n    lda $c8ff", "minus:\n    lda $c900\n    sec\n    sbc #$01\n    tax\n    lda $c8ff", "compound:", "lda $c902\n    clc\n    adc #$ff\n    tax\n    lda $c901" });
+}
+
+test "stack word page constants retain general arithmetic for observers" {
+    const a = std.testing.allocator;
+    const source =
+        \\const test6502 = @import("test6502");
+        \\memory { region frames: c64 at 0xc800 size 128; stack in frames; }
+        \\fn plus(a: u16) callconv(.stack) u16 { return a + 0x8100; }
+        \\export fn main() void { _ = plus(0xff5a);
+    ;
+    for ([_]struct { suffix: []const u8, direct: bool }{
+        .{ .suffix = "}", .direct = true },
+        .{ .suffix = "test6502.expectMemU8(1, 0xc803, 0); }", .direct = false },
+        .{ .suffix = "test6502.expectMemU8(1, 0xf7, 0); }", .direct = false },
+        .{ .suffix = "test6502.expectMemU8(1, 0x0900, 0); }", .direct = false },
+    }) |variant| {
+        const text = try std.mem.concat(a, u8, &.{ source, variant.suffix });
+        defer a.free(text);
+        const parsed = try parser.parseSource(a, text);
+        defer parsed.deinit(a);
+        const assembly = try pipeline.emitUnoptimizedAssembly(a, parsed.program);
+        defer a.free(assembly);
+        const direct = "plus:\n    lda $c801\n    clc\n    adc #$81\n    tax\n    lda $c800";
+        try std.testing.expectEqual(variant.direct, std.mem.indexOf(u8, assembly, direct) != null);
+    }
+}
+
+test "direct stack byte math selects literal and slot operands" {
+    const a = std.testing.allocator;
+    const parsed = try parser.parseSource(a,
+        \\memory { region frames: c64 at 0xc8fd size 128; stack in frames; }
+        \\fn mix(a: u8, b: u8) callconv(.stack) u8 { return a + b; }
+        \\fn literal(a: i8) callconv(.stack) i8 { return a - 3; }
+        \\fn update(a: u8) callconv(.stack) u8 { var v: u8 = a; v += 'A'; v -= v; return v; }
+        \\export fn main() void { _ = mix(1, 2); _ = literal(4); _ = update(5); }
+    );
+    defer parsed.deinit(a);
+    const assembly = try pipeline.emitUnoptimizedAssembly(a, parsed.program);
+    defer a.free(assembly);
+    try expectContainsInOrder(assembly, &.{ "mix:", "lda $c8fd\n    clc\n    adc $c8fe", "literal:", "lda $c8fd\n    sec\n    sbc #$03", "update:", "adc #$41", "sec\n    sbc $c8fe" });
+}
+
+test "direct stack byte math retains staging for observers and calls" {
+    const a = std.testing.allocator;
+    const source =
+        \\const test6502 = @import("test6502");
+        \\memory { region frames: c64 at 0xc800 size 128; stack in frames; }
+        \\fn mix(a: u8, b: u8) callconv(.stack) u8 { return a - b; }
+        \\export fn main() void { _ = mix(8, 3);
+    ;
+    for ([_]struct { suffix: []const u8, direct: bool }{
+        .{ .suffix = "}", .direct = true },
+        .{ .suffix = "test6502.expectMemU8(1, 0xc803, 0); }", .direct = false },
+        .{ .suffix = "test6502.expectMemU8(1, 0xf7, 0); }", .direct = false },
+        .{ .suffix = "test6502.expectMemU8(1, 0x0900, 0); }", .direct = false },
+    }) |variant| {
+        const text = try std.mem.concat(a, u8, &.{ source, variant.suffix });
+        defer a.free(text);
+        const parsed = try parser.parseSource(a, text);
+        defer parsed.deinit(a);
+        const assembly = try pipeline.emitUnoptimizedAssembly(a, parsed.program);
+        defer a.free(assembly);
+        const direct = "    lda $c800\n    sec\n    sbc $c801";
+        try std.testing.expectEqual(variant.direct, std.mem.indexOf(u8, assembly, direct) != null);
+    }
+    const parsed = try parser.parseSource(a,
+        \\memory { region frames: c64 at 0xc800 size 128; stack in frames; }
+        \\fn rhs() callconv(.stack) u8 { return 3; }
+        \\fn mix(a: u8) callconv(.stack) u8 { return a - rhs(); }
+        \\export fn main() void { _ = mix(8); }
+    );
+    defer parsed.deinit(a);
+    const assembly = try pipeline.emitUnoptimizedAssembly(a, parsed.program);
+    defer a.free(assembly);
+    try expectContainsInOrder(assembly, &.{ "mix:", "lda $c800\n    pha", "jsr rhs", "sta $c801\n    pla", "sbc (zeropage_stack_fp),y" });
 }
 
 test "direct stack byte branches keep boolean value lowering and respect observers" {
@@ -1117,14 +1793,14 @@ test "static stack bridge publishes the checked end only before pure scalar argu
         \\    .abi = .{ .functions = .{ .worker = .{ .frame = .stack } } },
         \\};
         \\fn worker(a: u16, b: u16) u16 { _ = b; return a; }
-        \\export fn main() void {
+        \\fn driver() callconv(.static) void {
         \\    const word: u16 = 0x1200;
     ;
     for ([_]struct { call: []const u8, early: bool }{
         .{ .call = "\n    _ = worker(word + 1, 2);\n}", .early = true },
         .{ .call = "\n    const ptr: *volatile u16 = @ptrFromInt(0x2000);\n    _ = worker(ptr.*, 2);\n}", .early = false },
     }) |variant| {
-        const text = try std.mem.concat(a, u8, &.{ source, variant.call });
+        const text = try std.mem.concat(a, u8, &.{ source, variant.call, "\nexport fn main() void {}\n" });
         defer a.free(text);
         const parsed = try parser.parseSource(a, text);
         defer parsed.deinit(a);
@@ -1194,14 +1870,14 @@ test "stack reservations retain the carry guard for observable or wrapping point
     const source =
         \\const test6502 = @import("test6502");
         \\fn work(x: u8) u8 { return x; }
-        \\export fn main() void { _ = work(1);
+        \\fn driver() callconv(.static) void { _ = work(1);
     ;
     for ([_]struct { base: u16, suffix: []const u8, checks_carry: bool }{
         .{ .base = 0xc8fe, .suffix = "}", .checks_carry = false },
         .{ .base = 0xc8fe, .suffix = "test6502.expectMemU8(1, 0xf7, 0); }", .checks_carry = true },
         .{ .base = 0xfffe, .suffix = "}", .checks_carry = true },
     }) |row| {
-        const text = try std.fmt.allocPrint(a, "pub const zeropage_options = .{{ .stack = .{{ .base = {d}, .size = 2 }}, .abi = .{{ .functions = .{{ .work = .{{ .frame = .stack }} }} }} }};\n{s}\n{s}", .{ row.base, source, row.suffix });
+        const text = try std.fmt.allocPrint(a, "pub const zeropage_options = .{{ .stack = .{{ .base = {d}, .size = 2 }}, .abi = .{{ .functions = .{{ .work = .{{ .frame = .stack }} }} }} }};\n{s}\n{s}\nexport fn main() void {{}}", .{ row.base, source, row.suffix });
         defer a.free(text);
         const parsed = try parser.parseSource(a, text);
         defer parsed.deinit(a);
@@ -1209,6 +1885,54 @@ test "stack reservations retain the carry guard for observable or wrapping point
         defer a.free(assembly);
         try std.testing.expectEqual(row.checks_carry, std.mem.indexOf(u8, assembly, "bcs zeropage_stack_guard_0_overflow") != null);
         try std.testing.expect(std.mem.indexOf(u8, assembly, "bcc zeropage_stack_guard_0_ok") != null);
+    }
+}
+
+test "stack main initializes a fitting frame and preserves nested guard IDs" {
+    const a = std.testing.allocator;
+    const parsed = try parser.parseSource(a,
+        \\memory { region frames: c64 at 0xc8ff size 32; stack in frames; }
+        \\fn identity(value: u16) callconv(.stack) u16 { return value; }
+        \\export fn main() callconv(.stack) void { const value: u16 = 0x815a; _ = identity(value); }
+    );
+    defer parsed.deinit(a);
+    const layout = try frame_layout.planFunction(a, parsed.program, parsed.program.findFunction("main").?, .stack);
+    defer layout.deinit(a);
+    const assembly = try pipeline.emitUnoptimizedAssembly(a, parsed.program);
+    defer a.free(assembly);
+    const expected = try std.fmt.allocPrint(a, "main:\n    lda #${x:0>2}\n    sta zeropage_stack_sp\n    lda #$ff\n    sta zeropage_stack_fp\n    lda #$c9\n    sta zeropage_stack_sp+1\n    lda #$c8\n    sta zeropage_stack_fp+1\n", .{@as(u8, @truncate(0xc8ff + layout.byte_size))});
+    defer a.free(expected);
+    try std.testing.expect(std.mem.indexOf(u8, assembly, expected) != null);
+    try std.testing.expect(std.mem.indexOf(u8, assembly, "zeropage_stack_guard_0_") == null);
+    try std.testing.expect(std.mem.indexOf(u8, assembly, "zeropage_stack_guard_1_ok:") != null);
+}
+
+test "empty stack main initializes remapped pointers without a reservation" {
+    const a = std.testing.allocator;
+    const parsed = try parser.parseSource(a,
+        \\memory { region frames: c64 at 0xc8ff size 1; stack in frames zp sp 0xe0 fp 0xe2; }
+        \\export fn main() callconv(.stack) void {}
+    );
+    defer parsed.deinit(a);
+    const assembly = try pipeline.emitUnoptimizedAssembly(a, parsed.program);
+    defer a.free(assembly);
+    try expectContainsInOrder(assembly, &.{ "zeropage_stack_sp = $e0", "zeropage_stack_fp = $e2", "main:\n    lda #$ff\n    sta zeropage_stack_sp\n    sta zeropage_stack_fp\n    lda #$c8\n    sta zeropage_stack_sp+1\n    sta zeropage_stack_fp+1" });
+    try std.testing.expect(std.mem.indexOf(u8, assembly, "zeropage_stack_guard_") == null);
+}
+
+test "stack main keeps runtime checks for undersized frames and pointer observers" {
+    const a = std.testing.allocator;
+    for ([_]struct { size: u16, observer: []const u8 }{
+        .{ .size = 1, .observer = "" },
+        .{ .size = 32, .observer = "test6502.expectMemU8(1, 0xf7, 0);" },
+    }) |row| {
+        const source = try std.fmt.allocPrint(a, "const test6502 = @import(\"test6502\");\nmemory {{ region frames: c64 at 0xc8ff size {d}; stack in frames; }}\nexport fn main() callconv(.stack) void {{ const value: u16 = 0x815a; _ = value; {s} }}", .{ row.size, row.observer });
+        defer a.free(source);
+        const parsed = try parser.parseSource(a, source);
+        defer parsed.deinit(a);
+        const assembly = try pipeline.emitUnoptimizedAssembly(a, parsed.program);
+        defer a.free(assembly);
+        try expectContainsInOrder(assembly, &.{ "main:", "sta zeropage_stack_fp+1", "lda zeropage_stack_sp", "adc #$02", "zeropage_stack_guard_0_ok:" });
     }
 }
 
@@ -1520,8 +2244,8 @@ test "emits limited struct value copies params and returns" {
     try std.testing.expect(std.mem.indexOf(u8, asm_text, "makeBoard_return_cells:") != null);
     try std.testing.expect(std.mem.indexOf(u8, asm_text, "score_board_cells:") != null);
     try std.testing.expect(std.mem.indexOf(u8, asm_text, "main_snap_cells:") != null);
-    try std.testing.expect(std.mem.indexOf(u8, asm_text, "lda main_board_cells+0\n    sta main_other_cells+0") != null);
-    try std.testing.expect(std.mem.indexOf(u8, asm_text, "lda main_other_cells+0\n    sta score_board_cells+0") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "lda #1\n    sta main_other_cells+0") != null);
+    try std.testing.expect(std.mem.indexOf(u8, asm_text, "lda #1\n    sta score_board_cells+0") != null);
 }
 
 test "compacts large struct value copies with generated copy loops" {
@@ -5126,4 +5850,128 @@ test "source stride helper names retain their meaning and keep generic addressin
     try std.testing.expect(std.mem.indexOf(u8, assembly, "jsr zeropage_mul16") != null);
     try std.testing.expect(std.mem.indexOf(u8, assembly, "zeropage_stride_selection") == null);
     try std.testing.expect(std.mem.indexOf(u8, assembly, "zeropage_mul_rhs:\n") != null);
+}
+
+test "mixed width stack comparisons keep full parameters without widening scratch in either order" {
+    const a = std.testing.allocator;
+    for ([_][]const u8{ "==", "!=", "<", "<=", ">", ">=" }) |op| {
+        const source = try std.fmt.allocPrint(
+            a,
+            "memory {{region frames:c64 at 0xc8ff size 128;stack in frames zp sp 0xe0 fp 0xe2;}}\n" ++
+                "fn left(a:u16,b:u8) callconv(.stack) bool {{return a{s}b;}}\n" ++
+                "fn right(a:u8,b:u16) callconv(.stack) bool {{return a{s}b;}}\n" ++
+                "export fn main() void {{_=left(256,255);_=right(255,256);}}",
+            .{ op, op },
+        );
+        defer a.free(source);
+        const parsed = try parser.parseSource(a, source);
+        defer parsed.deinit(a);
+        for ([_][]const u8{ "left", "right" }) |name| {
+            var layout = try frame_layout.planFunction(a, parsed.program, parsed.program.findFunction(name).?, .stack);
+            defer layout.deinit(a);
+            try std.testing.expectEqual(@as(u16, 3), layout.byte_size);
+            try std.testing.expect(layout.findSlot("zeropage_math_tmp") == null);
+            const first = layout.findSlot("a").?;
+            const second = layout.findSlot("b").?;
+            try std.testing.expectEqual(@as(u16, 0), first.offset);
+            try std.testing.expectEqual(@as(u16, if (std.mem.eql(u8, name, "left")) 2 else 1), first.size);
+            try std.testing.expectEqual(first.size, second.offset);
+            try std.testing.expectEqual(@as(u16, 3) - first.size, second.size);
+        }
+        const assembly = try pipeline.emitUnoptimizedAssembly(a, parsed.program);
+        defer a.free(assembly);
+        try std.testing.expect(std.mem.indexOf(u8, assembly, "; zeropage_stack_compare_width owner=left lhs=2 rhs=1 high=implicit_zero") != null);
+        try std.testing.expect(std.mem.indexOf(u8, assembly, "; zeropage_stack_compare_width owner=right lhs=1 rhs=2 high=implicit_zero") != null);
+    }
+}
+
+test "mixed width stack comparison uses real relative byte slots in recursive frames" {
+    const a = std.testing.allocator;
+    const parsed = try parser.parseSource(a,
+        \\memory {region frames:c64 at 0xc8ff size 128;stack in frames zp sp 0xe0 fp 0xe2;}
+        \\fn recur(depth:u8,a:u16,b:u8) callconv(.stack) bool {
+        \\    if(depth>0){return recur(depth-1,a,b);} return a<b;
+        \\}
+        \\export fn main() void {_=recur(3,256,255);}
+    );
+    defer parsed.deinit(a);
+    const assembly = try pipeline.emitUnoptimizedAssembly(a, parsed.program);
+    defer a.free(assembly);
+    try std.testing.expect(std.mem.indexOf(u8, assembly, "; zeropage_stack_compare_width owner=recur lhs=2 rhs=1 high=implicit_zero") != null);
+    try std.testing.expect(std.mem.indexOf(u8, assembly, "    cmp #$00\n") != null);
+    try std.testing.expect(std.mem.indexOf(u8, assembly, "    ldy #$03\n    cmp (zeropage_stack_fp),y\n") != null);
+}
+
+test "mixed width stack comparisons retain staging for observers casts and calls" {
+    const a = std.testing.allocator;
+    for ([_][]const u8{ "", "const p:*volatile u8=@ptrFromInt(0xc8ff);_=p.*;", "const p:*volatile u8=@ptrFromInt(0x0100);_=p.*;", "const p:*volatile u8=@ptrFromInt(0x080d);_=p.*;", "\nasm {\nnop\n}\n" }, 0..) |observer, serial| {
+        const source = try std.fmt.allocPrint(
+            a,
+            "memory {{region frames:c64 at 0xc8ff size 128;stack in frames zp sp 0xe0 fp 0xe2;image prg {{address_limit=0xc000;}}}}\n" ++
+                "fn byte(n:u8) callconv(.stack) u8 {{return n;}}\n" ++
+                "fn direct(a:u16,b:u8) callconv(.stack) bool {{return a<b;}}\n" ++
+                "fn cast(a:u16,b:u8) callconv(.stack) bool {{return a<@as(u16,b);}}\n" ++
+                "fn call(a:u16,b:u8) callconv(.stack) bool {{return a<byte(b);}}\n" ++
+                "export fn main() void {{_=direct(256,255);_=cast(256,255);_=call(256,255);{s}}}",
+            .{observer},
+        );
+        defer a.free(source);
+        const parsed = try parser.parseSource(a, source);
+        defer parsed.deinit(a);
+        const assembly = try pipeline.emitUnoptimizedAssembly(a, parsed.program);
+        defer a.free(assembly);
+        try std.testing.expectEqual(serial == 0, std.mem.indexOf(u8, assembly, "; zeropage_stack_compare_width owner=direct") != null);
+        try std.testing.expect(std.mem.indexOf(u8, assembly, "; zeropage_stack_compare_width owner=cast") == null);
+        try std.testing.expect(std.mem.indexOf(u8, assembly, "; zeropage_stack_compare_width owner=call") == null);
+    }
+}
+
+test "stack word expression consumes typed right slot without pending hardware saves" {
+    const a = std.testing.allocator;
+    for ([_][]const u8{ "+", "-" }) |op| {
+        const source = try std.fmt.allocPrint(a, "memory {{region frames:c64 at 0xc8ff size 128;stack in frames zp sp 0xe0 fp 0xe2;}}\n" ++
+            "fn mix(a:u16,b:u16,c:u16) callconv(.stack) u16 {{return (a{s}b){s}c;}}\n" ++
+            "export fn main() void {{_ = mix(65535,32768,257);}}", .{ op, op });
+        defer a.free(source);
+        const parsed = try parser.parseSource(a, source);
+        defer parsed.deinit(a);
+        const assembly = try pipeline.emitUnoptimizedAssembly(a, parsed.program);
+        defer a.free(assembly);
+        try std.testing.expect(std.mem.indexOf(u8, assembly, "; zeropage_stack_word_operand owner=mix rhs=c ") != null);
+        try std.testing.expect(std.mem.indexOf(u8, assembly, "    pha\n    txa\n    pha\n") == null);
+    }
+}
+
+test "stack word direct expression supports recursive relative frames and accumulation" {
+    const a = std.testing.allocator;
+    const parsed = try parser.parseSource(a,
+        \\memory {region frames:c64 at 0xc8ff size 128;stack in frames zp sp 0xe0 fp 0xe2;}
+        \\fn mix(a:u16,b:u16,n:u8) callconv(.stack) u16 {
+        \\    if(n==0){var total:u16=a;total+=(b+b)+a;return total;}
+        \\    return mix(a,b,n-1)+b;
+        \\}
+        \\export fn main() void {_ = mix(65535,257,2);}
+    );
+    defer parsed.deinit(a);
+    const assembly = try pipeline.emitUnoptimizedAssembly(a, parsed.program);
+    defer a.free(assembly);
+    try std.testing.expect(std.mem.indexOf(u8, assembly, "; zeropage_stack_word_operand owner=mix rhs=b op=add mode=relative") != null);
+    try std.testing.expect(std.mem.indexOf(u8, assembly, "; zeropage_stack_word_accumulate owner=mix lhs=total mode=relative") != null);
+}
+
+test "new stack word operands retain physical observers and non word right slots" {
+    const a = std.testing.allocator;
+    const source =
+        \\const test6502=@import("test6502");
+        \\memory {region frames:c64 at 0xc8ff size 128;stack in frames zp sp 0xe0 fp 0xe2;}
+        \\fn mix(a:u16,b:u16,c:u16) callconv(.stack) u16 {return (a+b)+c;}
+        \\export fn main() void {_ = mix(65535,257,2);test6502.expectY(1,0);}
+    ;
+    for ([_][]const u8{ source, "memory {region frames:c64 at 0xc8ff size 128;stack in frames zp sp 0xe0 fp 0xe2;} fn mix(a:u16,b:u16,c:u8) callconv(.stack) u16{return(a+b)+c;} export fn main() void{_=mix(65535,257,2);}" }) |text| {
+        const parsed = try parser.parseSource(a, text);
+        defer parsed.deinit(a);
+        const assembly = try pipeline.emitUnoptimizedAssembly(a, parsed.program);
+        defer a.free(assembly);
+        try std.testing.expect(std.mem.indexOf(u8, assembly, "; zeropage_stack_word_operand ") == null);
+    }
 }

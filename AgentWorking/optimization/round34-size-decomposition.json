@@ -1,0 +1,150 @@
+{
+  "status": "success",
+  "sources": 20,
+  "setups": 160,
+  "zero_page_V_setups": 42,
+  "instruction_and_prg_bytes_saved": 716,
+  "rows": [
+    {
+      "source": "examples/small/22_pointer_indexing.zp64",
+      "setup_count": 14,
+      "V_zero_page": false,
+      "instruction_bytes_saved": 70,
+      "prg_bytes_saved": 70
+    },
+    {
+      "source": "examples/small/23_as_casts.zp64",
+      "setup_count": 7,
+      "V_zero_page": false,
+      "instruction_bytes_saved": 35,
+      "prg_bytes_saved": 35
+    },
+    {
+      "source": "examples/small/34_near_heap_arena.zp64",
+      "setup_count": 4,
+      "V_zero_page": false,
+      "instruction_bytes_saved": 20,
+      "prg_bytes_saved": 20
+    },
+    {
+      "source": "examples/small/35_fixed_heap_blocks.zp64",
+      "setup_count": 4,
+      "V_zero_page": false,
+      "instruction_bytes_saved": 20,
+      "prg_bytes_saved": 20
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/oscar64_active_index_chain.zp64",
+      "setup_count": 1,
+      "V_zero_page": false,
+      "instruction_bytes_saved": 5,
+      "prg_bytes_saved": 5
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/oscar64_page_cross_copy.zp64",
+      "setup_count": 6,
+      "V_zero_page": false,
+      "instruction_bytes_saved": 30,
+      "prg_bytes_saved": 30
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/oscar64_wide_index_rebase.zp64",
+      "setup_count": 14,
+      "V_zero_page": false,
+      "instruction_bytes_saved": 70,
+      "prg_bytes_saved": 70
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/scalars_oscar64_active_index_chain.zp64",
+      "setup_count": 1,
+      "V_zero_page": true,
+      "instruction_bytes_saved": 3,
+      "prg_bytes_saved": 3
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/scalars_oscar64_page_cross_copy.zp64",
+      "setup_count": 6,
+      "V_zero_page": true,
+      "instruction_bytes_saved": 18,
+      "prg_bytes_saved": 18
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/scalars_oscar64_wide_index_rebase.zp64",
+      "setup_count": 14,
+      "V_zero_page": true,
+      "instruction_bytes_saved": 42,
+      "prg_bytes_saved": 42
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/zero_page_oscar64_active_index_chain.zp64",
+      "setup_count": 1,
+      "V_zero_page": true,
+      "instruction_bytes_saved": 3,
+      "prg_bytes_saved": 3
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/zero_page_oscar64_page_cross_copy.zp64",
+      "setup_count": 6,
+      "V_zero_page": true,
+      "instruction_bytes_saved": 18,
+      "prg_bytes_saved": 18
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/zero_page_oscar64_wide_index_rebase.zp64",
+      "setup_count": 14,
+      "V_zero_page": true,
+      "instruction_bytes_saved": 42,
+      "prg_bytes_saved": 42
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/fixed_heap_blocks.zp64",
+      "setup_count": 2,
+      "V_zero_page": false,
+      "instruction_bytes_saved": 10,
+      "prg_bytes_saved": 10
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/near_heap_arena.zp64",
+      "setup_count": 3,
+      "V_zero_page": false,
+      "instruction_bytes_saved": 15,
+      "prg_bytes_saved": 15
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/pointers/many_item_pointers.zp64",
+      "setup_count": 40,
+      "V_zero_page": false,
+      "instruction_bytes_saved": 200,
+      "prg_bytes_saved": 200
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/pointers/volatile_pointer_indexing.zp64",
+      "setup_count": 13,
+      "V_zero_page": false,
+      "instruction_bytes_saved": 65,
+      "prg_bytes_saved": 65
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/scalars/as_casts.zp64",
+      "setup_count": 2,
+      "V_zero_page": false,
+      "instruction_bytes_saved": 10,
+      "prg_bytes_saved": 10
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/unit_lowering/optimization_flags_and_branches.zp64",
+      "setup_count": 4,
+      "V_zero_page": false,
+      "instruction_bytes_saved": 20,
+      "prg_bytes_saved": 20
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/unit_lowering/optimization_shifts.zp64",
+      "setup_count": 4,
+      "V_zero_page": false,
+      "instruction_bytes_saved": 20,
+      "prg_bytes_saved": 20
+    }
+  ],
+  "scope": "Exact final-text count and realized-size decomposition for the20 changed corpus images; not independent eligibility or native proof. All other sources retain complete PRG identity."
+}

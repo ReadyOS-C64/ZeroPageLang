@@ -1,0 +1,127 @@
+{
+  "status": "green",
+  "opcode_execution_delta": {
+    "8a": -3,
+    "a9": -5,
+    "85": 1,
+    "86": 1
+  },
+  "crossing_penalty_delta": {
+    "branch": 11
+  },
+  "rows": [
+    {
+      "prg": "build/opt-after/round101/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_zero_page_oscar64_bounded_relations_zp64.prg",
+      "sha256": "df9a4868ed12985692ac962348bfcfcc8d096edd41f480fb750e1398bfc01815",
+      "cycles": 23125,
+      "assertions": 42,
+      "opcode_executions": {
+        "20": 9,
+        "08": 1,
+        "48": 133,
+        "8a": 294,
+        "98": 1,
+        "a5": 17,
+        "8d": 551,
+        "a9": 290,
+        "85": 81,
+        "68": 133,
+        "a8": 36,
+        "aa": 101,
+        "28": 1,
+        "60": 8,
+        "a2": 253,
+        "86": 64,
+        "ad": 581,
+        "c9": 77,
+        "90": 153,
+        "0a": 35,
+        "b9": 70,
+        "c8": 35,
+        "8e": 76,
+        "ae": 539,
+        "ec": 426,
+        "d0": 810,
+        "cd": 384,
+        "b0": 200,
+        "f0": 240,
+        "18": 209,
+        "6d": 398,
+        "ee": 71,
+        "4c": 123,
+        "bd": 168,
+        "9d": 168,
+        "e8": 168,
+        "e0": 228,
+        "e4": 30,
+        "c5": 30,
+        "38": 15,
+        "e5": 30,
+        "69": 20
+      },
+      "crossing_penalties": {
+        "branch": 10
+      },
+      "branch_crossing_destinations": {
+        "if_10_done|if_10_else": 10
+      }
+    },
+    {
+      "prg": "build/emu/tests_fixtures_emu_lang_pass_optimization_reference_zero_page_oscar64_bounded_relations_zp64.prg",
+      "sha256": "3766c2f2be796c0840d29c18f664ad361e92ecfb895ab566ac9846f4853248a4",
+      "cycles": 23126,
+      "assertions": 42,
+      "opcode_executions": {
+        "20": 9,
+        "08": 1,
+        "48": 133,
+        "8a": 291,
+        "98": 1,
+        "a5": 17,
+        "8d": 551,
+        "a9": 285,
+        "85": 82,
+        "68": 133,
+        "a8": 36,
+        "aa": 101,
+        "28": 1,
+        "60": 8,
+        "a2": 253,
+        "86": 65,
+        "ad": 581,
+        "c9": 77,
+        "90": 153,
+        "0a": 35,
+        "b9": 70,
+        "c8": 35,
+        "8e": 76,
+        "ae": 539,
+        "ec": 426,
+        "d0": 810,
+        "cd": 384,
+        "b0": 200,
+        "f0": 240,
+        "18": 209,
+        "6d": 398,
+        "ee": 71,
+        "4c": 123,
+        "bd": 168,
+        "9d": 168,
+        "e8": 168,
+        "e0": 228,
+        "e4": 30,
+        "c5": 30,
+        "38": 15,
+        "e5": 30,
+        "69": 20
+      },
+      "crossing_penalties": {
+        "branch": 21
+      },
+      "branch_crossing_destinations": {
+        "zeropage_copy_13_loop": 11,
+        "if_10_done|if_10_else": 10
+      }
+    }
+  ]
+}

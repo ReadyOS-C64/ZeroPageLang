@@ -1,0 +1,59 @@
+{
+  "status": "measured",
+  "rows": [
+    {
+      "variant": "wrapper",
+      "cases": 18,
+      "prg_bytes": [
+        500,
+        496
+      ],
+      "cycles": [
+        48869,
+        48797
+      ],
+      "files": {
+        "build/opt-after/round105/calibration/artifacts/page_cross_copy/workload.prg": "0e4952c45c6ebdc09f542cc27312a91cc2d72c80d33c317b4aa11c8d47e67fbb",
+        "build/opt-after/round105/copy-prototype/wrapper/workload.prg": "104173497c3d3d6545e865568179077f042b502135a766078e59c35df29ce4e9",
+        "build/opt-after/round105/copy-prototype/wrapper/workload.prg.asm": "025157c95af7f861fc0d11d0090de373fbe5d0c519187129985824228c785bc9",
+        "build/opt-after/round105/copy-prototype/wrapper/workload.prg.labels": "9c2a805d20091eda9a92514574d42b278d30f74b7fd68481414267580a84fdcd"
+      }
+    },
+    {
+      "variant": "fallback",
+      "cases": 18,
+      "prg_bytes": [
+        500,
+        494
+      ],
+      "cycles": [
+        48869,
+        48845
+      ],
+      "files": {
+        "build/opt-after/round105/calibration/artifacts/page_cross_copy/workload.prg": "0e4952c45c6ebdc09f542cc27312a91cc2d72c80d33c317b4aa11c8d47e67fbb",
+        "build/opt-after/round105/copy-prototype/fallback/workload.prg": "856fd2198c85b0aaeb9c96c7ffd3a9e5c837082a8f2611da1cd818c2a775ac79",
+        "build/opt-after/round105/copy-prototype/fallback/workload.prg.asm": "ecb23ea618d564eb2152e8995784fca629e15a32ea2081a59f14e245b65bcc82",
+        "build/opt-after/round105/copy-prototype/fallback/workload.prg.labels": "c69c245903fc12c94a154692182c338d1719cb23920ec440ee6e40067176d9c8"
+      }
+    },
+    {
+      "variant": "combined",
+      "cases": 18,
+      "prg_bytes": [
+        500,
+        490
+      ],
+      "cycles": [
+        48869,
+        48773
+      ],
+      "files": {
+        "build/opt-after/round105/calibration/artifacts/page_cross_copy/workload.prg": "0e4952c45c6ebdc09f542cc27312a91cc2d72c80d33c317b4aa11c8d47e67fbb",
+        "build/opt-after/round105/copy-prototype/combined/workload.prg": "b9697e11700ae9db1f1942f6a93b2f45f24972da0a3a6dfcabd0bc4d5a12f631",
+        "build/opt-after/round105/copy-prototype/combined/workload.prg.asm": "d282e5d0dec29b3aaed718b8c5dc51658743fb6e84b3eafa10e6756a11e1a770",
+        "build/opt-after/round105/copy-prototype/combined/workload.prg.labels": "88df3d8350de1d1e606bfe079ec71eebc5d33425116ab0b42dfb44184d50fb9a"
+      }
+    }
+  ]
+}

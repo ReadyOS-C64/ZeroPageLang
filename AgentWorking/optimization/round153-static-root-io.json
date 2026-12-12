@@ -1,0 +1,310 @@
+{
+  "common_artifacts": 338,
+  "changed": {},
+  "total_size_delta": 0,
+  "total_cycles_delta": 0,
+  "calling_matrix": [
+    {
+      "compiler": "zeropage-static",
+      "workload": "branch",
+      "cases": 257,
+      "prg_bytes": [
+        353,
+        341
+      ],
+      "cycles": [
+        1587502,
+        1576451
+      ],
+      "hardware_peak": [
+        7,
+        7
+      ],
+      "working_ram": [
+        27,
+        27
+      ]
+    },
+    {
+      "compiler": "zeropage-static",
+      "workload": "leaf",
+      "cases": 225,
+      "prg_bytes": [
+        310,
+        299
+      ],
+      "cycles": [
+        1835545,
+        1826995
+      ],
+      "hardware_peak": [
+        5,
+        5
+      ],
+      "working_ram": [
+        25,
+        25
+      ]
+    },
+    {
+      "compiler": "zeropage-static",
+      "workload": "nested",
+      "cases": 225,
+      "prg_bytes": [
+        432,
+        421
+      ],
+      "cycles": [
+        3727722,
+        3719172
+      ],
+      "hardware_peak": [
+        7,
+        7
+      ],
+      "working_ram": [
+        35,
+        35
+      ]
+    },
+    {
+      "compiler": "zeropage-stack",
+      "workload": "branch",
+      "cases": 257,
+      "prg_bytes": [
+        363,
+        363
+      ],
+      "cycles": [
+        1699697,
+        1699697
+      ],
+      "hardware_peak": [
+        6,
+        6
+      ],
+      "working_ram": [
+        24,
+        24
+      ]
+    },
+    {
+      "compiler": "zeropage-stack",
+      "workload": "leaf",
+      "cases": 225,
+      "prg_bytes": [
+        326,
+        326
+      ],
+      "cycles": [
+        1974905,
+        1974905
+      ],
+      "hardware_peak": [
+        6,
+        6
+      ],
+      "working_ram": [
+        19,
+        19
+      ]
+    },
+    {
+      "compiler": "zeropage-stack",
+      "workload": "nested",
+      "cases": 225,
+      "prg_bytes": [
+        561,
+        561
+      ],
+      "cycles": [
+        5664921,
+        5664921
+      ],
+      "hardware_peak": [
+        8,
+        8
+      ],
+      "working_ram": [
+        19,
+        19
+      ]
+    }
+  ],
+  "targeted_paired_calls": 524288,
+  "primary_cases": 1414,
+  "module_placement_prgs_equal": 103,
+  "module_sidecars_equal": 818,
+  "compiler_before_sha256": "29080aa0f72851690618793b8d00c283bf339ec6b19f6c39e7f4a1e612d7204a",
+  "compiler_after_sha256": "961a1d7ffed954963d87aae871c0edf7377e9b292fb7e5219a3baab45af86f68",
+  "method": "All-static standalone eligibility for literal-pointer accesses, fixed word loads and three store selections. Explicit ABI pointer cells, initializers and complete frame shapes remain. Same-source R152 calling matrix; default-entry controls and legacy corpus remain separate. Initial IO-only gate experiment could not reach literal packets; the prerequisite lowering was proved before final compiler/measurements. One initial VICE harness hex-string parse failure is retained separately from the successful execution proof.",
+  "proofs": {
+    "native": {
+      "status": "green",
+      "paired_calls": 524288,
+      "rows": [
+        {
+          "name": "ordinary",
+          "source_address": 49408,
+          "target_address": 49936,
+          "prg_bytes": [
+            114,
+            102
+          ],
+          "observed": {
+            "pairs": 131072,
+            "decimal_pairs": 65536,
+            "elided_output_ram_reads": 262144,
+            "cycles_saved_per_call": 48
+          }
+        },
+        {
+          "name": "crossing",
+          "source_address": 49663,
+          "target_address": 50175,
+          "prg_bytes": [
+            114,
+            104
+          ],
+          "observed": {
+            "pairs": 131072,
+            "decimal_pairs": 65536,
+            "elided_output_ram_reads": 262144,
+            "cycles_saved_per_call": 46
+          }
+        },
+        {
+          "name": "near-end",
+          "source_address": 49918,
+          "target_address": 50176,
+          "prg_bytes": [
+            114,
+            103
+          ],
+          "observed": {
+            "pairs": 131072,
+            "decimal_pairs": 65536,
+            "elided_output_ram_reads": 262144,
+            "cycles_saved_per_call": 46
+          }
+        },
+        {
+          "name": "input-crossing",
+          "source_address": 49919,
+          "target_address": 50430,
+          "prg_bytes": [
+            114,
+            104
+          ],
+          "observed": {
+            "pairs": 131072,
+            "decimal_pairs": 65536,
+            "elided_output_ram_reads": 262144,
+            "cycles_saved_per_call": 46
+          }
+        }
+      ],
+      "method": "Actual compiler-produced explicitly static transfer entries. Every word input in both decimal modes, varied initial registers/status/hardware SP and nonzero preseeded writable cells. Exact A/X/Y/P/SP, independent returned/stored word oracle, live caller RAM and owner-relative non-code storage. Input read sequence (including crossing dummy reads) is identical; exactly the two output ordinary-RAM dummy reads disappear and low/high writes retain order. Only the single inactive spill byte is normalized after verifying its before/after content.",
+      "sha256": {
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round153/native/run.py": "b3d5ddeeb4d74e2f662acc68b65e7b00cc89e255c8ab1e72b603720b3e315296",
+        "build/opt-after/round153/native/compare.cpp": "8640928e6232825e7fec5efdb3da16e00958cfd65ee6ac06b0b6558fab7220c5",
+        "build/opt-after/round153/native/compare": "7e9ebe19d78aa2015e4c0f22b50900f8bf087e3c89ab33c5bf920f53a8df8553",
+        "build/opt-after/round153/native/ordinary.zp64": "08a82af21c0b864b4bdc6902ec46bbc78b63e0018ef1700d87bd139673d53306",
+        "build/opt-after/round153/zp64c-before": "29080aa0f72851690618793b8d00c283bf339ec6b19f6c39e7f4a1e612d7204a",
+        "build/opt-after/round153/native/ordinary-before.prg": "9209bec671424a9c295435876aee184777dae3e1218fb125e68406b4fd8d7890",
+        "build/opt-after/round153/native/ordinary-before.prg.asm": "ea706f76724a1b36852383e65788e5ccfd76fedd7f6fcd7850a1256e522c1abf",
+        "build/opt-after/round153/native/ordinary-before.prg.labels": "05820d2656578754b83251cac97e5b772b579d1271705ec710cb6dac1a154917",
+        "build/opt-after/round153/native/ordinary-before.prg.zpmap.json": "941e1b4bdfa795428a364110d74a06c6a3dddfe5e75d0c1d1de2914c74cb621d",
+        "build/opt-after/round153/zp64c-final": "961a1d7ffed954963d87aae871c0edf7377e9b292fb7e5219a3baab45af86f68",
+        "build/opt-after/round153/native/ordinary-after.prg": "e46e94e164109bba0cdd96b4602e367e29fec45a2511895641cd45a2a65209ec",
+        "build/opt-after/round153/native/ordinary-after.prg.asm": "8604f856128ba28eb6e9d6283705dda2ef68755009d54286312c592b7eae5d77",
+        "build/opt-after/round153/native/ordinary-after.prg.labels": "2b4b7dad6416b0068259886e8cde6be8d75b47c4356d5159346fa1025ea63369",
+        "build/opt-after/round153/native/ordinary-after.prg.zpmap.json": "bc284aa5283448db60d96896d40dd96e5c5fdcd68ef1d8feb1df9d686b382ed9",
+        "build/opt-after/round153/native/ordinary.txt": "b82704eb84b91df21cd52b959ec61bb1b70e9124b072892ac7ea5fab41d37020",
+        "build/opt-after/round153/native/crossing.zp64": "0295cc930250531ae78faebe3d87d3e88366a391c5650301f0551826efef0a61",
+        "build/opt-after/round153/native/crossing-before.prg": "ebef0b474475187ec9fcfe84fcfa30f92bbbedf6887db5542b00c5ae37b08837",
+        "build/opt-after/round153/native/crossing-before.prg.asm": "12859850928f6edcbb29609912048d54be8a4d098bcd4b5963afc3b6aabdda21",
+        "build/opt-after/round153/native/crossing-before.prg.labels": "05820d2656578754b83251cac97e5b772b579d1271705ec710cb6dac1a154917",
+        "build/opt-after/round153/native/crossing-before.prg.zpmap.json": "29bd95b1f65644263db3726dc9a3fa95c28fc49c5436973ad2e9bb34b4ed895e",
+        "build/opt-after/round153/native/crossing-after.prg": "5722dcdb71846b64eaab710937ff8c086163cab9891f1b6198feebd7ca131cce",
+        "build/opt-after/round153/native/crossing-after.prg.asm": "a5a79b3ac0627354d36d376dc173ae55c497911bc713e359f34bd04ac4552543",
+        "build/opt-after/round153/native/crossing-after.prg.labels": "431449ba618b84a6b5ce512e5a9ffe8cd71a7d5fa158f07061b06607d9da3965",
+        "build/opt-after/round153/native/crossing-after.prg.zpmap.json": "35eafebb09603a20e517d7ad8b6a03a2055a0134028e797f962c84884d2111f8",
+        "build/opt-after/round153/native/crossing.txt": "06cae739536bb2343640af06c60009f23feccf5b0e798c7ffbe31bcfa17e37a6",
+        "build/opt-after/round153/native/near-end.zp64": "fecd1e835daee17a9668a2da8b8c5fa6ddd6ba8e93c90c29249e45717b062448",
+        "build/opt-after/round153/native/near-end-before.prg": "2b66999909b1c7fa2fabebb5b9a2a248dd7afdda33a4811d63069d2c7c4686d4",
+        "build/opt-after/round153/native/near-end-before.prg.asm": "bbae88fd2f8cbd94e930f7bf85d40b61bd1a3d77048a5a7302abd43e31f03136",
+        "build/opt-after/round153/native/near-end-before.prg.labels": "05820d2656578754b83251cac97e5b772b579d1271705ec710cb6dac1a154917",
+        "build/opt-after/round153/native/near-end-before.prg.zpmap.json": "842070ee172d117fd5dc61fbbefae3a922adb89efeacbf7692018394833ce5e5",
+        "build/opt-after/round153/native/near-end-after.prg": "9d036381eee2c160a69da7883ed90261b16b82377c54e0798a6652d9ab50fcd2",
+        "build/opt-after/round153/native/near-end-after.prg.asm": "43646f37b7b462f7002ac0e32933a7553cccd07218c2ef7a5e2a9deba57350e8",
+        "build/opt-after/round153/native/near-end-after.prg.labels": "be21de0e64969b1490aa98c1421d7a3c1e4cc25b6f503a3049648408ebd41c6b",
+        "build/opt-after/round153/native/near-end-after.prg.zpmap.json": "2aa3066fd4434a9ece7d79dcc4d4f237a4127a6a69f3007431d0d37276f75a34",
+        "build/opt-after/round153/native/near-end.txt": "2ecb982c0c55a51bea42eeaf2ea9a45733b4909f2c8d752d02c1d9dc61048d84",
+        "build/opt-after/round153/native/input-crossing.zp64": "2b0a8891c86ae9c7fe94beffe46f789dcb2d02fb94e6dff7e4e3ba2dd2a087b3",
+        "build/opt-after/round153/native/input-crossing-before.prg": "d01cec9895bb15858f6b290f8ac4d4411280110fb85bf966a840b17de7596b7a",
+        "build/opt-after/round153/native/input-crossing-before.prg.asm": "2449bff25c96638a57ef4faec0a35d7fa97e5c63fd34e0bb03daf5be27febb8c",
+        "build/opt-after/round153/native/input-crossing-before.prg.labels": "05820d2656578754b83251cac97e5b772b579d1271705ec710cb6dac1a154917",
+        "build/opt-after/round153/native/input-crossing-before.prg.zpmap.json": "38ad39c34f9d0d594d6fb66ce2aaf9ad4654470c0a0528b8f1cadf079729abaf",
+        "build/opt-after/round153/native/input-crossing-after.prg": "3ca9358fd72a7906652ed901d9f0f8f786a6a01bc5d937091f6acf1df88b4ae3",
+        "build/opt-after/round153/native/input-crossing-after.prg.asm": "d3a918f841e9a08ed0e1efc2dab555b896ab9fe2d93e59e26d399740e489f0bc",
+        "build/opt-after/round153/native/input-crossing-after.prg.labels": "431449ba618b84a6b5ce512e5a9ffe8cd71a7d5fa158f07061b06607d9da3965",
+        "build/opt-after/round153/native/input-crossing-after.prg.zpmap.json": "48c4bc3124945a8118a5b29ebd515660ce8b3ecdf581c734a0e81e4018856517",
+        "build/opt-after/round153/native/input-crossing.txt": "48f678a2e10cfa48f7587c5e273cb2550cf9de567b9c9651274d0098f71f5106"
+      }
+    },
+    "vice": {
+      "status": "green",
+      "manifest": "/Users/karlprosserpp/dev/c64projects/zig64/logs/vice_auto_20261208_003926/manifest.json",
+      "steps": 2,
+      "method": "Actual optimized explicit static transfer at page-crossing input/output. Read C3FF/C400 result bytes in VICE; no source MMIO observer disables the closed-RAM proof.",
+      "sha256": {
+        "build/opt-after/round153/vice/fixed-root-io.zp64": "5919c7318b560d7e7ef1f34f6321a516a04a1be572344431ce28d56d18f4b8ad",
+        "build/opt-after/round153/vice/fixed-root-io.prg": "10ad8cd28d8376136c3747fd90c312c006e870653394e7c1de66068e72aa4d86",
+        "build/opt-after/round153/vice/fixed-root-io.prg.asm": "98cd62d8f9b29dea23580b5c32d9ca9b7cb8121a5017dbd994fd781ec2d45a0d",
+        "build/opt-after/round153/vice/fixed-root-io.vice.yaml": "203befe0e88033397d4f0491a4aaea2f7e7ae7489c92c35a76a3cb2312aa4b32",
+        "/Users/karlprosserpp/dev/c64projects/zig64/logs/vice_auto_20261208_003926/manifest.json": "1845d9ccf3b11270fc209b9d74c39a6bf26c319f96d63cf88421fe47b2b3074e",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round153/vice/run.py": "62f5c9f909a02b0c4cdba67403db795e318657d38eb2d6c6d2f38f8c68f3e667"
+      }
+    },
+    "harness-format": {
+      "reason": "equals_hex requires whitespace-separated byte values; ff80 was parsed as one overflowing byte before a memory comparison.",
+      "sha256": {
+        "logs/vice_auto_20261208_003826/manifest.json": "e2d6e87df5b771af7cc3972881c9d394ed8f88a9111ae097ae3eca5eeb31e1c7",
+        "logs/generated_runners/zeropage_static_root_io_r153/20261208_003826/compiled_plan.json": "0eece84fecdbacb90126b2c180137697ba10eab1405f7d1a60d34baa5ba662d4",
+        "build/opt-after/round153/vice/harness-format-failure.vice.yaml": "e9204a8a93695349eecf0f50f166462f3165be88b5f96e26d414f049f356358b",
+        "build/opt-after/round153/vice/harness-format-failure.log": "ea4106c64deda52d0facd16bb43362689aa1c0e6beade318c29fa705841d70d9"
+      }
+    }
+  },
+  "combined_rounds137_153": {
+    "common_artifacts": 321,
+    "size_delta": -2183,
+    "cycles_delta": -30408
+  },
+  "sha256": {
+    "build/opt-after/round153/record.py": "52c2884bc8eaa3eb80e2f008d5d3f6f746b2af55dd11673cacdc252d4fb4a61a",
+    "build/opt-after/round153/unit-before.log": "76634dc30d9c859c927cbd300126f34357aeea0c9edd6c6d7f22f43455af04b8",
+    "build/opt-after/round153/literal-unit-before.log": "c721b84b6efa6625f315e24dc3342b899b5d0cf6e5323036583e8f818de32e41",
+    "build/opt-after/round153/literal-unit-after.log": "1bc9052954dc6d23d02bc951620251f9407d9b0081368200e327a7de104c945a",
+    "build/opt-after/round153/unit-current.log": "3d30e46437f7edf7c9cf85db7e81bc80ad578d622f2431ecaefd3d1a9d19113f",
+    "build/opt-after/round153/host-final.log": "f9a4b460108f5b9aff1831b77942fe206482931469d712b0cb7adcf607ae0785",
+    "build/opt-after/round153/sections-final.log": "e82fe0cc1419ff8df4da66a390144e11efa52d2afc8ecb3972a4741331c0b4ee",
+    "build/opt-after/round153/native/run.py": "b3d5ddeeb4d74e2f662acc68b65e7b00cc89e255c8ab1e72b603720b3e315296",
+    "build/opt-after/round153/native/compare.cpp": "8640928e6232825e7fec5efdb3da16e00958cfd65ee6ac06b0b6558fab7220c5",
+    "build/opt-after/round153/native/compare": "7e9ebe19d78aa2015e4c0f22b50900f8bf087e3c89ab33c5bf920f53a8df8553",
+    "build/opt-after/round153/native/proof.json": "6c5655f82093a187d036a633e8a577bd38a8ca314c89a8c5f50bc874266abb62",
+    "build/opt-after/round153/controls.py": "077dac7c07447d787d0f4e6e486ab79d72389505fe3f089f832ebaad1dd096aa",
+    "build/opt-after/round153/controls.json": "eca32b81f34faa8b4cacca7deca8366660ad446d7d35c2f4edae03e3d5272628",
+    "build/opt-after/round153/vice/run.py": "62f5c9f909a02b0c4cdba67403db795e318657d38eb2d6c6d2f38f8c68f3e667",
+    "build/opt-after/round153/vice/results.json": "2809a295f1bb2b41eb7b2fd1e72a1bad0aaac1d4f8d5ce0d7b4ed8d4a3bda473",
+    "build/opt-after/round153/vice/harness-format-failure.json": "37498ab2caf8b97b8d76fc1b02e25d7675a360cf65a61ac3b2040744496f87ae",
+    "build/opt-after/round153/calls-final/zeropage-builds.json": "a8ec840f9744768968e8efb5e62cdf56c0e23c6456c40027517ad9d96d9015c0",
+    "build/opt-after/round153/calls-final/zeropage-measurements.json": "2e29ba9040c44baf7b4682555cdb316b87ad3917e7e89b72a5d69130d7b23197",
+    "build/opt-after/round153/zp64c-before": "29080aa0f72851690618793b8d00c283bf339ec6b19f6c39e7f4a1e612d7204a",
+    "build/opt-after/round153/zp64c-after": "961a1d7ffed954963d87aae871c0edf7377e9b292fb7e5219a3baab45af86f68",
+    "src/codegen/tass64/fixed_word_load.zig": "c6c7a6956df2491836d276481be0df4e333397c3c79afea2c7635cb1261734a6",
+    "src/codegen/tass64/fixed_word_store.zig": "4bd4d778807ef515d6ce3818fd71713348ddfe4ddef1ef4c993bd3b9e7ed60c1",
+    "src/codegen/tass64/literal_pointer_io.zig": "258843f9ab33c7bdecbfd917b2f6407201b5958e5ef8ab79a11b390bd86c9d30"
+  }
+}

@@ -1,0 +1,363 @@
+--- a/src/codegen/tass64/stack_pointer_proof.zig
++++ b/src/codegen/tass64/stack_pointer_proof.zig
+@@ -26,11 +26,13 @@
+     accesses: []bool,
+     overflow_trap: bool,
+     stack_pointer_bounds: []PointerBounds,
++    frame_pointer_bounds: []PointerBounds,
+     access_bounds: []PointerBounds,
+ 
+     pub fn deinit(self: Certificate, a: std.mem.Allocator) void {
+         a.free(self.accesses);
+         a.free(self.stack_pointer_bounds);
++        a.free(self.frame_pointer_bounds);
+         a.free(self.access_bounds);
+     }
+ };
+@@ -74,21 +76,27 @@
+     bindings: std.StringHashMap(u16),
+     accesses: []bool,
+     stack_pointer_bounds: []PointerBounds,
++    frame_pointer_bounds: []PointerBounds,
+     access_bounds: []PointerBounds,
+     sp_address: u16,
++    fp_address: u16,
+     active: std.ArrayList([]const u8) = .empty,
+     // Bounds allocation and repeated interprocedural dataflow, independently
+     // of source execution time. Exhaustion declines this optional proof.
+     budget: usize = 8_000_000,
+ 
+     fn recordPointer(self: *Engine, raw: usize, state: State) void {
+-        const result = &self.stack_pointer_bounds[raw];
++        self.recordBound(&self.stack_pointer_bounds[raw], self.sp_address, state);
++        self.recordBound(&self.frame_pointer_bounds[raw], self.fp_address, state);
++    }
++
++    fn recordBound(_: *Engine, result: *PointerBounds, pointer: u16, state: State) void {
+         if (result.* == .unknown) return;
+-        const low = state.cells[self.sp_address] orelse {
++        const low = state.cells[pointer] orelse {
+             result.* = .unknown;
+             return;
+         };
+-        const high = state.cells[self.sp_address + 1] orelse {
++        const high = state.cells[pointer + 1] orelse {
+             result.* = .unknown;
+             return;
+         };
+@@ -357,11 +365,15 @@
+     @memset(accesses, false);
+     const bounds = try scratch.alloc(PointerBounds, graph.raw.items.len);
+     @memset(bounds, .unvisited);
++    const fp_bounds = try scratch.alloc(PointerBounds, graph.raw.items.len);
++    @memset(fp_bounds, .unvisited);
+     const access_bounds = try scratch.alloc(PointerBounds, graph.raw.items.len);
+     @memset(access_bounds, .unvisited);
+     const sp_address = bindings.get("zeropage_stack_sp") orelse return null;
+     if (sp_address < 2 or sp_address >= 255) return null;
+-    var engine: Engine = .{ .a = scratch, .graph = graph, .model = model, .domain = domain, .functions = functions, .starts = starts, .bindings = bindings, .accesses = accesses, .stack_pointer_bounds = bounds, .access_bounds = access_bounds, .sp_address = sp_address };
++    const fp_address = bindings.get("zeropage_stack_fp") orelse return null;
++    if (fp_address < 2 or fp_address >= 255) return null;
++    var engine: Engine = .{ .a = scratch, .graph = graph, .model = model, .domain = domain, .functions = functions, .starts = starts, .bindings = bindings, .accesses = accesses, .stack_pointer_bounds = bounds, .frame_pointer_bounds = fp_bounds, .access_bounds = access_bounds, .sp_address = sp_address, .fp_address = fp_address };
+     const cells = try scratch.alloc(?u8, count);
+     @memset(cells, null);
+     _ = engine.function("main", .{ .cells = cells }) catch |err| switch (err) {
+@@ -373,5 +385,7 @@
+     errdefer a.free(owned_accesses);
+     const owned_bounds = try a.dupe(PointerBounds, bounds);
+     errdefer a.free(owned_bounds);
+-    return .{ .accesses = owned_accesses, .overflow_trap = trap, .stack_pointer_bounds = owned_bounds, .access_bounds = try a.dupe(PointerBounds, access_bounds) };
++    const owned_fp_bounds = try a.dupe(PointerBounds, fp_bounds);
++    errdefer a.free(owned_fp_bounds);
++    return .{ .accesses = owned_accesses, .overflow_trap = trap, .stack_pointer_bounds = owned_bounds, .frame_pointer_bounds = owned_fp_bounds, .access_bounds = try a.dupe(PointerBounds, access_bounds) };
+ }
+--- a/src/codegen/tass64/pipeline.zig
++++ b/src/codegen/tass64/pipeline.zig
+@@ -43,6 +43,7 @@
+ const register_values = @import("register_values.zig");
+ const stack_guard_elision = @import("stack_guard_elision.zig");
+ const stack_fixed_access = @import("stack_fixed_access.zig");
++const stack_pointer_constants = @import("stack_pointer_constants.zig");
+ const short_saves = @import("short_saves.zig");
+ const word_store = @import("word_store.zig");
+ const fixed_word_load = @import("fixed_word_load.zig");
+@@ -608,6 +609,14 @@
+             allocator.free(optimized);
+             optimized = rewritten;
+         }
++        const fixed_pointers = stack_pointer_constants.rewrite(allocator, program, optimized) catch |err| {
++            allocator.free(optimized);
++            return err;
++        };
++        if (fixed_pointers) |rewritten| {
++            allocator.free(optimized);
++            optimized = rewritten;
++        }
+         const backedges = short_branches.threadBackedges(allocator, optimized) catch |err| {
+             allocator.free(optimized);
+             return err;
+--- a/src/codegen/tass64/backend_tests.zig
++++ b/src/codegen/tass64/backend_tests.zig
+@@ -751,7 +751,10 @@
+     try std.testing.expect(std.mem.indexOf(u8, asm_text, "jsr add16") != null);
+     try std.testing.expect(std.mem.indexOf(u8, asm_text, "zeropage_stack_ret_lo:") != null);
+     try std.testing.expect(std.mem.indexOf(u8, asm_text, "zeropage_stack_ret_hi:") != null);
+-    try expectContainsInOrder(asm_text, &.{
++    // Verify the original bridge at the real pre-optimization checkpoint.
++    const before = try pipeline.emitBeforeSingleCallLeaf(std.testing.allocator, parsed.program);
++    defer std.testing.allocator.free(before);
++    try expectContainsInOrder(before, &.{
+         "main:",
+         "sta add8_a",
+         "sta add8_b",
+@@ -768,6 +771,15 @@
+         "stx zeropage_stack_ret_hi",
+         "lda zeropage_stack_ret_lo",
+         "ldx zeropage_stack_ret_hi",
++    });
++    // The final pointer arithmetic may become constants. Preserve the complete
++    // call/link/return sequence, with both SP stores still present.
++    try expectContainsInOrder(asm_text, &.{
++        "main:",                     "sta add8_a",                "sta add8_b",                "sta (zeropage_stack_sp),y",
++        "sta zeropage_stack_sp",     "sta zeropage_stack_sp+1",   "jsr add8",                  "sta zeropage_stack_ret_lo",
++        "sta zeropage_stack_sp",     "sta zeropage_stack_sp+1",   "lda (zeropage_stack_sp),y", "sta zeropage_stack_fp",
++        "lda zeropage_stack_ret_lo", "sta add16_a",               "jsr add16",                 "stx zeropage_stack_ret_hi",
++        "lda zeropage_stack_ret_lo", "ldx zeropage_stack_ret_hi",
+     });
+ }
+ 
+--- a/src/root.zig
++++ b/src/root.zig
+@@ -69,6 +69,7 @@
+     _ = @import("stack_pointer_induction_tests.zig");
+     _ = @import("stack_guard_elision_tests.zig");
+     _ = @import("stack_fixed_access_tests.zig");
++    _ = @import("stack_pointer_constants_tests.zig");
+     _ = @import("codegen/tass64/short_saves.zig");
+     _ = @import("codegen/tass64/literal_pointer_io.zig");
+     _ = @import("codegen/tass64/word_store.zig");
+--- /dev/null
++++ b/src/codegen/tass64/stack_pointer_constants.zig
+@@ -0,0 +1,112 @@
++const std = @import("std");
++const ast = @import("../../ast.zig");
++const machine = @import("instruction.zig");
++const layout = @import("branch_layout.zig");
++const storage = @import("storage_model.zig");
++const loops = @import("loop_invariants.zig");
++const private = @import("private_stack_memory.zig");
++const pointers = @import("stack_pointer_proof.zig");
++const image = @import("unreachable_code.zig");
++const cfg = @import("cfg_dead_values.zig");
++
++const Packet = struct { first: usize, source_fp: bool, subtract: bool, amount: u16 };
++const Plan = struct { first: usize, result: u16, carry: ?bool, clear_v: bool };
++
++fn symbol(node: layout.Line, op: machine.Op, name: []const u8, offset: i32) bool {
++    const inst = machine.Instruction.parse(node.text) orelse return false;
++    return inst.op == op and inst.operand == .direct and inst.operand.direct.offset == offset and std.mem.eql(u8, inst.operand.direct.name, name);
++}
++
++fn literal(node: layout.Line, op: machine.Op) ?u16 {
++    const inst = machine.Instruction.parse(node.text) orelse return null;
++    if (inst.op != op or inst.operand != .immediate) return null;
++    const value = machine.integer(inst.operand.immediate) orelse return null;
++    return if (value <= 255) @intCast(value) else null;
++}
++
++fn match(graph: layout.Analysis, first: usize) ?Packet {
++    if (first + 7 > graph.nodes.items.len) return null;
++    const nodes = graph.nodes.items[first..][0..7];
++    const subtract = std.mem.eql(u8, nodes[0].text, "sec");
++    if (!subtract and !std.mem.eql(u8, nodes[0].text, "clc")) return null;
++    const op: machine.Op = if (subtract) .sbc else .adc;
++    const source_fp = symbol(nodes[1], .lda, "zeropage_stack_fp", 0);
++    const source = if (source_fp) "zeropage_stack_fp" else "zeropage_stack_sp";
++    if (!symbol(nodes[1], .lda, source, 0) or !symbol(nodes[3], .sta, "zeropage_stack_sp", 0) or
++        !symbol(nodes[4], .lda, source, 1) or !symbol(nodes[6], .sta, "zeropage_stack_sp", 1)) return null;
++    const low = literal(nodes[2], op) orelse return null;
++    const high = literal(nodes[5], op) orelse return null;
++    // Any interior label/control entry or directive is a node and breaks this
++    // exact packet. Comments stay byte-free and are preserved during rendering.
++    for (nodes) |node| if (node.zone != .code or node.runtime or node.scope != nodes[0].scope) return null;
++    return .{ .first = first, .source_fp = source_fp, .subtract = subtract, .amount = low | (high << 8) };
++}
++
++pub fn rewrite(a: std.mem.Allocator, program: ast.Program, assembly: []const u8) !?[]u8 {
++    if (std.mem.indexOf(u8, assembly, "sta zeropage_stack_sp") == null) return null;
++    var graph = try layout.parseForSize(a, assembly);
++    defer graph.deinit(a);
++    if (!graph.complete) return null;
++    var packets: std.ArrayList(Packet) = .empty;
++    defer packets.deinit(a);
++    for (graph.nodes.items, 0..) |_, index| if (match(graph, index)) |packet| try packets.append(a, packet);
++    if (packets.items.len == 0) return null;
++    const domain = (try private.prove(a, program, graph.raw.items)) orelse return null;
++    if (!try image.permitsPrivateStackRewriteWithOverflowTrap(a, graph, program)) return null;
++    var model = storage.Model.init(a);
++    defer model.deinit();
++    try model.collectWithPromotedParameters(assembly, graph.raw.items);
++    var functions = try loops.collectFunctions(a, graph.raw.items);
++    defer functions.deinit(a);
++    const certificate = (try pointers.prove(a, graph, &model, domain, functions.items)) orelse return null;
++    defer certificate.deinit(a);
++    var query = try cfg.OutputQuery.initWithLiteralIndex(a, assembly);
++    defer query.deinit();
++    var plans: std.ArrayList(Plan) = .empty;
++    defer plans.deinit(a);
++    for (packets.items) |packet| {
++        const raw = graph.nodes.items[packet.first].index;
++        const bound = if (packet.source_fp) certificate.frame_pointer_bounds[raw] else certificate.stack_pointer_bounds[raw];
++        if (bound != .known or bound.known.minimum != bound.known.maximum) continue;
++        const incoming: u32 = bound.known.minimum;
++        if (incoming < domain.start or incoming > domain.end or (packet.subtract and incoming < packet.amount)) continue;
++        const wide = if (packet.subtract) incoming - packet.amount else incoming + packet.amount;
++        if (wide < domain.start or wide > domain.end or wide > 65535) continue;
++        const result: u16 = @intCast(wide);
++        // Binary ADC/SBC overflow depends on the actual high operand, result
++        // and incoming high byte. Low carry/borrow is already in the result.
++        const high_in: u8 = @intCast(incoming >> 8);
++        const high_arg: u8 = @intCast(packet.amount >> 8);
++        const high_out: u8 = @intCast(result >> 8);
++        const overflow = (if (packet.subtract) high_in ^ high_arg else ~(high_in ^ high_arg)) & (high_in ^ high_out) & 0x80 != 0;
++        const last = graph.nodes.items[packet.first + 6].index;
++        const dead_v = try query.deadAfterLine(last, machine.v);
++        if (overflow and !dead_v) continue; // No SETV instruction or extra RAM read.
++        const dead_c = try query.deadAfterLine(last, machine.c);
++        try plans.append(a, .{ .first = packet.first, .result = result, .carry = if (dead_c) null else packet.subtract, .clear_v = !dead_v });
++    }
++    if (plans.items.len == 0) return null;
++    const removed = try a.alloc(bool, graph.raw.items.len);
++    defer a.free(removed);
++    @memset(removed, false);
++    for (plans.items) |plan| for (graph.nodes.items[plan.first..][0..7]) |node| {
++        removed[node.index] = true;
++    };
++    var out: std.Io.Writer.Allocating = .init(a);
++    errdefer out.deinit();
++    var next: usize = 0;
++    for (graph.raw.items, 0..) |line, raw| {
++        if (next < plans.items.len and raw == graph.nodes.items[plans.items[next].first].index) {
++            const plan = plans.items[next];
++            if (plan.carry) |carry| try out.writer.print("    {s}\n", .{if (carry) "sec" else "clc"});
++            if (plan.clear_v) try out.writer.writeAll("    clv\n");
++            try out.writer.print("    lda #${x:0>2}\n    sta zeropage_stack_sp\n    lda #${x:0>2}\n    sta zeropage_stack_sp+1", .{ plan.result & 255, plan.result >> 8 });
++            if (raw + 1 < graph.raw.items.len) try out.writer.writeByte('\n');
++            next += 1;
++        }
++        if (removed[raw]) continue;
++        try out.writer.writeAll(line);
++        if (raw + 1 < graph.raw.items.len) try out.writer.writeByte('\n');
++    }
++    return try out.toOwnedSlice();
++}
+--- /dev/null
++++ b/src/stack_pointer_constants_tests.zig
+@@ -0,0 +1,107 @@
++const std = @import("std");
++const parser = @import("parser.zig");
++const pass = @import("codegen/tass64/stack_pointer_constants.zig");
++const a = std.testing.allocator;
++const source =
++    \\memory {region frames:c64 at 0xc800 size 256;stack in frames;image prg {address_limit=0xc000;}}
++    \\fn f() callconv(.stack) void {}
++    \\export fn main() void {f();}
++;
++const prefix = "zeropage_stack_sp = $f7\nzeropage_stack_fp = $f9\n* = $2000\n; zeropage_section_begin owner=function:main kind=code\nmain:\n" ++
++    "    lda #0\n    sta zeropage_stack_sp\n    sta zeropage_stack_fp\n    lda #$c8\n    sta zeropage_stack_sp+1\n    sta zeropage_stack_fp+1\n    jsr f\n    rts\n; zeropage_section_end owner=function:main kind=code\n; zeropage_section_begin owner=function:f kind=code\nf:\n";
++const suffix = "    rts\n; zeropage_section_end owner=function:f kind=code\n";
++
++fn check(text: []const u8, head: []const u8, body: []const u8, expected: ?[]const u8) !void {
++    const parsed = try parser.parseSource(a, text);
++    defer parsed.deinit(a);
++    const input = try std.mem.concat(a, u8, &.{ head, body, suffix });
++    defer a.free(input);
++    const result = try pass.rewrite(a, parsed.program, input);
++    defer if (result) |value| a.free(value);
++    if (expected) |want| {
++        const output = try std.mem.concat(a, u8, &.{ head, want, suffix });
++        defer a.free(output);
++        try std.testing.expectEqualStrings(output, result orelse return error.ExpectedPointerConstants);
++    } else try std.testing.expect(result == null);
++}
++
++const add = "    clc\n    lda zeropage_stack_sp\n    adc #2\n    sta zeropage_stack_sp\n    lda zeropage_stack_sp+1\n    adc #0\n    sta zeropage_stack_sp+1\n";
++const folded = "    clc\n    clv\n    lda #$02\n    sta zeropage_stack_sp\n    lda #$c8\n    sta zeropage_stack_sp+1\n";
++
++test "constant stack pointer retains exact stores and live A carry overflow flags" {
++    try check(source, prefix, add, folded);
++    try check(source, prefix, add ++ "    lda #0\n    clc\n    clv\n", "    lda #$02\n    sta zeropage_stack_sp\n    lda #$c8\n    sta zeropage_stack_sp+1\n    lda #0\n    clc\n    clv\n");
++}
++
++test "constant stack pointer handles low carry and frame subtraction borrow" {
++    const h = try std.mem.replaceOwned(u8, a, prefix, "    lda #0\n    sta zeropage_stack_sp", "    lda #$ff\n    sta zeropage_stack_sp");
++    defer a.free(h);
++    const wide = try std.mem.replaceOwned(u8, a, source, "size 256", "size 512");
++    defer a.free(wide);
++    try check(wide, h, add, "    clc\n    clv\n    lda #$01\n    sta zeropage_stack_sp\n    lda #$c9\n    sta zeropage_stack_sp+1\n");
++    try check(source, h, "    sec\n    lda zeropage_stack_fp\n    sbc #2\n    sta zeropage_stack_sp\n    lda zeropage_stack_fp+1\n    sbc #0\n    sta zeropage_stack_sp+1\n", "    sec\n    clv\n    lda #$fd\n    sta zeropage_stack_sp\n    lda #$c8\n    sta zeropage_stack_sp+1\n");
++    const borrow_head = try std.mem.replaceOwned(u8, a, prefix, "lda #$c8", "lda #$c9");
++    defer a.free(borrow_head);
++    try check(wide, borrow_head, "    sec\n    lda zeropage_stack_fp\n    sbc #2\n    sta zeropage_stack_sp\n    lda zeropage_stack_fp+1\n    sbc #0\n    sta zeropage_stack_sp+1\n", "    sec\n    clv\n    lda #$fe\n    sta zeropage_stack_sp\n    lda #$c8\n    sta zeropage_stack_sp+1\n");
++}
++
++test "constant stack pointer rejects malformed packets and interior entries" {
++    for ([_][2][]const u8{ .{ "adc #0", "sbc #0" }, .{ "sta zeropage_stack_sp\n", "sta zeropage_stack_fp\n" }, .{ "adc #2", "adc #256" }, .{ "    lda zeropage_stack_sp+1", "inside:\n    lda zeropage_stack_sp+1" } }) |pair| {
++        const body = try std.mem.replaceOwned(u8, a, add, pair[0], pair[1]);
++        defer a.free(body);
++        try check(source, prefix, body, null);
++    }
++}
++
++test "constant stack pointer rejects unknown ambiguous and out of arena values" {
++    const callers = try std.mem.replaceOwned(u8, a, prefix, "    jsr f\n    rts\n", "    jsr f\n    lda #1\n    sta zeropage_stack_sp\n    jsr f\n    rts\n");
++    defer a.free(callers);
++    try check(source, callers, add, null);
++    const unknown = try std.mem.replaceOwned(u8, a, prefix, "    lda #0\n    sta zeropage_stack_sp", "    lda $c100\n    sta zeropage_stack_sp");
++    defer a.free(unknown);
++    try check(source, unknown, add, null);
++    const outside = try std.mem.replaceOwned(u8, a, add, "adc #2", "adc #255");
++    defer a.free(outside);
++    const beyond = try std.mem.replaceOwned(u8, a, outside, "adc #0", "adc #1");
++    defer a.free(beyond);
++    try check(source, prefix, beyond, null);
++}
++
++test "constant stack pointer preserves public source and binding observer fallback" {
++    try check(source ++ "\nexport fn public() void {}", prefix, add, null);
++    for ([_][]const u8{ "0xc800", "0x0100", "0x2000", "0x00f7" }) |address| {
++        const main = try std.fmt.allocPrint(a, "f();const p:*volatile u8=@ptrFromInt({s});_=p.*;", .{address});
++        defer a.free(main);
++        const text = try std.mem.replaceOwned(u8, a, source, "f();", main);
++        defer a.free(text);
++        try check(text, prefix, add, null);
++    }
++    const forged = try std.mem.replaceOwned(u8, a, prefix, "zeropage_stack_fp = $f9", "zeropage_stack_fp = $fa");
++    defer a.free(forged);
++    try check(source, forged, add, null);
++}
++
++test "constant stack pointer permits one past end but rejects wrapping and unreachable packets" {
++    const exact = try std.mem.replaceOwned(u8, a, add, "adc #2", "adc #0");
++    defer a.free(exact);
++    const end = try std.mem.replaceOwned(u8, a, exact, "adc #0\n    sta zeropage_stack_sp+1", "adc #1\n    sta zeropage_stack_sp+1");
++    defer a.free(end);
++    try check(source, prefix, end, "    clc\n    clv\n    lda #$00\n    sta zeropage_stack_sp\n    lda #$c9\n    sta zeropage_stack_sp+1\n");
++    const wrap = try std.mem.replaceOwned(u8, a, add, "adc #0", "adc #255");
++    defer a.free(wrap);
++    try check(source, prefix, wrap, null);
++    try check(source, prefix, "    jmp done\n" ++ add ++ "done:\n", null);
++}
++
++test "constant stack pointer preserves independently demanded carry and overflow" {
++    try check(source, prefix, add ++ "    clc\n", "    clv\n    lda #$02\n    sta zeropage_stack_sp\n    lda #$c8\n    sta zeropage_stack_sp+1\n    clc\n");
++    try check(source, prefix, add ++ "    clv\n", "    clc\n    lda #$02\n    sta zeropage_stack_sp\n    lda #$c8\n    sta zeropage_stack_sp+1\n    clv\n");
++}
++
++test "constant stack pointer requires agreement for actual frame pointer callers" {
++    const callers = try std.mem.replaceOwned(u8, a, prefix, "    jsr f\n    rts\n", "    jsr f\n    lda #1\n    sta zeropage_stack_fp\n    jsr f\n    rts\n");
++    defer a.free(callers);
++    const fp = try std.mem.replaceOwned(u8, a, add, "lda zeropage_stack_sp", "lda zeropage_stack_fp");
++    defer a.free(fp);
++    try check(source, callers, fp, null);
++}

@@ -1,6 +1,9 @@
 const std = @import("std");
 const ast = @import("../../ast.zig");
 const reachability = @import("reachability.zig");
+const ranges = @import("source_integer_ranges.zig");
+const inline_asm = @import("../../inline_asm.zig");
+const machine = @import("instruction.zig");
 
 /// Rejection-only bounded audit. No absent evidence is a disjointness proof.
 /// Site ordinals are deterministic AST traversal diagnostics, NOT machine or
@@ -41,9 +44,13 @@ pub const ImageRange = struct {
 };
 
 fn scanProgram(allocator: std.mem.Allocator, program: ast.Program, image: ?ImageRange, record_arguments: bool, private_stack: bool) !Scan {
+    return scanProgramWithBounds(allocator, program, image, record_arguments, private_stack, null);
+}
+
+fn scanProgramWithBounds(allocator: std.mem.Allocator, program: ast.Program, image: ?ImageRange, record_arguments: bool, private_stack: bool, escaped: ?[]const []const u8) !Scan {
     var retained = try reachability.collectProgram(allocator, program);
     defer retained.deinit();
-    var scan: Scan = .{ .allocator = allocator, .program = program, .image = image, .record_arguments = record_arguments, .private_stack = private_stack };
+    var scan: Scan = .{ .allocator = allocator, .program = program, .image = image, .record_arguments = record_arguments, .private_stack = private_stack, .escaped = escaped };
     errdefer scan.deinit();
     for (program.functions, 0..) |function, index| {
         if (!retained.contains(function.name)) continue;
@@ -59,7 +66,12 @@ fn scanProgram(allocator: std.mem.Allocator, program: ast.Program, image: ?Image
         scan.function_index = index;
         scan.site = 0;
         scan.bindings.clearRetainingCapacity();
-        for (function.params) |param| try scan.bindings.put(allocator, param.name, param.ty);
+        scan.numeric.clearRetainingCapacity();
+        scan.numeric_valid = true;
+        for (function.params) |param| {
+            try scan.bindings.put(allocator, param.name, param.ty);
+            try scan.bindNumber(param.name, param.ty, null);
+        }
         try scan.statements(function.body);
     }
     return scan;
@@ -97,13 +109,39 @@ pub fn observesPrivateStack(allocator: std.mem.Allocator, program: ast.Program, 
 fn observesRange(allocator: std.mem.Allocator, program: ast.Program, image: ImageRange, private_stack: bool) !bool {
     var scan = try scanProgram(allocator, program, image, false, private_stack);
     defer scan.deinit();
-    if (scan.observes_image or (scan.external_input and scan.first_pointee != null)) return true;
+    if (scan.observes_image or (scan.escaped != null and scan.unproven) or (scan.external_input and scan.first_pointee != null)) return true;
     for (scan.literals.items) |literal| {
         if (scan.first_dynamic_index != null) return true;
         const count = @as(u64, scan.max_literal_index orelse 0) + 1;
         if (scan.observesAddress(literal.base, count * literal.width)) return true;
     }
     return false;
+}
+
+/// Rejection-only source audit for a fixed-extent leaf rewrite. Unlike the
+/// legacy global-index scan this bounds every dynamic index, then conservatively
+/// applies their maximum to EVERY literal origin (never joins selected edges).
+/// Escaped scalar names lose inferred facts. Assembly is restricted to own-byte
+/// loads and border/color stores; it cannot read code/HW, branch or change banks.
+/// Native ownership, entries, layout and source ABI remain the consumer's duty.
+pub fn observesBoundedLeafRegion(a: std.mem.Allocator, program: ast.Program, region: ImageRange) !bool {
+    return try boundedLeafIndexBytes(a, program, region) == null;
+}
+
+pub fn boundedLeafIndexBytes(a: std.mem.Allocator, program: ast.Program, region: ImageRange) !?u32 {
+    var preliminary = try scanProgram(a, program, region, false, true);
+    defer preliminary.deinit();
+    var scan = try scanProgramWithBounds(a, program, region, false, true, preliminary.address_names.items);
+    defer scan.deinit();
+    if (scan.observes_image or (scan.escaped != null and scan.unproven) or (scan.external_input and scan.first_pointee != null)) return null;
+    for (scan.literals.items) |literal| {
+        if (scan.first_dynamic_index != null or literal.base < 0x0400) return null;
+        if (literal.base >= 0xd000 and literal.base < 0xe000 and literal.base != 0xd020 and !(literal.base >= 0xd800 and literal.base < 0xdc00)) return null;
+        const count = @as(u64, scan.max_literal_index orelse 0) + 1;
+        // Include a full preceding page for NMOS indexed dummy reads.
+        if (literal.base < 255 or scan.observesAddress(literal.base - 255, count * literal.width + 255)) return null;
+    }
+    return @as(u32, scan.max_literal_index orelse 0) * 2;
 }
 
 pub const RecordArgument = struct {
@@ -194,6 +232,112 @@ const Scan = struct {
     record_arguments: bool = false,
     private_stack: bool = false,
     arguments: std.ArrayList(RecordArgument) = .empty,
+    escaped: ?[]const []const u8 = null,
+    address_names: std.ArrayList([]const u8) = .empty,
+    numeric: std.ArrayList(ranges.NamedRange) = .empty,
+    numeric_valid: bool = true,
+
+    fn bindNumber(self: *Scan, name: []const u8, ty: ?ast.Type, inferred_range: ?ranges.Range) !void {
+        if (self.escaped == null) return;
+        for (self.numeric.items) |old| if (std.mem.eql(u8, old.name, name)) {
+            self.numeric_valid = false; // no lexical/reaching-def guess
+            return;
+        };
+        const actual = ty orelse return;
+        const maximum: u16 = switch (actual) {
+            .bool => 1,
+            .u8 => 255,
+            .u16, .usize => 65535,
+            else => return,
+        };
+        var value = inferred_range orelse ranges.Range{ .minimum = 0, .maximum = maximum };
+        for (self.escaped.?) |escaped| if (std.mem.eql(u8, escaped, name)) {
+            value = .{ .minimum = 0, .maximum = maximum };
+        };
+        if (value.maximum > maximum) value = .{ .minimum = 0, .maximum = maximum };
+        try self.numeric.append(self.allocator, .{ .name = name, .ty = actual, .range = value });
+    }
+    fn numericRange(self: *Scan, expr: ast.Expr) !?ranges.Range {
+        if (self.escaped == null or !self.numeric_valid) return null;
+        if (try ranges.analyzeExpression(self.allocator, self.program, expr, self.numeric.items)) |summary| return summary.result;
+        const ty = self.inferred(expr) orelse return null;
+        const maximum: u16 = switch (ty) {
+            .bool => 1,
+            .u8 => 255,
+            .u16, .usize => 65535,
+            else => return null,
+        };
+        return .{ .minimum = 0, .maximum = maximum };
+    }
+    fn scalarType(ty: ast.ScalarType) ast.Type {
+        return switch (ty) {
+            .bool => .bool,
+            .u8 => .u8,
+            .i8 => .i8,
+            .u16 => .u16,
+            .i16 => .i16,
+            .usize => .usize,
+        };
+    }
+    fn recordFieldType(self: Scan, ty: ast.Type, path: []const u8, depth: usize) ?ast.Type {
+        if (depth >= 64) return null;
+        const actual = if (ty == .pointer and ty.pointer.child == .custom) ast.Type{ .custom = ty.pointer.child.custom } else ty;
+        if (actual != .custom) return null;
+        const record = self.program.findStruct(actual.custom) orelse return null;
+        var found: ?ast.Type = null;
+        for (record.fields) |field| {
+            const candidate = if (std.mem.eql(u8, field.name, path)) field.ty else if (std.mem.startsWith(u8, path, field.name) and path.len > field.name.len and path[field.name.len] == '_')
+                self.recordFieldType(field.ty, path[field.name.len + 1 ..], depth + 1) orelse continue
+            else
+                continue;
+            if (found != null) return null;
+            found = candidate;
+        }
+        return found;
+    }
+    fn bindingType(self: Scan, name: []const u8) ?ast.Type {
+        var found: ?ast.Type = null;
+        var it = self.bindings.iterator();
+        while (it.next()) |binding| {
+            const base = binding.key_ptr.*;
+            const actual = binding.value_ptr.* orelse continue;
+            const candidate = if (std.mem.eql(u8, name, base)) actual else if (std.mem.startsWith(u8, name, base) and name.len > base.len and name[base.len] == '_')
+                self.recordFieldType(actual, name[base.len + 1 ..], 0) orelse continue
+            else
+                continue;
+            if (found != null) return null;
+            found = candidate;
+        }
+        return found;
+    }
+    fn arrayType(self: Scan, name: []const u8) ?ast.ArrayType {
+        if (self.bindingType(name)) |ty| return if (ty == .array) ty.array else null;
+        return if (self.program.findArray(name)) |array| array.ty else null;
+    }
+    fn boundedAssembly(self: *Scan, assembly_block: ast.InlineAsm) !bool {
+        const analyzed = inline_asm.analyze(self.allocator, assembly_block) catch |err| switch (err) {
+            error.OutOfMemory => return err,
+            else => return false,
+        };
+        defer analyzed.deinit(self.allocator);
+        for (analyzed.lines) |line| {
+            if (line != .instruction) return false;
+            const inst = line.instruction;
+            if (std.ascii.eqlIgnoreCase(inst.mnemonic, "lda")) {
+                const operand = inst.operand;
+                if (operand.len < 2 or operand[0] != '@') return false;
+                const ty = (self.bindings.get(operand[1..]) orelse return false) orelse return false;
+                switch (ty) {
+                    .u8, .i8, .bool => {},
+                    else => return false,
+                }
+            } else if (std.ascii.eqlIgnoreCase(inst.mnemonic, "sta")) {
+                const addr = machine.integer(inst.operand) orelse return false;
+                if (addr != 0xd020 and !(addr >= 0xd800 and addr < 0xdc00)) return false;
+            } else return false;
+        }
+        return true;
+    }
 
     fn observesAddress(self: Scan, base: u16, width: u64) bool {
         const image = self.image orelse return false;
@@ -205,6 +349,8 @@ const Scan = struct {
         self.evidence.deinit(self.allocator);
         self.literals.deinit(self.allocator);
         self.arguments.deinit(self.allocator);
+        self.address_names.deinit(self.allocator);
+        self.numeric.deinit(self.allocator);
     }
     fn next(self: *Scan) Evidence {
         self.site += 1;
@@ -220,10 +366,31 @@ const Scan = struct {
     fn pointee(self: *Scan, site: Evidence) void {
         if (self.first_pointee == null) self.first_pointee = site;
     }
-    fn index(self: *Scan, site: Evidence, expr: ast.Expr) void {
+    fn indexedType(self: *Scan, name: []const u8) void {
+        if (self.escaped == null) return;
+        const ty = self.bindingType(name) orelse if (self.program.findArray(name)) |array| ast.Type{ .array = array.ty } else {
+            self.observes_image = true;
+            return;
+        };
+        const child: ast.ArrayElemType = switch (ty) {
+            .array => |array| array.elem,
+            .pointer => |pointer| switch (pointer.child) {
+                .scalar => |scalar| .{ .scalar = scalar },
+                .custom => |custom| .{ .custom = custom },
+            },
+            else => {
+                self.observes_image = true;
+                return;
+            },
+        };
+        if (child == .custom and self.program.findEnum(child.custom) == null) self.observes_image = true;
+    }
+    fn index(self: *Scan, site: Evidence, expr: ast.Expr) !void {
         self.pointee(site);
         if (int(expr)) |number| {
             self.max_literal_index = @max(self.max_literal_index orelse 0, number);
+        } else if (try self.numericRange(expr)) |bounded| {
+            self.max_literal_index = @max(self.max_literal_index orelse 0, bounded.maximum);
         } else if (self.first_dynamic_index == null) {
             self.first_dynamic_index = site;
         }
@@ -272,16 +439,27 @@ const Scan = struct {
     }
     fn inferred(self: Scan, value: ast.Expr) ?ast.Type {
         return switch (value) {
+            .value => |v| switch (v) {
+                .ident => if (self.escaped != null) self.bindingType(v.ident) else self.bindings.get(v.ident) orelse null,
+                .field => |field| if (self.escaped != null) (if (self.bindings.get(field.base)) |ty| (if (ty) |actual| self.recordFieldType(actual, field.field, 0) else null) else null) else null,
+                else => null,
+            },
+            .array_index => |index_expr| if (self.escaped != null) (if (self.arrayType(index_expr.name)) |array| switch (array.elem) {
+                .scalar => |scalar| scalarType(scalar),
+                .custom => |name| ast.Type{ .custom = name },
+            } else null) else null,
             .as_cast => |cast| cast.ty,
             .struct_literal => |record| .{ .custom = record.type_name },
             .call => |target| if (reachability.findFunctionForCall(self.program, target.target)) |function| function.return_type else null,
-            .value => |v| if (v == .ident) self.bindings.get(v.ident) orelse null else null,
             else => null,
         };
     }
     fn call(self: *Scan, site: Evidence, value: ast.CallExpr) anyerror!void {
         const function = reachability.findFunctionForCall(self.program, value.target);
-        if (function == null) self.pointee(site); // typed view/foreign effect, not a pure call guess
+        if (function == null) {
+            self.pointee(site);
+            if (self.escaped != null) self.observes_image = true;
+        } // typed view/foreign effect, not a pure call guess
         if (self.record_arguments) if (function) |target| {
             for (self.program.functions, 0..) |candidate, callee_index| {
                 if (!std.mem.eql(u8, target.name, candidate.name)) continue;
@@ -340,7 +518,10 @@ const Scan = struct {
             switch (stmt) {
                 .var_decl => |decl| {
                     try self.expression(decl.init, decl.ty);
-                    try self.bindings.put(self.allocator, decl.name, decl.ty orelse self.inferred(decl.init));
+                    const ty = decl.ty orelse self.inferred(decl.init);
+                    const fact = if (!decl.mutable) try self.numericRange(decl.init) else null;
+                    try self.bindNumber(decl.name, ty, fact);
+                    try self.bindings.put(self.allocator, decl.name, ty);
                 },
                 .struct_var => |record| {
                     for (record.fields) |field| try self.expression(field.value, self.fieldContext(record.type_name, field.name));
@@ -362,7 +543,8 @@ const Scan = struct {
                     try self.expression(assign.value, null);
                 },
                 inline .array_assign, .array_add_assign, .array_sub_assign, .array_mul_assign, .array_bit_and_assign, .array_bit_or_assign, .array_bit_xor_assign, .array_shl_assign, .array_shr_assign, .array_field_assign => |assign| {
-                    self.index(site, assign.index);
+                    self.indexedType(assign.name);
+                    try self.index(site, assign.index);
                     try self.expression(assign.index, null);
                     try self.expression(assign.value, null);
                 },
@@ -372,23 +554,49 @@ const Scan = struct {
                 },
                 .for_stmt => |loop| {
                     switch (loop.source) {
-                        .array, .array_indexed => self.pointee(site),
+                        .array, .array_indexed => |name| {
+                            self.pointee(site);
+                            self.indexedType(name);
+                            if (self.escaped != null) {
+                                if (self.arrayType(name)) |array| {
+                                    self.max_literal_index = @max(self.max_literal_index orelse 0, array.len -| 1);
+                                } else self.observes_image = true;
+                            }
+                        },
                         .range => {},
                     }
-                    if (loop.item_name) |name| try self.bindings.put(self.allocator, name, null);
-                    if (loop.index_name) |name| try self.bindings.put(self.allocator, name, .usize);
+                    if (loop.item_name) |name| {
+                        try self.bindings.put(self.allocator, name, null);
+                        try self.bindNumber(name, null, null);
+                        const count: ?u16 = if (loop.source == .range) switch (loop.source.range) {
+                            .int => |n| n,
+                            .array_len => |array| if (self.arrayType(array)) |ty| ty.len else null,
+                        } else null;
+                        if (count) |n| if (n > 0 and n <= 255)
+                            try self.bindNumber(name, .u8, .{ .minimum = 0, .maximum = n - 1 });
+                    }
+                    if (loop.index_name) |name| {
+                        try self.bindings.put(self.allocator, name, .usize);
+                        try self.bindNumber(name, .usize, null);
+                    }
                     try self.statements(loop.body);
                 },
                 .switch_stmt => |selection| {
                     try self.expression(selection.operand, null);
                     for (selection.prongs) |prong| {
-                        if (prong.payload_name) |name| try self.bindings.put(self.allocator, name, null);
+                        if (prong.payload_name) |name| {
+                            try self.bindings.put(self.allocator, name, null);
+                            try self.bindNumber(name, null, null);
+                        }
                         try self.statements(prong.body);
                     }
                 },
                 .if_stmt => |branch| {
                     try self.expression(branch.condition, null);
-                    if (branch.payload_name) |name| try self.bindings.put(self.allocator, name, null);
+                    if (branch.payload_name) |name| {
+                        try self.bindings.put(self.allocator, name, null);
+                        try self.bindNumber(name, null, null);
+                    }
                     try self.statements(branch.then_body);
                     try self.statements(branch.else_body);
                 },
@@ -396,8 +604,8 @@ const Scan = struct {
                 .discard => |v| try self.expression(v, null),
                 .return_expr => |v| try self.expression(v, self.program.functions[self.function_index].return_type),
                 .break_expr => |v| try self.expression(v.value, null),
-                .inline_asm => if (self.private_stack) {
-                    self.observes_image = true;
+                .inline_asm => |assembly_block| if (self.private_stack) {
+                    if (self.escaped == null or !try self.boundedAssembly(assembly_block)) self.observes_image = true;
                 },
                 .test6502 => |v| try self.testCall(v),
                 .builtin => |v| try self.builtin(site, v),
@@ -431,20 +639,38 @@ const Scan = struct {
             },
             .ptr_from_int => |child| {
                 if (int(child.*)) |base| {
-                    try self.literals.append(self.allocator, .{ .base = base, .width = pointerWidth(self.program, context), .evidence = site });
+                    const width = if (self.escaped != null and context == null) @as(u32, 65536) else pointerWidth(self.program, context);
+                    try self.literals.append(self.allocator, .{ .base = base, .width = width, .evidence = site });
                 } else if (self.image != null) {
                     self.observes_image = true;
                 }
                 try self.expression(child.*, null);
             },
-            .as_cast => |cast| try self.expression(cast.expr.*, cast.ty),
-            .address_of, .size_of, .align_of, .offset_of, .c64_read_petscii, .c64_wait_petscii, .reu_present => {},
+            .as_cast => |cast| {
+                if (self.escaped != null and cast.ty == .pointer) self.observes_image = true;
+                try self.expression(cast.expr.*, cast.ty);
+            },
+            .address_of => |address| {
+                try self.address_names.append(self.allocator, address.name);
+                if (self.escaped != null) if (address.index) |index_value| {
+                    self.indexedType(address.name);
+                    self.max_literal_index = @max(self.max_literal_index orelse 0, index_value);
+                };
+            },
+            .size_of, .align_of, .offset_of, .c64_read_petscii, .c64_wait_petscii, .reu_present => {},
             .reu_compare => |v| try self.transfer(site, v.c64_addr.*, v.len.*),
-            inline .reu_heap_alloc, .heap_alloc => |v| try self.expression(v.len.*, null),
+            inline .reu_heap_alloc, .heap_alloc => |v| {
+                if (self.escaped != null) self.observes_image = true;
+                try self.expression(v.len.*, null);
+            },
             .reu_view => |v| try self.expression(v.far.*, null),
-            .far_view_materialize => self.pointee(site),
+            .far_view_materialize => {
+                self.pointee(site);
+                if (self.escaped != null) self.observes_image = true;
+            },
             .far_view_materialize_range => |v| {
                 self.pointee(site);
+                if (self.escaped != null) self.observes_image = true;
                 try self.expression(v.start.*, null);
             },
             .module_call => |v| {
@@ -454,14 +680,20 @@ const Scan = struct {
             .module_load, .module_disk_load, .module_load_dependency, .module_acquire_dependency, .module_load_dependency_graph, .module_acquire_dependency_graph, .module_is_loaded => {},
             .if_expr => |v| {
                 try self.expression(v.condition.*, null);
-                if (v.payload_name) |name| try self.bindings.put(self.allocator, name, null);
+                if (v.payload_name) |name| {
+                    try self.bindings.put(self.allocator, name, null);
+                    try self.bindNumber(name, null, null);
+                }
                 try self.expression(v.then_expr.*, context);
                 try self.expression(v.else_expr.*, context);
             },
             .switch_expr => |v| {
                 try self.expression(v.operand.*, null);
                 for (v.prongs) |prong| {
-                    if (prong.payload_name) |name| try self.bindings.put(self.allocator, name, null);
+                    if (prong.payload_name) |name| {
+                        try self.bindings.put(self.allocator, name, null);
+                        try self.bindNumber(name, null, null);
+                    }
                     try self.expression(prong.value, context);
                 }
             },
@@ -469,7 +701,8 @@ const Scan = struct {
             .call => |v| try self.call(site, v),
             .array_literal => |v| for (v.values) |element| try self.expression(element, null),
             inline .array_index, .array_field_index => |v| {
-                self.index(site, v.index.*);
+                self.indexedType(v.name);
+                try self.index(site, v.index.*);
                 try self.expression(v.index.*, null);
             },
             .struct_literal => |v| {
@@ -590,4 +823,40 @@ fn recordPathMatches(program: ast.Program, root: []const u8, path: []const u8, t
             recordPathMatches(program, field.ty.custom, path[field.name.len + 1 ..], target)) return true;
     }
     return false;
+}
+
+test "bounded leaf observer encloses independent literal origins with pure call results" {
+    const a = std.testing.allocator;
+    const parsed = try @import("../../parser.zig").parseSource(a, "fn base(i:u8)u16{return switch(i){0=>214,else=>542};}" ++
+        "fn offset(b:u16,p:u8)u16{var n=b;if(p>=3){n=n+40;}if(p>=6){n=n+40;}return n+2;}" ++
+        "fn draw(p:[*]volatile u8,i:u8)void{const b=base(i);const off=offset(b,i);p[off]=1;}" ++
+        "export fn main()void{const p:[*]volatile u8=@ptrFromInt(0x0400);draw(p,0);}");
+    defer parsed.deinit(a);
+    try std.testing.expect(try observesMovableImage(a, parsed.program, .{ .start = 0x2000, .end = 0x3000 }));
+    try std.testing.expect(!try observesBoundedLeafRegion(a, parsed.program, .{ .start = 0x2000, .end = 0x3000 }));
+    try std.testing.expect(try observesBoundedLeafRegion(a, parsed.program, .{ .start = 0x0600, .end = 0x0700 }));
+}
+
+test "bounded leaf observer keeps full word access, mutable ranges, escapes and unknown assembly" {
+    const a = std.testing.allocator;
+    const observer = ImageRange{ .start = 0x2000, .end = 0x3000 };
+    for ([_][]const u8{
+        "export fn main()void{const p:[*]u16=@ptrFromInt(0x1fff);p[0]=1;}",
+        "export fn main()void{const p:[*]u8=@ptrFromInt(0x0400);var i:u16=0;p[i]=1;}",
+        "fn modify(p:*u16)void{p.* = 0x2000;}export fn main()void{const p:[*]u8=@ptrFromInt(0);var i:u16=0;modify(&i);p[i]=1;}",
+        "export fn main()void{asm {\nlda $2000\n}\n}",
+        "export fn main()void{asm {\nsta $0001\n}\n}",
+        "export fn main()void{asm {\nsta $d030\n}\n}",
+        "export fn main()void{asm {\njmp $2000\n}\n}",
+        "export fn main()void{const p:*u8=@ptrFromInt(0xff);p.* = 1;}",
+        "export fn main()void{const p:*u16=@ptrFromInt(0x0314);p.* = 0x9000;}",
+        "export fn main(p:[*]u8)void{p[0]=1;}",
+    }) |source| {
+        const parsed = try @import("../../parser.zig").parseSource(a, source);
+        defer parsed.deinit(a);
+        try std.testing.expect(try observesBoundedLeafRegion(a, parsed.program, observer));
+    }
+    const parsed = try @import("../../parser.zig").parseSource(a, "fn badge(color:u8)void{asm {\nlda @color\n sta $d020\n sta $d847\n}\n}export fn main()void{badge(2);}");
+    defer parsed.deinit(a);
+    try std.testing.expect(!try observesBoundedLeafRegion(a, parsed.program, observer));
 }

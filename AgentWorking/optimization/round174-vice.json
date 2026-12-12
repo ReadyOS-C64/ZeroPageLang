@@ -1,0 +1,44 @@
+{
+  "status": "green",
+  "steps": 2,
+  "manifest": "/Users/karlprosserpp/dev/c64projects/zig64/logs/vice_auto_20261208_130022/manifest.json",
+  "expected": 62459,
+  "contract": {
+    "allocation_proof": {
+      "reclaimed_cells": 0,
+      "reclaimed_bytes": 0,
+      "existing_elided_identities_unchanged": true,
+      "retained_data_geometry_verified": true,
+      "shift": {
+        "packet_rewrites": 1,
+        "zero_x_reaching_definition": true,
+        "c_n_z_dead_on_all_paths": true,
+        "all_other_instructions_labels_and_data_unchanged": true
+      }
+    },
+    "removed_stores": 0,
+    "logical_cells": 3,
+    "arena_cells": 0,
+    "retained_instructions_unchanged_outside_shift": true,
+    "code_owner_and_address_match": true,
+    "direct_read_absence": true
+  },
+  "method": "Actual C64 original primary static nested algorithm with self-initialized FFFF/FF inputs and a status byte derived from the independent recurrence result. Normal interrupts remain enabled. Fresh R173/R174 variant images differ only by one independently certified zero-high word shift; original unchanged primary static benchmark inputs and all source assignments/returns are separately covered by the full native suite and strengthened replays.",
+  "sha256": {
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round174/vice/static.py": "f06bc33aa563e7b44e64eea710d46cf408acd7259e58d6bd5e1d1a78d64dba64",
+    "/Users/karlprosserpp/dev/c64projects/zig64/logs/vice_auto_20261208_130022/manifest.json": "692c5199f732f071c845577364766ad73b052be0dca4569b19054f22ae12505d",
+    "build/opt-after/round174/vice/after.prg": "0e41a6a04af1688a77ba37869d0a1de7c7bb51fe7ce263e79cee9fd5e4b78d13",
+    "build/opt-after/round174/vice/after.prg.asm": "c9884784a583aa0688a50db6d0f1eddd86619331483f6f18422370b89411dace",
+    "build/opt-after/round174/vice/after.prg.labels": "4380175df2521850d5379708a8d0afc687cf221b9f263779629807b5a3ae01b0",
+    "build/opt-after/round174/vice/after.prg.zpmap.json": "30e496de6bed952a74180c10d0909d315e29d27940d816370724bb8f3b4cd795",
+    "build/opt-after/round174/vice/before.prg": "8b77ac9fd81d1e8421719e6584b4b36e4e8bc48184c5ecb83f1c29f47db99d30",
+    "build/opt-after/round174/vice/before.prg.asm": "fa9f9af214c60577af6256b85ea6fd51c2900f9cdbdb7f28f8e8d59fc513a94e",
+    "build/opt-after/round174/vice/before.prg.labels": "794f7d536481d9d4afabd871c2e3d230af5ae765fb4d30f5f3a91ce99268659a",
+    "build/opt-after/round174/vice/before.prg.zpmap.json": "a0bb9efde18cfe7698eebf009b981522a0dc8bec03e86002ebb6e1015d545454",
+    "build/opt-after/round174/vice/private-stores.vice.yaml": "10ecfe8ac4f38eb49d158e0e6d6039692e54ff5d0ca5a6f01d12188e72781ed7",
+    "build/opt-after/round174/vice/static.zp64": "509724a57982687ee9aac7b01aa96ba51729738f025852df973cadb6b11bdd0a",
+    "build/opt-after/round174/zp64c-after": "58a0dddb125c12b1af9d5b956fca688ca7d1db939c1d07e736605029b4f0fc99",
+    "build/opt-after/round174/zp64c-before": "76cc37e1b03143c6e83ae51b4872780f39beb5e74225632040020adef03df6e7",
+    "examples/benchmarks/calls/nested_static.zp64": "4ad4eb10bb10c95228d68c68f1c07c57d97cf46e0c148f875a63b60db3fdabe8"
+  }
+}

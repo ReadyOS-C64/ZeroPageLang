@@ -1,0 +1,82 @@
+const test6502 = @import("test6502");
+
+memory {
+    region frames: c64 at 0xc8ff size 128;
+    stack in frames zp sp 0xe0 fp 0xe2;
+}
+
+fn eq(a: u16, b: u16) callconv(.stack) bool { return a == b; }
+fn ne(a: u16, b: u16) callconv(.stack) bool { return a != b; }
+fn lt(a: u16, b: u16) callconv(.stack) bool { return a < b; }
+fn le(a: u16, b: u16) callconv(.stack) bool { return a <= b; }
+fn gt(a: u16, b: u16) callconv(.stack) bool { return a > b; }
+fn ge(a: u16, b: u16) callconv(.stack) bool { return a >= b; }
+fn signed_eq(a: i16, b: i16) callconv(.stack) bool { return a == b; }
+fn signed_ne(a: i16, b: i16) callconv(.stack) bool { return a != b; }
+fn mask(a: u16, b: u16) callconv(.stack) u8 {
+    var bits: u8 = 0;
+    if (a == b) { bits += 1; }
+    if (a != b) { bits += 2; }
+    if (a < b) { bits += 4; }
+    if (a <= b) { bits += 8; }
+    if (a > b) { bits += 16; }
+    if (a >= b) { bits += 32; }
+    return bits;
+}
+fn classify(a: u16, b: u16) callconv(.stack) u8 {
+    if (a < b) { return 1; }
+    if (a == b) { return 2; }
+    return 3;
+}
+fn expressions(a: u16, b: u16) callconv(.stack) bool { return (a + 1) < (b - 1); }
+fn implicit(n: u8) callconv(.stack) u16 { return n; }
+fn add_byte(a: u8, b: u8) callconv(.stack) u16 { return a + b; }
+fn increment(n: u8) callconv(.stack) u16 { return n + 1; }
+fn explicit_byte(n: u8) callconv(.stack) u16 { return @as(u8, n + 1); }
+fn byte_call(n: u8) callconv(.stack) u8 { return n + 1; }
+fn return_call(n: u8) callconv(.stack) u16 { return byte_call(n); }
+fn small() callconv(.stack) u16 { return 7; }
+fn countdown(n: u16) callconv(.stack) u16 {
+    var value: u16 = n;
+    var count: u16 = 0;
+    while (value > 0) { value -= 1; count += 1; }
+    return count;
+}
+fn static_eq(a: u16, b: u16) callconv(.static) bool { return a == b; }
+fn static_mask(a: u16, b: u16) callconv(.static) u8 {
+    var bits: u8 = 0;
+    if (a == b) { bits += 1; }
+    if (a != b) { bits += 2; }
+    if (a < b) { bits += 4; }
+    if (a <= b) { bits += 8; }
+    if (a > b) { bits += 16; }
+    if (a >= b) { bits += 32; }
+    return bits;
+}
+fn static_add_byte(a: u8, b: u8) callconv(.static) u16 { return a + b; }
+
+export fn main() void {
+    test6502.expectEqualBool(1, false, eq(0x0100, 0));
+    test6502.expectEqualBool(2, true, ne(0x0100, 0));
+    test6502.expectEqualBool(3, false, lt(0x0200, 0x0101));
+    test6502.expectEqualBool(4, true, le(0x00ff, 0x0100));
+    test6502.expectEqualBool(5, true, gt(0x8000, 0x7fff));
+    test6502.expectEqualBool(6, true, ge(0xffff, 0xffff));
+    test6502.expectEqualBool(7, false, signed_eq(@as(i16, 0xffff), @as(i16, 0x00ff)));
+    test6502.expectEqualBool(8, true, signed_ne(@as(i16, 0xffff), @as(i16, 0x00ff)));
+    test6502.expectEqualU8(9, 50, mask(0x0100, 0));
+    test6502.expectEqualU8(10, 14, mask(0x00ff, 0x0100));
+    test6502.expectEqualU8(11, 41, mask(0xffff, 0xffff));
+    test6502.expectEqualU8(12, 3, classify(0x0100, 0));
+    test6502.expectEqualBool(13, true, expressions(0xffff, 0x0101));
+    test6502.expectEqualU16(14, 255, implicit(255));
+    test6502.expectEqualU16(15, 510, add_byte(255, 255));
+    test6502.expectEqualU16(16, 256, increment(255));
+    test6502.expectEqualU16(17, 0, explicit_byte(255));
+    test6502.expectEqualU16(18, 0, return_call(255));
+    test6502.expectEqualU16(19, 7, small());
+    test6502.expectEqualU16(20, 257, countdown(257));
+    test6502.expectEqualBool(21, false, static_eq(0x0100, 0));
+    test6502.expectEqualU8(22, 50, static_mask(0x0100, 0));
+    test6502.expectEqualU16(23, 510, static_add_byte(255, 255));
+}

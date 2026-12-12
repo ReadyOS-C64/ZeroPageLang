@@ -1,0 +1,97 @@
+{
+  "status": "success",
+  "launch": "Existing isolated VICE bridge; stock C64 ROM boot. Loadbasic only loads memory/pointers; execution entered by keyboard SYS2061. No direct PC jump.",
+  "cases": [
+    {
+      "case": "1_kernal",
+      "profile": "kernal",
+      "status": "success",
+      "prg_sha256": "62a1574b6ad481b7208a8cd55e698b8cf6819fa17fac25d93c6668fd3fdfa59c",
+      "before_regs": {
+        "pc": 2061,
+        "a": 0,
+        "x": 0,
+        "y": 0,
+        "sp": 247,
+        "port": 55,
+        "p": 32
+      },
+      "after_regs": {
+        "pc": 57671,
+        "a": 21,
+        "x": 193,
+        "y": 20,
+        "sp": 249,
+        "port": 55,
+        "p": 51
+      },
+      "basic_return_pc": 57671,
+      "parameter_claims": [
+        {
+          "label": "consume_value",
+          "addr": 42,
+          "size": 2,
+          "kind": "parameter",
+          "benefit": 5
+        },
+        {
+          "label": "liveAcrossRom_mask",
+          "addr": 44,
+          "size": 2,
+          "kind": "parameter",
+          "benefit": 5
+        },
+        {
+          "label": "liveAcrossRom_value",
+          "addr": 46,
+          "size": 2,
+          "kind": "parameter",
+          "benefit": 4
+        }
+      ],
+      "consume_regs": {
+        "pc": 2194,
+        "a": 91,
+        "x": 91,
+        "y": 0,
+        "sp": 241,
+        "port": 55,
+        "p": 33
+      },
+      "consume_value": "a05b",
+      "live_values_after_rom_irq": {
+        "liveAcrossRom_mask": "5fda",
+        "liveAcrossRom_value": "ff81"
+      },
+      "live_checkpoint_regs": {
+        "pc": 2299,
+        "a": 138,
+        "x": 0,
+        "y": 0,
+        "sp": 243,
+        "port": 55,
+        "p": 33
+      },
+      "claimed_basic_bytes": 12,
+      "all_basic_bytes_unchanged": 142,
+      "irq_before": 137,
+      "irq_after": 138,
+      "getin": 0,
+      "source_result": 23456,
+      "basic_poke_marker": "a0",
+      "basic_print_result": 1000
+    }
+  ],
+  "scope": "Exactly one actual app SYS/normal RTS roundtrip. One earlier boot-only launch stopped before SYS/app execution to correct cwd; its outputs are private and not counted as a case. No asynchronous STOP/RESTORE/NMI claim.",
+  "shutdown": {
+    "all_owned_pids_absent": true,
+    "pids": [
+      96628,
+      96636,
+      97404,
+      97409
+    ],
+    "harness_exit_code": 0
+  },
+  "provenance": "provenance.json"
+}

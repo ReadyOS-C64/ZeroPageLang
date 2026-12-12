@@ -1,0 +1,202 @@
+{
+  "method": "Final Debug compiler subprocess wall time for asm, excluding 64tass. Alternating phase order, two warm-up pairs discarded. Ten measured pairs per small static example and three per larger/stack control; raw dispersion retained. Indicative local timings, not target CPU timing or a statistical guarantee.",
+  "rows": [
+    {
+      "source": "examples/benchmarks/calls/branch_static.zp64",
+      "before": {
+        "samples_ms": [
+          92.964625,
+          93.897417,
+          93.735042,
+          93.444209,
+          96.288458,
+          94.383541,
+          94.652708,
+          93.811125,
+          93.265333,
+          93.988625
+        ],
+        "median_ms": 93.85427100000001,
+        "minimum_ms": 92.964625,
+        "maximum_ms": 96.288458
+      },
+      "after": {
+        "samples_ms": [
+          93.055292,
+          93.485167,
+          94.137209,
+          93.508125,
+          97.75425,
+          95.080291,
+          94.822417,
+          94.123792,
+          95.023541,
+          94.170208
+        ],
+        "median_ms": 94.1537085,
+        "minimum_ms": 93.055292,
+        "maximum_ms": 97.75425
+      },
+      "median_percent_change": 0.3190451503267022
+    },
+    {
+      "source": "examples/benchmarks/calls/leaf_static.zp64",
+      "before": {
+        "samples_ms": [
+          87.791,
+          88.220083,
+          87.322792,
+          88.09875,
+          88.235083,
+          88.36275,
+          87.983209,
+          88.562583,
+          87.900708,
+          88.302542
+        ],
+        "median_ms": 88.15941649999999,
+        "minimum_ms": 87.322792,
+        "maximum_ms": 88.562583
+      },
+      "after": {
+        "samples_ms": [
+          87.949958,
+          88.232209,
+          88.236959,
+          88.142375,
+          88.198833,
+          88.083791,
+          88.708334,
+          87.921041,
+          88.335791,
+          87.528375
+        ],
+        "median_ms": 88.170604,
+        "minimum_ms": 87.528375,
+        "maximum_ms": 88.708334
+      },
+      "median_percent_change": 0.012690079453969716
+    },
+    {
+      "source": "examples/benchmarks/calls/nested_static.zp64",
+      "before": {
+        "samples_ms": [
+          105.129125,
+          105.155,
+          104.525875,
+          105.685417,
+          105.580917,
+          105.267167,
+          104.808417,
+          105.49625,
+          104.457666,
+          105.362084
+        ],
+        "median_ms": 105.2110835,
+        "minimum_ms": 104.457666,
+        "maximum_ms": 105.685417
+      },
+      "after": {
+        "samples_ms": [
+          105.031166,
+          105.414834,
+          105.721083,
+          105.078625,
+          105.169959,
+          105.184875,
+          104.657042,
+          105.451375,
+          104.865417,
+          104.733083
+        ],
+        "median_ms": 105.124292,
+        "minimum_ms": 104.657042,
+        "maximum_ms": 105.721083
+      },
+      "median_percent_change": -0.08249273471269136
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/apps/spreadsheet_engine.zp64",
+      "before": {
+        "samples_ms": [
+          7244.457041,
+          7201.1345,
+          7204.909709
+        ],
+        "median_ms": 7204.909709,
+        "minimum_ms": 7201.1345,
+        "maximum_ms": 7244.457041
+      },
+      "after": {
+        "samples_ms": [
+          7217.708042,
+          7238.722542,
+          7212.892708
+        ],
+        "median_ms": 7217.708042,
+        "minimum_ms": 7212.892708,
+        "maximum_ms": 7238.722542
+      },
+      "median_percent_change": 0.17763349600361522
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/integration/tictactoe_core.zp64",
+      "before": {
+        "samples_ms": [
+          5259.398958,
+          5277.591584,
+          5244.388583
+        ],
+        "median_ms": 5259.398958,
+        "minimum_ms": 5244.388583,
+        "maximum_ms": 5277.591584
+      },
+      "after": {
+        "samples_ms": [
+          5291.012917,
+          5257.760375,
+          5262.372292
+        ],
+        "median_ms": 5262.372292,
+        "minimum_ms": 5257.760375,
+        "maximum_ms": 5291.012917
+      },
+      "median_percent_change": 0.05653372227025777
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/abi_calls/nested_stack.zp64",
+      "before": {
+        "samples_ms": [
+          49.024833,
+          49.528083,
+          49.389916
+        ],
+        "median_ms": 49.389916,
+        "minimum_ms": 49.024833,
+        "maximum_ms": 49.528083
+      },
+      "after": {
+        "samples_ms": [
+          51.66175,
+          50.840417,
+          51.178458
+        ],
+        "median_ms": 51.178458,
+        "minimum_ms": 50.840417,
+        "maximum_ms": 51.66175
+      },
+      "median_percent_change": 3.6212695725176047
+    }
+  ],
+  "sha256": {
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round161/host-cost.py": "f17a7636fd8c6fa557d6379c72dc4146e75b4236321d9bc29dae254506a6c0a7",
+    "build/opt-after/round161/zp64c-before": "5d9ef66f00d18116b7376695cc0e99aa1ae5b79d8c43b49b1f8660d299a96733",
+    "build/opt-after/round161/zp64c-after": "6b2aa345ecc9e56b7ba6a740bd9d31ed5bbb5002f57729573bcc7df6ad12f8aa",
+    "examples/benchmarks/calls/branch_static.zp64": "c0c5541ff9e675a861d0358c9d675e9d2042895bedd0ecd264e60462f2064753",
+    "examples/benchmarks/calls/leaf_static.zp64": "1c9a593efcb315f45de5d44eb92367518597860608e31622cb3c61fad46d8946",
+    "examples/benchmarks/calls/nested_static.zp64": "4ad4eb10bb10c95228d68c68f1c07c57d97cf46e0c148f875a63b60db3fdabe8",
+    "tests/fixtures/emu/lang/pass/apps/spreadsheet_engine.zp64": "5b74e40fc2b428c7b4f284af87a91a6e365714fa3f70139e49bb17ffe5e10e97",
+    "tests/fixtures/emu/lang/pass/integration/tictactoe_core.zp64": "62b07a915cd303569bf1ca7bc8c61e03807a88f841913375acf03e346847e318",
+    "tests/fixtures/emu/lang/pass/optimization_reference/abi_calls/nested_stack.zp64": "1bf1e2cb8d6cf492ae1be6cb95932ff21397ceec92ceadf38af511a4c0da06b9"
+  }
+}

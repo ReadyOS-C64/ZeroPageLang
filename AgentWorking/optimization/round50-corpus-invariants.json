@@ -1,0 +1,80 @@
+{
+  "status": "green",
+  "sources": 291,
+  "complete_prior_PRGs_identical": 288,
+  "changed_prior_sources": [
+    "tests/fixtures/emu/lang/pass/optimization_reference/oscar64_page_cross_copy.zp64",
+    "tests/fixtures/emu/lang/pass/optimization_reference/scalars_oscar64_page_cross_copy.zp64",
+    "tests/fixtures/emu/lang/pass/optimization_reference/zero_page_oscar64_page_cross_copy.zp64"
+  ],
+  "full_prior_label_sequences_equal": 288,
+  "prior_source_label_sequences_equal": 291,
+  "added_stream_copy_labels": {
+    "tests/fixtures/emu/lang/pass/optimization_reference/oscar64_page_cross_copy.zp64": [
+      "zeropage_stream_copy_2_bounds",
+      "zeropage_stream_copy_2_fallback",
+      "zeropage_stream_copy_2_fast",
+      "zeropage_stream_copy_2_page",
+      "zeropage_stream_copy_2_tail_setup",
+      "zeropage_stream_copy_2_tail",
+      "zeropage_stream_copy_2_finish",
+      "zeropage_stream_copy_2_last_page",
+      "zeropage_stream_copy_2_last_address",
+      "zeropage_stream_copy_image_end"
+    ],
+    "tests/fixtures/emu/lang/pass/optimization_reference/scalars_oscar64_page_cross_copy.zp64": [
+      "zeropage_stream_copy_2_bounds",
+      "zeropage_stream_copy_2_fallback",
+      "zeropage_stream_copy_2_fast",
+      "zeropage_stream_copy_2_page",
+      "zeropage_stream_copy_2_tail_setup",
+      "zeropage_stream_copy_2_tail",
+      "zeropage_stream_copy_2_finish",
+      "zeropage_stream_copy_2_last_page",
+      "zeropage_stream_copy_2_last_address",
+      "zeropage_stream_copy_image_end"
+    ],
+    "tests/fixtures/emu/lang/pass/optimization_reference/zero_page_oscar64_page_cross_copy.zp64": [
+      "zeropage_stream_copy_2_bounds",
+      "zeropage_stream_copy_2_fallback",
+      "zeropage_stream_copy_2_fast",
+      "zeropage_stream_copy_2_page",
+      "zeropage_stream_copy_2_tail_setup",
+      "zeropage_stream_copy_2_tail",
+      "zeropage_stream_copy_2_finish",
+      "zeropage_stream_copy_2_last_page",
+      "zeropage_stream_copy_2_last_address",
+      "zeropage_stream_copy_image_end"
+    ]
+  },
+  "prior_zero_page_policy_records_equal": 289,
+  "prior_physical_zero_page_layouts_equal": 291,
+  "scratch_benefit_changes": {
+    "tests/fixtures/emu/lang/pass/optimization_reference/scalars_oscar64_page_cross_copy.zp64": {
+      "zeropage_ptr_value": [
+        84,
+        86
+      ]
+    },
+    "tests/fixtures/emu/lang/pass/optimization_reference/zero_page_oscar64_page_cross_copy.zp64": {
+      "zeropage_ptr_value": [
+        84,
+        86
+      ]
+    }
+  },
+  "saved_module_placement_PRGs_equal": 103,
+  "same_input_and_frozen_PRG_hashes_verified": 291,
+  "relative_to_prior": {
+    "original_cases": 291,
+    "before_bytes": 336508,
+    "after_bytes": 336999,
+    "smaller": 0,
+    "same": 288,
+    "larger": 3,
+    "timed": 285,
+    "faster": 3,
+    "same_cycles": 282,
+    "slower": 0
+  }
+}

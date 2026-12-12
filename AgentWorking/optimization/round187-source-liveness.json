@@ -1,0 +1,72 @@
+{
+  "status": "green",
+  "cases": 16,
+  "rows": [
+    {
+      "name": "explicit accumulator reads A before ROR writes carry",
+      "expected": false
+    },
+    {
+      "name": "implicit accumulator reads A before ROR writes carry",
+      "expected": false
+    },
+    {
+      "name": "indexed load consumes X before a later overwrite",
+      "expected": false
+    },
+    {
+      "name": "indexed indirect source consumes Y",
+      "expected": false
+    },
+    {
+      "name": "raw call observes surviving outputs",
+      "expected": false
+    },
+    {
+      "name": "source consumer survives physical overwrite",
+      "expected": false
+    },
+    {
+      "name": "unrelated source consumer does not read A or NZ",
+      "expected": true
+    },
+    {
+      "name": "unknown event is not silently ignored",
+      "expected": false
+    },
+    {
+      "name": "remaining copy reads the supposedly dead producer",
+      "expected": false
+    },
+    {
+      "name": "all branch paths overwrite the dead output",
+      "expected": true
+    },
+    {
+      "name": "one branch reads a virtual source value",
+      "expected": false
+    },
+    {
+      "name": "unknown event after extra whitespace remains a barrier",
+      "expected": false
+    },
+    {
+      "name": "source consumer after extra whitespace remains a read",
+      "expected": false
+    },
+    {
+      "malformed_marker_rejected": "; zeropage_private_local_store register=a"
+    },
+    {
+      "malformed_marker_rejected": "; zeropage_private_local_store owner=f binding=v label=f_v byte=0 register=a register=x"
+    },
+    {
+      "malformed_marker_rejected": "; zeropage_private_arena_store owner=f binding=v offset=2 width=1 fp=51200 byte=1 register=a"
+    }
+  ],
+  "sha256": {
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round187/native/source-liveness-tests.py": "7da67c271884c5108877be2998d7182093b98aceeec717e49cfd4b9b535bd49e",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round187/native/source_liveness.py": "2d5701acedd17b9a7a8ef734d247e8df0c465ba3b58b3cbd9bc6b9008d3b3b7f",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round187/native/legacy_shift_audit.py": "2c2ca4f9d7edb4b01db403e86eb529a6fcca6c9cfd91eabd03f2066289ec8af8"
+  }
+}

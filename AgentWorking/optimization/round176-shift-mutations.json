@@ -1,0 +1,57 @@
+{
+  "status": "green",
+  "mutation_cases": 6,
+  "rows": [
+    {
+      "name": "wrong-register",
+      "detected": true
+    },
+    {
+      "name": "live-nz",
+      "detected": true
+    },
+    {
+      "name": "wrong-byte",
+      "detected": true
+    },
+    {
+      "name": "missing-store",
+      "detected": true
+    },
+    {
+      "name": "extra-instruction",
+      "detected": true
+    },
+    {
+      "name": "unowned-storage",
+      "detected": true
+    }
+  ],
+  "method": "Actual emitted raw reload and complete public image witnesses. Reject changed register/byte, live NZ, omitted actual store, extra instruction and fabricated non-compiler storage ownership. No exact edit or ownership proof is inferred from file size.",
+  "sha256": {
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round176/native/audit-mutations.py": "fbd085731f7b286a8497c98cc0268e480041adb35ae7e7de74130f57868fdae6",
+    "build/opt-after/round176/native/shift_audit.py": "ed0fd5452b69be9f7bae127b13fbc6de416aac516262b978ee3ad1fcce020117",
+    "build/opt-after/round176/native/allocation.py": "236c51d0de434baa7381004da54d9c2e515563705f3ee15adf1522edb26ad56e",
+    "build/opt-after/round176/raw/x-before.asm": "ac66c66c60f630c8915d4190ef86f5733ca8f92971dfc10c580e7c971e81fef5",
+    "build/opt-after/round176/raw/x-after.asm": "3f8e475fb2e3f92309341302bb52d7689b4d087df938b540c581cf5ca77f977a",
+    "build/opt-after/round176/native/audit-mutations/wrong-register-before.asm": "31f095377550b5d5b9c72ef5ba218a8f2753cea56d82b7182f41e670898b5156",
+    "build/opt-after/round176/native/audit-mutations/wrong-register-after.asm": "278e92cd96a44e0ac7670cfaf32ea68a9157484ca80634aacfdf5a72d4f53690",
+    "build/opt-after/round176/native/audit-mutations/live-nz-before.asm": "5376e2a36e0024917b18795687d699e8db360ebb951e66ceb2995323f967ef70",
+    "build/opt-after/round176/native/audit-mutations/live-nz-after.asm": "fd35618d038fbda369c55e606d29370eaab45eee47774e0139ce148a9392aaad",
+    "build/opt-after/round176/native/audit-mutations/wrong-byte-before.asm": "275c93d32ed4be65c8f304bd438b365b361955fcaa7a1504fb7350dd4921e533",
+    "build/opt-after/round176/native/audit-mutations/wrong-byte-after.asm": "3f8e475fb2e3f92309341302bb52d7689b4d087df938b540c581cf5ca77f977a",
+    "build/opt-after/round176/native/audit-mutations/missing-store-before.asm": "ac66c66c60f630c8915d4190ef86f5733ca8f92971dfc10c580e7c971e81fef5",
+    "build/opt-after/round176/native/audit-mutations/missing-store-after.asm": "a3a672d6ac0227cc0bc394087c285f6dd35e8644e8939279847be49ea5855354",
+    "build/opt-after/round176/native/audit-mutations/extra-instruction-before.asm": "ac66c66c60f630c8915d4190ef86f5733ca8f92971dfc10c580e7c971e81fef5",
+    "build/opt-after/round176/native/audit-mutations/extra-instruction-after.asm": "4808170d71038b802621cbb1f3c3d3d6a694a1854a66c4c8baee9b7e6e317b3c",
+    "build/opt-after/round176/native/audit-mutations/unowned-maps.json": "0fa6d45d069ec8fd272f1030f7a534ecf7452a7962aac74bc9b150f3d788a588",
+    "build/opt-after/round176/public/static-before.prg": "05ce3c3eaed88fc42f83cd5079b0d9f32e7a3e3e03a0f28374ce76f95274c5f2",
+    "build/opt-after/round176/public/static-before.prg.asm": "0bfdd35824f1993283238cb0eb34aa8bf526b105d8d2529b4aa4f91d5e05ef0c",
+    "build/opt-after/round176/public/static-before.prg.labels": "a5ca945b5db3520ad628803dcc010b78fd68439ca2874c796a48a57af4c10261",
+    "build/opt-after/round176/public/static-before.prg.zpmap.json": "80f22b4e329164ebb6a9c587e02af01e7dc6e16a21f4c3b3fde9e30bb9958b0e",
+    "build/opt-after/round176/public/static-after.prg": "d7888695b8aee06c9068c1387c32c95b5a2c5dfa30545a82c87d117c494ddb8b",
+    "build/opt-after/round176/public/static-after.prg.asm": "01567a21785e67f51b4b7aea4a15d2dd892291b0ea9ad6e52aeebef56ecfeb4d",
+    "build/opt-after/round176/public/static-after.prg.labels": "a73bc848718291cbb39f5db7f63c9a12b7a38f7cd11cdd9d99bd907d9960a21d",
+    "build/opt-after/round176/public/static-after.prg.zpmap.json": "88be5b3f2212cbca02fb6e53a0ce355bc2d6931eae1ae8ac7e08e5ed81aed568"
+  }
+}

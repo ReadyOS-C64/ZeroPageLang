@@ -1,0 +1,43 @@
+{
+  "status": "green",
+  "compiler_sha256": "7f6a1aede0221ef0296bd47271f90ff60288c576b979b5cd90bf98cb6d60bedd",
+  "baseline_sha256": "7640ee9b541d4b6328a67f4a330032aacfea86aebb43aaec8199b57f698759ba",
+  "prior_measurements": "build/wide-read-loop-next-agent/proof.json",
+  "prior_measurements_sha256": "ddde4604c2ae6f79c171e4a4992d38806df92f67b685946f7c18f24bfe1ea4f9",
+  "rows": [
+    {
+      "policy": "default",
+      "source": "build/wide-read-loop-next-agent/default/disjoint-multi/case.zp64",
+      "source_sha256": "86e05915bf0edd745a39433a28e64b6ceeb57f13bb26590ea0330d745d3790c1",
+      "before": "build/opt-after/round57/no-hook/default-disjoint-multi-before.prg",
+      "before_sha256": "8d471c471c52fdd21b894f75d3f80e78fb95811e663532726ddd6fbcb0230763",
+      "after": "build/opt-after/round57/no-hook/default-disjoint-multi-after.prg",
+      "after_sha256": "9a3092574f8c2c714678b96ec4655eca5fcb7ea33c63d34df215e8f0bcef4dc8",
+      "bytes": [
+        164,
+        161
+      ],
+      "cycles": [
+        152397,
+        29670
+      ]
+    },
+    {
+      "policy": "remapped",
+      "source": "build/wide-read-loop-next-agent/remapped/disjoint-multi/case.zp64",
+      "source_sha256": "91f55e8c95ed48a979bfc8085416f5af5166e46c756827f377d1ef2892e07d0a",
+      "before": "build/opt-after/round57/no-hook/remapped-disjoint-multi-before.prg",
+      "before_sha256": "9504102ceaeaf0aa091843c46f2436d7f933c4e777d5145b86d4985834d83692",
+      "after": "build/opt-after/round57/no-hook/remapped-disjoint-multi-after.prg",
+      "after_sha256": "aa10bf2352f32d81f34df650bb1b911fc575dff3ffe8cad0dcae720728a51b80",
+      "bytes": [
+        231,
+        208
+      ],
+      "cycles": [
+        150132,
+        29935
+      ]
+    }
+  ]
+}

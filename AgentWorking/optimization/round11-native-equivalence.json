@@ -1,0 +1,101 @@
+{
+  "format": "zeropage-value-equivalence-v1",
+  "status": "success",
+  "cases": 262144,
+  "decimal_cases": 131072,
+  "functions": {
+    "copies": {
+      "cases": 16384,
+      "before_cycles": 458752,
+      "after_cycles": 262144,
+      "before_instructions": 114688,
+      "after_instructions": 65536,
+      "slower_cases": 0
+    },
+    "aggregate": {
+      "cases": 16384,
+      "before_cycles": 557056,
+      "after_cycles": 425984,
+      "before_instructions": 147456,
+      "after_instructions": 114688,
+      "slower_cases": 0
+    },
+    "decimalFlags": {
+      "cases": 16384,
+      "before_cycles": 262144,
+      "after_cycles": 262144,
+      "before_instructions": 81920,
+      "after_instructions": 81920,
+      "slower_cases": 0
+    },
+    "callBarrier": {
+      "cases": 16384,
+      "before_cycles": 2228224,
+      "after_cycles": 2097152,
+      "before_instructions": 606208,
+      "after_instructions": 573440,
+      "slower_cases": 0
+    },
+    "asmBarrier": {
+      "cases": 16384,
+      "before_cycles": 999424,
+      "after_cycles": 933888,
+      "before_instructions": 278528,
+      "after_instructions": 262144,
+      "slower_cases": 0
+    },
+    "stackArray": {
+      "cases": 16384,
+      "before_cycles": 524288,
+      "after_cycles": 294912,
+      "before_instructions": 147456,
+      "after_instructions": 81920,
+      "slower_cases": 0
+    },
+    "stackDecimal": {
+      "cases": 16384,
+      "before_cycles": 376832,
+      "after_cycles": 262144,
+      "before_instructions": 114688,
+      "after_instructions": 81920,
+      "slower_cases": 0
+    },
+    "volatileReads": {
+      "cases": 16384,
+      "before_cycles": 1228800,
+      "after_cycles": 1228800,
+      "before_instructions": 344064,
+      "after_instructions": 344064,
+      "slower_cases": 0
+    },
+    "wordCopies": {
+      "cases": 65536,
+      "before_cycles": 2621440,
+      "after_cycles": 2359296,
+      "before_instructions": 655360,
+      "after_instructions": 589824,
+      "slower_cases": 0
+    },
+    "stackWord": {
+      "cases": 65536,
+      "before_cycles": 4456448,
+      "after_cycles": 3932160,
+      "before_instructions": 1179648,
+      "after_instructions": 1048576,
+      "slower_cases": 0
+    }
+  },
+  "before_prg_sha256": "8b9e853665d71fc8d6d855a160a1330671ee443d688372c3ac247954f52119d6",
+  "after_prg_sha256": "acec25be551aef15cef48883515b666eba491cc2b50ebe0b48dbfe6ae5772870",
+  "before_stack_sha256": "2ba29883e76946736ce1e8d1222ae3f3e05e2d85fcc80a18c737ab642bb45ea9",
+  "after_stack_sha256": "c87125dcfbacf9e81e51003845257fca7bec02814c2d44f1c3fe41618a0e05e9",
+  "checks": [
+    "A/X/Y/P/SP",
+    "function-frame RAM",
+    "pointer scratch by storage identity",
+    "host results where specified",
+    "two CIA timer reads"
+  ],
+  "notes": "Dead hardware-stack bytes are private ABI scratch. Decimal cases compare actual NMOS behavior, not a new source arithmetic guarantee.",
+  "cycle_scope": "Peddle CPU cycles excluding the final top-level RTS"
+}

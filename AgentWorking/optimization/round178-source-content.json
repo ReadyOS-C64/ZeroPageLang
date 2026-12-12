@@ -1,0 +1,171 @@
+{
+  "status": "green",
+  "sources": 20,
+  "rows": [
+    {
+      "name": "primary-zeropage-static-branch",
+      "source": "/Users/karlprosserpp/dev/c64projects/zig64/examples/benchmarks/calls/branch_static.zp64",
+      "source_sha256": "c0c5541ff9e675a861d0358c9d675e9d2042895bedd0ecd264e60462f2064753",
+      "archived_source": "AgentWorking/optimization/round178-source-primary-zeropage-static-branch.zp64"
+    },
+    {
+      "name": "primary-zeropage-static-leaf",
+      "source": "/Users/karlprosserpp/dev/c64projects/zig64/examples/benchmarks/calls/leaf_static.zp64",
+      "source_sha256": "1c9a593efcb315f45de5d44eb92367518597860608e31622cb3c61fad46d8946",
+      "archived_source": "AgentWorking/optimization/round178-source-primary-zeropage-static-leaf.zp64"
+    },
+    {
+      "name": "primary-zeropage-static-nested",
+      "source": "/Users/karlprosserpp/dev/c64projects/zig64/examples/benchmarks/calls/nested_static.zp64",
+      "source_sha256": "4ad4eb10bb10c95228d68c68f1c07c57d97cf46e0c148f875a63b60db3fdabe8",
+      "archived_source": "AgentWorking/optimization/round178-source-primary-zeropage-static-nested.zp64"
+    },
+    {
+      "name": "primary-zeropage-stack-branch",
+      "source": "/Users/karlprosserpp/dev/c64projects/zig64/examples/benchmarks/calls/branch_stack.zp64",
+      "source_sha256": "6ed8d5eeace3b1d06ffabd0e246354cb6562e8339f32fceb05ec1790fe0b7cfb",
+      "archived_source": "AgentWorking/optimization/round178-source-primary-zeropage-stack-branch.zp64"
+    },
+    {
+      "name": "primary-zeropage-stack-leaf",
+      "source": "/Users/karlprosserpp/dev/c64projects/zig64/examples/benchmarks/calls/leaf_stack.zp64",
+      "source_sha256": "6bc668891a6210adfd61799dfb599ae384991c33f5134ff7873a29c2d124855f",
+      "archived_source": "AgentWorking/optimization/round178-source-primary-zeropage-stack-leaf.zp64"
+    },
+    {
+      "name": "primary-zeropage-stack-nested",
+      "source": "/Users/karlprosserpp/dev/c64projects/zig64/examples/benchmarks/calls/nested_stack.zp64",
+      "source_sha256": "c6007fc7936f1602456021e49ea709e64e0486c1a2b12f34cb44772983aae9b7",
+      "archived_source": "AgentWorking/optimization/round178-source-primary-zeropage-stack-nested.zp64"
+    },
+    {
+      "name": "default-entry-zeropage-default-static-branch",
+      "source": "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round151/controls/zeropage-default-static/branch/workload.zp64",
+      "source_sha256": "026d944b0683eb2f033e0f870f5c84122ba62246b253a4cb2ac8c6ff23d5b8cb",
+      "archived_source": "AgentWorking/optimization/round178-source-default-entry-zeropage-default-static-branch.zp64"
+    },
+    {
+      "name": "default-entry-zeropage-default-static-leaf",
+      "source": "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round151/controls/zeropage-default-static/leaf/workload.zp64",
+      "source_sha256": "4b540522b63e42f21d278cb65f6c99ea2056887bfb6f9634f9646bc44902c934",
+      "archived_source": "AgentWorking/optimization/round178-source-default-entry-zeropage-default-static-leaf.zp64"
+    },
+    {
+      "name": "default-entry-zeropage-default-static-nested",
+      "source": "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round151/controls/zeropage-default-static/nested/workload.zp64",
+      "source_sha256": "c97367c36671cfbbc5e781a6bc99c6b0fadca511be3b5ca02893bf35581ff48f",
+      "archived_source": "AgentWorking/optimization/round178-source-default-entry-zeropage-default-static-nested.zp64"
+    },
+    {
+      "name": "default-entry-zeropage-default-stack-branch",
+      "source": "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round151/controls/zeropage-default-stack/branch/workload.zp64",
+      "source_sha256": "ef77f3e0dc478b6d489c1633c719a3962ffa07311acff2f48a39254e3cae52af",
+      "archived_source": "AgentWorking/optimization/round178-source-default-entry-zeropage-default-stack-branch.zp64"
+    },
+    {
+      "name": "default-entry-zeropage-default-stack-leaf",
+      "source": "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round151/controls/zeropage-default-stack/leaf/workload.zp64",
+      "source_sha256": "18ba473f1b8562cb0b4cbd26d1dc4a92e9f16a47b72170d037865851b6298aa7",
+      "archived_source": "AgentWorking/optimization/round178-source-default-entry-zeropage-default-stack-leaf.zp64"
+    },
+    {
+      "name": "default-entry-zeropage-default-stack-nested",
+      "source": "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round151/controls/zeropage-default-stack/nested/workload.zp64",
+      "source_sha256": "2bff4b8b69d39329cd4ca11724689b91eba76091df1de3265f6054daa0e0e72d",
+      "archived_source": "AgentWorking/optimization/round178-source-default-entry-zeropage-default-stack-nested.zp64"
+    },
+    {
+      "name": "expression-chain-zeropage-expression-static-leaf",
+      "source": "/Users/karlprosserpp/dev/c64projects/zig64/examples/benchmarks/calls/expression_static.zp64",
+      "source_sha256": "f59b938080809054a20223f34e1928a93ec735ede6c69d37e6d8d76f985e7fe4",
+      "archived_source": "AgentWorking/optimization/round178-source-expression-chain-zeropage-expression-static-leaf.zp64"
+    },
+    {
+      "name": "expression-chain-zeropage-expression-stack-leaf",
+      "source": "/Users/karlprosserpp/dev/c64projects/zig64/examples/benchmarks/calls/expression_stack.zp64",
+      "source_sha256": "4684270d3f61f17d7ffe200291d610dfb5bec5212843317bae9d3a72c0368dc2",
+      "archived_source": "AgentWorking/optimization/round178-source-expression-chain-zeropage-expression-stack-leaf.zp64"
+    },
+    {
+      "name": "public-static",
+      "source": "examples/benchmarks/calls/public_shift_static.zp64",
+      "source_sha256": "9168881eb8b94630c5511ef2fb73d682092a5f195fc52f74b03cca4851c5a0b7",
+      "archived_source": "AgentWorking/optimization/round178-source-public-static.zp64"
+    },
+    {
+      "name": "public-stack",
+      "source": "examples/benchmarks/calls/public_shift_stack.zp64",
+      "source_sha256": "e327293d104eaa9659291313395adb20a92debea2b98a29409c57140a03c14bf",
+      "archived_source": "AgentWorking/optimization/round178-source-public-stack.zp64"
+    },
+    {
+      "name": "bounded-static",
+      "source": "examples/benchmarks/calls/bounded_shift_static.zp64",
+      "source_sha256": "3f0d2c73b8f6c5951ce2e9f56dd70f5c4f699349058517dc6ad9055f69cbce07",
+      "archived_source": "AgentWorking/optimization/round178-source-bounded-static.zp64"
+    },
+    {
+      "name": "bounded-stack",
+      "source": "examples/benchmarks/calls/bounded_shift_stack.zp64",
+      "source_sha256": "9e9628fccb093f443f8ed61922cab3118762e18b0fe72b58acdc657557abbac5",
+      "archived_source": "AgentWorking/optimization/round178-source-bounded-stack.zp64"
+    },
+    {
+      "name": "word_bounded-static",
+      "source": "examples/benchmarks/calls/word_bounded_shift_static.zp64",
+      "source_sha256": "60f25bd6a7852f1d4557657394602b9e6d51d4ca0c0ec70d19b6bdaf363b7c4a",
+      "archived_source": "AgentWorking/optimization/round178-source-word_bounded-static.zp64"
+    },
+    {
+      "name": "word_bounded-stack",
+      "source": "examples/benchmarks/calls/word_bounded_shift_stack.zp64",
+      "source_sha256": "965f2454a91005429bb5e73e9ddd3ca8c82378c0b67aa3e505a25e3ecafdae30",
+      "archived_source": "AgentWorking/optimization/round178-source-word_bounded-stack.zp64"
+    }
+  ],
+  "method": "Complete source copies for all14 original measured profiles and six public byte/word parameter examples. Every original source digest matches the actual R178 compile manifest or frozen proof inventory; each archived source is byte-identical. This adds reproducible source content without changing the existing frozen record.",
+  "sha256": {
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round178/freeze-sources.py": "0b32df6f152cca31cf28cb10aaeb5d4c5a396875aaf02dd140cb99a37aa176d1",
+    "AgentWorking/optimization/round178-zero-high-masks.json": "b205184b975e029f96a1195926be3e7ea9d23a0669e00d9a9cdecbfe12db9fa6",
+    "/Users/karlprosserpp/dev/c64projects/zig64/examples/benchmarks/calls/branch_static.zp64": "c0c5541ff9e675a861d0358c9d675e9d2042895bedd0ecd264e60462f2064753",
+    "AgentWorking/optimization/round178-source-primary-zeropage-static-branch.zp64": "c0c5541ff9e675a861d0358c9d675e9d2042895bedd0ecd264e60462f2064753",
+    "/Users/karlprosserpp/dev/c64projects/zig64/examples/benchmarks/calls/leaf_static.zp64": "1c9a593efcb315f45de5d44eb92367518597860608e31622cb3c61fad46d8946",
+    "AgentWorking/optimization/round178-source-primary-zeropage-static-leaf.zp64": "1c9a593efcb315f45de5d44eb92367518597860608e31622cb3c61fad46d8946",
+    "/Users/karlprosserpp/dev/c64projects/zig64/examples/benchmarks/calls/nested_static.zp64": "4ad4eb10bb10c95228d68c68f1c07c57d97cf46e0c148f875a63b60db3fdabe8",
+    "AgentWorking/optimization/round178-source-primary-zeropage-static-nested.zp64": "4ad4eb10bb10c95228d68c68f1c07c57d97cf46e0c148f875a63b60db3fdabe8",
+    "/Users/karlprosserpp/dev/c64projects/zig64/examples/benchmarks/calls/branch_stack.zp64": "6ed8d5eeace3b1d06ffabd0e246354cb6562e8339f32fceb05ec1790fe0b7cfb",
+    "AgentWorking/optimization/round178-source-primary-zeropage-stack-branch.zp64": "6ed8d5eeace3b1d06ffabd0e246354cb6562e8339f32fceb05ec1790fe0b7cfb",
+    "/Users/karlprosserpp/dev/c64projects/zig64/examples/benchmarks/calls/leaf_stack.zp64": "6bc668891a6210adfd61799dfb599ae384991c33f5134ff7873a29c2d124855f",
+    "AgentWorking/optimization/round178-source-primary-zeropage-stack-leaf.zp64": "6bc668891a6210adfd61799dfb599ae384991c33f5134ff7873a29c2d124855f",
+    "/Users/karlprosserpp/dev/c64projects/zig64/examples/benchmarks/calls/nested_stack.zp64": "c6007fc7936f1602456021e49ea709e64e0486c1a2b12f34cb44772983aae9b7",
+    "AgentWorking/optimization/round178-source-primary-zeropage-stack-nested.zp64": "c6007fc7936f1602456021e49ea709e64e0486c1a2b12f34cb44772983aae9b7",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round151/controls/zeropage-default-static/branch/workload.zp64": "026d944b0683eb2f033e0f870f5c84122ba62246b253a4cb2ac8c6ff23d5b8cb",
+    "AgentWorking/optimization/round178-source-default-entry-zeropage-default-static-branch.zp64": "026d944b0683eb2f033e0f870f5c84122ba62246b253a4cb2ac8c6ff23d5b8cb",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round151/controls/zeropage-default-static/leaf/workload.zp64": "4b540522b63e42f21d278cb65f6c99ea2056887bfb6f9634f9646bc44902c934",
+    "AgentWorking/optimization/round178-source-default-entry-zeropage-default-static-leaf.zp64": "4b540522b63e42f21d278cb65f6c99ea2056887bfb6f9634f9646bc44902c934",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round151/controls/zeropage-default-static/nested/workload.zp64": "c97367c36671cfbbc5e781a6bc99c6b0fadca511be3b5ca02893bf35581ff48f",
+    "AgentWorking/optimization/round178-source-default-entry-zeropage-default-static-nested.zp64": "c97367c36671cfbbc5e781a6bc99c6b0fadca511be3b5ca02893bf35581ff48f",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round151/controls/zeropage-default-stack/branch/workload.zp64": "ef77f3e0dc478b6d489c1633c719a3962ffa07311acff2f48a39254e3cae52af",
+    "AgentWorking/optimization/round178-source-default-entry-zeropage-default-stack-branch.zp64": "ef77f3e0dc478b6d489c1633c719a3962ffa07311acff2f48a39254e3cae52af",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round151/controls/zeropage-default-stack/leaf/workload.zp64": "18ba473f1b8562cb0b4cbd26d1dc4a92e9f16a47b72170d037865851b6298aa7",
+    "AgentWorking/optimization/round178-source-default-entry-zeropage-default-stack-leaf.zp64": "18ba473f1b8562cb0b4cbd26d1dc4a92e9f16a47b72170d037865851b6298aa7",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round151/controls/zeropage-default-stack/nested/workload.zp64": "2bff4b8b69d39329cd4ca11724689b91eba76091df1de3265f6054daa0e0e72d",
+    "AgentWorking/optimization/round178-source-default-entry-zeropage-default-stack-nested.zp64": "2bff4b8b69d39329cd4ca11724689b91eba76091df1de3265f6054daa0e0e72d",
+    "/Users/karlprosserpp/dev/c64projects/zig64/examples/benchmarks/calls/expression_static.zp64": "f59b938080809054a20223f34e1928a93ec735ede6c69d37e6d8d76f985e7fe4",
+    "AgentWorking/optimization/round178-source-expression-chain-zeropage-expression-static-leaf.zp64": "f59b938080809054a20223f34e1928a93ec735ede6c69d37e6d8d76f985e7fe4",
+    "/Users/karlprosserpp/dev/c64projects/zig64/examples/benchmarks/calls/expression_stack.zp64": "4684270d3f61f17d7ffe200291d610dfb5bec5212843317bae9d3a72c0368dc2",
+    "AgentWorking/optimization/round178-source-expression-chain-zeropage-expression-stack-leaf.zp64": "4684270d3f61f17d7ffe200291d610dfb5bec5212843317bae9d3a72c0368dc2",
+    "examples/benchmarks/calls/public_shift_static.zp64": "9168881eb8b94630c5511ef2fb73d682092a5f195fc52f74b03cca4851c5a0b7",
+    "AgentWorking/optimization/round178-source-public-static.zp64": "9168881eb8b94630c5511ef2fb73d682092a5f195fc52f74b03cca4851c5a0b7",
+    "examples/benchmarks/calls/public_shift_stack.zp64": "e327293d104eaa9659291313395adb20a92debea2b98a29409c57140a03c14bf",
+    "AgentWorking/optimization/round178-source-public-stack.zp64": "e327293d104eaa9659291313395adb20a92debea2b98a29409c57140a03c14bf",
+    "examples/benchmarks/calls/bounded_shift_static.zp64": "3f0d2c73b8f6c5951ce2e9f56dd70f5c4f699349058517dc6ad9055f69cbce07",
+    "AgentWorking/optimization/round178-source-bounded-static.zp64": "3f0d2c73b8f6c5951ce2e9f56dd70f5c4f699349058517dc6ad9055f69cbce07",
+    "examples/benchmarks/calls/bounded_shift_stack.zp64": "9e9628fccb093f443f8ed61922cab3118762e18b0fe72b58acdc657557abbac5",
+    "AgentWorking/optimization/round178-source-bounded-stack.zp64": "9e9628fccb093f443f8ed61922cab3118762e18b0fe72b58acdc657557abbac5",
+    "examples/benchmarks/calls/word_bounded_shift_static.zp64": "60f25bd6a7852f1d4557657394602b9e6d51d4ca0c0ec70d19b6bdaf363b7c4a",
+    "AgentWorking/optimization/round178-source-word_bounded-static.zp64": "60f25bd6a7852f1d4557657394602b9e6d51d4ca0c0ec70d19b6bdaf363b7c4a",
+    "examples/benchmarks/calls/word_bounded_shift_stack.zp64": "965f2454a91005429bb5e73e9ddd3ca8c82378c0b67aa3e505a25e3ecafdae30",
+    "AgentWorking/optimization/round178-source-word_bounded-stack.zp64": "965f2454a91005429bb5e73e9ddd3ca8c82378c0b67aa3e505a25e3ecafdae30"
+  }
+}

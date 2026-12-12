@@ -1,0 +1,29 @@
+{
+  "cases": 131072,
+  "rows": [
+    {
+      "function": "early",
+      "cases": 65536,
+      "before_cycles": 14516224,
+      "after_cycles": 12681216
+    },
+    {
+      "function": "late",
+      "cases": 65536,
+      "before_cycles": 13500416,
+      "after_cycles": 11665408
+    }
+  ],
+  "sha256": {
+    "tests/fixtures/emu/lang/pass/parity/abi/stack_known_base_parameters.zp64": "4aaf17d81e020de0548092cbe3f2f5bc54f4c9369e343e558da80d8e0b0bf1f5",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round143/native/parameters.py": "42c4b8f770736ff93253622ea5c978ef777c725346d2bb305c4514a7e4408c25",
+    "build/opt-after/round143/zp64c-before": "79e93c441bf527c6c3a389fada7d639bcb4c11f9d2bd88c61fb6ac88e2b9631e",
+    "build/opt-after/round143/native/parameters-before.prg": "7a2fa299c47edcbc330ba168bfafcb4956551f71295041457d02c397abb4d91e",
+    "build/opt-after/round143/native/parameters-before.prg.asm": "f0459b176ba83d2986032087649feae093b3112c66bc35107e7c8eb087126c27",
+    "build/opt-after/round143/native/parameters-before.prg.labels": "c8db35dbf17ab34d10a7ae6ed71dc7f3b725cfc491106baa39888d43fb808cd5",
+    "build/opt-after/round143/zp64c-after": "7c94c488c6628b07f93d25b3bca93fb18119efd78df40f25df6ed9938a6d9cb5",
+    "build/opt-after/round143/native/parameters-after.prg": "80e16825e8a24d69f6237ba5388bd2d54081359c35127844522e15e6c7eea4eb",
+    "build/opt-after/round143/native/parameters-after.prg.asm": "8ec27604a92d8f77ddb58f9a574a5d3f28310a5fda7f074089011a722ae31907",
+    "build/opt-after/round143/native/parameters-after.prg.labels": "92a272dd717fb8c98afd356aa2322036479bd38b01279bd4b0149193063799e6"
+  }
+}

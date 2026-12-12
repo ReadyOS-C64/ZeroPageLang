@@ -1,0 +1,41 @@
+{
+  "status": "measured",
+  "rows": [
+    {
+      "variant": "reads",
+      "cases": 18,
+      "prg_bytes": [
+        500,
+        503
+      ],
+      "cycles": [
+        48869,
+        48653
+      ],
+      "files": {
+        "build/opt-after/round105/calibration/artifacts/page_cross_copy/workload.prg": "0e4952c45c6ebdc09f542cc27312a91cc2d72c80d33c317b4aa11c8d47e67fbb",
+        "build/opt-after/round105/copy-literal-read-prototype/reads/workload.prg": "54616889945df2e78e6a9e1025eff91dc4bc2b52cccdcf97f04d685c4f88978a",
+        "build/opt-after/round105/copy-literal-read-prototype/reads/workload.prg.asm": "13c113981ac8881e180043714c96adf51d4429efc1b222d748817abadd0970c0",
+        "build/opt-after/round105/copy-literal-read-prototype/reads/workload.prg.labels": "5050a5ebd5a4a4496908d54d6368e48de79a5c31739aa725c334f76d7ddee859"
+      }
+    },
+    {
+      "variant": "reads_no_stack",
+      "cases": 18,
+      "prg_bytes": [
+        500,
+        497
+      ],
+      "cycles": [
+        48869,
+        48275
+      ],
+      "files": {
+        "build/opt-after/round105/calibration/artifacts/page_cross_copy/workload.prg": "0e4952c45c6ebdc09f542cc27312a91cc2d72c80d33c317b4aa11c8d47e67fbb",
+        "build/opt-after/round105/copy-literal-read-prototype/reads_no_stack/workload.prg": "c098148ed35a920b62279ef8585ac1f97c899ed4b7335197ebb95a92d4b847ae",
+        "build/opt-after/round105/copy-literal-read-prototype/reads_no_stack/workload.prg.asm": "36a4f2512b2a727865c88567e072054dec507f5797b37567f9ff59470869cdd6",
+        "build/opt-after/round105/copy-literal-read-prototype/reads_no_stack/workload.prg.labels": "6778a46daf9630205106532bae01476ceecaa9b7dc6828c6d1787a9a48727d12"
+      }
+    }
+  ]
+}

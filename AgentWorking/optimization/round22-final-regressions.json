@@ -1,0 +1,175 @@
+{
+  "format": "zeropage-round22-final-regressions-v1",
+  "status": "success",
+  "scope": "Final accepted R22 marker-cleaned corpus, independent from initial candidate analysis. Four frozen PRGs replayed without recompilation; all equality hooks asserted and exact reported cycles reproduced. All original host rows retained.",
+  "cases": [
+    {
+      "workload": "oscar64_page_cross_copy",
+      "artifacts": [
+        {
+          "phase": "before",
+          "path": "build/call-qa-agent/final-regression-artifacts/before-oscar64_page_cross_copy.prg",
+          "original_path": "build/opt-after/round21/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_oscar64_page_cross_copy_zp64.prg",
+          "sha256": "9ecd97673560d3e76abca748861955f395bec068e7af229dbe1d14033cf8c345",
+          "bytes": 910,
+          "sidecar_sha256": {
+            ".asm": "61481cc1f7eb2c9b42d580a02a39f39ac747e64f0b842c621f67feece9dfe34b",
+            ".labels": "2a596d9d58daf9584dd1d116def37979662a4dc544838eb32da8a567d407e106",
+            ".zpmap.json": "30cf2ad5473974cd976ad7470f44eb184308eb4952b54c6b4ad4f7eb16f96d38"
+          }
+        },
+        {
+          "phase": "after",
+          "path": "build/call-qa-agent/final-regression-artifacts/after-oscar64_page_cross_copy.prg",
+          "original_path": "build/opt-after/round22/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_oscar64_page_cross_copy_zp64.prg",
+          "sha256": "6aed73bf94b0e6462085a4a2692ecbb5a94c26f481988a10271e48b4d197ab3c",
+          "bytes": 883,
+          "sidecar_sha256": {
+            ".asm": "c5402e73ea81c0a7d42354f45d05c6f657f432760744ed8e32a85cf078394c66",
+            ".labels": "de13e5d27c12bfb82a4313a832f57d82a1850f39a7a7259049fd0e30170b2fa3",
+            ".zpmap.json": "c789bf34872698c7f06f16d1cd0aac526a47be6f87a97c6a95f8026355a0207e"
+          }
+        }
+      ],
+      "cycles_before": 707136,
+      "cycles_after": 707440,
+      "cycle_delta": 304,
+      "instructions_before": 212440,
+      "instructions_after": 212386,
+      "intercepted_calls": 1561,
+      "asserted_equality_hooks": 1560,
+      "owner_cycle_deltas": {
+        "function:main": 304
+      },
+      "exact_decomposition": {
+        "new_branch_page_penalties": 520,
+        "main_instruction_savings": -216,
+        "runtime_savings": 0,
+        "net": 304
+      },
+      "branch_evidence": [
+        {
+          "key": "function:main:d0:cmp_word_8_done",
+          "before": {
+            "pc": 2583,
+            "pc_next": 2585,
+            "target": 2588,
+            "target_labels": [
+              "cmp_word_8_done"
+            ],
+            "opcode": "d0",
+            "executions": 1548,
+            "taken": 520,
+            "page_crossings": 0,
+            "cycles": 3616
+          },
+          "after": {
+            "pc": 2556,
+            "pc_next": 2558,
+            "target": 2561,
+            "target_labels": [
+              "cmp_word_8_done"
+            ],
+            "opcode": "d0",
+            "executions": 1548,
+            "taken": 520,
+            "page_crossings": 520,
+            "cycles": 4136
+          }
+        }
+      ],
+      "cause": "Branch instruction/target move across a256-byte page after code shrinkage. Branch decisions/counts and source semantics are unchanged; the extra taken-branch cycle dominates instruction savings."
+    },
+    {
+      "workload": "scalars_oscar64_page_cross_copy",
+      "artifacts": [
+        {
+          "phase": "before",
+          "path": "build/call-qa-agent/final-regression-artifacts/before-scalars_oscar64_page_cross_copy.prg",
+          "original_path": "build/opt-after/round21/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_scalars_oscar64_page_cross_copy_zp64.prg",
+          "sha256": "e9d47160b5826f5a535a96676a1a4975fe0179757029f294658684fe67662365",
+          "bytes": 906,
+          "sidecar_sha256": {
+            ".asm": "92112f316e9730798de4ad68eece7d97b50421a5bbf63d5eef6c67647e93f0f8",
+            ".labels": "bed83b3909f11ae2ece3bfdb9fc9530fe3b70606bb21bd5dc103cab57f15480a",
+            ".zpmap.json": "c055d5aa04414fe79f662e756979a6e38f62a0307e4216772693f258f75af33e"
+          }
+        },
+        {
+          "phase": "after",
+          "path": "build/call-qa-agent/final-regression-artifacts/after-scalars_oscar64_page_cross_copy.prg",
+          "original_path": "build/opt-after/round22/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_scalars_oscar64_page_cross_copy_zp64.prg",
+          "sha256": "002751c490c8b5687bce19a6229aa148aa5b1e7abc0323f9cf994c62af214944",
+          "bytes": 888,
+          "sidecar_sha256": {
+            ".asm": "8846ea9647a9a41e49d8595855218260158c5422adfe30193991f77d1158482c",
+            ".labels": "3c2d6b939b0b8fd7a8786586ae4e97054c389ce7ee012841a2d8710827b8ec8e",
+            ".zpmap.json": "48e7a97860e3691e657239967b98fa4cb27de833d04b18e3ab94e649fbcdd8ed"
+          }
+        }
+      ],
+      "cycles_before": 675498,
+      "cycles_after": 676005,
+      "cycle_delta": 507,
+      "instructions_before": 212602,
+      "instructions_after": 212512,
+      "intercepted_calls": 1561,
+      "asserted_equality_hooks": 1560,
+      "owner_cycle_deltas": {
+        "runtime": -108,
+        "function:main": 615
+      },
+      "exact_decomposition": {
+        "new_branch_page_penalties": 777,
+        "main_instruction_savings": -162,
+        "runtime_savings": -108,
+        "net": 507
+      },
+      "branch_evidence": [
+        {
+          "key": "function:main:f0:if_expr_6_else",
+          "before": {
+            "pc": 2558,
+            "pc_next": 2560,
+            "target": 2600,
+            "target_labels": [
+              "if_expr_6_else"
+            ],
+            "opcode": "f0",
+            "executions": 1548,
+            "taken": 777,
+            "page_crossings": 0,
+            "cycles": 3873
+          },
+          "after": {
+            "pc": 2540,
+            "pc_next": 2542,
+            "target": 2582,
+            "target_labels": [
+              "if_expr_6_else"
+            ],
+            "opcode": "f0",
+            "executions": 1548,
+            "taken": 777,
+            "page_crossings": 777,
+            "cycles": 4650
+          }
+        }
+      ],
+      "cause": "Branch instruction/target move across a256-byte page after code shrinkage. Branch decisions/counts and source semantics are unchanged; the extra taken-branch cycle dominates instruction savings."
+    }
+  ],
+  "raw_profiles": {
+    "path": "build/call-qa-agent/regression-profiles-final.json",
+    "sha256": "3ee57974bb5862bf26f6e6dfa5c325b61e81aa6b5a9a104f9b532f244da90db3"
+  },
+  "driver": {
+    "path": "build/call-qa-agent/profile-final-regressions.py",
+    "sha256": "0bde8e5abd6fd389a3d3b8ade05fc60ee8bca76b00c4e54f74a5be17c0634c69"
+  },
+  "log": {
+    "path": "build/call-qa-agent/regression-profiles-final.log",
+    "sha256": "b8d4d6dd9411938b897b5c4fcd22c59d356fe4b20463dbe5cd2756240a89711b"
+  },
+  "followup": "A costed loop/branch layout strategy could recover these cycles. Do not hide these two regressions or attribute them to slower copying algorithms; actual kernel code is unchanged. This report does not propose padding without measuring total PRG/cycle tradeoffs."
+}

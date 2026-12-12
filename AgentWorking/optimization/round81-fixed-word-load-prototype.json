@@ -1,0 +1,179 @@
+{
+  "status": "prototype",
+  "compiler_sha256": "3c7a7fae3adff9dd8174736b13be57ec22d5d6cc00e251090a49b2b0cf736c3c",
+  "scope": "Exact assembled calibration probes and independent native calls. The corpus census is structural and excludes obvious observers and module/placement controls. Production image, stack, liveness and bus guards are pending.",
+  "evidence": {
+    "build/opt-after/round81/fixed-word-load-prototype/replay.py": "c84a56fdc7b5d66b73d5b97dceb6a1b87126d71b488e4a7228dff5e4f0bfe3eb",
+    "build/opt-after/round81/fixed-word-load-prototype/replay.json": "e092115cb8e54156feae327514ae83df91a1603549be74b62dfe7b2000884a89",
+    "build/opt-after/round81/native": "29997b08643431820ba2bbcd0e1b684124c84b9f9fded949a85f19d30707f07b",
+    "build/opt-after/round81/native.cpp": "a95c6a01ca79a1521b5e4f5ff42e19cb3966f49f7da70ba27316d446d052f11d"
+  },
+  "rows": [
+    {
+      "profile": "default",
+      "workload": "odd_constant_multiply",
+      "sites": [
+        49408
+      ],
+      "preserves_y": false,
+      "calibration": {
+        "cases": 262,
+        "before": {
+          "bytes": 409,
+          "cycles": 160606,
+          "peak_stack": 4
+        },
+        "after": {
+          "bytes": 403,
+          "cycles": 157200,
+          "peak_stack": 4
+        }
+      },
+      "native": {
+        "pairs": 131072,
+        "decimal_pairs": 65536,
+        "bus_transfers": 3538944,
+        "cycles_saved_per_call": 13,
+        "cross_page_dummy_read": false
+      },
+      "files": {
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round81/calibration/artifacts/odd_constant_multiply/workload.prg": "372f3207c53e9f2fd9dc199b7afc062c88dcac09b08223ba4efb2bee5c424bf5",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round81/fixed-word-load-prototype/default/odd_constant_multiply/workload.prg": "dfd4c30a618f40fa30fb9d1b403267f2bfc138939981d66b45dad5ee0f1bfd84",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round81/fixed-word-load-prototype/default/odd_constant_multiply/workload.prg.asm": "9e351847b56367633c0642615e089d23cc083eb5abe6132ca22bb3dff27edf46",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round81/fixed-word-load-prototype/default/odd_constant_multiply/workload.prg.labels": "46761e0652554d5770645445e91f18eba10fef839dfd1efe89a786ec62221055"
+      }
+    },
+    {
+      "profile": "default",
+      "workload": "bounded_reduction",
+      "sites": [
+        49410
+      ],
+      "preserves_y": true,
+      "calibration": {
+        "cases": 33,
+        "before": {
+          "bytes": 668,
+          "cycles": 141417,
+          "peak_stack": 5
+        },
+        "after": {
+          "bytes": 664,
+          "cycles": 141054,
+          "peak_stack": 5
+        }
+      },
+      "native": null,
+      "files": {
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round81/calibration/artifacts/bounded_reduction/workload.prg": "4d4c0704839a4b5548cbef18a5f5900ffcdfae3cbbb6635a643f52b9d284d8c6",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round81/fixed-word-load-prototype/default/bounded_reduction/workload.prg": "3d799b4bc463b1b56749923479e7d185ee6c9d4a6b4cfdd94ad525b7b9869bfe",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round81/fixed-word-load-prototype/default/bounded_reduction/workload.prg.asm": "e74826f292b996d6bd875c08ffbc310ca1d86f301981dc69415066ec077437e6",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round81/fixed-word-load-prototype/default/bounded_reduction/workload.prg.labels": "0b82a08e62e6dfafd349065c3091c27140849c6862444220bd5516f15e7836e0"
+      }
+    },
+    {
+      "profile": "default",
+      "workload": "page_cross_copy",
+      "sites": [],
+      "preserves_y": false,
+      "calibration": {
+        "cases": 18,
+        "before": {
+          "bytes": 509,
+          "cycles": 48989,
+          "peak_stack": 6
+        },
+        "after": {
+          "bytes": 509,
+          "cycles": 48989,
+          "peak_stack": 6
+        }
+      },
+      "native": null,
+      "files": {
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round81/calibration/artifacts/page_cross_copy/workload.prg": "6c4feef818335a79eee94869c40de1e3f10d16a24a1df91b2c03a49a82ebb17c",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round81/fixed-word-load-prototype/default/page_cross_copy/workload.prg": "6c4feef818335a79eee94869c40de1e3f10d16a24a1df91b2c03a49a82ebb17c",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round81/fixed-word-load-prototype/default/page_cross_copy/workload.prg.asm": "3709e939a917d4d199af8ef534a5e8267debc7a0111c01e3f53ffdf79ae77ebb",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round81/fixed-word-load-prototype/default/page_cross_copy/workload.prg.labels": "b60fcf51fb1192be56350f330e464058c7658c6b9927d2088d556f8207fff1da"
+      }
+    },
+    {
+      "profile": "managed",
+      "workload": "odd_constant_multiply",
+      "sites": [
+        49408
+      ],
+      "preserves_y": false,
+      "calibration": {
+        "cases": 262,
+        "before": {
+          "bytes": 442,
+          "cycles": 148816,
+          "peak_stack": 6
+        },
+        "after": {
+          "bytes": 436,
+          "cycles": 145410,
+          "peak_stack": 6
+        }
+      },
+      "native": {
+        "pairs": 131072,
+        "decimal_pairs": 65536,
+        "bus_transfers": 3538944,
+        "cycles_saved_per_call": 13,
+        "cross_page_dummy_read": false
+      },
+      "files": {
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round81/managed-calibration/r81/workload.prg": "89ea6aaf8adc2b389b923872c79a616c37f731063759d674bdd7d7c987ce1520",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round81/fixed-word-load-prototype/managed/odd_constant_multiply/workload.prg": "37dd44fef0b881fed7e8b1bb4d3903ca5f2a49656ef469a4fb8041c4c35a79ff",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round81/fixed-word-load-prototype/managed/odd_constant_multiply/workload.prg.asm": "769bb362c32ffaa4b8e53b9b76773f17d89457e836c698eeb84e5d1b71e83bf0",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round81/fixed-word-load-prototype/managed/odd_constant_multiply/workload.prg.labels": "badc7a83df1d0e240a50ff3ba3364d07881f1c86b1c6aec41a520dd3571df86a"
+      }
+    },
+    {
+      "profile": "managed-cross-page",
+      "workload": "odd_constant_multiply",
+      "sites": [
+        49408
+      ],
+      "preserves_y": false,
+      "calibration": null,
+      "native": {
+        "pairs": 131072,
+        "decimal_pairs": 65536,
+        "bus_transfers": 3538944,
+        "cycles_saved_per_call": 13,
+        "cross_page_dummy_read": true
+      },
+      "files": {
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round81/vice/late_values.prg": "4a1458b0a97a8f6a16f1d42fdabb7b217672d553c2ef478d43151def7d3763b8",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round81/fixed-word-load-prototype/managed-cross-page/odd_constant_multiply/workload.prg": "98dc54a8bbdbbfc759e2ea922703ee9669e26ab44117e8f9c9b5aac334c9696a",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round81/fixed-word-load-prototype/managed-cross-page/odd_constant_multiply/workload.prg.asm": "1c183fa6a464deaa57a83df7a5e2e93825c6b7d6441ff4782c22bb0069be28cd",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round81/fixed-word-load-prototype/managed-cross-page/odd_constant_multiply/workload.prg.labels": "64188ce418a00f4aa16746f7228c6601097a55f18d9427b1b9264d517efd9958"
+      }
+    }
+  ],
+  "structural_census": [
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/dead_store_scratch.zp64",
+      "assembly_sha256": "07e11c9838fcb7f3f43bf5daa92e75090fdb78282b3ed68773d30ba9c24fad48",
+      "sites": [
+        {
+          "raw_line": 89,
+          "address": 49424
+        }
+      ]
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/word_store_streaming.zp64",
+      "assembly_sha256": "13ef88785c7550058acf5dddeeec4f4940b07da8337c3f46d258ffca06c4cbbd",
+      "sites": [
+        {
+          "raw_line": 66,
+          "address": 49408
+        }
+      ]
+    }
+  ]
+}

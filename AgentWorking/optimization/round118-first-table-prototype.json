@@ -1,0 +1,55 @@
+{
+  "status": "measured",
+  "compiler_sha256": "b34ce45c8b12c4531724a367f0f1ccac48110a3afaba64ff7d8c655007a53325",
+  "scope": "Hand-assembled first table load uses Y while retaining the index store and every intervening memory operation in order.",
+  "rows": [
+    {
+      "bytes": [
+        3570,
+        3567
+      ],
+      "cycles": [
+        432897,
+        427117
+      ],
+      "files": {
+        "build/opt-after/round117/core/tests_fixtures_emu_lang_pass_integration_tictactoe_core_zp64.prg": "e91f4df2577737418b052958d14bfe68a1759fd0bb787d9d4ea1752e71b14873",
+        "build/opt-after/round118/first-table-prototype/tests_fixtures_emu_lang_pass_integration_tictactoe_core_zp64.prg": "99f6fd1d2f02b34a18cecea185ca1ed6a2476df729310f79d72ac8245feb9fce",
+        "build/opt-after/round118/first-table-prototype/tests_fixtures_emu_lang_pass_integration_tictactoe_core_zp64.prg.asm": "ef0d8e8071781ec4c3e2222abdf27522e08c3a8febb8f09253fcbea59b45b431",
+        "build/opt-after/round118/first-table-prototype/tests_fixtures_emu_lang_pass_integration_tictactoe_core_zp64.prg.labels": "a3263e88a67d065ddf91e496719707247f11c136995a5c5726b0cda43a132cd7"
+      }
+    },
+    {
+      "bytes": [
+        3293,
+        3290
+      ],
+      "cycles": [
+        419549,
+        413786
+      ],
+      "files": {
+        "build/opt-after/round117/core/tests_fixtures_emu_lang_pass_optimization_reference_scalars_tictactoe_core_zp64.prg": "18c319457764e4ab2086d62084bcdd14a52b7de29a1415181169af0eac43b2f2",
+        "build/opt-after/round118/first-table-prototype/tests_fixtures_emu_lang_pass_optimization_reference_scalars_tictactoe_core_zp64.prg": "9afeee6b4262dabba5cd7bef61a3e339ad998070dfe26b2c748af4d5856d3810",
+        "build/opt-after/round118/first-table-prototype/tests_fixtures_emu_lang_pass_optimization_reference_scalars_tictactoe_core_zp64.prg.asm": "5416e6a731597adf8e047a5f58748213b2fef134b0593c0758413365a91f1974",
+        "build/opt-after/round118/first-table-prototype/tests_fixtures_emu_lang_pass_optimization_reference_scalars_tictactoe_core_zp64.prg.labels": "1bdee2a98ad4839e12618dc2ec080e8f0c0f36eea60b6bd312803a096fc3c9ee"
+      }
+    },
+    {
+      "bytes": [
+        3619,
+        3616
+      ],
+      "cycles": [
+        432287,
+        426591
+      ],
+      "files": {
+        "build/opt-after/round117/core/tests_fixtures_emu_lang_pass_optimization_reference_zero_page_tictactoe_core_zp64.prg": "b19e67a7ac88af113b4344a72fb81dfcfeb41ad5435ce1e65365716bf08d8744",
+        "build/opt-after/round118/first-table-prototype/tests_fixtures_emu_lang_pass_optimization_reference_zero_page_tictactoe_core_zp64.prg": "0c2f8dccc212258434d2be970ca5f6d39eceebbb12430b1f928546ab938d7aa6",
+        "build/opt-after/round118/first-table-prototype/tests_fixtures_emu_lang_pass_optimization_reference_zero_page_tictactoe_core_zp64.prg.asm": "ab96f0027f968cc544f147f9b626071c41e032fde04ff8a1019f49a01a3f17bc",
+        "build/opt-after/round118/first-table-prototype/tests_fixtures_emu_lang_pass_optimization_reference_zero_page_tictactoe_core_zp64.prg.labels": "38ace95c8c7312a8dd821e24d313695aea7d4ab126b7ed3ee80fbadbb915c889"
+      }
+    }
+  ]
+}

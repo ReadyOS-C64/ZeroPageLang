@@ -1,0 +1,112 @@
+{
+  "status": "success",
+  "launch": "Existing isolated VICE bridge; stock C64 ROM boot. Loadbasic only loads memory/pointers; execution entered by keyboard SYS2061. No direct PC jump.",
+  "cases": [
+    {
+      "case": "1_basic",
+      "profile": "basic",
+      "status": "success",
+      "prg_sha256": "8320a64b91895dc95eb37b7d172f5862ed68d7965c2b4e103341f7bcd973c464",
+      "before_regs": {
+        "pc": 2061,
+        "a": 0,
+        "x": 0,
+        "y": 0,
+        "sp": 247,
+        "port": 55,
+        "p": 32
+      },
+      "after_regs": {
+        "pc": 57671,
+        "a": 20,
+        "x": 193,
+        "y": 19,
+        "sp": 249,
+        "port": 55,
+        "p": 35
+      },
+      "basic_return_pc": 57671,
+      "claimed_basic_bytes": 0,
+      "all_basic_bytes_unchanged": 142,
+      "irq_before": 93,
+      "irq_after": 94,
+      "getin": 0,
+      "source_result": 23456,
+      "basic_poke_marker": "a0",
+      "basic_print_result": 1000
+    },
+    {
+      "case": "2_kernal",
+      "profile": "kernal",
+      "status": "success",
+      "prg_sha256": "614a3d25a2d7d1dd7e228178cfde85fb5398cdb84d752f028760bbfabede4da4",
+      "before_regs": {
+        "pc": 2061,
+        "a": 20,
+        "x": 193,
+        "y": 19,
+        "sp": 247,
+        "port": 55,
+        "p": 51
+      },
+      "after_regs": {
+        "pc": 57671,
+        "a": 21,
+        "x": 193,
+        "y": 20,
+        "sp": 249,
+        "port": 55,
+        "p": 51
+      },
+      "basic_return_pc": 57671,
+      "claimed_basic_bytes": 20,
+      "all_basic_bytes_unchanged": 142,
+      "irq_before": 225,
+      "irq_after": 226,
+      "getin": 0,
+      "source_result": 23456,
+      "basic_poke_marker": "a0",
+      "basic_print_result": 1000
+    },
+    {
+      "case": "3_kernal",
+      "profile": "kernal",
+      "status": "success",
+      "prg_sha256": "614a3d25a2d7d1dd7e228178cfde85fb5398cdb84d752f028760bbfabede4da4",
+      "before_regs": {
+        "pc": 2061,
+        "a": 21,
+        "x": 193,
+        "y": 20,
+        "sp": 247,
+        "port": 55,
+        "p": 51
+      },
+      "after_regs": {
+        "pc": 57671,
+        "a": 21,
+        "x": 193,
+        "y": 20,
+        "sp": 249,
+        "port": 55,
+        "p": 51
+      },
+      "basic_return_pc": 57671,
+      "claimed_basic_bytes": 20,
+      "all_basic_bytes_unchanged": 142,
+      "irq_before": 101,
+      "irq_after": 102,
+      "getin": 0,
+      "source_result": 23456,
+      "basic_poke_marker": "a0",
+      "basic_print_result": 1000
+    }
+  ],
+  "scope": "Normal return only; no asynchronous STOP/RESTORE/NMI guarantee. Real CHROUT/GETIN and stock IRQ were active.",
+  "format": "zeropage-real-rom-proof-v2",
+  "provenance": "build/zero-page-vice-agent/provenance.json",
+  "stack_semantics": "SYS entry SP=$F7 has the ROM caller return word at $01F8/$01F9. The real RTS pops two bytes and resumes at $E147 with SP=$F9, restoring caller depth. This is not a same-SP claim.",
+  "zero_page_scope": "All 142 BASIC bytes $02-$8F matched immediately before entry and after return; custom KERNAL actual borrowed claims total20. No claim that KERNAL workspace $90-$FA remained unchanged: real IRQ/CHROUT/GETIN legitimately mutate it.",
+  "shutdown_observed": true,
+  "harness_manifest": "/Users/karlprosserpp/dev/c64projects/zig64/build/zero-page-vice-agent/logs/vice_auto_20261110_012913/manifest.json"
+}

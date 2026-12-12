@@ -1,0 +1,236 @@
+{
+  "method": "Current and prior-round ZeroPage freshly compiled from unchanged frozen calibration sources; R118 and pinned Oscar64/Prog8 native images are hash-verified and freshly re-executed with the same runner, full input/output/guard oracles and ROM-shim restrictions. These three sources use the static ABI; this refresh does not replace the six static/stack calling benchmarks.",
+  "rows": [
+    {
+      "compiler": "zeropage-r149",
+      "workload": "odd_constant_multiply",
+      "cases": 262,
+      "prg_bytes": 313,
+      "cycles": 115673,
+      "working": 8,
+      "timed_zp_bytes": 2,
+      "hardware_peak": 4
+    },
+    {
+      "compiler": "zeropage-r149",
+      "workload": "bounded_reduction",
+      "cases": 33,
+      "prg_bytes": 635,
+      "cycles": 128394,
+      "working": 28,
+      "timed_zp_bytes": 2,
+      "hardware_peak": 5
+    },
+    {
+      "compiler": "zeropage-r149",
+      "workload": "page_cross_copy",
+      "cases": 18,
+      "prg_bytes": 495,
+      "cycles": 46499,
+      "working": 24,
+      "timed_zp_bytes": 4,
+      "hardware_peak": 6
+    },
+    {
+      "compiler": "zeropage-r150",
+      "workload": "odd_constant_multiply",
+      "cases": 262,
+      "prg_bytes": 313,
+      "cycles": 115673,
+      "working": 8,
+      "timed_zp_bytes": 2,
+      "hardware_peak": 4
+    },
+    {
+      "compiler": "zeropage-r150",
+      "workload": "bounded_reduction",
+      "cases": 33,
+      "prg_bytes": 635,
+      "cycles": 128394,
+      "working": 28,
+      "timed_zp_bytes": 2,
+      "hardware_peak": 5
+    },
+    {
+      "compiler": "zeropage-r150",
+      "workload": "page_cross_copy",
+      "cases": 18,
+      "prg_bytes": 495,
+      "cycles": 46499,
+      "working": 24,
+      "timed_zp_bytes": 4,
+      "hardware_peak": 6
+    },
+    {
+      "compiler": "zeropage-r118",
+      "workload": "odd_constant_multiply",
+      "cases": 262,
+      "prg_bytes": 313,
+      "cycles": 115673,
+      "working": 8,
+      "timed_zp_bytes": 2,
+      "hardware_peak": 4
+    },
+    {
+      "compiler": "zeropage-r118",
+      "workload": "bounded_reduction",
+      "cases": 33,
+      "prg_bytes": 635,
+      "cycles": 128394,
+      "working": 28,
+      "timed_zp_bytes": 2,
+      "hardware_peak": 5
+    },
+    {
+      "compiler": "zeropage-r118",
+      "workload": "page_cross_copy",
+      "cases": 18,
+      "prg_bytes": 495,
+      "cycles": 46499,
+      "working": 24,
+      "timed_zp_bytes": 4,
+      "hardware_peak": 6
+    },
+    {
+      "compiler": "oscar64-size",
+      "workload": "odd_constant_multiply",
+      "cases": 262,
+      "prg_bytes": 349,
+      "cycles": 91383,
+      "working": null,
+      "timed_zp_bytes": 6,
+      "hardware_peak": 4
+    },
+    {
+      "compiler": "oscar64-size",
+      "workload": "bounded_reduction",
+      "cases": 33,
+      "prg_bytes": 463,
+      "cycles": 138045,
+      "working": null,
+      "timed_zp_bytes": 12,
+      "hardware_peak": 4
+    },
+    {
+      "compiler": "oscar64-size",
+      "workload": "page_cross_copy",
+      "cases": 18,
+      "prg_bytes": 226,
+      "cycles": 105630,
+      "working": null,
+      "timed_zp_bytes": 10,
+      "hardware_peak": 4
+    },
+    {
+      "compiler": "oscar64-speed",
+      "workload": "odd_constant_multiply",
+      "cases": 262,
+      "prg_bytes": 349,
+      "cycles": 91383,
+      "working": null,
+      "timed_zp_bytes": 6,
+      "hardware_peak": 4
+    },
+    {
+      "compiler": "oscar64-speed",
+      "workload": "bounded_reduction",
+      "cases": 33,
+      "prg_bytes": 463,
+      "cycles": 138045,
+      "working": null,
+      "timed_zp_bytes": 12,
+      "hardware_peak": 4
+    },
+    {
+      "compiler": "oscar64-speed",
+      "workload": "page_cross_copy",
+      "cases": 18,
+      "prg_bytes": 238,
+      "cycles": 102084,
+      "working": null,
+      "timed_zp_bytes": 9,
+      "hardware_peak": 4
+    },
+    {
+      "compiler": "prog8",
+      "workload": "odd_constant_multiply",
+      "cases": 262,
+      "prg_bytes": 522,
+      "cycles": 183662,
+      "working": null,
+      "timed_zp_bytes": 8,
+      "hardware_peak": 8
+    },
+    {
+      "compiler": "prog8",
+      "workload": "bounded_reduction",
+      "cases": 33,
+      "prg_bytes": 743,
+      "cycles": 396345,
+      "working": null,
+      "timed_zp_bytes": 14,
+      "hardware_peak": 6
+    },
+    {
+      "compiler": "prog8",
+      "workload": "page_cross_copy",
+      "cases": 18,
+      "prg_bytes": 373,
+      "cycles": 203431,
+      "working": null,
+      "timed_zp_bytes": 8,
+      "hardware_peak": 6
+    },
+    {
+      "compiler": "prog8-nosysinit",
+      "workload": "odd_constant_multiply",
+      "cases": 262,
+      "prg_bytes": 449,
+      "cycles": 183662,
+      "working": null,
+      "timed_zp_bytes": 8,
+      "hardware_peak": 8
+    },
+    {
+      "compiler": "prog8-nosysinit",
+      "workload": "bounded_reduction",
+      "cases": 33,
+      "prg_bytes": 670,
+      "cycles": 396345,
+      "working": null,
+      "timed_zp_bytes": 14,
+      "hardware_peak": 6
+    },
+    {
+      "compiler": "prog8-nosysinit",
+      "workload": "page_cross_copy",
+      "cases": 18,
+      "prg_bytes": 300,
+      "cycles": 203431,
+      "working": null,
+      "timed_zp_bytes": 8,
+      "hardware_peak": 6
+    }
+  ],
+  "cases": 2191,
+  "sha256": {
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round150/calibrate.py": "b73fa0cec715ce2c2b518cd93e389660281ba6b13766a454b7e5c36f6cd28099",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round150/calibration/measure.py": "c130cebec17c1e6651be034134d36a495ce146f754130254094fb2a1caf93a1c",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round150/calibration/protocol.py": "0d9dbbd0a92df924fbc79117c69426ad235c022d1aa68c02b248e1bc8cd272f6",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round150/calibration/calibration-peddle.dylib": "bfb65e7c779a37c645039bb5f25a1adcaa3d052ec4e700ab3d4e66bfab2eac05",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round150/calibration/builds.json": "c114f94e6ac8ba788bb4adf8a68f5edd01c5db5d8146b06faa2161e0085f4719",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round150/calibration/measurements.json": "6d4e161c89f674ae60b1ba1ba92b2bd60afd3a9dd1504f3575b5263c7359f815",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/compiler-calibration-agent/sources/bounded_reduction/nosysinit/workload.p8": "cca16b3993c996f5210660492b85d123c74d7b8a40925109bc091ca7ec932d24",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/compiler-calibration-agent/sources/bounded_reduction/workload.c": "bd8260199186dc6a1cb06f3aef6f38083d1b86e23568b89a9f7531d6be168889",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/compiler-calibration-agent/sources/bounded_reduction/workload.p8": "cc02b7fceee8b7fac953a62d676c1c95316121ccf8f7d601c3bbebc69543764b",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/compiler-calibration-agent/sources/bounded_reduction/workload.zp64": "99db665e33fed27bc19c2c69041b96da6a6aa056f94ae10e2550f85425397c30",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/compiler-calibration-agent/sources/odd_constant_multiply/nosysinit/workload.p8": "4fbac1232b1b6b39b29dd517df474502a6b289f604914b54c7330841f3be4b2f",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/compiler-calibration-agent/sources/odd_constant_multiply/workload.c": "d8f2274650c94338afee5b06bfc3e2c94c283a915215e30ad9ff8378a5f6c3b2",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/compiler-calibration-agent/sources/odd_constant_multiply/workload.p8": "e48351f3f87a6b2fde9b777017a0de10254a76d84e9fb1d4e2c755a2282772c3",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/compiler-calibration-agent/sources/odd_constant_multiply/workload.zp64": "661503d0b9c5884e0e404ca014d0e641e7bc68f9d030c07af7e69f4d60f66a68",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/compiler-calibration-agent/sources/page_cross_copy/nosysinit/workload.p8": "973887ae9761f0d94dc6ea6df019dc68734f6ec84157ab84bce6a581ce5e4b91",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/compiler-calibration-agent/sources/page_cross_copy/workload.c": "6698028c8da80d6d28838f7b21ac90af4bf6aa3a4461f8037949c14eec710048",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/compiler-calibration-agent/sources/page_cross_copy/workload.p8": "581162efa095fb0e1e02451ae7130c49ca90038ec19a0c89ac6ea8ef2fed4418",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/compiler-calibration-agent/sources/page_cross_copy/workload.zp64": "c761efb9e897dd43588b4ce96faff9b0844104e86e5b9069439b342c4f38a17e"
+  }
+}

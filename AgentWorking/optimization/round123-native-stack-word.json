@@ -1,0 +1,23 @@
+{
+  "paired_calls": 1125,
+  "frames": [
+    "0xc800",
+    "0xc8fa",
+    "0xc8fc",
+    "0xc8fe",
+    "0xc8ff"
+  ],
+  "cycle_savings_excluding_top_level_rts": [
+    18
+  ],
+  "equality": "A/X/Y/P/SP, frame pointer, argument bytes, and arithmetic scratch",
+  "oracle": "(left - right) modulo 65536",
+  "sha256": {
+    "build/opt-after/round123/native/before.prg": "32dfe6eaa58f9792fdd17d9b04808b1bce08517655e94300a082ab1d45e131ca",
+    "build/opt-after/round123/native/after.prg": "02114fcdbab694d42e3236d983ef40590ec8242465411189b6d80aafe08d8bdc",
+    "build/opt-after/round123/native/before.prg.labels": "7c3eac7532ac180746973c486e7205b8f6aa5eaf6e648767b390043f8273512b",
+    "build/opt-after/round123/native/after.prg.labels": "a5a2bec6b7edf03f976b667ac8529d64268d20e8c234f9a3700f48f1b7eeaf39",
+    "build/opt-after/round13/peddle-profile.dylib": "a16fc2bf1029caf7c2e4e8c75902e930780d722ff30029a4c170a6e1960ffe49",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round123/native/replay.py": "8730826921af9011d7197ed9ddc6ce37f8c25cc68808ca65f87d8e2e08d1655c"
+  }
+}

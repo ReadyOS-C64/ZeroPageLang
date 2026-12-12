@@ -4,13 +4,7 @@ set -euo pipefail
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 TOOLING_DIR="$(cd "$ROOT_DIR/.." && pwd)/zeropage-tooling"
 ZIG="${ZEROPAGE_ZIG:-$TOOLING_DIR/bin/zig}"
-if [[ ! -x "$ZIG" && -z "${ZEROPAGE_ZIG:-}" ]]; then
-  ZIG="$(command -v zig || true)"
-fi
 TASS64="${ZEROPAGE_64TASS:-$TOOLING_DIR/bin/64tass}"
-if [[ ! -x "$TASS64" && -z "${ZEROPAGE_64TASS:-}" ]]; then
-  TASS64="$(command -v 64tass || true)"
-fi
 
 if [[ ! -x "$TASS64" ]]; then
   echo "64tass not found or not executable: $TASS64" >&2

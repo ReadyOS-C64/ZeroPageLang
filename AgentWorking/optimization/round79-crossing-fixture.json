@@ -1,0 +1,31 @@
+{
+  "status": "green",
+  "source": "tests/fixtures/emu/lang/pass/optimization_reference/word_store_streaming.zp64",
+  "source_sha256": "f153aeba1350e0d2a5a7a9d7b25a12ca825e9c39e64b6c442ef9732c453fe12a",
+  "runner": ".zig-cache/o/7e49acc9b92fedce9cfbcdd3641914a7/zeropage_emu_tests",
+  "runner_sha256": "66c4149c1dbc6748717c069cd8fc7889db127d74405d4f4248cc36a2d5d2a372",
+  "rows": [
+    {
+      "compiler_sha256": "ff1173c940fda1ec4c385499ecf32e29f6f15b401b92df2d77132db982570bde",
+      "prg": "build/opt-after/round79/crossing/baseline.prg",
+      "prg_sha256": "1d5ba0943c0bcf8524367d9d2702fdd7d6a3656a9d217c23818c20f54b2efb42",
+      "prg_bytes": 453,
+      "cycles": 639,
+      "instructions": 221,
+      "intercepted_calls": 5,
+      "log": "build/opt-after/round79/crossing/baseline-host.log",
+      "log_sha256": "ee800df7d0e7d956473a2d6eeb031a75ce04a7f46b6edd4921ebc4d9d24f6eba"
+    },
+    {
+      "compiler_sha256": "a14f6756ff823dac2063a35cfe95e6034b1e0d1a21cbc4ca82cf596bde75c7ba",
+      "prg": "build/opt-after/round79/crossing/current.prg",
+      "prg_sha256": "3eec6d3274aeda96faa978a5ae698545d00df44ecc0cecba4103b0fac0d97aa0",
+      "prg_bytes": 438,
+      "cycles": 613,
+      "instructions": 212,
+      "intercepted_calls": 5,
+      "log": "build/opt-after/round79/crossing/final-host.log",
+      "log_sha256": "d344de7574a5f45cbdfc93e8baeb1fbec9373041eb76bdb7f0f01ad4ca808418"
+    }
+  ]
+}

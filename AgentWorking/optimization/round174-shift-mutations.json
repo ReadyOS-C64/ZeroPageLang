@@ -1,0 +1,36 @@
+{
+  "status": "green",
+  "mutation_cases": 4,
+  "rows": [
+    {
+      "name": "unknown-high",
+      "detected": true
+    },
+    {
+      "name": "live-c",
+      "detected": true
+    },
+    {
+      "name": "live-nz",
+      "detected": true
+    },
+    {
+      "name": "wrong-high-result",
+      "detected": true
+    }
+  ],
+  "method": "Use actual production raw outputs as the structural witness. Alter the reaching high definition or make C/NZ live in both phases, keeping their remaining text equal. Independent X/CFG proof must reject. A wrong high-byte increment must also fail the exact replacement audit.",
+  "sha256": {
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round174/native/audit-mutations.py": "a98fb6e8fb64edee7924bd5856ed1e25c51eeded94d55814f9f5508356b2fc3f",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round174/native/shift_audit.py": "ca08b82002f9c5d92e804d4ba53ffed9b0c01220ee205998c5f5345abcfee6ce",
+    "build/opt-after/round174/raw/double-before.asm": "ce35d037df480b67a54270971a195e27bfef62ce808ff78797ef1654a14505b9",
+    "build/opt-after/round174/raw/double-after.asm": "3017cba0966e61be138a0d73930cc5c04ac4207e54314cc3427b133f16094b2f",
+    "build/opt-after/round174/native/audit-mutations/unknown-high-before.asm": "ab2fbe1aef47541f8b0c51915d390bc512a76b92ce2a30f91627b0e996dfd856",
+    "build/opt-after/round174/native/audit-mutations/unknown-high-after.asm": "89c6ec0d403ae9fc35b691dfa6a833679fb64adde7c23af82e2c803ef55f2b56",
+    "build/opt-after/round174/native/audit-mutations/live-c-before.asm": "3fc75cb5a998004fe6bd2696d75f53ba08d57bc6fdad9f9926ad3fec668e0d46",
+    "build/opt-after/round174/native/audit-mutations/live-c-after.asm": "15323f2b066bd1302d17e0cd8c5010289ee5b820ca49bb5f90cc72f400174874",
+    "build/opt-after/round174/native/audit-mutations/live-nz-before.asm": "f41bbac9c40c4536948b7b1f19bcf7bc446dc5f036437d3405da70eb4f50362e",
+    "build/opt-after/round174/native/audit-mutations/live-nz-after.asm": "b4d3fb663c8f2fc830bafa777634a96e02676e6ee64d0f5889341a1a0c205ae4",
+    "build/opt-after/round174/native/audit-mutations/wrong-high-result-after.asm": "e68e4ecf5804fad095f6aff774c799c503e8627f9aad5ffdfcf41b6362775c39"
+  }
+}

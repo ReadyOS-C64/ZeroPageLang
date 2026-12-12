@@ -37,10 +37,15 @@ fn fixedBase(lines: []const []const u8) ?u16 {
 pub fn rewrite(a: std.mem.Allocator, program: ast.Program, assembly: []const u8) !?[]u8 {
     const options = program.zeropage_options;
     if (program.zeropage_module != null or options.modules != null or options.stack != null or
-        options.memory.placements.len != 0 or options.abi.default_frame != .static or options.abi.functions.len != 0 or
+        options.memory.placements.len != 0 or options.abi.default_frame != .static or
         std.mem.indexOf(u8, assembly, "    ldy #0\n    lda $") == null or
         std.mem.indexOf(u8, assembly, "    pha\n    iny\n    lda $") == null or
         std.mem.indexOf(u8, assembly, "zeropage_test6502_expect_stack_") != null) return null;
+    // A static entry does not change this packet's ABI. Return liveness is
+    // still conservative, and the image/physical-stack proofs apply globally.
+    for (options.abi.functions) |policy| {
+        if (policy.frame != .static) return null;
+    }
     for (program.functions) |function| {
         if (function.exported and !std.mem.eql(u8, function.name, "main")) return null;
     }
@@ -141,4 +146,43 @@ test "fixed word loads keep alternate entries and physical stack observers" {
         test_header ++ test_packet ++ test_end ++ "zeropage_test6502_expect_stack_u8_0001_0000_0000:\n    rts\n",
         test_header ++ test_packet ++ test_end ++ ".if (* & $ff) > $db\n.fill 1,0\n.endif\n",
     }) |input| try std.testing.expect((try rewrite(test_allocator, parsed.program, input)) == null);
+}
+
+test "fixed word loads preserve explicit static entry outputs" {
+    const parsed = try parser.parseSource(test_allocator, "export fn main() callconv(.static) void {}");
+    defer parsed.deinit(test_allocator);
+    const live = (try rewrite(test_allocator, parsed.program, test_header ++ test_packet ++ test_end)) orelse
+        return error.ExpectedFixedWordLoad;
+    defer test_allocator.free(live);
+    try std.testing.expectEqualStrings(test_header ++ "    ldy #1\n    lda $c100\n    ldx $c101\n    ora #0\n" ++ test_end, live);
+    const dead = (try rewrite(test_allocator, parsed.program, test_header ++ test_packet ++ test_kills ++ test_end)) orelse
+        return error.ExpectedFixedWordLoad;
+    defer test_allocator.free(dead);
+    try std.testing.expectEqualStrings(test_header ++ "    lda $c100\n    ldx $c101\n" ++ test_kills ++ test_end, dead);
+
+    const crossing = "    ldy #0\n    lda $c1ff,y\n    pha\n    iny\n    lda $c1ff,y\n    tax\n    pla\n";
+    const result = (try rewrite(test_allocator, parsed.program, test_header ++ crossing ++ test_end)) orelse
+        return error.ExpectedFixedWordLoad;
+    defer test_allocator.free(result);
+    try std.testing.expectEqualStrings(test_header ++ "    ldy #1\n    lda $c1ff\n    ldx $c1ff,y\n    ora #0\n" ++ test_end, result);
+}
+
+test "fixed word loads with static roots retain observer and policy barriers" {
+    const parsed = try parser.parseSource(test_allocator, "export fn main() callconv(.static) void {}");
+    defer parsed.deinit(test_allocator);
+    for ([_][]const u8{
+        test_header ++ test_packet ++ "    lda $01ff\n" ++ test_end,
+        test_header ++ "    ldy #0\n    lda $c100,y\nalternate:\n    pha\n    iny\n    lda $c100,y\n    tax\n    pla\n" ++ test_end,
+        test_header ++ "    ldy #0\n    lda $cfff,y\n    pha\n    iny\n    lda $cfff,y\n    tax\n    pla\n" ++ test_end,
+        test_header ++ test_packet ++ test_end ++ "; inline asm from ZeroPage line 1\n    nop\n; end inline asm\n",
+    }) |input| try std.testing.expect((try rewrite(test_allocator, parsed.program, input)) == null);
+    var program = parsed.program;
+    program.zeropage_options.stack = .{ .base = 0xc800, .size = 256 };
+    try std.testing.expect((try rewrite(test_allocator, program, test_header ++ test_packet ++ test_end)) == null);
+    program.zeropage_options.stack = null;
+    var policies = [_]ast.FunctionFramePolicy{.{ .name = "main", .frame = .stack }};
+    program.zeropage_options.abi.functions = &policies;
+    try std.testing.expect((try rewrite(test_allocator, program, test_header ++ test_packet ++ test_end)) == null);
+    policies[0].frame = .auto;
+    try std.testing.expect((try rewrite(test_allocator, program, test_header ++ test_packet ++ test_end)) == null);
 }

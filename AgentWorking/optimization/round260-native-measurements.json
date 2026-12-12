@@ -1,0 +1,478 @@
+{
+  "status": "green",
+  "rows": [
+    {
+      "name": "original",
+      "modes": {
+        "renderer": {
+          "status": "green",
+          "pairs": 4608,
+          "cycles": [
+            94984088,
+            91624856
+          ],
+          "regressions": 0,
+          "worst_positive_delta": 0,
+          "hardware_peak": [
+            6,
+            6
+          ],
+          "source_boundaries": [
+            1751040,
+            1751040
+          ],
+          "full_parameter_bytes": [
+            5400576,
+            5400576
+          ],
+          "observed_source_masks": [
+            33030144,
+            33030144
+          ],
+          "real_jsrs": [
+            502272,
+            502272
+          ],
+          "validated_return_payload_bytes": [
+            1004544,
+            1004544
+          ],
+          "actual_raw_hardware_byte_differences": 0,
+          "independent_board_oracles": [
+            4608,
+            4608
+          ],
+          "private_scratch_write_events": [
+            0,
+            0
+          ],
+          "private_scratch_value_changes": [
+            0,
+            0
+          ],
+          "private_scratch_read_events": [
+            0,
+            0
+          ]
+        },
+        "startup": {
+          "status": "green",
+          "pairs": 32,
+          "cycles": [
+            928416,
+            905088
+          ],
+          "regressions": 0,
+          "worst_positive_delta": 0,
+          "hardware_peak": [
+            10,
+            10
+          ],
+          "source_boundaries": [
+            12576,
+            12576
+          ],
+          "full_parameter_bytes": [
+            38784,
+            38784
+          ],
+          "observed_source_masks": [
+            1610481664,
+            1610481664
+          ],
+          "real_jsrs": [
+            3808,
+            3808
+          ],
+          "validated_return_payload_bytes": [
+            7616,
+            7616
+          ],
+          "actual_raw_hardware_byte_differences": 0,
+          "independent_board_oracles": [
+            32,
+            32
+          ],
+          "private_scratch_write_events": [
+            0,
+            0
+          ],
+          "private_scratch_value_changes": [
+            0,
+            0
+          ],
+          "private_scratch_read_events": [
+            0,
+            0
+          ]
+        },
+        "keys": {
+          "status": "green",
+          "pairs": 272,
+          "cycles": [
+            22778469,
+            22225158
+          ],
+          "regressions": 0,
+          "worst_positive_delta": 0,
+          "hardware_peak": [
+            16,
+            16
+          ],
+          "source_boundaries": [
+            305914,
+            305914
+          ],
+          "full_parameter_bytes": [
+            937590,
+            937590
+          ],
+          "observed_source_masks": [
+            2147483647,
+            2147483647
+          ],
+          "real_jsrs": [
+            94383,
+            94383
+          ],
+          "validated_return_payload_bytes": [
+            188766,
+            188766
+          ],
+          "actual_raw_hardware_byte_differences": 0,
+          "independent_board_oracles": [
+            759,
+            759
+          ],
+          "private_scratch_write_events": [
+            0,
+            0
+          ],
+          "private_scratch_value_changes": [
+            0,
+            0
+          ],
+          "private_scratch_read_events": [
+            0,
+            0
+          ]
+        },
+        "kernels": {
+          "status": "green",
+          "pairs": 741347,
+          "cycles": [
+            56341651,
+            56341651
+          ],
+          "regressions": 0,
+          "worst_positive_delta": 0,
+          "hardware_peak": [
+            2,
+            2
+          ],
+          "source_boundaries": [
+            1482694,
+            1482694
+          ],
+          "full_parameter_bytes": [
+            4276108,
+            4276108
+          ],
+          "observed_source_masks": [
+            7413760,
+            7413760
+          ],
+          "real_jsrs": [
+            741347,
+            741347
+          ],
+          "validated_return_payload_bytes": [
+            1482694,
+            1482694
+          ],
+          "actual_raw_hardware_byte_differences": 0,
+          "independent_board_oracles": [
+            0,
+            0
+          ],
+          "private_scratch_write_events": [
+            0,
+            0
+          ],
+          "private_scratch_value_changes": [
+            0,
+            0
+          ],
+          "private_scratch_read_events": [
+            0,
+            0
+          ]
+        }
+      }
+    },
+    {
+      "name": "idiomatic",
+      "modes": {
+        "renderer": {
+          "status": "green",
+          "pairs": 4608,
+          "cycles": [
+            95979416,
+            92620184
+          ],
+          "regressions": 0,
+          "worst_positive_delta": 0,
+          "hardware_peak": [
+            6,
+            6
+          ],
+          "source_boundaries": [
+            1751040,
+            1751040
+          ],
+          "full_parameter_bytes": [
+            5336064,
+            5336064
+          ],
+          "observed_source_masks": [
+            33030144,
+            33030144
+          ],
+          "real_jsrs": [
+            502272,
+            502272
+          ],
+          "validated_return_payload_bytes": [
+            1004544,
+            1004544
+          ],
+          "actual_raw_hardware_byte_differences": 0,
+          "independent_board_oracles": [
+            4608,
+            4608
+          ],
+          "private_scratch_write_events": [
+            0,
+            0
+          ],
+          "private_scratch_value_changes": [
+            0,
+            0
+          ],
+          "private_scratch_read_events": [
+            0,
+            0
+          ]
+        },
+        "startup": {
+          "status": "green",
+          "pairs": 32,
+          "cycles": [
+            927968,
+            904640
+          ],
+          "regressions": 0,
+          "worst_positive_delta": 0,
+          "hardware_peak": [
+            10,
+            10
+          ],
+          "source_boundaries": [
+            12576,
+            12576
+          ],
+          "full_parameter_bytes": [
+            37888,
+            37888
+          ],
+          "observed_source_masks": [
+            1610481664,
+            1610481664
+          ],
+          "real_jsrs": [
+            3808,
+            3808
+          ],
+          "validated_return_payload_bytes": [
+            7616,
+            7616
+          ],
+          "actual_raw_hardware_byte_differences": 0,
+          "independent_board_oracles": [
+            32,
+            32
+          ],
+          "private_scratch_write_events": [
+            0,
+            0
+          ],
+          "private_scratch_value_changes": [
+            0,
+            0
+          ],
+          "private_scratch_read_events": [
+            0,
+            0
+          ]
+        },
+        "keys": {
+          "status": "green",
+          "pairs": 272,
+          "cycles": [
+            22766743,
+            22213432
+          ],
+          "regressions": 0,
+          "worst_positive_delta": 0,
+          "hardware_peak": [
+            16,
+            16
+          ],
+          "source_boundaries": [
+            305914,
+            305914
+          ],
+          "full_parameter_bytes": [
+            916338,
+            916338
+          ],
+          "observed_source_masks": [
+            2147483647,
+            2147483647
+          ],
+          "real_jsrs": [
+            94383,
+            94383
+          ],
+          "validated_return_payload_bytes": [
+            188766,
+            188766
+          ],
+          "actual_raw_hardware_byte_differences": 0,
+          "independent_board_oracles": [
+            759,
+            759
+          ],
+          "private_scratch_write_events": [
+            0,
+            0
+          ],
+          "private_scratch_value_changes": [
+            0,
+            0
+          ],
+          "private_scratch_read_events": [
+            0,
+            0
+          ]
+        },
+        "kernels": {
+          "status": "green",
+          "pairs": 741347,
+          "cycles": [
+            56435554,
+            56435554
+          ],
+          "regressions": 0,
+          "worst_positive_delta": 0,
+          "hardware_peak": [
+            2,
+            2
+          ],
+          "source_boundaries": [
+            1482694,
+            1482694
+          ],
+          "full_parameter_bytes": [
+            4276108,
+            4276108
+          ],
+          "observed_source_masks": [
+            7413760,
+            7413760
+          ],
+          "real_jsrs": [
+            741347,
+            741347
+          ],
+          "validated_return_payload_bytes": [
+            1482694,
+            1482694
+          ],
+          "actual_raw_hardware_byte_differences": 0,
+          "independent_board_oracles": [
+            0,
+            0
+          ],
+          "private_scratch_write_events": [
+            0,
+            0
+          ],
+          "private_scratch_value_changes": [
+            0,
+            0
+          ],
+          "private_scratch_read_events": [
+            0,
+            0
+          ]
+        }
+      }
+    }
+  ],
+  "total_pairs": 1492518,
+  "method": "Fresh current checked normal CLI applications, all accepted R259 algorithms both phases. Full rawAXYP/SP/source typed params/actual calls/ownreturn/writes/IO/finalRAM/HW. Only old actual two statically licensed STA P-low sites omitted from comparable journal, after checking realSTAopcode/address and value==actualmemory before store; equal redundant writes counted separately. No source/CPU/read/memory substitution or other writes filtered. New phase executes no dropped writes. All ALU operations remain, additional decimal controls supplemental to source D-clear ABI.",
+  "sha256": {
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round260/native-final.py": "4fa90c6787c327bf2db870f554a0c5aad2d94280037d367921c138687462b2a0",
+    "build/opt-after/round260/native.cpp": "f975e68814df9c9309eb10ad52531746e964f0c6b03adc8aa1b20d1613e5ca29",
+    "build/opt-after/round260/native": "42a98952729266562d39311788e4c590ea338a8fddc87ef59cb0c97934024e3f",
+    "third_party/peddle/Peddle/Peddle.cpp": "ffedff83b4bcce1a698e2a98ef4fd04b6d6a8f3858aaae243b376cbefa8d269f",
+    "third_party/peddle/Peddle/PeddleExec_cpp.h": "a934618eef43a234578e9d8f32632af7357296277b78c2d561031c7266c43581",
+    "third_party/peddle/Peddle/PeddleDebugger.cpp": "3e1df70e137946707a42c2ece3ae95bfd29f15d6af71d60c429b6301ba631d12",
+    "third_party/peddle/Peddle/PeddleDisassembler.cpp": "c3d9bc13bff7af84f7822a5d1e3eccfe3b7a5116a654c751eb713d647bf090f5",
+    "third_party/peddle/Peddle/StrWriter.cpp": "6762cedf870935db3c05c8ddd8d64f800caf6f760a9951a6bac9766200e14f1f",
+    "third_party/peddle/zeropage_peddle.cpp": "03f9dba3029d025c8185a1237e0feb15dbb7752c5687897921bb9e379adfb063",
+    "build/opt-after/round260/native-original-renderer.log": "7d2036310648013b8f3f432f75b5c15c440c485e0333f2246eb76312cd0aa2c0",
+    "build/opt-after/round260/native-original-renderer-diagnostics.log": "c8fcf2b0b1878dd05ee8318e550bc85f7fc4c821ce2feba3c2dcacdee5b75c35",
+    "build/opt-after/round260/native-original-renderer.jsonl": "a2e3d9ab09b383694efbcca284422cc572e8f43c0debb0fcc69acb1af6e9044e",
+    "build/opt-after/round260/native-original-startup.log": "0d38cb945e09c01f88e2c3d3ae2806ffd31fb9b342ee89d702cd9f0a0b9ea110",
+    "build/opt-after/round260/native-original-startup-diagnostics.log": "1f632d6a5171f292940a9ca692d25ffac5c25a31309e940c96c288ee2486ad6d",
+    "build/opt-after/round260/native-original-startup.jsonl": "c95dd87736278225430cb7cda61165ff8193a886dc12c8d7b11bf68819f7b97c",
+    "build/opt-after/round260/native-original-keys.log": "b907a526f5f2a5fd57006c00291ff73b1be034d18045ea31fd539bc884ee1b2a",
+    "build/opt-after/round260/native-original-keys-diagnostics.log": "e1602f8576f40621cbbb1b405f32c2d0bbc59ba06faa38639aca2286200ad802",
+    "build/opt-after/round260/native-original-keys.jsonl": "4361c829cb60a1cf85390c9f685cf8d11a2ab4effb17745b8e744b053de193cd",
+    "build/opt-after/round260/native-original-kernels.log": "f8b48ecf83a1a55a04d089053fc9658d17e2c6ff3f6cb0f2f9a2b1180fbdac93",
+    "build/opt-after/round260/native-original-kernels-diagnostics.log": "8934d6e577acccc57e6f48a78703320fe0d078863e10d0d2eccb46f5d0f64a44",
+    "build/opt-after/round260/native-original-kernels.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "build/opt-after/round260/prototype/original.plan": "79e47fd1a6c3084b836a37cb0a69ffe018ce2617fe5251bbe5b181ba43ca876c",
+    "build/opt-after/round260/applications/tictactoe_original-before.prg": "06b3bda3a76bfbee253a16c4f701e03534ff343dbbb47b303466f3fe41845847",
+    "build/opt-after/round260/applications/tictactoe_original-before.prg.asm": "33afb1a4739da0286878ea33fbef5ab39bfdaa58eae5352486971c559c48d766",
+    "build/opt-after/round260/applications/tictactoe_original-before.prg.labels": "5727a217dedfb796a840fa6ab6ad54fb6915e1e064b6907796cdb4659393f910",
+    "build/opt-after/round260/applications/tictactoe_original-before.prg.zpmap.json": "1e69a97274cc2543e5c1f276190484923f35162c405041a20f7220c4331f33a9",
+    "build/opt-after/round260/applications/tictactoe_original-after.prg": "54ae23200f5b6df248e972e14654f7faa3751bf031c79ff0189188aded5fa05c",
+    "build/opt-after/round260/applications/tictactoe_original-after.prg.asm": "1244d57c2e6317502d17aabf1adf2b813ec3c646aaf57ef3b199ba4862520580",
+    "build/opt-after/round260/applications/tictactoe_original-after.prg.labels": "01a89eb11edace38d570016996605152c1e4470a71fc02aa09535c5b97f93007",
+    "build/opt-after/round260/applications/tictactoe_original-after.prg.zpmap.json": "fee688710ed696b201ffb28e5c12624cdff3f0a82fb47e6ab7b45fa72e8a77eb",
+    "build/opt-after/round260/native-idiomatic-renderer.log": "b8c82d333d640aff9e6ca11172e422eeb890a90a38aa95fb0e39bfc0e06f8cf4",
+    "build/opt-after/round260/native-idiomatic-renderer-diagnostics.log": "c8fcf2b0b1878dd05ee8318e550bc85f7fc4c821ce2feba3c2dcacdee5b75c35",
+    "build/opt-after/round260/native-idiomatic-renderer.jsonl": "6ba490cd3109c8e8f19bd46f835e2194f18dd4dcf0ef95b8c791539afba94d66",
+    "build/opt-after/round260/native-idiomatic-startup.log": "163c500b3ad522fcecd70fa8147dbabf2224f65d3d4f716f295b9343afe7a046",
+    "build/opt-after/round260/native-idiomatic-startup-diagnostics.log": "1f632d6a5171f292940a9ca692d25ffac5c25a31309e940c96c288ee2486ad6d",
+    "build/opt-after/round260/native-idiomatic-startup.jsonl": "ef520c83408043e08a1ff302ccc0e446fc83e257fd518dbaa015418ffef6d0b0",
+    "build/opt-after/round260/native-idiomatic-keys.log": "3f0fa58e94b9ce75dd83ae36d5d2d40f0c282e07abc0c2ee7e45e666c4903bcd",
+    "build/opt-after/round260/native-idiomatic-keys-diagnostics.log": "e1602f8576f40621cbbb1b405f32c2d0bbc59ba06faa38639aca2286200ad802",
+    "build/opt-after/round260/native-idiomatic-keys.jsonl": "7336cc171cca269c6aa52d23fbfe6606eea49269328ea49b7e90c0175590560a",
+    "build/opt-after/round260/native-idiomatic-kernels.log": "a8532ea4fb22d03a220dd77324349a08a8324f338f4c3c1ac9a03d867e25900e",
+    "build/opt-after/round260/native-idiomatic-kernels-diagnostics.log": "8934d6e577acccc57e6f48a78703320fe0d078863e10d0d2eccb46f5d0f64a44",
+    "build/opt-after/round260/native-idiomatic-kernels.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "build/opt-after/round260/prototype/idiomatic.plan": "ce244b4fa685f297ffd671f62245e7a631f36f56e73c6efaa471e1596967842a",
+    "build/opt-after/round260/applications/tictactoe_idiomatic-before.prg": "d485306558ed54fda3c43aeecb9d7df8ca5cd753fc4633a6c4c268c0cb498f1d",
+    "build/opt-after/round260/applications/tictactoe_idiomatic-before.prg.asm": "0eaa7103de96cf9d37434cc62adb37ce5cc46687101efe2a9b14bf5b816b40f3",
+    "build/opt-after/round260/applications/tictactoe_idiomatic-before.prg.labels": "8d01ac9e2464094861c94400e13933f78c340ed8639210cba9b1559f3987cd26",
+    "build/opt-after/round260/applications/tictactoe_idiomatic-before.prg.zpmap.json": "92638f02b29fc4c366da82f2ac57e77e2608e1a5ae4b40c83097152b23e21e59",
+    "build/opt-after/round260/applications/tictactoe_idiomatic-after.prg": "19c50b091bd817e5de6c39c043413940316ba1a966b79b0e2129ae26c49c3d40",
+    "build/opt-after/round260/applications/tictactoe_idiomatic-after.prg.asm": "c740167541e893c78e9f8699457c39cf68eca72e96005a90b85e324b60d667ed",
+    "build/opt-after/round260/applications/tictactoe_idiomatic-after.prg.labels": "a54a4d1d8b8346845e978bd2ad3369584ca8c09d049afccf3556d83c469b7e4f",
+    "build/opt-after/round260/applications/tictactoe_idiomatic-after.prg.zpmap.json": "85872f1e8ff0626fa16a471da2a13cf7c94acdcfb6ba1d71e116c396faee261d"
+  }
+}

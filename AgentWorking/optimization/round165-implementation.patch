@@ -1,0 +1,417 @@
+--- a/src/codegen/tass64/stack_pointer_proof.zig
++++ b/src/codegen/tass64/stack_pointer_proof.zig
+@@ -9,16 +9,29 @@
+     unvisited,
+     unknown,
+     known: struct { minimum: u16, maximum: u16 },
++
++    fn include(self: *PointerBounds, address: u16) void {
++        switch (self.*) {
++            .unvisited => self.* = .{ .known = .{ .minimum = address, .maximum = address } },
++            .known => |*bounds| {
++                bounds.minimum = @min(bounds.minimum, address);
++                bounds.maximum = @max(bounds.maximum, address);
++            },
++            .unknown => {},
++        }
++    }
+ };
+ 
+ pub const Certificate = struct {
+     accesses: []bool,
+     overflow_trap: bool,
+     stack_pointer_bounds: []PointerBounds,
++    access_bounds: []PointerBounds,
+ 
+     pub fn deinit(self: Certificate, a: std.mem.Allocator) void {
+         a.free(self.accesses);
+         a.free(self.stack_pointer_bounds);
++        a.free(self.access_bounds);
+     }
+ };
+ 
+@@ -61,6 +74,7 @@
+     bindings: std.StringHashMap(u16),
+     accesses: []bool,
+     stack_pointer_bounds: []PointerBounds,
++    access_bounds: []PointerBounds,
+     sp_address: u16,
+     active: std.ArrayList([]const u8) = .empty,
+     // Bounds allocation and repeated interprocedural dataflow, independently
+@@ -79,14 +93,7 @@
+             return;
+         };
+         const address = @as(u16, low) | (@as(u16, high) << 8);
+-        switch (result.*) {
+-            .unvisited => result.* = .{ .known = .{ .minimum = address, .maximum = address } },
+-            .known => |*bounds| {
+-                bounds.minimum = @min(bounds.minimum, address);
+-                bounds.maximum = @max(bounds.maximum, address);
+-            },
+-            .unknown => unreachable,
+-        }
++        result.include(address);
+     }
+ 
+     fn copy(self: *Engine, state: State) !State {
+@@ -139,6 +146,7 @@
+                 if (std.mem.eql(u8, name, "zeropage_stack_sp") or std.mem.eql(u8, name, "zeropage_stack_fp")) {
+                     if (address < self.domain.start or address >= self.domain.end) return error.Unproven;
+                     self.accesses[raw] = true;
++                    self.access_bounds[raw].include(@intCast(address));
+                 }
+                 break :indirect try self.numeric(address);
+             },
+@@ -349,9 +357,11 @@
+     @memset(accesses, false);
+     const bounds = try scratch.alloc(PointerBounds, graph.raw.items.len);
+     @memset(bounds, .unvisited);
++    const access_bounds = try scratch.alloc(PointerBounds, graph.raw.items.len);
++    @memset(access_bounds, .unvisited);
+     const sp_address = bindings.get("zeropage_stack_sp") orelse return null;
+     if (sp_address < 2 or sp_address >= 255) return null;
+-    var engine: Engine = .{ .a = scratch, .graph = graph, .model = model, .domain = domain, .functions = functions, .starts = starts, .bindings = bindings, .accesses = accesses, .stack_pointer_bounds = bounds, .sp_address = sp_address };
++    var engine: Engine = .{ .a = scratch, .graph = graph, .model = model, .domain = domain, .functions = functions, .starts = starts, .bindings = bindings, .accesses = accesses, .stack_pointer_bounds = bounds, .access_bounds = access_bounds, .sp_address = sp_address };
+     const cells = try scratch.alloc(?u8, count);
+     @memset(cells, null);
+     _ = engine.function("main", .{ .cells = cells }) catch |err| switch (err) {
+@@ -361,5 +371,7 @@
+     const trap = if (graph.target("zeropage_stack_overflow_trap")) |target| engine.overflow(target) else false;
+     const owned_accesses = try a.dupe(bool, accesses);
+     errdefer a.free(owned_accesses);
+-    return .{ .accesses = owned_accesses, .overflow_trap = trap, .stack_pointer_bounds = try a.dupe(PointerBounds, bounds) };
++    const owned_bounds = try a.dupe(PointerBounds, bounds);
++    errdefer a.free(owned_bounds);
++    return .{ .accesses = owned_accesses, .overflow_trap = trap, .stack_pointer_bounds = owned_bounds, .access_bounds = try a.dupe(PointerBounds, access_bounds) };
+ }
+--- a/src/codegen/tass64/pipeline.zig
++++ b/src/codegen/tass64/pipeline.zig
+@@ -42,6 +42,7 @@
+ const byte_bound_induction = @import("byte_bound_induction.zig");
+ const register_values = @import("register_values.zig");
+ const stack_guard_elision = @import("stack_guard_elision.zig");
++const stack_fixed_access = @import("stack_fixed_access.zig");
+ const short_saves = @import("short_saves.zig");
+ const word_store = @import("word_store.zig");
+ const fixed_word_load = @import("fixed_word_load.zig");
+@@ -599,6 +600,14 @@
+             allocator.free(optimized);
+             optimized = rewritten;
+         }
++        const fixed_stack = stack_fixed_access.rewrite(allocator, program, optimized) catch |err| {
++            allocator.free(optimized);
++            return err;
++        };
++        if (fixed_stack) |rewritten| {
++            allocator.free(optimized);
++            optimized = rewritten;
++        }
+         const backedges = short_branches.threadBackedges(allocator, optimized) catch |err| {
+             allocator.free(optimized);
+             return err;
+--- a/src/codegen/tass64/backend_tests.zig
++++ b/src/codegen/tass64/backend_tests.zig
+@@ -834,13 +834,20 @@
+ 
+     try std.testing.expect(std.mem.indexOf(u8, asm_text, "zeropage_stack_sp = $f3") != null);
+     try std.testing.expect(std.mem.indexOf(u8, asm_text, "zeropage_stack_fp = $f5") != null);
+-    try std.testing.expect(std.mem.indexOf(u8, asm_text, "sta (zeropage_stack_sp),y") != null);
++    const before = try pipeline.emitBeforeSingleCallLeaf(std.testing.allocator, parsed.program);
++    defer std.testing.allocator.free(before);
++    try std.testing.expect(std.mem.indexOf(u8, before, "sta (zeropage_stack_sp),y") != null);
++    var main_frame = try frame_layout.planFunction(std.testing.allocator, parsed.program, parsed.program.findFunction("main").?, .stack);
++    defer main_frame.deinit(std.testing.allocator);
++    const parameter_store = try std.fmt.allocPrint(std.testing.allocator, "sta ${x:0>4}", .{@as(u32, 0xc800) + main_frame.byte_size + 2});
++    defer std.testing.allocator.free(parameter_store);
++    try std.testing.expect(std.mem.indexOf(u8, asm_text, parameter_store) != null);
+     try std.testing.expect(std.mem.indexOf(u8, asm_text, "jsr add8") != null);
+     try std.testing.expect(std.mem.indexOf(u8, asm_text, "jsr add16") != null);
+     try std.testing.expect(std.mem.indexOf(u8, asm_text, "zeropage_stack_ret_lo:") == null);
+     try std.testing.expect(std.mem.indexOf(u8, asm_text, "zeropage_stack_ret_hi:") == null);
+     try std.testing.expect(std.mem.indexOf(u8, asm_text, "; zeropage_section_begin owner=function:add8 kind=static_frame") == null);
+-    try expectContainsInOrder(asm_text, &.{
++    try expectContainsInOrder(before, &.{
+         "main:",
+         "sta $c803",
+         "lda $c803",
+@@ -855,6 +862,10 @@
+         "sta zeropage_stack_fp+1\n    pla",
+         "jsr add16\n    pha",
+         "sta zeropage_stack_fp+1\n    pla",
++    });
++    try expectContainsInOrder(asm_text, &.{
++        "main:",                   parameter_store,                    "sta zeropage_stack_fp", "jsr add8\n    pha",
++        "sta zeropage_stack_sp+1", "sta zeropage_stack_fp+1\n    pla", "jsr add16\n    pha",
+     });
+ }
+ 
+@@ -1031,7 +1042,14 @@
+     defer std.testing.allocator.free(asm_text);
+ 
+     try std.testing.expect(std.mem.indexOf(u8, asm_text, "jsr math_add8") != null);
+-    try std.testing.expect(std.mem.indexOf(u8, asm_text, "sta (zeropage_stack_sp),y") != null);
++    const before = try pipeline.emitBeforeSingleCallLeaf(std.testing.allocator, program);
++    defer std.testing.allocator.free(before);
++    try std.testing.expect(std.mem.indexOf(u8, before, "sta (zeropage_stack_sp),y") != null);
++    var main_frame = try frame_layout.planFunction(std.testing.allocator, program, program.findFunction("main").?, .stack);
++    defer main_frame.deinit(std.testing.allocator);
++    const parameter_store = try std.fmt.allocPrint(std.testing.allocator, "sta ${x:0>4}", .{@as(u32, 0xc800) + main_frame.byte_size + 2});
++    defer std.testing.allocator.free(parameter_store);
++    try std.testing.expect(std.mem.indexOf(u8, asm_text, parameter_store) != null);
+     try std.testing.expect(std.mem.indexOf(u8, asm_text, "; zeropage_section_begin owner=function:math_add8 kind=static_frame") == null);
+ }
+ 
+--- a/src/root.zig
++++ b/src/root.zig
+@@ -68,6 +68,7 @@
+     _ = @import("stack_register_values_tests.zig");
+     _ = @import("stack_pointer_induction_tests.zig");
+     _ = @import("stack_guard_elision_tests.zig");
++    _ = @import("stack_fixed_access_tests.zig");
+     _ = @import("codegen/tass64/short_saves.zig");
+     _ = @import("codegen/tass64/literal_pointer_io.zig");
+     _ = @import("codegen/tass64/word_store.zig");
+--- a/src/codegen/tass64/cfg_dead_values.zig
++++ b/src/codegen/tass64/cfg_dead_values.zig
+@@ -331,6 +331,10 @@
+         self.removed[raw_line] = true;
+     }
+ 
++    pub fn restoreLine(self: *OutputQuery, raw_line: usize) void {
++        self.removed[raw_line] = false;
++    }
++
+     /// The caller checks the function's ABI and excludes any native observer
+     /// of the specified caller-clobbered register on return.
+     pub fn setDeadAtReturn(self: *OutputQuery, mask: u16) void {
+--- /dev/null
++++ b/src/codegen/tass64/stack_fixed_access.zig
+@@ -0,0 +1,150 @@
++const std = @import("std");
++const ast = @import("../../ast.zig");
++const machine = @import("instruction.zig");
++const layout = @import("branch_layout.zig");
++const storage = @import("storage_model.zig");
++const loops = @import("loop_invariants.zig");
++const private = @import("private_stack_memory.zig");
++const pointers = @import("stack_pointer_proof.zig");
++const image = @import("unreachable_code.zig");
++const cfg = @import("cfg_dead_values.zig");
++
++const Block = struct { first: usize, end: usize, active: bool = false };
++
++fn absoluteAllowed(op: machine.Op) bool {
++    return switch (op) {
++        .lda, .sta, .adc, .sbc, .@"and", .ora, .eor, .cmp => true,
++        else => false,
++    };
++}
++
++fn ySetup(inst: machine.Instruction) ?i32 {
++    if (inst.op == .ldy and inst.operand == .immediate) {
++        const value = machine.integer(inst.operand.immediate) orelse return null;
++        return if (value <= 255) 2 else null;
++    }
++    return if ((inst.op == .iny or inst.op == .dey) and inst.operand == .none) 1 else null;
++}
++
++fn render(a: std.mem.Allocator, graph: layout.Analysis, blocks: []const Block, owners: []const ?usize, addresses: []const ?u16, removed: ?[]const bool) ![]u8 {
++    var out: std.Io.Writer.Allocating = .init(a);
++    errdefer out.deinit();
++    for (graph.raw.items, 0..) |line, raw| {
++        if (removed) |drop| if (drop[raw]) continue;
++        const enabled = if (owners[raw]) |owner| blocks[owner].active else false;
++        if (enabled and addresses[raw] != null) {
++            const inst = machine.Instruction.parse(std.mem.trim(u8, line, " \t\r")).?;
++            try out.writer.print("    {s} ${x:0>4}", .{ @tagName(inst.op), addresses[raw].? });
++        } else try out.writer.writeAll(line);
++        if (raw + 1 < graph.raw.items.len) try out.writer.writeByte('\n');
++    }
++    return try out.toOwnedSlice();
++}
++
++pub fn rewrite(a: std.mem.Allocator, program: ast.Program, assembly: []const u8) !?[]u8 {
++    if (std.mem.indexOf(u8, assembly, "(zeropage_stack_") == null) return null;
++    var graph = try layout.parseForSize(a, assembly);
++    defer graph.deinit(a);
++    if (!graph.complete) return null;
++    const domain = (try private.prove(a, program, graph.raw.items)) orelse return null;
++    if (!try image.permitsPrivateStackRewriteWithOverflowTrap(a, graph, program)) return null;
++    var model = storage.Model.init(a);
++    defer model.deinit();
++    try model.collectWithPromotedParameters(assembly, graph.raw.items);
++    var functions = try loops.collectFunctions(a, graph.raw.items);
++    defer functions.deinit(a);
++    const certificate = (try pointers.prove(a, graph, &model, domain, functions.items)) orelse return null;
++    defer certificate.deinit(a);
++    const addresses = try a.alloc(?u16, graph.raw.items.len);
++    defer a.free(addresses);
++    @memset(addresses, null);
++    const owners = try a.alloc(?usize, graph.raw.items.len);
++    defer a.free(owners);
++    @memset(owners, null);
++    var blocks: std.ArrayList(Block) = .empty;
++    defer blocks.deinit(a);
++    var start: ?usize = null;
++    for (graph.nodes.items, 0..) |node, index| {
++        if (start != null and (node.zone != .code or layout.label(node.text) != null or node.scope != graph.nodes.items[start.?].scope)) {
++            try blocks.append(a, .{ .first = start.?, .end = index });
++            start = null;
++        }
++        if (node.zone != .code or layout.label(node.text) != null) continue;
++        if (start == null) start = index;
++        const inst = machine.Instruction.parse(node.text) orelse return null;
++        if (inst.effects().barrier) {
++            try blocks.append(a, .{ .first = start.?, .end = index + 1 });
++            start = null;
++        }
++    }
++    if (start) |first| try blocks.append(a, .{ .first = first, .end = graph.nodes.items.len });
++    var candidates: usize = 0;
++    for (blocks.items, 0..) |*block, owner| {
++        for (graph.nodes.items[block.first..block.end]) |node| {
++            owners[node.index] = owner;
++            const inst = machine.Instruction.parse(node.text).?;
++            const bound = certificate.access_bounds[node.index];
++            if (node.runtime or inst.operand != .indirect or !absoluteAllowed(inst.op) or !certificate.accesses[node.index] or bound != .known or bound.known.minimum != bound.known.maximum) continue;
++            addresses[node.index] = bound.known.minimum;
++            block.active = true;
++            candidates += 1;
++        }
++    }
++    if (candidates == 0) return null;
++    const removed = try a.alloc(bool, graph.raw.items.len);
++    defer a.free(removed);
++    // Rejecting a block restores indirect Y reads. Rebuild demand proofs after
++    // each round of block rejection; never reuse an obsolete removed-set proof.
++    while (true) {
++        const intermediate = try render(a, graph, blocks.items, owners, addresses, null);
++        defer a.free(intermediate);
++        var query = try cfg.OutputQuery.initWithLiteralIndex(a, intermediate);
++        defer query.deinit();
++        @memset(removed, false);
++        for (blocks.items) |block| {
++            if (!block.active) continue;
++            for (graph.nodes.items[block.first..block.end]) |node| {
++                if (ySetup(machine.Instruction.parse(node.text).?) == null) continue;
++                removed[node.index] = true;
++                query.markRemoved(node.index);
++            }
++        }
++        // INY/DEY read Y. Restoring one can make an earlier load necessary,
++        // unlike restoring a pure load. Iterate until all remaining deletions
++        // are proved against the same final instruction set.
++        var restored = true;
++        while (restored) {
++            restored = false;
++            // Restore later demanded definitions first. They can kill an
++            // earlier candidate's outputs without exposing that candidate.
++            var index = graph.nodes.items.len;
++            while (index != 0) {
++                index -= 1;
++                const node = graph.nodes.items[index];
++                if (!removed[node.index]) continue;
++                if (try query.deadAfterLine(node.index, machine.y | machine.nz)) continue;
++                removed[node.index] = false;
++                query.restoreLine(node.index);
++                restored = true;
++            }
++        }
++        var rejected = false;
++        var active = false;
++        for (blocks.items) |*block| {
++            if (!block.active) continue;
++            var delta: i32 = 0;
++            for (graph.nodes.items[block.first..block.end]) |node| {
++                if (addresses[node.index] != null) delta += 1; // 2-byte (zp),Y -> 3-byte absolute.
++                if (removed[node.index]) delta -= ySetup(machine.Instruction.parse(node.text).?).?;
++            }
++            if (delta > 0) {
++                block.active = false;
++                rejected = true;
++            } else active = true;
++        }
++        if (!active) return null;
++        if (rejected) continue;
++        // All spans between labels/control boundaries are non-growing.
++        return try render(a, graph, blocks.items, owners, addresses, removed);
++    }
++}
+--- /dev/null
++++ b/src/stack_fixed_access_tests.zig
+@@ -0,0 +1,75 @@
++const std = @import("std");
++const parser = @import("parser.zig");
++const pass = @import("codegen/tass64/stack_fixed_access.zig");
++const a = std.testing.allocator;
++const source =
++    \\memory {region frames:c64 at 0xc800 size 256;stack in frames;image prg {address_limit=0xc000;}}
++    \\fn f() callconv(.stack) void {}
++    \\export fn main() void {f();}
++;
++const prefix = "zeropage_stack_sp = $f7\nzeropage_stack_fp = $f9\n* = $2000\n; zeropage_section_begin owner=function:main kind=code\nmain:\n" ++
++    "    lda #0\n    sta zeropage_stack_sp\n    sta zeropage_stack_fp\n    lda #$c8\n    sta zeropage_stack_sp+1\n    sta zeropage_stack_fp+1\n    jsr f\n    rts\n; zeropage_section_end owner=function:main kind=code\n; zeropage_section_begin owner=function:f kind=code\nf:\n";
++const suffix = "    rts\n; zeropage_section_end owner=function:f kind=code\n";
++
++fn check(text: []const u8, head: []const u8, body: []const u8, expected: ?[]const u8) !void {
++    const parsed = try parser.parseSource(a, text);
++    defer parsed.deinit(a);
++    const input = try std.mem.concat(a, u8, &.{ head, body, suffix });
++    defer a.free(input);
++    const result = try pass.rewrite(a, parsed.program, input);
++    defer if (result) |value| a.free(value);
++    if (expected) |want| {
++        const output = try std.mem.concat(a, u8, &.{ head, want, suffix });
++        defer a.free(output);
++        try std.testing.expectEqualStrings(output, result orelse return error.ExpectedFixedAccess);
++    } else try std.testing.expect(result == null);
++}
++
++test "fixed stack access preserves byte stores and final Y while deleting dead setup" {
++    try check(source, prefix, "    ldy #0\n    lda (zeropage_stack_fp),y\n    sta (zeropage_stack_sp),y\n    ldy #1\n", "    lda $c800\n    sta $c800\n    ldy #1\n");
++    try check(source, prefix, "    ldy #6\n    lda (zeropage_stack_fp),y\n    ldy #7\n    sta (zeropage_stack_sp),y\n    ldy #1\n", "    lda $c806\n    sta $c807\n    ldy #1\n");
++}
++
++test "fixed stack access retains live Y and rejects a growing block" {
++    try check(source, prefix, "    ldy #0\n    lda (zeropage_stack_fp),y\n", null);
++    try check(source, prefix, "    ldy #0\n    lda (zeropage_stack_fp),y\n    tya\n    sta $c820\n", null);
++}
++
++test "fixed stack access restores earlier Y when an increment must supply flags" {
++    try check(source, prefix, "    ldy #0\n    lda (zeropage_stack_fp),y\n    iny\n    beq done\ndone:\n    ldy #7\n", null);
++    try check(source, prefix, "    ldy #0\n    lda (zeropage_stack_fp),y\n    iny\n    lda (zeropage_stack_fp),y\n    ldy #7\n", "    lda $c800\n    lda $c801\n    ldy #7\n");
++}
++
++test "fixed stack access rejects ambiguous caller addresses and unknown index" {
++    const callers = try std.mem.replaceOwned(u8, a, prefix, "    jsr f\n    rts\n", "    jsr f\n    lda #2\n    sta zeropage_stack_fp\n    jsr f\n    rts\n");
++    defer a.free(callers);
++    try check(source, callers, "    ldy #0\n    lda (zeropage_stack_fp),y\n    ldy #7\n", null);
++    try check(source, prefix, "    ldy $c100\n    lda (zeropage_stack_fp),y\n    ldy #7\n", null);
++}
++
++test "fixed stack access keeps public physical source observers and bindings protected" {
++    const body = "    ldy #0\n    lda (zeropage_stack_fp),y\n    ldy #7\n";
++    try check(source ++ "\nexport fn public() void {}", prefix, body, null);
++    for ([_][]const u8{ "0xc800", "0x0100", "0x2000", "0x00f7" }) |address| {
++        const main = try std.fmt.allocPrint(a, "f();const p:*volatile u8=@ptrFromInt({s});_=p.*;", .{address});
++        defer a.free(main);
++        const text = try std.mem.replaceOwned(u8, a, source, "f();", main);
++        defer a.free(text);
++        try check(text, prefix, body, null);
++    }
++    const forged = try std.mem.replaceOwned(u8, a, prefix, "zeropage_stack_fp = $f9", "zeropage_stack_fp = $fa");
++    defer a.free(forged);
++    try check(source, forged, body, null);
++}
++
++test "fixed stack access computes page crossing addresses from actual pointers" {
++    const text = try std.mem.replaceOwned(u8, a, source, "at 0xc800", "at 0xc8fd");
++    defer a.free(text);
++    const head = try std.mem.replaceOwned(u8, a, prefix, "    lda #0\n    sta zeropage_stack_sp", "    lda #$fd\n    sta zeropage_stack_sp");
++    defer a.free(head);
++    try check(text, head, "    ldy #3\n    lda (zeropage_stack_fp),y\n    ldy #7\n", "    lda $c900\n    ldy #7\n");
++}
++
++test "fixed stack access recomputes Y demand after rejecting a growing successor block" {
++    try check(source, prefix, "    ldy #0\n    lda (zeropage_stack_fp),y\n    bne next\nnext:\n    lda (zeropage_stack_fp),y\n    ldy #7\n", null);
++}

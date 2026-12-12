@@ -1,0 +1,57 @@
+{
+  "status": "green",
+  "paired_cases": 1,
+  "executed_deleted_read_cycles": 295,
+  "branch_page_cycle_delta": 0,
+  "indexed_page_cycle_delta": 0,
+  "rows": [
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/abi_calls/branch_stack.zp64",
+      "phases": [
+        {
+          "cycles": 10253,
+          "categories": {
+            "retained_other": 9430,
+            "branch_base": 528,
+            "branch_page": 0,
+            "deleted_reads": 295
+          },
+          "intercepted": 1,
+          "instructions": 3221
+        },
+        {
+          "cycles": 9958,
+          "categories": {
+            "retained_other": 9430,
+            "branch_base": 528,
+            "branch_page": 0
+          },
+          "intercepted": 1,
+          "instructions": 3162
+        }
+      ],
+      "deltas": {
+        "retained_other": 0,
+        "branch_page": 0,
+        "branch_base": 0,
+        "deleted_reads": -295
+      }
+    }
+  ],
+  "method": "Step all changed pure corpus fixtures using the same reset/main entry and zero-cost assertion-hook protocol as the full host runner. Independently validate numeric/hit assertions; instruction, hook and cycle counts must reproduce both saved host phases exactly. Label-and-reassemble width audit identifies actual removed read PCs. Separate executed deleted-read cycles from retained branch base/page and other instructions; expose all page-layout penalties and benefits rather than attributing every cycle delta to a replacement.",
+  "sha256": {
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round183/corpus-layout.py": "6a3c1702ad03517c7f898a2159c81b2e94d223dd6d28f3577867471b705be3e0",
+    "build/opt-after/round183/load-bytes.json": "f74f5d3f0b27f4a11689d44f83b1bc64827c7cd39d7bf395ac67cc7f6db7a9f1",
+    "build/opt-after/round13/peddle-profile.dylib": "a16fc2bf1029caf7c2e4e8c75902e930780d722ff30029a4c170a6e1960ffe49",
+    "build/opt-after/round183/corpus-before.json": "8070921dc9a82ad2e5aec46b936a8645499ac7ade4e2ed6edb18294758bb059d",
+    "build/opt-after/round183/corpus-after.json": "2f79e933eeed8f8dd1aeb1ae5dd9ad9171369739bb0279d6f705ac4c5c50ee04",
+    "build/opt-after/round182/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_abi_calls_branch_stack_zp64.prg": "25c2b187ca35a25c4ade2afb10c7f6230c157798b64d8f24fda8b9518c48dfb8",
+    "build/opt-after/round182/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_abi_calls_branch_stack_zp64.prg.asm": "4cb76bf39cea5260d780f3e878645446a77313cbcb60c1a6938ce058c8e25248",
+    "build/opt-after/round182/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_abi_calls_branch_stack_zp64.prg.labels": "b66fd01357e738c336fcd2154e3dbe3bf8e063c9e58a361c194dbacf99c2171d",
+    "build/opt-after/round182/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_abi_calls_branch_stack_zp64.prg.zpmap.json": "928e7f8e75f2f68a8edfdf33d8c8b39ae059b2d89a99fcd50f5e896bba2586cb",
+    "build/opt-after/round183/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_abi_calls_branch_stack_zp64.prg": "c554c16c2ea3e0261728480b7336d4b49f518ccefa3d70123ba7a22113ccaca4",
+    "build/opt-after/round183/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_abi_calls_branch_stack_zp64.prg.asm": "041f8da71b9a9587a35a4a723362b820886f25127864f3f599011e4cc99bee9c",
+    "build/opt-after/round183/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_abi_calls_branch_stack_zp64.prg.labels": "0756999a957a3cf10a929db3476e0a7edd21ea93b40da416bf730aec77a1bf94",
+    "build/opt-after/round183/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_abi_calls_branch_stack_zp64.prg.zpmap.json": "b55ef891fa91519be30a7a7db5af144c47cd15d79494b398bb0db0c1f5c26045"
+  }
+}

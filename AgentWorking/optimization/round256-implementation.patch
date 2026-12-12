@@ -1,0 +1,400 @@
+--- a/src/codegen/tass64/loop_formal_invariants.zig
++++ b/src/codegen/tass64/loop_formal_invariants.zig
+@@ -52,7 +52,29 @@
+ // alternate index modes, clobbered base words and unknown writes decline.
+ pub fn sourceIndirect(a: std.mem.Allocator, context: regions.Context, graph: layout.Analysis, f: ast.Function, source_body: []const ast.Stmt, source_offset: []const u8, at: usize) !bool {
+     const ns = graph.nodes.items;
+-    if (at < 12 or !same(ns[at].text, "sta (zeropage_ptr_tmp),y") or !same(ns[at - 1].text, "pla") or !immediate(ns[at - 2], .ldy, 0) or !direct(ns[at - 3], .sta, "zeropage_ptr_tmp", 1) or !same(ns[at - 5].text, "txa") or !direct(ns[at - 6], .sta, "zeropage_ptr_tmp", 0) or !same(ns[at - 8].text, "clc") or !direct(ns[at - 9], .stx, "zeropage_ptr_value", 1) or !direct(ns[at - 10], .sta, "zeropage_ptr_value", 0)) return false;
++    if (at < 12 or !same(ns[at].text, "sta (zeropage_ptr_tmp),y") or !immediate(ns[at - 2], .ldy, 0) or !direct(ns[at - 3], .sta, "zeropage_ptr_tmp", 1) or !same(ns[at - 5].text, "txa") or !direct(ns[at - 6], .sta, "zeropage_ptr_tmp", 0) or !same(ns[at - 8].text, "clc") or !direct(ns[at - 9], .stx, "zeropage_ptr_value", 1) or !direct(ns[at - 10], .sta, "zeropage_ptr_value", 0)) return false;
++    // Store scheduling replaces only the value restoration, not a single
++    // address operation. An actual canonical pure load cannot modify P/Y or
++    // its target address. Validate that opcode/operand here; a marker alone
++    // is never permission to skip an arbitrary indirect write.
++    if (!same(ns[at - 1].text, "pla")) {
++        const value = machine.Instruction.parse(ns[at - 1].text) orelse return false;
++        if (value.op != .lda or std.mem.indexOfScalar(u8, ns[at - 1].text, '@') != null) return false;
++        switch (value.operand) {
++            .immediate => |v| if ((machine.integer(v) orelse 256) > 255) return false,
++            .direct => |ref| {
++                const loc = context.model.resolveObject(ref, 1) orelse return false;
++                const frame = context.model.frames.items[loc.frame];
++                const span = context.bounds.frames[loc.frame] orelse return false;
++                if (!same(frame.owner, f.name) or !frame.valid or !frame.ordinary_ram or span.first < 0x200 or span.end >= 0x8000) return false;
++                const split = std.mem.indexOfAny(u8, ns[at - 1].text, " \t") orelse return false;
++                var buf: [512]u8 = undefined;
++                const expected = if (ref.offset == 0) ref.name else std.fmt.bufPrint(&buf, "{s}+{d}", .{ ref.name, ref.offset }) catch return false;
++                if (ref.offset < 0 or !same(trim(ns[at - 1].text[split..]), expected)) return false;
++            },
++            else => return false,
++        }
++    }
+     const offset = try std.fmt.allocPrint(a, "{s}_{s}", .{ f.name, source_offset });
+     if (!direct(ns[at - 11], .lda, offset, 0) or context.model.resolveObject(.{ .name = offset }, 2) == null or hasNotes(graph, ns[at - 11].index + 1, ns[at].index)) return false;
+     for (f.params) |param| {
+--- a/src/codegen/tass64/pipeline.zig
++++ b/src/codegen/tass64/pipeline.zig
+@@ -98,7 +98,11 @@
+ 
+ // The final-only bypass is an internal test view of earlier value passes.
+ // Ordinary CLI emission always uses .final and includes structural recurrence.
+-const Stop = enum { before_unreachable, before_single_call_leaf, without_closed_recurrence, without_closed_affine, before_stack_affine, before_regional_pointer, before_selector_word_add, before_loop_stack, before_regional_control, without_regional_boolean, before_regional_ram, before_transient_stack, before_stack_prefix, before_loop_formals, before_loop_bytes, before_membership, before_capture_high, before_private_high, before_static_prefix, before_dead_scratch, before_return_tails, before_regional_inline, before_native_spills, before_loop_mask, before_word_recurrence, final };
++const Stop = enum { before_unreachable, before_single_call_leaf, without_closed_recurrence, without_closed_affine, before_stack_affine, before_regional_pointer, before_selector_word_add, before_loop_stack, before_regional_control, without_regional_boolean, before_regional_ram, before_transient_stack, before_stack_prefix, before_loop_formals, before_loop_bytes, before_membership, before_capture_high, before_private_high, before_static_prefix, before_dead_scratch, before_return_tails, before_regional_inline, before_native_spills, before_loop_mask, before_store_scheduling, before_word_recurrence, final };
++
++pub fn emitBeforeStoreSchedulingForTest(allocator: std.mem.Allocator, program: ast.Program) ![]u8 {
++    return emitProgramInternal(allocator, program, .{}, null, .before_store_scheduling);
++}
+ 
+ pub fn emitBeforeWordRecurrenceForTest(allocator: std.mem.Allocator, program: ast.Program) ![]u8 {
+     return emitProgramInternal(allocator, program, .{}, null, .before_word_recurrence);
+@@ -1240,6 +1244,15 @@
+         return err;
+     };
+     if (loop_mask) |text| {
++        allocator.free(optimized);
++        optimized = text;
++    }
++    if (@import("builtin").is_test and stop == .before_store_scheduling) return optimized;
++    const scheduled_values = @import("store_value_scheduling.zig").rewrite(allocator, program, optimized) catch |err| {
++        allocator.free(optimized);
++        return err;
++    };
++    if (scheduled_values) |text| {
+         allocator.free(optimized);
+         optimized = text;
+     }
+--- a/src/codegen/tass64/pointer_add_forwarding.zig
++++ b/src/codegen/tass64/pointer_add_forwarding.zig
+@@ -183,6 +183,22 @@
+ }
+ 
+ const layout = @import("branch_layout.zig");
++
++/// Shared canonical ownership gate for scheduling a delayed ordinary value
++/// load across the same compiler-only pointer arithmetic scratch stores.
++pub fn permitsStoreSchedulingScratch(a: std.mem.Allocator, program: ast.Program, lines: []const []const u8, model: storage.Model) !bool {
++    // Effect/origin parsing normalizes addressing hints. A forced byte base
++    // elsewhere must not masquerade as an ordinary frame while accessing a
++    // different physical page (including an indexed HW-stack observation).
++    for (lines) |raw| {
++        const text = trim(raw);
++        _ = machine.Instruction.parse(text) orelse continue;
++        const split = std.mem.indexOfAny(u8, text, " \t") orelse continue;
++        const operand = trim(text[split..]);
++        if (operand.len >= 3 and operand[0] == '@' and std.ascii.toLower(operand[1]) == 'b' and std.ascii.isWhitespace(operand[2])) return false;
++    }
++    return try fixedPair(a, program, lines) != null and valueWord(model, lines) != null;
++}
+ 
+ // A size parse is not a control proof. A regional consumer permits only real
+ // source calls, internal named branches and one externally callable entry.
+--- a/src/codegen/tass64/store_value_scheduling.zig
++++ b/src/codegen/tass64/store_value_scheduling.zig
+@@ -0,0 +1,180 @@
++const std = @import("std");
++const ast = @import("../../ast.zig");
++const machine = @import("instruction.zig");
++const layout = @import("branch_layout.zig");
++const storage = @import("storage_model.zig");
++const physical = @import("leaf_region_layout.zig");
++const regions = @import("regional_control.zig");
++const pointer = @import("pointer_add_forwarding.zig");
++
++fn trim(s: []const u8) []const u8 {
++    return std.mem.trim(u8, s, " \t\r");
++}
++fn same(a: []const u8, b: []const u8) bool {
++    return std.mem.eql(u8, a, b);
++}
++fn canonical(text: []const u8, inst: machine.Instruction) bool {
++    const split = std.mem.indexOfAny(u8, text, " \t");
++    switch (inst.operand) {
++        .none => return same(text, @tagName(inst.op)),
++        .immediate => |s| {
++            const actual = trim(text[split orelse return false ..]);
++            return actual.len > 1 and actual[0] == '#' and machine.integer(s) != null and machine.integer(s).? <= 255;
++        },
++        .direct => |ref| {
++            if (ref.offset < 0) return false;
++            var buf: [512]u8 = undefined;
++            const expected = if (ref.offset == 0) ref.name else std.fmt.bufPrint(&buf, "{s}+{d}", .{ ref.name, ref.offset }) catch return false;
++            return same(trim(text[split orelse return false ..]), expected);
++        },
++        else => return false,
++    }
++}
++fn ordinary(model: storage.Model, bounds: physical.Bounds, ref: machine.Symbol) ?storage.Location {
++    const loc = model.resolveObject(ref, 1) orelse return null;
++    const frame = model.frames.items[loc.frame];
++    const span = bounds.frames[loc.frame] orelse return null;
++    return if (frame.valid and frame.ordinary_ram and span.first >= 0x200 and span.end < 0x8000) loc else null;
++}
++fn scratch(inst: machine.Instruction) bool {
++    if (inst.operand != .direct or inst.operand.direct.offset < 0 or inst.operand.direct.offset > 1) return false;
++    return same(inst.operand.direct.name, "zeropage_ptr_tmp") or same(inst.operand.direct.name, "zeropage_ptr_value");
++}
++pub const Result = struct { assembly: []u8, pairs: usize, bytes_saved: usize, first_edit: usize };
++
++/// Requires the original complete source/native/IRQ/observer certificate and
++/// canonical disjoint private pointer scratch. Delay a literal or ordinary
++/// owned LDA until its PLA: crossed code must kill A/NZ before reading them,
++/// and cannot observe SP, change mode, publish source values, branch or call.
++/// Keep every other instruction and scratch write in order. The delayed LDA
++/// has exactly PLA's A/NZ effect; all final CPU flags, registers and SP match,
++/// including NMOS decimal ADC. Only the paired HW push/pop is omitted.
++pub fn rewriteProvedRegion(allocator: std.mem.Allocator, graph: layout.Analysis, model: storage.Model, bounds: physical.Bounds, owner: []const u8) !?Result {
++    if (!graph.complete) return null;
++    var arena = std.heap.ArenaAllocator.init(allocator);
++    defer arena.deinit();
++    const a = arena.allocator();
++    const ns = graph.nodes.items;
++    const removed = try a.alloc(bool, graph.raw.items.len);
++    @memset(removed, false);
++    const replacement = try a.alloc(?[]const u8, graph.raw.items.len);
++    @memset(replacement, null);
++    var pairs: usize = 0;
++    var first_edit: usize = graph.raw.items.len;
++    var cursor: usize = 0;
++    while (cursor + 3 < ns.len) : (cursor += 1) {
++        const load = machine.Instruction.parse(ns[cursor].text) orelse continue;
++        if (load.op != .lda or !canonical(ns[cursor].text, load) or !same(ns[cursor + 1].text, "pha")) continue;
++        switch (load.operand) {
++            .immediate => {},
++            .direct => |ref| {
++                const loc = ordinary(model, bounds, ref) orelse continue;
++                if (!same(model.frames.items[loc.frame].owner, owner)) continue;
++            },
++            else => continue,
++        }
++        var pop = cursor + 2;
++        var live: u16 = machine.a | machine.nz;
++        var safe = true;
++        while (pop < ns.len and pop - cursor <= 32 and !same(ns[pop].text, "pla")) : (pop += 1) {
++            const node = ns[pop];
++            if (node.index != ns[cursor].index + pop - cursor or node.scope != ns[cursor].scope or node.zone != .code or removed[node.index] or replacement[node.index] != null) {
++                safe = false;
++                break;
++            }
++            const inst = machine.Instruction.parse(node.text) orelse {
++                safe = false;
++                break;
++            };
++            const effect = inst.effects();
++            if (!canonical(node.text, inst) or effect.barrier or (effect.reads | effect.writes) & machine.sp != 0 or
++                effect.writes & (machine.d | machine.i) != 0 or inst.op == .jsr or inst.op == .jmp or inst.op == .rts or layout.conditional(inst.op) or effect.reads & live != 0)
++            {
++                safe = false;
++                break;
++            }
++            live &= ~effect.writes;
++            switch (effect.memory) {
++                .none => {},
++                .read => {
++                    if (inst.operand != .direct or (!scratch(inst) and ordinary(model, bounds, inst.operand.direct) == null)) {
++                        safe = false;
++                        break;
++                    }
++                },
++                .write => {
++                    if (!scratch(inst) or (inst.op != .sta and inst.op != .stx and inst.op != .sty)) {
++                        safe = false;
++                        break;
++                    }
++                },
++                else => {
++                    safe = false;
++                    break;
++                },
++            }
++        }
++        if (!safe or live != 0 or pop >= ns.len or pop - cursor > 32 or !same(ns[pop].text, "pla")) continue;
++        // Include both ends and the PHA in the contiguous no-entry/no-note
++        // proof. Nothing may bypass the moved load or observe its old event.
++        for (ns[cursor .. pop + 1], 0..) |node, i| {
++            if (node.index != ns[cursor].index + i or node.scope != ns[cursor].scope or node.zone != .code or removed[node.index] or replacement[node.index] != null) safe = false;
++        }
++        if (!safe) continue;
++        removed[ns[cursor].index] = true;
++        removed[ns[cursor + 1].index] = true;
++        replacement[ns[pop].index] = ns[cursor].text;
++        first_edit = @min(first_edit, ns[cursor].index);
++        pairs += 1;
++        cursor = pop;
++    }
++    if (pairs == 0) return null;
++    var out: std.Io.Writer.Allocating = .init(a);
++    for (graph.raw.items, 0..) |raw, i| {
++        if (removed[i]) continue;
++        if (replacement[i]) |text| try out.writer.print("    {s}\n", .{text}) else try out.writer.print("{s}\n", .{raw});
++    }
++    return .{ .assembly = try allocator.dupe(u8, out.written()), .pairs = pairs, .bytes_saved = 2 * pairs, .first_edit = first_edit };
++}
++
++/// Original source ownership and complete physical/IRQ gates are shared with
++/// the regional optimizers. Edits follow all real JSRs in their region; exact
++/// tail fill retains following code/data/call sites and full physical ABI.
++pub fn rewrite(allocator: std.mem.Allocator, program: ast.Program, assembly: []const u8) !?[]u8 {
++    if (std.mem.indexOf(u8, assembly, "; store value scheduling owner=") != null) return null;
++    var arena = std.heap.ArenaAllocator.init(allocator);
++    defer arena.deinit();
++    const a = arena.allocator();
++    const ctx = try regions.prepare(a, program, assembly) orelse return null;
++    // Resolve the actual canonical scratch pair/word, including uniqueness
++    // and policy ownership. This is the same gate as pointer forwarding.
++    if (!try pointer.permitsStoreSchedulingScratch(a, program, ctx.lines, ctx.model)) return null;
++    var out: std.Io.Writer.Allocating = .init(a);
++    var copied: usize = 0;
++    var changed = false;
++    var cursor: usize = 0;
++    while (cursor < ctx.lines.len) : (cursor += 1) {
++        const owner = storage.sectionOwner(trim(ctx.lines[cursor]), "code") orelse continue;
++        const f = program.findFunction(owner) orelse continue;
++        if (@import("reachability.zig").rootReason(program, f) != null) continue;
++        var end = cursor + 1;
++        while (end < ctx.lines.len and !std.mem.startsWith(u8, trim(ctx.lines[end]), "; zeropage_section_end ")) : (end += 1) {}
++        if (end == ctx.lines.len) return null;
++        const graph = try layout.parseForSize(a, try std.mem.join(a, "\n", ctx.lines[cursor .. end + 1]));
++        if (!ctx.admits(owner, cursor, end, graph)) continue;
++        const result = try rewriteProvedRegion(a, graph, ctx.model, ctx.bounds, owner) orelse continue;
++        if (!pointer.regionControls(program, graph, ctx.lines, cursor, end, result.first_edit, owner)) continue;
++        const verify = try layout.parseForSize(a, result.assembly);
++        if (!ctx.admits(owner, cursor, end, verify) or graph.maxBytes(0, graph.nodes.items.len) == null or verify.maxBytes(0, verify.nodes.items.len) == null or
++            graph.maxBytes(0, graph.nodes.items.len).? != verify.maxBytes(0, verify.nodes.items.len).? + result.bytes_saved) continue;
++        for (ctx.lines[copied..cursor]) |line| try out.writer.print("{s}\n", .{line});
++        try out.writer.print("{s}\n; store value scheduling owner={s} pairs={d} bytes={d}\n    .fill {d},0\n", .{ result.assembly, owner, result.pairs, result.bytes_saved, result.bytes_saved });
++        copied = end + 1;
++        cursor = end;
++        changed = true;
++    }
++    if (!changed) return null;
++    for (ctx.lines[copied..]) |line| try out.writer.print("{s}\n", .{line});
++    if (try regions.prepare(a, program, out.written()) == null) return null;
++    return try allocator.dupe(u8, out.written());
++}
+--- a/src/loop_predicate_masks_tests.zig
++++ b/src/loop_predicate_masks_tests.zig
+@@ -26,7 +26,7 @@
+         const saved = try std.json.Stringify.valueAlloc(aa, parsed.program, .{});
+         const before = try pipeline.emitBeforeLoopMaskForTest(aa, parsed.program);
+         const after = try pass.rewrite(aa, parsed.program, before) orelse return error.ExpectedLoopMask;
+-        try std.testing.expectEqualStrings(after, try pipeline.emitBeforeWordRecurrenceForTest(aa, parsed.program));
++        try std.testing.expectEqualStrings(after, try pipeline.emitBeforeStoreSchedulingForTest(aa, parsed.program));
+         try std.testing.expectEqualStrings(saved, try std.json.Stringify.valueAlloc(aa, parsed.program, .{}));
+         try std.testing.expect(std.mem.indexOf(u8, after, "; loop predicate mask owner=drawCell callee=glyphFilled count=9") != null);
+         try std.testing.expectEqualStrings(try section(before, "glyphFilled"), try section(after, "glyphFilled"));
+--- a/src/root.zig
++++ b/src/root.zig
+@@ -15,6 +15,7 @@
+ test {
+     _ = @import("finite_predicate_tests.zig");
+     _ = @import("loop_word_recurrence_tests.zig");
++    _ = @import("store_value_scheduling_tests.zig");
+     _ = @import("loop_predicate_masks_tests.zig");
+     _ = @import("codegen/tass64/stack_available_loads.zig");
+     _ = @import("regional_control_tests.zig");
+--- a/src/store_value_scheduling_tests.zig
++++ b/src/store_value_scheduling_tests.zig
+@@ -0,0 +1,104 @@
++const std = @import("std");
++const pass = @import("codegen/tass64/store_value_scheduling.zig");
++const storage = @import("codegen/tass64/storage_model.zig");
++const layout = @import("codegen/tass64/branch_layout.zig");
++const physical = @import("codegen/tass64/leaf_region_layout.zig");
++const a = std.testing.allocator;
++const data = "* = $2000\nzeropage_ptr_tmp = $fb\n; zeropage_section_begin owner=function:f kind=static_frame\nf_offset:\n .word 0\nf_base:\n .word 0\nf_value:\n .byte 0\n; zeropage_section_end owner=function:f kind=static_frame\n; zeropage_section_begin owner=compiler kind=scratch\nzeropage_ptr_value:\n .word 0\n; zeropage_section_end owner=compiler kind=scratch\n";
++const setup = " lda f_offset\n sta zeropage_ptr_value\n stx zeropage_ptr_value+1\n clc\n adc f_base\n sta zeropage_ptr_tmp\n txa\n adc f_base+1\n sta zeropage_ptr_tmp+1\n ldy #0\n";
++fn attempt(body: []const u8) !?pass.Result {
++    var arena = std.heap.ArenaAllocator.init(a);
++    defer arena.deinit();
++    const aa = arena.allocator();
++    const code = try std.fmt.allocPrint(aa, "; zeropage_section_begin owner=function:f kind=code\nf:\n{s}; zeropage_section_end owner=function:f kind=code\n", .{body});
++    const text = try std.mem.concat(aa, u8, &.{ data, code });
++    var model = storage.Model.init(aa);
++    try model.collect(text);
++    var rows: std.ArrayList([]const u8) = .empty;
++    var split = std.mem.splitScalar(u8, text, '\n');
++    while (split.next()) |raw| try rows.append(aa, raw);
++    const bounds = try physical.collect(aa, rows.items, model) orelse return null;
++    return pass.rewriteProvedRegion(a, try layout.parseForSize(aa, code), model, bounds, "f");
++}
++test "store value scheduling delays full ordinary and literal loads with exact endpoint flags" {
++    for ([_][]const u8{ "lda #160", "lda f_value" }) |load| {
++        const body = try std.fmt.allocPrint(a, " {s}\n pha\n{s} pla\n sta (zeropage_ptr_tmp),y\n rts\n", .{ load, setup });
++        defer a.free(body);
++        const result = try attempt(body) orelse return error.ExpectedStoreScheduling;
++        defer a.free(result.assembly);
++        try std.testing.expectEqual(@as(usize, 1), result.pairs);
++        try std.testing.expectEqual(@as(usize, 2), result.bytes_saved);
++        const expected = try std.fmt.allocPrint(a, "{s}    {s}\n sta (zeropage_ptr_tmp),y", .{ setup, load });
++        defer a.free(expected);
++        try std.testing.expect(std.mem.indexOf(u8, result.assembly, expected) != null);
++        try std.testing.expect(std.mem.indexOf(u8, result.assembly, " pha\n") == null);
++        try std.testing.expect(std.mem.indexOf(u8, result.assembly, " pla\n") == null);
++    }
++}
++test "store value scheduling rejects live incoming values flags modes observers entries and malformed packets" {
++    for ([_][]const u8{
++        " lda #160\n pha\n adc f_base\n pla\n rts\n",
++        " lda #160\n pha\n rol\n pla\n rts\n",
++        " lda #160\n pha\n lda f_offset\n php\n pla\n rts\n",
++        " lda #160\n pha\n lda f_offset\n tsx\n pla\n rts\n",
++        " lda #160\n pha\n lda f_offset\n sed\n pla\n rts\n",
++        " lda #160\n pha\n lda f_offset\n cli\n pla\n rts\n",
++        " lda #160\n pha\n lda f_offset\n jsr f\n pla\n rts\n",
++        " lda #160\n pha\n lda f_offset\n sta f_value\n pla\n rts\n",
++        " lda #160\n pha\n lda $d012\n pla\n rts\n",
++        " lda $d012\n pha\n lda f_offset\n pla\n rts\n",
++        " lda zeropage_ptr_value\n pha\n lda f_offset\n pla\n rts\n",
++        " lda @b f_value\n pha\n lda f_offset\n pla\n rts\n",
++        " lda f_value\n pha\n lda @b f_offset\n pla\n rts\n",
++        " lda #160\nentry:\n pha\n lda f_offset\n pla\n rts\n",
++        " lda #160\n pha\nentry:\n lda f_offset\n pla\n rts\n",
++        " lda #160\n pha\n lda f_offset\nentry:\n pla\n rts\n",
++        " lda #160\n pha\n; zeropage_future_consumer register=a\n lda f_offset\n pla\n rts\n",
++        " lda #160\n pha\n lda f_offset\n; publication\n pla\n rts\n",
++        " lda #160\n pha\n lda f_offset\n sta zeropage_ptr_tmp+2\n pla\n rts\n",
++    }) |body| {
++        const result = try attempt(body);
++        defer if (result) |r| a.free(r.assembly);
++        try std.testing.expect(result == null);
++    }
++}
++test "store value scheduling shares complete application consumer and leaves source calling contracts unchanged" {
++    const pipeline = @import("codegen/tass64/pipeline.zig");
++    const parser = @import("parser.zig");
++    for ([_][]const u8{ "sampleapps/tictactoe/tictactoe.zp64", "sampleapps/tictactoe/tictactoe_idiomatic.zp64" }) |path| {
++        var arena = std.heap.ArenaAllocator.init(a);
++        defer arena.deinit();
++        const aa = arena.allocator();
++        const source = try std.Io.Dir.cwd().readFileAlloc(std.testing.io, path, aa, .limited(65536));
++        const parsed = try parser.parseSource(aa, source);
++        const original = try std.json.Stringify.valueAlloc(aa, parsed.program, .{});
++        const before = try pipeline.emitBeforeStoreSchedulingForTest(aa, parsed.program);
++        const result = try pass.rewrite(aa, parsed.program, before) orelse return error.ExpectedApplicationScheduling;
++        try std.testing.expect(std.mem.indexOf(u8, result, "; store value scheduling owner=drawCell pairs=4 bytes=8") != null);
++        try std.testing.expectEqualStrings(result, try pipeline.emitBeforeWordRecurrenceForTest(aa, parsed.program));
++        const final = try pipeline.emitProgram(aa, parsed.program);
++        try std.testing.expect(std.mem.indexOf(u8, final, "; loop word recurrence owner=drawCell callee=pixelOffset count=9") != null);
++        try std.testing.expectEqualStrings(original, try std.json.Stringify.valueAlloc(aa, parsed.program, .{}));
++        try std.testing.expect((try pass.rewrite(aa, parsed.program, result)) == null);
++        var published = parsed.program;
++        const fs = try aa.dupe(@import("ast.zig").Function, published.functions);
++        for (fs) |*f| if (std.mem.eql(u8, f.name, "drawCell")) {
++            f.exported = true;
++        };
++        published.functions = fs;
++        try std.testing.expect((try pass.rewrite(aa, published, before)) == null);
++        for ([_][2][]const u8{
++            .{ "zeropage_ptr_tmp = $fb", "zeropage_ptr_tmp = $ff" },
++            .{ "zeropage_ptr_tmp = $fb", "zeropage_ptr_tmp = $20" },
++            .{ "drawCell:\n", "drawCell:\n; zeropage_future_consumer register=a\n" },
++            .{ "drawCell:\n", "drawCell:\n    lda @B\tdrawCell_screen,y\n" },
++            .{ "    lda #160\n    pha", "    lda #160\nentry:\n    pha" },
++            .{ "    sta zeropage_ptr_value\n    stx zeropage_ptr_value+1", "    sta zeropage_ptr_value\n    jsr glyphColor\n    stx zeropage_ptr_value+1" },
++        }) |pair| {
++            const changed = try std.mem.replaceOwned(u8, aa, before, pair[0], pair[1]);
++            // An isolated invalid packet need not prevent other independent
++            // packets. Whole-region call/control/observer failures must.
++            if (std.mem.indexOf(u8, pair[1], "entry:") == null) try std.testing.expect((try pass.rewrite(aa, parsed.program, changed)) == null);
++        }
++    }
++}

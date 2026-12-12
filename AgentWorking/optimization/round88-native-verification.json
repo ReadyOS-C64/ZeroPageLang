@@ -1,0 +1,437 @@
+{
+  "status": "green",
+  "compiler_sha256": "0936130e45ab2f17dc6043b8fbab3d4630bb2ed47a5166588ed2a9c8c3aa6f62",
+  "baseline_sha256": "1eb3a2f0f01dcdd057bce94e50ef0598befa60f048f783732c39534786d25f11",
+  "scope": "Exact routines at loop exit, grouped remainder exit and RTS. Check A/X/Y/P/SP, independent modular sum, final index, all mapped non-code sections and all RAM outside the images.",
+  "paired_calls": 508000,
+  "evidence": {
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round88/native/replay.py": "9ef0161a0b82cbf4f4322733cb7e479d0421da2ebc71302a04b532aca1a4e5d4",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round88/native/compare.cpp": "5410d95b7478cc6861be19f68e140a632a7f016fdb711e6196c84f474ba7a678",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round88/native/compare": "beecbbbe68911288494a5e4121cdf52efba268144900612610e915651f591bd5"
+  },
+  "profiles": [
+    {
+      "name": "calibration_rolled",
+      "coefficient": 3,
+      "bias": 7,
+      "register_low": true,
+      "prg_bytes": [
+        656,
+        648
+      ],
+      "observed": {
+        "pairs": 202080,
+        "before_cycles": 51964836,
+        "after_cycles": 47489196,
+        "slower": 0,
+        "gain_ranges": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            6,
+            6
+          ],
+          [
+            12,
+            1524
+          ]
+        ]
+      },
+      "files": {
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round88/native/calibration_rolled/plan.txt": "d386fb1a54168d3d595958d7260b7cc776ddf00a6ace902657924d626229f031",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round88/native/calibration_rolled/native.log": "6e89be78d291a740c132720cfb2b2687910bb6c665d7504e5fae87510c87fbdd",
+        "build/compiler-calibration-agent/sources/bounded_reduction/workload.zp64": "99db665e33fed27bc19c2c69041b96da6a6aa056f94ae10e2550f85425397c30",
+        "build/opt-after/round87/calibration/artifacts/bounded_reduction/workload.prg": "ca1f58324acb2935fdd677dcdc9f29e201267c12901220633c48a56067463062",
+        "build/opt-after/round87/calibration/artifacts/bounded_reduction/workload.prg.asm": "d6859f08ee43262c7c340bfb1ce29d74180785db3bb52621ecbcfebee169b2cf",
+        "build/opt-after/round87/calibration/artifacts/bounded_reduction/workload.prg.labels": "86ce6e175fe88bc601b43c6623c533d270b97447bf67e23a559a00c9a9534c28",
+        "build/opt-after/round87/calibration/artifacts/bounded_reduction/workload.prg.zpmap.json": "93fde4b4dd6ef3100a00cd46a1fb257811f4ce7530ef1c39ea2df06cc30651f0",
+        "build/opt-after/round88/calibration/artifacts/bounded_reduction/workload.prg": "36752a22543bf6b7bd89b03164d899d7cfeb8320ce1ef44ebd890a0c4f96a9cb",
+        "build/opt-after/round88/calibration/artifacts/bounded_reduction/workload.prg.asm": "5241b89c5473ecfa42efa33f7c1d41e881ac4313eea5d15951e4c35373e0ced2",
+        "build/opt-after/round88/calibration/artifacts/bounded_reduction/workload.prg.labels": "7bd7c7520702f9e26e345cc878924226e6fbaf282f3fdef68add08bef3364b51",
+        "build/opt-after/round88/calibration/artifacts/bounded_reduction/workload.prg.zpmap.json": "f8c4695dfab0c72f3034df3a1f5bc19ce3d74b7e3c680bab4d3f8ce1ef0e6593"
+      }
+    },
+    {
+      "name": "calibration_grouped",
+      "coefficient": 3,
+      "bias": 7,
+      "register_low": true,
+      "prg_bytes": [
+        656,
+        648
+      ],
+      "observed": {
+        "pairs": 267616,
+        "before_cycles": 94379276,
+        "after_cycles": 93454340,
+        "slower": 196764,
+        "gain_ranges": [
+          [
+            0,
+            0
+          ],
+          [
+            -2,
+            -2
+          ],
+          [
+            4,
+            4
+          ],
+          [
+            10,
+            502
+          ]
+        ]
+      },
+      "files": {
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round88/native/calibration_grouped/plan.txt": "b5beed8f2c5561a15c5e68829ec54815b33bddb3a4ac761c9a75fe4025fb3138",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round88/native/calibration_grouped/native.log": "2952b9c5382bc513c655a063578afb799a5d394e4510b291044ed373b96c997d",
+        "build/compiler-calibration-agent/sources/bounded_reduction/workload.zp64": "99db665e33fed27bc19c2c69041b96da6a6aa056f94ae10e2550f85425397c30",
+        "build/opt-after/round87/calibration/artifacts/bounded_reduction/workload.prg": "ca1f58324acb2935fdd677dcdc9f29e201267c12901220633c48a56067463062",
+        "build/opt-after/round87/calibration/artifacts/bounded_reduction/workload.prg.asm": "d6859f08ee43262c7c340bfb1ce29d74180785db3bb52621ecbcfebee169b2cf",
+        "build/opt-after/round87/calibration/artifacts/bounded_reduction/workload.prg.labels": "86ce6e175fe88bc601b43c6623c533d270b97447bf67e23a559a00c9a9534c28",
+        "build/opt-after/round87/calibration/artifacts/bounded_reduction/workload.prg.zpmap.json": "93fde4b4dd6ef3100a00cd46a1fb257811f4ce7530ef1c39ea2df06cc30651f0",
+        "build/opt-after/round88/calibration/artifacts/bounded_reduction/workload.prg": "36752a22543bf6b7bd89b03164d899d7cfeb8320ce1ef44ebd890a0c4f96a9cb",
+        "build/opt-after/round88/calibration/artifacts/bounded_reduction/workload.prg.asm": "5241b89c5473ecfa42efa33f7c1d41e881ac4313eea5d15951e4c35373e0ced2",
+        "build/opt-after/round88/calibration/artifacts/bounded_reduction/workload.prg.labels": "7bd7c7520702f9e26e345cc878924226e6fbaf282f3fdef68add08bef3364b51",
+        "build/opt-after/round88/calibration/artifacts/bounded_reduction/workload.prg.zpmap.json": "f8c4695dfab0c72f3034df3a1f5bc19ce3d74b7e3c680bab4d3f8ce1ef0e6593"
+      }
+    },
+    {
+      "name": "rolled_wide_bias",
+      "coefficient": 7,
+      "bias": 509,
+      "register_low": true,
+      "prg_bytes": [
+        192,
+        187
+      ],
+      "observed": {
+        "pairs": 5472,
+        "before_cycles": 31414444,
+        "after_cycles": 27332020,
+        "slower": 0,
+        "gain_ranges": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            6,
+            6
+          ],
+          [
+            12,
+            1524
+          ]
+        ]
+      },
+      "files": {
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round88/native/rolled_wide_bias/plan.txt": "07d5d6b91d8c26e82e01560100c59372830ec3f6f3bdcde78abef8a19f39a001",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round88/native/rolled_wide_bias/native.log": "67b4ae525863c247f748b52d9d79dbfe42ab163bb70283793cbcae8f71945039",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round88/native/rolled_wide_bias/workload.zp64": "d756ec34ac1fd856333d477a043567b8a8339fee1b27e8ebdf8c68a8c1347886",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round88/native/rolled_wide_bias/before.prg": "546b7a27004c5a39c9df83b2cb178b522d8d80cd040f539bcc64e82fa298b23b",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round88/native/rolled_wide_bias/before.prg.asm": "62f0f941ed69e007223b173e56e28457321ff5c088b30a9eab2793a28b4cf215",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round88/native/rolled_wide_bias/before.prg.labels": "fa3cae866c8d60c442a93b8694ab7b7c9ce239b7fa9fbe62e91ec8cfec0645f3",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round88/native/rolled_wide_bias/before.prg.zpmap.json": "4e036cf14b020d2dfc3e4e2283d244bf546d1157e3d74b8817d4fd8c34a58ab1",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round88/native/rolled_wide_bias/after.prg": "7c17758b9af6db615d3a4a83dfb742a7414553632a9bbe5e5c3bff4d518777ca",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round88/native/rolled_wide_bias/after.prg.asm": "67ed31f1947a8b5fec84d0eab5d32d15673ac3d290dafe96a26a1009bee974b4",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round88/native/rolled_wide_bias/after.prg.labels": "a53a50fa50a8f5be549cd6a1126305e4f1833459fe364b484124babb090d1127",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round88/native/rolled_wide_bias/after.prg.zpmap.json": "6ff9ab7fee2445c6278cf957a1f2974ea0d520f88c7e18cd744711bf3700bd21"
+      }
+    },
+    {
+      "name": "rolled_zero_low",
+      "coefficient": 3,
+      "bias": 256,
+      "register_low": true,
+      "prg_bytes": [
+        187,
+        187
+      ],
+      "observed": {
+        "pairs": 5472,
+        "before_cycles": 31254244,
+        "after_cycles": 27204340,
+        "slower": 52,
+        "gain_ranges": [
+          [
+            0,
+            0
+          ],
+          [
+            -6,
+            -6
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            6,
+            1518
+          ]
+        ]
+      },
+      "files": {
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round88/native/rolled_zero_low/plan.txt": "469957115226fb9a26adc04a3578f1c77ce31b2b06a6e2770f9136afb2dfaed0",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round88/native/rolled_zero_low/native.log": "c254dff5bfdc9a1090fb8c6ac79ce7b45cbfc126a5a0e0a1e5c68cbee74eee39",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round88/native/rolled_zero_low/workload.zp64": "fb96eb943e66b0987e77412f2c12b90c454d9ca9737670ba4480b6ecda2ac7ab",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round88/native/rolled_zero_low/before.prg": "6df64e18644ce56876a32a9114798b21bc3e4f5c1f27bb6ed888ccf1060ac62e",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round88/native/rolled_zero_low/before.prg.asm": "f7282e81c760b9b5551b9b9fb78ea01897e137306f219d477eadf015a1def5ba",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round88/native/rolled_zero_low/before.prg.labels": "88cadc411b3ecfeeb9eb6b9098e20a5c22242b23b8c8ecc730fe0a5ecbd23046",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round88/native/rolled_zero_low/before.prg.zpmap.json": "e0ac467ff7feb2937733005c22ecfae826b47f721d34fe21caaf045b335031f6",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round88/native/rolled_zero_low/after.prg": "ce747bd7664c7ff29b1cbe25ae6a4593229f4bc52078172c06eeaef97bbb2825",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round88/native/rolled_zero_low/after.prg.asm": "ce9c131fbaad30a0a5a9433e166cff97f758562cb312eb13e9c104f61b5ded1b",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round88/native/rolled_zero_low/after.prg.labels": "a53a50fa50a8f5be549cd6a1126305e4f1833459fe364b484124babb090d1127",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round88/native/rolled_zero_low/after.prg.zpmap.json": "c1c03410d824b289aec4bfa04d97c4e7a01676679b7a1d18ba288dbcf8b96521"
+      }
+    },
+    {
+      "name": "rolled_inc",
+      "coefficient": 3,
+      "bias": 7,
+      "register_low": true,
+      "prg_bytes": [
+        203,
+        198
+      ],
+      "observed": {
+        "pairs": 5472,
+        "before_cycles": 31365004,
+        "after_cycles": 27282580,
+        "slower": 0,
+        "gain_ranges": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            6,
+            6
+          ],
+          [
+            12,
+            1524
+          ]
+        ]
+      },
+      "files": {
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round88/native/rolled_inc/plan.txt": "f30d98d128a68fb24c88e0d631982ada3979ca11e3aadc01507b700488cd01bf",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round88/native/rolled_inc/native.log": "55c3fc780e95817a4b50351ccaeb65a52a455b5e2bc61729c3331ceb20fc68ec",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round88/native/rolled_inc/workload.zp64": "fd0ff66dd5d8cc22de0e240e9ae04c8a26fe41e43e0276192eab190392f06161",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round88/native/rolled_inc/before.prg": "c0c2db8759cb3fcb849b38bf975bd3072297b980a8d096ec245b35a07f6b8aa4",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round88/native/rolled_inc/before.prg.asm": "cbd96939e1e1377f51451ebb237d1af49e2d16a905326fbb7950d92c1bd6db3a",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round88/native/rolled_inc/before.prg.labels": "1200fbf271e148b3b994fee14a4fcb6e2891c559743b53a128bed6edd791cbeb",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round88/native/rolled_inc/before.prg.zpmap.json": "01ac2e7bc97e6dafe01f8971f30d353bd68c7cb86f21aad4f8ee2fd2e3e168f1",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round88/native/rolled_inc/after.prg": "93554490ac6f4f32911d8989629c0ba414f15dd2092de6ce1b44ac7b6c55385b",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round88/native/rolled_inc/after.prg.asm": "d6b980a5576350b9d4b951cb73f1fba93a386eb29765470dc443681db8fb9c34",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round88/native/rolled_inc/after.prg.labels": "2f96e5611a88182c54e1f0bf8351a2ed69be523ef30b60151fb9fd268c7bce3d",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round88/native/rolled_inc/after.prg.zpmap.json": "c73749f27cbe81f5c897b1c97687f663a0221b1874d26ba016a89b91525f024b"
+      }
+    },
+    {
+      "name": "grouped_managed",
+      "coefficient": 3,
+      "bias": 7,
+      "register_low": true,
+      "prg_bytes": [
+        383,
+        380
+      ],
+      "observed": {
+        "pairs": 5472,
+        "before_cycles": 13109476,
+        "after_cycles": 11791324,
+        "slower": 156,
+        "gain_ranges": [
+          [
+            0,
+            0
+          ],
+          [
+            -2,
+            -2
+          ],
+          [
+            4,
+            4
+          ],
+          [
+            10,
+            502
+          ]
+        ]
+      },
+      "files": {
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round88/native/grouped_managed/plan.txt": "aced90214922711c1b66a360af26f6a0d5c715c693cb2393aafbcb2bd303dc23",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round88/native/grouped_managed/native.log": "a745ffaa5748353ffe16f13dce2eefc7339ecc9f856b31ed7f610603e38e3f53",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round88/native/grouped_managed/workload.zp64": "f89239611b85da37c6256c6e9792cad5bc98160bf64a4c67495748b86bf4e62d",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round88/native/grouped_managed/before.prg": "67bb20be64c8335d56c7eee21c959f0cdf1b6590a9bd579153d35ee5c98e0b73",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round88/native/grouped_managed/before.prg.asm": "c2d6ef7a9b78071972bbacae770f8093c2c5ad048d50452136cf7964e5e215d0",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round88/native/grouped_managed/before.prg.labels": "5dd1e9259c490958d162f426c3da3a2d86a427c99b7a633ddc641b424c2ef6e8",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round88/native/grouped_managed/before.prg.zpmap.json": "e0f6b5d4ba5dc44abe70f5998078fec60c0e54ad226544f913c7550197525246",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round88/native/grouped_managed/after.prg": "b58debec205f75d765a53ea732047b84a330cf972c051023fbd67915d96cad29",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round88/native/grouped_managed/after.prg.asm": "11a5f582df5c8cb639eccbe3f05416540a1cf2d521b0efb6edc485de2e54ef5e",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round88/native/grouped_managed/after.prg.labels": "22759c19135dbdd4488874bafa4b815d9bf528139b59b3a958373dc77c0da48b",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round88/native/grouped_managed/after.prg.zpmap.json": "f76928126b8d4f38d6a7421d95809cd8bf6cd5def0b4a1a6dcb7601569fc6cf9"
+      }
+    },
+    {
+      "name": "grouped_wide_bias",
+      "coefficient": 7,
+      "bias": 509,
+      "register_low": true,
+      "prg_bytes": [
+        333,
+        330
+      ],
+      "observed": {
+        "pairs": 5472,
+        "before_cycles": 13563532,
+        "after_cycles": 12245380,
+        "slower": 156,
+        "gain_ranges": [
+          [
+            0,
+            0
+          ],
+          [
+            -2,
+            -2
+          ],
+          [
+            4,
+            4
+          ],
+          [
+            10,
+            502
+          ]
+        ]
+      },
+      "files": {
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round88/native/grouped_wide_bias/plan.txt": "50047d1ab9990ce22e0b6d8ab1b7967abc19f9d0034b366b4ca63dcfe982c118",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round88/native/grouped_wide_bias/native.log": "31eb23ac0501d5f6eec9d8bd76d9b06f185aef8ec1e6cb085b0f03f495e95ee7",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round88/native/grouped_wide_bias/workload.zp64": "60431627a54bfb37f7b1253774d57cf2b14c2cecfbdf8863a8b75c5d510991b5",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round88/native/grouped_wide_bias/before.prg": "1fdb90d4c2f957f01103e349cb7d2b07612aff5b2140aadeb422b2cf00ec81b9",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round88/native/grouped_wide_bias/before.prg.asm": "16f388ef5523d6595602247abdf743f4de0f814e0aa7d966beaf682babb8a987",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round88/native/grouped_wide_bias/before.prg.labels": "639b848e925af0003ebe32f592b4e8dfd00991792297230b902022e8babf7e56",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round88/native/grouped_wide_bias/before.prg.zpmap.json": "08668815b43b70b962593dea3b0cb6350185608b6b1162845755d0c1a32716e0",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round88/native/grouped_wide_bias/after.prg": "4ae626c134d86b3216f3d343ffcdd23381c333049b94f9855a7c2ecf780e5123",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round88/native/grouped_wide_bias/after.prg.asm": "61e9fef218c5cdad8fdb39bdf63f2b51d5eab4baf92d118782c78a087958ab47",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round88/native/grouped_wide_bias/after.prg.labels": "9fd13d3e3d7b9103ee23da70980285dd9ddb9c4e8c11e627ea0eba5bb6ff87b9",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round88/native/grouped_wide_bias/after.prg.zpmap.json": "09c79f346cd2badb24619b87ed0320e383833fbc4256b460a71f4cfc00a04bc6"
+      }
+    },
+    {
+      "name": "grouped_zero_low",
+      "coefficient": 3,
+      "bias": 253,
+      "register_low": false,
+      "prg_bytes": [
+        316,
+        316
+      ],
+      "observed": {
+        "pairs": 5472,
+        "before_cycles": 13116268,
+        "after_cycles": 13116268,
+        "slower": 0,
+        "gain_ranges": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ]
+      },
+      "files": {
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round88/native/grouped_zero_low/plan.txt": "335d55c7063767a9ccaa57c1e58b2827ef98b9fe4fa11ea68b83045a7d5053c8",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round88/native/grouped_zero_low/native.log": "d97a0263f731d4b788dafc8ae0d872e029be2e1845577e10af8b893f873afe25",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round88/native/grouped_zero_low/workload.zp64": "cfc1d667d4eeb6f7dbdb38fd3812acb49eb1082cdc777f6e0b1810e6dbb6294d",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round88/native/grouped_zero_low/before.prg": "fa8d56777f1f8c922f606a53ed10948740187bb0fcc53be5a51da676a25edaea",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round88/native/grouped_zero_low/before.prg.asm": "41529729372d17ed0da7b3e452a83d979175f19accfd0786242733279ae6e221",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round88/native/grouped_zero_low/before.prg.labels": "878a4ec68b0ae6724f7fbf506d419d4850bab90d59f12ffade13a624a1f879d0",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round88/native/grouped_zero_low/before.prg.zpmap.json": "1f104321237f22538c1734aea6d10f9dffae190c73b55c236f4b3cedc708e61d",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round88/native/grouped_zero_low/after.prg": "fa8d56777f1f8c922f606a53ed10948740187bb0fcc53be5a51da676a25edaea",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round88/native/grouped_zero_low/after.prg.asm": "41529729372d17ed0da7b3e452a83d979175f19accfd0786242733279ae6e221",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round88/native/grouped_zero_low/after.prg.labels": "878a4ec68b0ae6724f7fbf506d419d4850bab90d59f12ffade13a624a1f879d0",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round88/native/grouped_zero_low/after.prg.zpmap.json": "32cf80a1bfb618dcc2d0b9d7888cf0a0e5bce42246ca583888d3abe71a7e3b2d"
+      }
+    },
+    {
+      "name": "rolled_invariant_low",
+      "coefficient": 256,
+      "bias": 7,
+      "register_low": false,
+      "prg_bytes": [
+        182,
+        182
+      ],
+      "observed": {
+        "pairs": 5472,
+        "before_cycles": 31211716,
+        "after_cycles": 31211716,
+        "slower": 0,
+        "gain_ranges": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ]
+      },
+      "files": {
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round88/native/rolled_invariant_low/plan.txt": "2bcb28435c8935fc35eff7c4865a114d18a21075ebaaef894d571a271bef55e4",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round88/native/rolled_invariant_low/native.log": "a0275b4f50426c4f5872a0639e0b75bc71ce5f3dd5f4df695449efa9d9aec125",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round88/native/rolled_invariant_low/workload.zp64": "7dff4754ce1a0bc2a9a9549a7077d7079baa6db6acb88aae7b6ef34d36b111c7",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round88/native/rolled_invariant_low/before.prg": "9e7b5b73116ed472174c9ec375969d57e4b05ad3951d307b9b8f92b46e857d40",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round88/native/rolled_invariant_low/before.prg.asm": "c4517756483602749cf77640a993eef62b8fa11401392f1111de34d303e3166c",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round88/native/rolled_invariant_low/before.prg.labels": "fce5b855447ff11e94ca04c61876dca031c65f7aa8e914e30b0a4f2693c83f1f",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round88/native/rolled_invariant_low/before.prg.zpmap.json": "f16c7699e14a8422d607f87280303a4287d5c44cb0dbf086c06f1a4c42677ad8",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round88/native/rolled_invariant_low/after.prg": "9e7b5b73116ed472174c9ec375969d57e4b05ad3951d307b9b8f92b46e857d40",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round88/native/rolled_invariant_low/after.prg.asm": "c4517756483602749cf77640a993eef62b8fa11401392f1111de34d303e3166c",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round88/native/rolled_invariant_low/after.prg.labels": "fce5b855447ff11e94ca04c61876dca031c65f7aa8e914e30b0a4f2693c83f1f",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round88/native/rolled_invariant_low/after.prg.zpmap.json": "42c8a21bd9104bfa3336e35a2f0f71291c4ae69945ee656730106582d34386ba"
+      }
+    }
+  ]
+}

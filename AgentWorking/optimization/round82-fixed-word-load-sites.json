@@ -1,0 +1,118 @@
+{
+  "status": "green",
+  "compiler_sha256": "c4fd7863a54892aaab4817e8d3f144e794faa4d523d9191c7778d91bae2c762f",
+  "summary": {
+    "images": 3,
+    "reads_rewritten": 6,
+    "cross_page_reads": 4,
+    "bytes_saved": 22,
+    "cycles_saved": 64
+  },
+  "rows": [
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/dead_store_scratch.zp64",
+      "prg_bytes": [
+        187,
+        179
+      ],
+      "cycles": [
+        229,
+        207
+      ],
+      "before_assembly_sha256": "07e11c9838fcb7f3f43bf5daa92e75090fdb78282b3ed68773d30ba9c24fad48",
+      "after_assembly_sha256": "2fd999b0e64a810b4399b0542bfe10f35baf34514cd522c14bba86bf970770a8",
+      "edits": [
+        {
+          "address": 49663,
+          "old_line": 76,
+          "new_line": 76,
+          "crosses_page": true,
+          "sets_y": true,
+          "refreshes_nz": false,
+          "bytes_saved": 4,
+          "cycles_saved": 11
+        },
+        {
+          "address": 49424,
+          "old_line": 89,
+          "new_line": 85,
+          "crosses_page": false,
+          "sets_y": true,
+          "refreshes_nz": false,
+          "bytes_saved": 4,
+          "cycles_saved": 11
+        }
+      ]
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/literal_pointer_io.zp64",
+      "prg_bytes": [
+        243,
+        235
+      ],
+      "cycles": [
+        286,
+        257
+      ],
+      "before_assembly_sha256": "ef3bd7beb892161a32d2ff260f97b56af28982be842e5d562be2b0c9e0ed3c91",
+      "after_assembly_sha256": "aa099cde8dadac182ed2fa063d039fbbfa7256288059f217019aba2d60286ff0",
+      "edits": [
+        {
+          "address": 49663,
+          "old_line": 57,
+          "new_line": 57,
+          "crosses_page": true,
+          "sets_y": true,
+          "refreshes_nz": false,
+          "bytes_saved": 4,
+          "cycles_saved": 11
+        },
+        {
+          "address": 49663,
+          "old_line": 91,
+          "new_line": 87,
+          "crosses_page": true,
+          "sets_y": true,
+          "refreshes_nz": true,
+          "bytes_saved": 2,
+          "cycles_saved": 9
+        },
+        {
+          "address": 50175,
+          "old_line": 103,
+          "new_line": 96,
+          "crosses_page": true,
+          "sets_y": true,
+          "refreshes_nz": true,
+          "bytes_saved": 2,
+          "cycles_saved": 9
+        }
+      ]
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/word_store_streaming.zp64",
+      "prg_bytes": [
+        432,
+        426
+      ],
+      "cycles": [
+        607,
+        594
+      ],
+      "before_assembly_sha256": "13ef88785c7550058acf5dddeeec4f4940b07da8337c3f46d258ffca06c4cbbd",
+      "after_assembly_sha256": "2f2707b4b58d74c9ccb730cb7cf4252cd829ba370c5678fb0cf5277bbd717f07",
+      "edits": [
+        {
+          "address": 49408,
+          "old_line": 66,
+          "new_line": 66,
+          "crosses_page": false,
+          "sets_y": false,
+          "refreshes_nz": false,
+          "bytes_saved": 6,
+          "cycles_saved": 13
+        }
+      ]
+    }
+  ]
+}

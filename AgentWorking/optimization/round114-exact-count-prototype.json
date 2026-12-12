@@ -1,0 +1,130 @@
+{
+  "status": "measured",
+  "compiler_sha256": "b26edb383c067dc75cbc40b94028f97495fffeef4ab57a2ec9966bff21f41921",
+  "rows": [
+    {
+      "profile": "implicit",
+      "count": 257,
+      "bytes": [
+        382,
+        343
+      ],
+      "samples": [
+        {
+          "flags": 32,
+          "cycles": [
+            3557,
+            3541
+          ],
+          "whole_program_cycles": [
+            3880,
+            3864
+          ]
+        },
+        {
+          "flags": 36,
+          "cycles": [
+            3557,
+            3541
+          ],
+          "whole_program_cycles": [
+            3880,
+            3864
+          ]
+        },
+        {
+          "flags": 102,
+          "cycles": [
+            3557,
+            3541
+          ],
+          "whole_program_cycles": [
+            3880,
+            3864
+          ]
+        },
+        {
+          "flags": 227,
+          "cycles": [
+            3557,
+            3541
+          ],
+          "whole_program_cycles": [
+            3880,
+            3864
+          ]
+        }
+      ],
+      "files": {
+        "build/opt-after/round114/exact-count-prototype/implicit/case.zp64": "96cc2f8b460ae2af3be160b3d17e1ccc1f3a387df64c4be831e47ce427a2b933",
+        "build/opt-after/round114/exact-count-prototype/implicit/before.prg": "cbe3272199e458f98764974095cb98c8aa2a0d2448cb8a3fb0588ba44b0f1f98",
+        "build/opt-after/round114/exact-count-prototype/implicit/after.prg": "b389b9fd5b767674bacaf9250ad67c8181fcf2b8b3f67162591524e107e1ad02",
+        "build/opt-after/round114/exact-count-prototype/implicit/after.prg.asm": "c7fb754ce6d05163528893679d8dcfc99d0c4fa3cf623e9178b57288c386ed94",
+        "build/opt-after/round114/exact-count-prototype/implicit/after.prg.labels": "5babfdd20a9771e969836520062ed183e7e01c8e35026cf3280de3588ec6131f",
+        "build/opt-after/round114/exact-count-prototype/implicit/after.prg.zpmap.json": "1252d33a897bcd4df514d6e6f0a649f87b8754865f16090e34e5fd6a3719be0f"
+      }
+    },
+    {
+      "profile": "remapped",
+      "count": 257,
+      "bytes": [
+        443,
+        404
+      ],
+      "samples": [
+        {
+          "flags": 32,
+          "cycles": [
+            3555,
+            3666
+          ],
+          "whole_program_cycles": [
+            4231,
+            4342
+          ]
+        },
+        {
+          "flags": 36,
+          "cycles": [
+            3555,
+            3666
+          ],
+          "whole_program_cycles": [
+            4231,
+            4342
+          ]
+        },
+        {
+          "flags": 102,
+          "cycles": [
+            3555,
+            3666
+          ],
+          "whole_program_cycles": [
+            4231,
+            4342
+          ]
+        },
+        {
+          "flags": 227,
+          "cycles": [
+            3555,
+            3666
+          ],
+          "whole_program_cycles": [
+            4231,
+            4342
+          ]
+        }
+      ],
+      "files": {
+        "build/opt-after/round114/exact-count-prototype/remapped/case.zp64": "9c88b94c3cbdbd3e41c6bd6d6ad10d2a5488c94e7bd9314db5fe16df9618a055",
+        "build/opt-after/round114/exact-count-prototype/remapped/before.prg": "e2a949a4c17d11130974e90f789c3129e4ad442323b393035d5594798cf70ebb",
+        "build/opt-after/round114/exact-count-prototype/remapped/after.prg": "7c789c6f7bf00367b989ff5aa6c320c7ad4f95113ed11c621e02918ceb235a42",
+        "build/opt-after/round114/exact-count-prototype/remapped/after.prg.asm": "9fb864b51d5b7d4c77eebc54d0f0de28eda029ea41a64c3347299763828c002a",
+        "build/opt-after/round114/exact-count-prototype/remapped/after.prg.labels": "982bb6e9363a0ab7f52b9850615dcd452d1c2e73853dc9e51c7e0622aa65a4ce",
+        "build/opt-after/round114/exact-count-prototype/remapped/after.prg.zpmap.json": "77c569c7e8590a4e2d0fb318400f521a80f60d19f1d535dc437e777817862c78"
+      }
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "status": "green",
+  "compiler_sha256": "853c46d043949ae67ef9b369a9e77f7a53d54fbedb79743c0f53f3732a9c9d0d",
+  "baseline_sha256": "a14f6756ff823dac2063a35cfe95e6034b1e0d1a21cbc4ca82cf596bde75c7ba",
+  "scope": "Exact assembled equal-layout images, 65,536 operand pairs per decimal mode and entry, all SP values. Compare A/X/Y/P/SP, live stack and canaries, and all other RAM except the two proved opcodes. Native paired cycle counts include the final RTS.",
+  "summary": {
+    "sites": 2,
+    "pairs": 262144,
+    "decimal_pairs": 131072
+  },
+  "profiles": [
+    {
+      "entry": 2437,
+      "cycles_saved": 9,
+      "peak_before": 2,
+      "peak_after": 2
+    },
+    {
+      "entry": 2475,
+      "cycles_saved": 18,
+      "peak_before": 4,
+      "peak_after": 2
+    }
+  ],
+  "files": {
+    "build/opt-after/round80/native": "ef0447c80aed408ec9256edfdd0b53eddd90947c8844910cb749106fcac9074c",
+    "build/opt-after/round80/native.cpp": "91b7f726687d185c0daf1e601016c021a2c1acd9ec70234d6ff8a9dd2589a783",
+    "build/opt-after/round80/native.log": "d7880915426fc4f1efdb206ad54320fd90484df9e8eea2405d70414928d928c4",
+    "build/opt-after/round80/native-plan.txt": "52f67d07757ddd187bf318191c6369168063b3c9efaf693227c9145eddc8da92",
+    "build/opt-after/round80/vice/baseline.prg": "b2fc906d989a341aa67b0691e34017cad89e9f799bdf5ad3af96c9b00708ee6b",
+    "build/opt-after/round80/vice/tail_calls.prg": "9ace98dfdf1915326b903db58f07781f500dcc59dd467a0f5663201e1ee25631",
+    "build/opt-after/round80/vice/tail_calls.prg.labels": "7a29c84109715d8e6666774dab055b80dd7433e7754b265fdd61179d882243c9",
+    "build/opt-after/round80/vice/rebind/tail_calls.prg": "9ace98dfdf1915326b903db58f07781f500dcc59dd467a0f5663201e1ee25631"
+  }
+}

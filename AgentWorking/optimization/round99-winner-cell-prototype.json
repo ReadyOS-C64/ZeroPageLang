@@ -1,0 +1,54 @@
+{
+  "status": "measured",
+  "scope": "Hand-assembled short-circuit cell comparison. Selection requires source/effect proof that skipped reads are nonvolatile and cannot observe MMIO, and that omitted capture writes are private.",
+  "rows": [
+    {
+      "bytes": [
+        3582,
+        3573
+      ],
+      "cycles": [
+        449210,
+        422993
+      ],
+      "files": {
+        "build/opt-after/round99/core/tests_fixtures_emu_lang_pass_integration_tictactoe_core_zp64.prg": "423c151628e495a008392caf01a3c0478a79a7132f01de8f7437a8e37187e8a0",
+        "build/opt-after/round99/winner-cell-prototype/tests_fixtures_emu_lang_pass_integration_tictactoe_core_zp64.prg": "669dab1f2be2e600c30cbddb26586c1ab30ba082bd1a75fb929034c1666167eb",
+        "build/opt-after/round99/winner-cell-prototype/tests_fixtures_emu_lang_pass_integration_tictactoe_core_zp64.prg.asm": "f1a6796aeccd83b9f1374945cfbecfcae75606c90434328fc162de7c924fde4a",
+        "build/opt-after/round99/winner-cell-prototype/tests_fixtures_emu_lang_pass_integration_tictactoe_core_zp64.prg.labels": "3ab4f14f49176bb5c216904fe5130e83474c470d376bda1a633cc199c0deec05"
+      }
+    },
+    {
+      "bytes": [
+        3305,
+        3296
+      ],
+      "cycles": [
+        436650,
+        409645
+      ],
+      "files": {
+        "build/opt-after/round99/core/tests_fixtures_emu_lang_pass_optimization_reference_scalars_tictactoe_core_zp64.prg": "0d4858b32a93c8ff26e0ddc61fe1ad905ee0243e43b940be973da8d68a0fc758",
+        "build/opt-after/round99/winner-cell-prototype/tests_fixtures_emu_lang_pass_optimization_reference_scalars_tictactoe_core_zp64.prg": "eeaeb756a3015a40b31676d40dacf4ee691a3360ff39f29ab20f1086323ec8d1",
+        "build/opt-after/round99/winner-cell-prototype/tests_fixtures_emu_lang_pass_optimization_reference_scalars_tictactoe_core_zp64.prg.asm": "d0a917d300b079cf2287026cde6d16e9a22d8aede8c5fdf34769f345b74c23bc",
+        "build/opt-after/round99/winner-cell-prototype/tests_fixtures_emu_lang_pass_optimization_reference_scalars_tictactoe_core_zp64.prg.labels": "5f148721d724a4a4290b13bf6b872a8c6c19f3793854234166e6b9453c823a77"
+      }
+    },
+    {
+      "bytes": [
+        3631,
+        3622
+      ],
+      "cycles": [
+        448298,
+        422383
+      ],
+      "files": {
+        "build/opt-after/round99/core/tests_fixtures_emu_lang_pass_optimization_reference_zero_page_tictactoe_core_zp64.prg": "3e153dee8e6239223cd9c814f0c53a6618ceb1cafe53f3d8ccdfb1d8232ad6a9",
+        "build/opt-after/round99/winner-cell-prototype/tests_fixtures_emu_lang_pass_optimization_reference_zero_page_tictactoe_core_zp64.prg": "702847fb4364166145dbaaf9db81edce026076f38e9ed4bae9d5a4875cf5a4d7",
+        "build/opt-after/round99/winner-cell-prototype/tests_fixtures_emu_lang_pass_optimization_reference_zero_page_tictactoe_core_zp64.prg.asm": "864ad94b0f4622ff8c3ec35819a5f72d31c9a7c2ed1dd0c3fafe3b0cf3684cb9",
+        "build/opt-after/round99/winner-cell-prototype/tests_fixtures_emu_lang_pass_optimization_reference_zero_page_tictactoe_core_zp64.prg.labels": "1102107bb81ec5394a97c40b250ab0c542e031733bf5b669a47b5695335bc558"
+      }
+    }
+  ]
+}

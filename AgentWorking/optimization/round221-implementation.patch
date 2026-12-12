@@ -1,0 +1,746 @@
+--- a/src/codegen/tass64/closed_word_recurrence.zig
++++ b/src/codegen/tass64/closed_word_recurrence.zig
+@@ -296,6 +296,35 @@
+     try w.print("    lda {s}\n    sta {s}\n    clv\n    sec\n", .{ count, index });
+     try w.print("; zeropage_recurrence_values_available owner={s} state={s} counter={s} width=2 source=actual_ram\n", .{ owner, state, index });
+ }
++// For s'=s+i+b, factor the integer triangular term BEFORE reducing
++// modulo65536: odd n gives n*(b+n/2); even n gives(n/2)*(2*b+n-1).
++// One8-bit by16-bit product accumulates into the original seed/state. No
++// modular division or truncated17-bit numerator is involved. Original state/
++// counter intermediates are explicitly unavailable, as for doubling recurrences.
++fn linearBody(w: *std.Io.Writer, owner: []const u8, state: []const u8, index: []const u8, count: []const u8, bias: u16, preserve_y: bool) !void {
++    const even_bias = bias *% 2 -% 1;
++    const prefix = "zeropage_linear_recurrence_";
++    try w.print("; zeropage_recurrence_summary owner={s} counter={s} state={s} count={s} multiplier=1 index_factor=1 addend={d}\n", .{ owner, index, state, count, bias });
++    try w.print("; zeropage_recurrence_values_unavailable owner={s} state={s} counter={s} reason=private_closed_recurrence\n", .{ owner, state, index });
++    if (!preserve_y) {
++        // Y is already proved to end as state.low. Use it for the chosen
++        // constant high byte so both parity paths share the carry publication.
++        try w.print("    lda {s}\n    lsr\n    tax\n    bcc " ++ prefix ++ "even_{s}\n    ldx {s}\n    clc\n    adc #{d}\n    ldy #{d}\n    jmp " ++ prefix ++ "factor_{s}\n", .{ count, index, count, bias & 255, bias >> 8, index });
++        try w.print(prefix ++ "even_{s}:\n    lda {s}\n    clc\n    adc #{d}\n    ldy #{d}\n" ++ prefix ++ "factor_{s}:\n    sta {s}\n    tya\n    adc #0\n    sta {s}+1\n", .{ index, count, even_bias & 255, even_bias >> 8, index, index, index });
++    } else {
++        try w.print("    lda {s}\n    lsr\n    tax\n    bcc " ++ prefix ++ "even_{s}\n    ldx {s}\n    clc\n    adc #{d}\n    sta {s}\n    lda #{d}\n    adc #0\n    sta {s}+1\n    jmp " ++ prefix ++ "product_{s}\n", .{ count, index, count, bias & 255, index, bias >> 8, index, index });
++        try w.print(prefix ++ "even_{s}:\n    lda {s}\n    clc\n    adc #{d}\n    sta {s}\n    lda #{d}\n    adc #0\n    sta {s}+1\n", .{ index, count, even_bias & 255, index, even_bias >> 8, index });
++    }
++    try w.print(prefix ++ "product_{s}:\n    txa\n    lsr\n    tax\n    bcc " ++ prefix ++ "skip_{s}\n    lda {s}\n    clc\n    adc {s}\n    sta {s}\n    lda {s}+1\n    adc {s}+1\n    sta {s}+1\n", .{ index, index, state, index, state, state, index, state });
++    try w.print(prefix ++ "skip_{s}:\n    txa\n    beq " ++ prefix ++ "done_{s}\n    asl {s}\n    rol {s}+1\n    jmp " ++ prefix ++ "product_{s}\n" ++ prefix ++ "done_{s}:\n    stx {s}+1\n", .{ index, index, index, index, index, index, index });
++    if (!preserve_y) try w.print("    ldy {s}\n", .{state});
++    // Last iteration ends with A=count, X=state.high, Z/C=1,N/V=0.
++    // Restore that actual loop-exit state before the original word-return
++    // loads, and restore both original counter bytes (X is zero here).
++    try w.print("    ldx {s}+1\n    lda {s}\n    sta {s}\n    clv\n    cmp {s}\n", .{ state, count, index, count });
++    try w.print("; zeropage_recurrence_values_available owner={s} state={s} counter={s} width=2 source=actual_ram\n", .{ owner, state, index });
++}
++
+ pub fn rewrite(a: std.mem.Allocator, program: ast.Program, assembly: []const u8) !?[]u8 {
+     const options = program.zeropage_options;
+     if (program.zeropage_module != null or options.modules != null or options.stack != null or options.memory.placements.len != 0 or options.abi.default_frame != .static or std.mem.indexOf(u8, assembly, "; inline asm") != null or std.mem.indexOf(u8, assembly, "zeropage_recurrence_summary") != null) return null;
+@@ -311,8 +340,9 @@
+     try model.collectWithPromotedParameters(assembly, graph.raw.items);
+     for (program.functions) |f| {
+         const s = (try recurrence.analyze(a, program, f)) orelse continue;
+-        if (s.update.state != 2 or s.update.index < 3 or s.update.index > 129 or !std.math.isPowerOfTwo(s.update.index - 1)) continue;
+-        const shift: u4 = @intCast(@ctz(s.update.index - 1));
++        const linear = s.update.state == 1 and s.update.index == 1;
++        if (!linear and (s.update.state != 2 or s.update.index < 3 or s.update.index > 129 or !std.math.isPowerOfTwo(s.update.index - 1))) continue;
++        const shift: u4 = if (linear) 0 else @intCast(@ctz(s.update.index - 1));
+         const state = try std.fmt.allocPrint(a, "{s}_{s}", .{ f.name, s.state });
+         defer a.free(state);
+         const index = try std.fmt.allocPrint(a, "{s}_{s}", .{ f.name, s.index });
+@@ -376,7 +406,7 @@
+             }
+             var fragment: std.Io.Writer.Allocating = .init(a);
+             defer fragment.deinit();
+-            try body(&fragment.writer, f.name, state, index, count, shift, s.update.index +% s.update.constant, y_preserved);
++            if (linear) try linearBody(&fragment.writer, f.name, state, index, count, s.update.constant, y_preserved) else try body(&fragment.writer, f.name, state, index, count, shift, s.update.index +% s.update.constant, y_preserved);
+             // Bound code growth explicitly; the actual linked size is measured too.
+             var out: std.Io.Writer.Allocating = .init(a);
+             defer out.deinit();
+@@ -403,7 +433,7 @@
+                 a.free(candidate);
+                 continue;
+             };
+-            if (upper > before_upper + 32) {
++            if (upper > before_upper + @as(u32, if (linear) 64 else 32)) {
+                 a.free(candidate);
+                 continue;
+             }
+@@ -538,3 +568,97 @@
+     defer if (result) |text| ta.free(text);
+     try std.testing.expect(result == null);
+ }
++
++fn linearFixture(source_path: []const u8, assembly: []const u8) !void {
++    const a = std.testing.allocator;
++    const source = try std.Io.Dir.cwd().readFileAlloc(std.testing.io, source_path, a, .limited(1024 * 1024));
++    defer a.free(source);
++    const parsed = try @import("../../parser.zig").parseSource(a, source);
++    defer parsed.deinit(a);
++    const result = (try rewrite(a, parsed.program, assembly)) orelse return error.ExpectedLinearRecurrence;
++    defer a.free(result);
++    try std.testing.expect(std.mem.indexOf(u8, result, "multiplier=1 index_factor=1 addend=33027") != null);
++    try std.testing.expect(std.mem.indexOf(u8, result, "zeropage_recurrence_values_unavailable owner=workload_run") != null);
++    try std.testing.expect(std.mem.indexOf(u8, result, "zeropage_recurrence_values_available owner=workload_run") != null);
++    try std.testing.expect(std.mem.indexOf(u8, result, "\nwhile_0_top:\n") != null);
++    try std.testing.expect(std.mem.indexOf(u8, result, "\nwhile_0_done:\n") != null);
++    const run = parsed.program.findFunction("workload_run").?;
++    try std.testing.expect(run.params[0].ty == .u16 and run.params[1].ty == .u8 and run.return_type == .u16);
++    try std.testing.expect(run.body[0].var_decl.mutable and run.body[0].var_decl.ty.? == .u16);
++    try std.testing.expect(run.body[1].var_decl.mutable and run.body[1].var_decl.ty.? == .u16);
++    try std.testing.expect((try rewrite(a, parsed.program, result)) == null);
++}
++test "linear recurrence closes already summarized wrapping word helper families" {
++    try linearFixture("examples/benchmarks/calls/leaf_static.zp64", @embedFile("testdata/linear_recurrence_primary.asm"));
++    try linearFixture("examples/benchmarks/calls/expression_static.zp64", @embedFile("testdata/linear_recurrence_expression.asm"));
++}
++test "linear recurrence parity factoring is valid before modular multiplication" {
++    for ([_]u16{ 0, 1, 2, 255, 256, 257, 32767, 32768, 33027, 65534, 65535 }) |bias| {
++        for (0..256) |raw_count| {
++            const count: u16 = @intCast(raw_count);
++            const multiplier = if (count & 1 != 0) count else count / 2;
++            const factor = if (count & 1 != 0) bias +% (count / 2) else bias *% 2 +% count -% 1;
++            const product = multiplier *% factor;
++            var expected: u16 = 0;
++            for (0..raw_count) |i| expected +%= @as(u16, @intCast(i)) +% bias;
++            try std.testing.expectEqual(expected, product);
++        }
++    }
++}
++
++test "linear recurrence keeps original interfaces widths zero trip and effects" {
++    const source_text = try std.Io.Dir.cwd().readFileAlloc(std.testing.io, "examples/benchmarks/calls/leaf_static.zp64", ta, .limited(1024 * 1024));
++    defer ta.free(source_text);
++    for ([_][2][]const u8{
++        .{ "fn workload_run(seed: u16, count: u8) u16", "fn workload_run(seed: u16, count: u8) callconv(.static) u16" },
++        .{ "fn workload_step(state: u16, input: u16)  u16", "fn workload_step(state: u16, input: u16) callconv(.static) u16" },
++        .{ "fn workload_step", "export fn workload_step" },
++        .{ "count: u8) u16", "count: u16) u16" },
++        .{ "return state;", "return state + 1;" },
++        .{ "return state + adjusted;", "return state * adjusted;" },
++        .{ "export fn main() void { benchmark(); }", "export fn main() void { const p:*volatile u8=@ptrFromInt(0x0805);_=p.*;benchmark(); }" },
++        .{ "export fn main() void { benchmark(); }", "export fn main() void { const p:*volatile u8=@ptrFromInt(0x0105);_=p.*;benchmark(); }" },
++    }) |edit| {
++        try std.testing.expect(std.mem.indexOf(u8, source_text, edit[0]) != null);
++        const source = try std.mem.replaceOwned(u8, ta, source_text, edit[0], edit[1]);
++        defer ta.free(source);
++        const parsed = try parser.parseSource(ta, source);
++        defer parsed.deinit(ta);
++        const result = try rewrite(ta, parsed.program, @embedFile("testdata/linear_recurrence_primary.asm"));
++        defer if (result) |s| ta.free(s);
++        try std.testing.expect(result == null);
++    }
++    const stack = try std.Io.Dir.cwd().readFileAlloc(std.testing.io, "examples/benchmarks/calls/leaf_stack.zp64", ta, .limited(1024 * 1024));
++    defer ta.free(stack);
++    const parsed = try parser.parseSource(ta, stack);
++    defer parsed.deinit(ta);
++    const result = try rewrite(ta, parsed.program, @embedFile("testdata/linear_recurrence_primary.asm"));
++    defer if (result) |s| ta.free(s);
++    try std.testing.expect(result == null);
++}
++test "linear recurrence rejects alternate entries native IO spills and Y observers" {
++    const source = try std.Io.Dir.cwd().readFileAlloc(std.testing.io, "examples/benchmarks/calls/leaf_static.zp64", ta, .limited(1024 * 1024));
++    defer ta.free(source);
++    const parsed = try parser.parseSource(ta, source);
++    defer parsed.deinit(ta);
++    const assembly = @embedFile("testdata/linear_recurrence_primary.asm");
++    for ([_][2][]const u8{
++        .{ "main:\n", "main:\n    jsr while_0_body\n" },
++        .{ "main:\n", "main:\n    jsr while_0_top\n" },
++        .{ "    ldx #0\n    txa\n    sta workload_run_i\n", "    ldx #1\n    txa\n    sta workload_run_i\n" },
++        .{ "while_0_body:\n", "while_0_body:\n    lda $d012\n" },
++        .{ "while_0_body:\n", "while_0_body:\n    sta $0400\n" },
++        .{ "while_0_body:\n", "while_0_body:\n    lda (zeropage_ptr_tmp),y\n" },
++        .{ "while_0_body:\n", "while_0_body:\n    sed\n" },
++        .{ "while_0_body:\n", "while_0_body:\n    pha\n" },
++        .{ "while_0_body:\n", "while_0_body:\n    php\n" },
++        .{ "    tya\n; zeropage_inline_end function=workload_step", "    nop\n; zeropage_inline_end function=workload_step" },
++    }) |edit| {
++        try std.testing.expect(std.mem.indexOf(u8, assembly, edit[0]) != null);
++        const changed = try std.mem.replaceOwned(u8, ta, assembly, edit[0], edit[1]);
++        defer ta.free(changed);
++        const result = try rewrite(ta, parsed.program, changed);
++        defer if (result) |s| ta.free(s);
++        try std.testing.expect(result == null);
++    }
++}
+--- a/src/codegen/tass64/pipeline.zig
++++ b/src/codegen/tass64/pipeline.zig
+@@ -95,7 +95,9 @@
+     return emitProgramInternal(allocator, program, .{}, null, .before_single_call_leaf);
+ }
+ 
+-const Stop = enum { before_unreachable, before_single_call_leaf, final };
++// The final-only bypass is an internal test view of earlier value passes.
++// Ordinary CLI emission always uses .final and includes structural recurrence.
++const Stop = enum { before_unreachable, before_single_call_leaf, without_closed_recurrence, final };
+ 
+ fn emitProgramInternal(allocator: std.mem.Allocator, program: ast.Program, options: EmitOptions, inventory: ?*static_facts.Inventory, stop: Stop) ![]u8 {
+     // Validate every declaration before removing any. Until semantic checking is
+@@ -883,13 +885,15 @@
+         allocator.free(optimized);
+         optimized = text;
+     }
+-    const recurrence = @import("closed_word_recurrence.zig").rewrite(allocator, program, optimized) catch |err| {
+-        allocator.free(optimized);
+-        return err;
+-    };
+-    if (recurrence) |text| {
+-        allocator.free(optimized);
+-        optimized = text;
++    if (stop != .without_closed_recurrence) {
++        const recurrence = @import("closed_word_recurrence.zig").rewrite(allocator, program, optimized) catch |err| {
++            allocator.free(optimized);
++            return err;
++        };
++        if (recurrence) |text| {
++            allocator.free(optimized);
++            optimized = text;
++        }
+     }
+     const stack_packets = @import("stack_register_packets.zig").rewrite(allocator, program, optimized) catch |err| {
+         allocator.free(optimized);
+@@ -1033,7 +1037,7 @@
+         defer a.free(text);
+         const parsed = try @import("../../parser.zig").parseSource(a, text);
+         defer parsed.deinit(a);
+-        const assembly = try emitProgram(a, parsed.program);
++        const assembly = try emitProgramInternal(a, parsed.program, .{}, null, .without_closed_recurrence);
+         defer a.free(assembly);
+         if (public) {
+             try std.testing.expect(std.mem.indexOf(u8, assembly, "\nstep_input:\n    .word 0\n") != null);
+@@ -1090,7 +1094,7 @@
+         defer a.free(source);
+         const parsed = try @import("../../parser.zig").parseSource(a, source);
+         defer parsed.deinit(a);
+-        const output = try emitProgram(a, parsed.program);
++        const output = try emitProgramInternal(a, parsed.program, .{}, null, .without_closed_recurrence);
+         defer a.free(output);
+         const is_static = std.mem.eql(u8, convention, "static");
+         try std.testing.expectEqual(is_static, std.mem.indexOf(u8, output, "zeropage_private_parameter_store caller=workload_run owner=workload_step binding=input label=workload_step_input byte=0 register=y") != null);
+@@ -1113,7 +1117,7 @@
+         defer a.free(source);
+         const parsed = try @import("../../parser.zig").parseSource(a, source);
+         defer parsed.deinit(a);
+-        const output = try emitProgram(a, parsed.program);
++        const output = try emitProgramInternal(a, parsed.program, .{}, null, .without_closed_recurrence);
+         defer a.free(output);
+         const is_static = std.mem.eql(u8, convention, "static");
+         try std.testing.expectEqual(is_static, std.mem.indexOf(u8, output, "zeropage_private_parameter_store caller=workload_run owner=workload_step binding=state label=workload_step_state byte=0 memory=workload_run_state") != null);
+@@ -1137,7 +1141,7 @@
+         defer a.free(text);
+         const parsed = try @import("../../parser.zig").parseSource(a, text);
+         defer parsed.deinit(a);
+-        const assembly = try emitProgram(a, parsed.program);
++        const assembly = try emitProgramInternal(a, parsed.program, .{}, null, .without_closed_recurrence);
+         defer a.free(assembly);
+         if (public) {
+             try std.testing.expect(std.mem.indexOf(u8, assembly, "\nworkload_step_input:\n    .word 0\n") != null);
+--- a/src/root.zig
++++ b/src/root.zig
+@@ -15,6 +15,7 @@
+ test {
+     _ = @import("codegen/tass64/selected_byte_register.zig");
+     _ = @import("codegen/tass64/ram_reload_availability.zig");
++    _ = @import("codegen/tass64/closed_word_recurrence.zig");
+     _ = @import("codegen/tass64/private_return_demand.zig");
+     _ = cli;
+     _ = diag;
+--- /dev/null
++++ b/src/codegen/tass64/testdata/linear_recurrence_expression.asm
+@@ -0,0 +1,163 @@
++; generated by zp64c
++* = $0801
++    .word basic_next
++    .word 10
++    .byte $9e
++    .text "2061"
++    .byte 0
++basic_next:
++    .word 0
++
++
++zeropage_console_ptr = $fb
++zeropage_string_dst_ptr = $fb
++zeropage_ptr_tmp = $fb
++zeropage_string_ptr = $fd
++zeropage_string_src_ptr = $fd
++zeropage_kernal_ptr = zeropage_string_src_ptr
++* = $080d
++zeropage_entry:
++; zeropage_section_begin owner=function:main kind=code lifetime=static address=near
++main:
++    jsr benchmark
++    ; discard return value
++zeropage_test_exit:
++    rts
++
++; zeropage_section_end owner=function:main kind=code
++; zeropage_section_begin owner=function:main kind=static_frame lifetime=static address=near
++; zeropage_section_end owner=function:main kind=static_frame
++; zeropage_section_begin owner=function:workload_step kind=static_frame lifetime=static address=near
++    ; zeropage_readonly_parameter_alias caller=workload_run owner=workload_step binding=state label=workload_step_state actual=workload_run_state width=2
++    ; zeropage_elided_static_parameter owner=workload_step binding=state label=workload_step_state width=2
++    ; zeropage_elided_static_allocation
++    ; zeropage_elided_static_parameter owner=workload_step binding=input label=workload_step_input width=2
++    ; zeropage_elided_static_allocation
++; zeropage_section_end owner=function:workload_step kind=static_frame
++; zeropage_section_begin owner=function:workload_run kind=static_frame lifetime=static address=near
++workload_run_seed:
++    .word 0
++workload_run_count:
++    .byte 0
++workload_run_state:
++    .word 0
++workload_run_i:
++    .word 0
++; zeropage_section_end owner=function:workload_run kind=static_frame
++; zeropage_section_begin owner=function:benchmark kind=code lifetime=static address=near
++benchmark:
++    ldx #193
++    lda #0
++    ; zeropage_private_local_store owner=benchmark binding=seed label=benchmark_seed byte=0 register=a
++    ; zeropage_private_local_store owner=benchmark binding=seed label=benchmark_seed byte=1 register=x
++    lda #2
++    ; zeropage_private_local_store owner=benchmark binding=count label=benchmark_count byte=0 register=a
++    ; zeropage_private_local_store owner=benchmark binding=count label=benchmark_count byte=1 register=x
++    lda #16
++    ; zeropage_private_local_store owner=benchmark binding=output label=benchmark_output byte=0 register=a
++    ; zeropage_private_local_store owner=benchmark binding=output label=benchmark_output byte=1 register=x
++    lda #$00
++    sta zeropage_ptr_tmp
++    stx zeropage_ptr_tmp+1
++    lda $c100
++    ldx $c101
++    sta zeropage_call_arg_0
++    stx zeropage_call_arg_0+1
++    ldx #$c1
++    lda #$02
++    sta zeropage_ptr_tmp
++    stx zeropage_ptr_tmp+1
++    ldy #0
++    lda $c102,y
++    sta zeropage_call_arg_1
++    lda zeropage_call_arg_0
++    sta workload_run_seed
++    lda zeropage_call_arg_0+1
++    sta workload_run_seed+1
++    lda zeropage_call_arg_1
++    sta workload_run_count
++; zeropage_inline_begin function=workload_run
++    ldx workload_run_seed+1
++    lda workload_run_seed
++    sta workload_run_state
++    stx workload_run_state+1
++    ldx #0
++    txa
++    sta workload_run_i
++    stx workload_run_i+1
++while_0_top:
++; zeropage_byte_bound counter=workload_run_i high=0
++    lda workload_run_i
++    cmp workload_run_count
++cmp_word_1_done:
++    bcs while_0_done
++while_0_body:
++    ; zeropage_value_cleanup readonly_argument_load
++    ; zeropage_value_cleanup readonly_argument_load
++    ; zeropage_private_parameter_store caller=workload_run owner=workload_step binding=state label=workload_step_state byte=0 memory=workload_run_state
++    ; zeropage_private_parameter_store caller=workload_run owner=workload_step binding=state label=workload_step_state byte=1 memory=workload_run_state
++    ldx #0
++    lda workload_run_i
++    ; zeropage_private_parameter_store caller=workload_run owner=workload_step binding=input label=workload_step_input byte=0 register=a
++    ; zeropage_private_parameter_store caller=workload_run owner=workload_step binding=input label=workload_step_input byte=1 register=x
++; zeropage_inline_begin function=workload_step
++    clc
++    adc workload_run_state
++    tay
++    txa
++    adc workload_run_state+1
++    tax
++    tya
++    clc
++    adc #3
++    tay
++    txa
++    adc #129
++    tax
++    tya
++; zeropage_inline_end function=workload_step
++    sta workload_run_state
++    stx workload_run_state+1
++    inc workload_run_i
++    clv
++    jmp while_0_top
++while_0_done:
++    ldx workload_run_state+1
++    lda workload_run_state
++; zeropage_inline_end function=workload_run
++    sta zeropage_ptr_value
++    stx zeropage_ptr_value+1
++    ldy #$10
++    sty zeropage_ptr_tmp
++    ldx #$c1
++    stx zeropage_ptr_tmp+1
++    ldy #1
++    sta $c110
++    lda zeropage_ptr_value+1
++    sta $c111
++    rts
++
++; zeropage_section_end owner=function:benchmark kind=code
++; zeropage_section_begin owner=function:benchmark kind=static_frame lifetime=static address=near
++    ; zeropage_elided_static_local owner=benchmark binding=seed label=benchmark_seed width=2
++    ; zeropage_elided_static_allocation
++    ; zeropage_elided_static_local owner=benchmark binding=count label=benchmark_count width=2
++    ; zeropage_elided_static_allocation
++    ; zeropage_elided_static_local owner=benchmark binding=output label=benchmark_output width=2
++    ; zeropage_elided_static_allocation
++; zeropage_section_end owner=function:benchmark kind=static_frame
++
++; global static compiler/runtime slots
++; zeropage_section_begin owner=compiler kind=scratch lifetime=static address=near
++zeropage_ptr_value:
++    .word 0
++; zeropage_section_end owner=compiler kind=scratch
++; zeropage_section_begin owner=compiler kind=scratch lifetime=static address=near
++zeropage_call_arg_0:
++    .word 0
++zeropage_call_arg_1:
++    .word 0
++; zeropage_section_end owner=compiler kind=scratch
++; zeropage_zero_page_runtime_anchor
++; zeropage_scalar_call_selection direct_arguments=2 final_words=1
++
+--- /dev/null
++++ b/src/codegen/tass64/testdata/linear_recurrence_primary.asm
+@@ -0,0 +1,173 @@
++; generated by zp64c
++* = $0801
++    .word basic_next
++    .word 10
++    .byte $9e
++    .text "2061"
++    .byte 0
++basic_next:
++    .word 0
++
++
++zeropage_console_ptr = $fb
++zeropage_string_dst_ptr = $fb
++zeropage_ptr_tmp = $fb
++zeropage_string_ptr = $fd
++zeropage_string_src_ptr = $fd
++zeropage_kernal_ptr = zeropage_string_src_ptr
++* = $080d
++zeropage_entry:
++; zeropage_section_begin owner=function:main kind=code lifetime=static address=near
++main:
++    jsr benchmark
++    ; discard return value
++zeropage_test_exit:
++    rts
++
++; zeropage_section_end owner=function:main kind=code
++; zeropage_section_begin owner=function:main kind=static_frame lifetime=static address=near
++; zeropage_section_end owner=function:main kind=static_frame
++; zeropage_section_begin owner=function:workload_step kind=static_frame lifetime=static address=near
++    ; zeropage_readonly_parameter_alias caller=workload_run owner=workload_step binding=state label=workload_step_state actual=workload_run_state width=2
++    ; zeropage_elided_static_parameter owner=workload_step binding=state label=workload_step_state width=2
++    ; zeropage_elided_static_allocation
++    ; zeropage_elided_static_parameter owner=workload_step binding=input label=workload_step_input width=2
++    ; zeropage_elided_static_allocation
++    ; zeropage_elided_static_local owner=workload_step binding=adjusted label=workload_step_adjusted width=2
++    ; zeropage_elided_static_allocation
++; zeropage_section_end owner=function:workload_step kind=static_frame
++; zeropage_section_begin owner=function:workload_run kind=static_frame lifetime=static address=near
++workload_run_seed:
++    .word 0
++workload_run_count:
++    .byte 0
++workload_run_state:
++    .word 0
++workload_run_i:
++    .word 0
++; zeropage_section_end owner=function:workload_run kind=static_frame
++; zeropage_section_begin owner=function:benchmark kind=code lifetime=static address=near
++benchmark:
++    ldx #193
++    lda #0
++    ; zeropage_private_local_store owner=benchmark binding=seed label=benchmark_seed byte=0 register=a
++    ; zeropage_private_local_store owner=benchmark binding=seed label=benchmark_seed byte=1 register=x
++    lda #2
++    ; zeropage_private_local_store owner=benchmark binding=count label=benchmark_count byte=0 register=a
++    ; zeropage_private_local_store owner=benchmark binding=count label=benchmark_count byte=1 register=x
++    lda #16
++    ; zeropage_private_local_store owner=benchmark binding=output label=benchmark_output byte=0 register=a
++    ; zeropage_private_local_store owner=benchmark binding=output label=benchmark_output byte=1 register=x
++    lda #$00
++    sta zeropage_ptr_tmp
++    stx zeropage_ptr_tmp+1
++    lda $c100
++    ldx $c101
++    sta zeropage_call_arg_0
++    stx zeropage_call_arg_0+1
++    ldx #$c1
++    lda #$02
++    sta zeropage_ptr_tmp
++    stx zeropage_ptr_tmp+1
++    ldy #0
++    lda $c102,y
++    sta zeropage_call_arg_1
++    lda zeropage_call_arg_0
++    sta workload_run_seed
++    lda zeropage_call_arg_0+1
++    sta workload_run_seed+1
++    lda zeropage_call_arg_1
++    sta workload_run_count
++; zeropage_inline_begin function=workload_run
++    ldx workload_run_seed+1
++    lda workload_run_seed
++    sta workload_run_state
++    stx workload_run_state+1
++    ldx #0
++    txa
++    sta workload_run_i
++    stx workload_run_i+1
++while_0_top:
++; zeropage_byte_bound counter=workload_run_i high=0
++    lda workload_run_i
++    cmp workload_run_count
++cmp_word_1_done:
++    bcs while_0_done
++while_0_body:
++    ; zeropage_value_cleanup readonly_argument_load
++    ; zeropage_value_cleanup readonly_argument_load
++    ; zeropage_private_parameter_store caller=workload_run owner=workload_step binding=state label=workload_step_state byte=0 memory=workload_run_state
++    ; zeropage_private_parameter_store caller=workload_run owner=workload_step binding=state label=workload_step_state byte=1 memory=workload_run_state
++    ; zeropage_value_cleanup widening_carry
++    lda workload_run_i
++    clc
++    adc #3
++    tay
++    lda #129
++    ; zeropage_value_cleanup widening_carry
++    ; zeropage_value_cleanup inline_word_transfer
++    ; zeropage_value_cleanup inline_word_transfer
++    ; zeropage_private_parameter_store caller=workload_run owner=workload_step binding=input label=workload_step_input byte=0 register=y
++    ; zeropage_private_parameter_store caller=workload_run owner=workload_step binding=input label=workload_step_input byte=1 register=c
++; zeropage_inline_begin function=workload_step
++; zeropage_word_low_zero immediate=33024 op=add
++    ; zeropage_value_cleanup widening_carry
++    ; zeropage_value_cleanup inline_word_transfer
++    adc #0
++    tax
++    tya
++    ; zeropage_private_local_store owner=workload_step binding=adjusted label=workload_step_adjusted byte=0 register=a
++    ; zeropage_private_local_store owner=workload_step binding=adjusted label=workload_step_adjusted byte=1 register=x
++    clc
++    adc workload_run_state
++    tay
++    txa
++    adc workload_run_state+1
++    tax
++    tya
++; zeropage_inline_end function=workload_step
++    sta workload_run_state
++    stx workload_run_state+1
++    inc workload_run_i
++    clv
++    jmp while_0_top
++while_0_done:
++    ldx workload_run_state+1
++    lda workload_run_state
++; zeropage_inline_end function=workload_run
++    sta zeropage_ptr_value
++    stx zeropage_ptr_value+1
++    ldy #$10
++    sty zeropage_ptr_tmp
++    ldx #$c1
++    stx zeropage_ptr_tmp+1
++    ldy #1
++    sta $c110
++    lda zeropage_ptr_value+1
++    sta $c111
++    rts
++
++; zeropage_section_end owner=function:benchmark kind=code
++; zeropage_section_begin owner=function:benchmark kind=static_frame lifetime=static address=near
++    ; zeropage_elided_static_local owner=benchmark binding=seed label=benchmark_seed width=2
++    ; zeropage_elided_static_allocation
++    ; zeropage_elided_static_local owner=benchmark binding=count label=benchmark_count width=2
++    ; zeropage_elided_static_allocation
++    ; zeropage_elided_static_local owner=benchmark binding=output label=benchmark_output width=2
++    ; zeropage_elided_static_allocation
++; zeropage_section_end owner=function:benchmark kind=static_frame
++
++; global static compiler/runtime slots
++; zeropage_section_begin owner=compiler kind=scratch lifetime=static address=near
++zeropage_ptr_value:
++    .word 0
++; zeropage_section_end owner=compiler kind=scratch
++; zeropage_section_begin owner=compiler kind=scratch lifetime=static address=near
++zeropage_call_arg_0:
++    .word 0
++zeropage_call_arg_1:
++    .word 0
++; zeropage_section_end owner=compiler kind=scratch
++; zeropage_zero_page_runtime_anchor
++; zeropage_scalar_call_selection direct_arguments=2 final_words=1
++
+--- /dev/null
++++ b/tests/fixtures/emu/lang/pass/optimization_reference/closed_linear_recurrence_static.zp64
+@@ -0,0 +1,74 @@
++const test6502 = @import("test6502");
++
++memory {
++    region inputs: c64 at 0xc100 size 3;
++    image prg { address_limit = 0xc000; }
++}
++
++fn advance(state: u16, index: u16) u16 {
++    return state + index + 0x8103;
++}
++
++fn run(seed: u16, count: u8) u16 {
++    var state: u16 = seed;
++    var i: u16 = 0;
++    while (i < count) {
++        state = advance(state, i);
++        i += 1;
++    }
++    return state;
++}
++
++export fn main() void {
++    const seed: *volatile u16 = @ptrFromInt(0xc100);
++    const count: *volatile u8 = @ptrFromInt(0xc102);
++    seed.* = 0;
++    count.* = 0;
++    test6502.expectEqualU16(1, 0, run(seed.*, count.*));
++    seed.* = 65535;
++    count.* = 1;
++    test6502.expectEqualU16(2, 33026, run(seed.*, count.*));
++    seed.* = 32768;
++    count.* = 2;
++    test6502.expectEqualU16(3, 33287, run(seed.*, count.*));
++    seed.* = 32767;
++    count.* = 3;
++    test6502.expectEqualU16(4, 779, run(seed.*, count.*));
++    seed.* = 1;
++    count.* = 7;
++    test6502.expectEqualU16(5, 34603, run(seed.*, count.*));
++    seed.* = 65534;
++    count.* = 8;
++    test6502.expectEqualU16(6, 2098, run(seed.*, count.*));
++    seed.* = 32640;
++    count.* = 15;
++    test6502.expectEqualU16(7, 3862, run(seed.*, count.*));
++    seed.* = 33023;
++    count.* = 16;
++    test6502.expectEqualU16(8, 37287, run(seed.*, count.*));
++    seed.* = 65280;
++    count.* = 31;
++    test6502.expectEqualU16(9, 41006, run(seed.*, count.*));
++    seed.* = 255;
++    count.* = 32;
++    test6502.expectEqualU16(10, 9039, run(seed.*, count.*));
++    seed.* = 4660;
++    count.* = 63;
++    test6502.expectEqualU16(11, 55698, run(seed.*, count.*));
++    seed.* = 32769;
++    count.* = 64;
++    test6502.expectEqualU16(12, 51361, run(seed.*, count.*));
++    seed.* = 65276;
++    count.* = 127;
++    test6502.expectEqualU16(13, 7866, run(seed.*, count.*));
++    seed.* = 256;
++    count.* = 128;
++    test6502.expectEqualU16(14, 41536, run(seed.*, count.*));
++    seed.* = 32767;
++    count.* = 254;
++    test6502.expectEqualU16(15, 65148, run(seed.*, count.*));
++    seed.* = 65535;
++    count.* = 255;
++    test6502.expectEqualU16(16, 125, run(seed.*, count.*));
++    test6502.pass();
++}
+--- /dev/null
++++ b/tests/fixtures/emu/lang/pass/optimization_reference/closed_linear_recurrence_stack.zp64
+@@ -0,0 +1,76 @@
++const test6502 = @import("test6502");
++
++memory {
++    region inputs: c64 at 0xc100 size 3;
++    region frames: c64 at 0xc800 size 256;
++    stack in frames;
++    image prg { address_limit = 0xc000; }
++}
++
++fn advance(state: u16, index: u16) callconv(.stack) u16 {
++    return state + index + 0x8103;
++}
++
++fn run(seed: u16, count: u8) u16 {
++    var state: u16 = seed;
++    var i: u16 = 0;
++    while (i < count) {
++        state = advance(state, i);
++        i += 1;
++    }
++    return state;
++}
++
++export fn main() void {
++    const seed: *volatile u16 = @ptrFromInt(0xc100);
++    const count: *volatile u8 = @ptrFromInt(0xc102);
++    seed.* = 0;
++    count.* = 0;
++    test6502.expectEqualU16(1, 0, run(seed.*, count.*));
++    seed.* = 65535;
++    count.* = 1;
++    test6502.expectEqualU16(2, 33026, run(seed.*, count.*));
++    seed.* = 32768;
++    count.* = 2;
++    test6502.expectEqualU16(3, 33287, run(seed.*, count.*));
++    seed.* = 32767;
++    count.* = 3;
++    test6502.expectEqualU16(4, 779, run(seed.*, count.*));
++    seed.* = 1;
++    count.* = 7;
++    test6502.expectEqualU16(5, 34603, run(seed.*, count.*));
++    seed.* = 65534;
++    count.* = 8;
++    test6502.expectEqualU16(6, 2098, run(seed.*, count.*));
++    seed.* = 32640;
++    count.* = 15;
++    test6502.expectEqualU16(7, 3862, run(seed.*, count.*));
++    seed.* = 33023;
++    count.* = 16;
++    test6502.expectEqualU16(8, 37287, run(seed.*, count.*));
++    seed.* = 65280;
++    count.* = 31;
++    test6502.expectEqualU16(9, 41006, run(seed.*, count.*));
++    seed.* = 255;
++    count.* = 32;
++    test6502.expectEqualU16(10, 9039, run(seed.*, count.*));
++    seed.* = 4660;
++    count.* = 63;
++    test6502.expectEqualU16(11, 55698, run(seed.*, count.*));
++    seed.* = 32769;
++    count.* = 64;
++    test6502.expectEqualU16(12, 51361, run(seed.*, count.*));
++    seed.* = 65276;
++    count.* = 127;
++    test6502.expectEqualU16(13, 7866, run(seed.*, count.*));
++    seed.* = 256;
++    count.* = 128;
++    test6502.expectEqualU16(14, 41536, run(seed.*, count.*));
++    seed.* = 32767;
++    count.* = 254;
++    test6502.expectEqualU16(15, 65148, run(seed.*, count.*));
++    seed.* = 65535;
++    count.* = 255;
++    test6502.expectEqualU16(16, 125, run(seed.*, count.*));
++    test6502.pass();
++}

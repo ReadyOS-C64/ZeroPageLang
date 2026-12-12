@@ -1,0 +1,97 @@
+{
+  "cases": 396800,
+  "rows": [
+    {
+      "function": "byte_direct",
+      "cases": 512,
+      "before_frame_bytes": 3,
+      "after_frame_bytes": 1,
+      "before_cycles": 5632,
+      "after_cycles": 5632
+    },
+    {
+      "function": "byte_nested",
+      "cases": 512,
+      "before_frame_bytes": 3,
+      "after_frame_bytes": 2,
+      "before_cycles": 18176,
+      "after_cycles": 18176
+    },
+    {
+      "function": "compare",
+      "cases": 512,
+      "before_frame_bytes": 3,
+      "after_frame_bytes": 2,
+      "before_cycles": 15616,
+      "after_cycles": 15616
+    },
+    {
+      "function": "condition",
+      "cases": 512,
+      "before_frame_bytes": 3,
+      "after_frame_bytes": 1,
+      "before_cycles": 11520,
+      "after_cycles": 11520
+    },
+    {
+      "function": "word_direct",
+      "cases": 131072,
+      "before_frame_bytes": 4,
+      "after_frame_bytes": 3,
+      "before_cycles": 5505024,
+      "after_cycles": 5505024
+    },
+    {
+      "function": "word_page",
+      "cases": 131072,
+      "before_frame_bytes": 4,
+      "after_frame_bytes": 2,
+      "before_cycles": 2686976,
+      "after_cycles": 2686976
+    },
+    {
+      "function": "word_nested",
+      "cases": 131072,
+      "before_frame_bytes": 4,
+      "after_frame_bytes": 4,
+      "before_cycles": 14548992,
+      "after_cycles": 14548992
+    },
+    {
+      "function": "explicit_word",
+      "cases": 512,
+      "before_frame_bytes": 4,
+      "after_frame_bytes": 4,
+      "before_cycles": 30976,
+      "after_cycles": 30976
+    },
+    {
+      "function": "cast_word",
+      "cases": 512,
+      "before_frame_bytes": 4,
+      "after_frame_bytes": 4,
+      "before_cycles": 30976,
+      "after_cycles": 30976
+    },
+    {
+      "function": "argument",
+      "cases": 512,
+      "before_frame_bytes": 4,
+      "after_frame_bytes": 4,
+      "before_cycles": 143104,
+      "after_cycles": 143104
+    }
+  ],
+  "sha256": {
+    "tests/fixtures/emu/lang/pass/parity/abi/stack_math_scratch_widths.zp64": "38ef376ac4dc2612c80eaccb3ec648663bfe9afd72e8a80cf8f315706430db8e",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round141/native/verify.py": "f1f03abbe0a43602efe44b999da781285b9bc6011609c029ec5ce0326161a567",
+    "build/opt-after/round141/zp64c-before": "9eba5318e76c0ce3cfc2bb4a94dc730788f9ee41dde33a8c4145b374878f8517",
+    "build/opt-after/round141/native/before.prg": "f913cd0e5649c721c111a4bff380679047cb30cd3ea75ac1bea56f5615433ebf",
+    "build/opt-after/round141/native/before.prg.asm": "5460fe67b08d963adaa37b1b57a04573328a822502e7df1ce4ca0b133b82a32a",
+    "build/opt-after/round141/native/before.prg.labels": "c2ac4b198e8a2f049e0f460955dc989af66350377f211dd76750aff92c21d671",
+    "build/opt-after/round141/zp64c-after": "f45678f35b3d48dc52aeea3e43eed6aa9c739953e2b4d21527bc066bc4352faf",
+    "build/opt-after/round141/native/after.prg": "dad16d9440b1b97c1ad9ee2bb91555c881df7f645913d37c25be439392e4a914",
+    "build/opt-after/round141/native/after.prg.asm": "9244b36abcaf98d25fe5ee5cca320132e59a4527877a18fd4e40d89cb8ed3cdf",
+    "build/opt-after/round141/native/after.prg.labels": "c2ac4b198e8a2f049e0f460955dc989af66350377f211dd76750aff92c21d671"
+  }
+}

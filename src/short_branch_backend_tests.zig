@@ -67,3 +67,50 @@ test "short branch backend retains existing module placement and inline assembly
         try std.testing.expect(std.mem.indexOf(u8, final, "bcs if_0_else") == null);
     }
 }
+
+const stack_range_prefix = "memory { region frames:c64 at 0xc8f9 size 256; stack in frames zp sp 0xe0 fp 0xe2; image prg {address_limit=0xc000;} }\n";
+fn stackRangeSource(observer: bool) ![]u8 {
+    var out: std.Io.Writer.Allocating = .init(a);
+    errdefer out.deinit();
+    try out.writer.writeAll(stack_range_prefix ++ "fn run(count:u8,seed:u16) callconv(.stack) u16 { var index:u16=0;var total:u16=seed;while(index<count){");
+    for (0..12) |_| try out.writer.writeAll("total+=513;");
+    try out.writer.writeAll("index+=1;}if(total!=0){");
+    for (0..12) |_| try out.writer.writeAll("total+=513;");
+    try out.writer.writeAll("}for(0..2)|_|{");
+    for (0..12) |_| try out.writer.writeAll("total+=513;");
+    try out.writer.writeAll("}return total;}export fn main() void {_=run(2,65535);");
+    if (observer) try out.writer.writeAll("\nasm {\nnop\n}\n");
+    try out.writer.writeAll("}");
+    return out.toOwnedSlice();
+}
+
+test "stack conditions keep distant while if and for edges behind local predicates" {
+    const source = try stackRangeSource(false);
+    defer a.free(source);
+    const parsed = try parser.parseSource(a, source);
+    defer parsed.deinit(a);
+    const raw = try emitter.emitProgram(a, parsed.program);
+    defer a.free(raw);
+    try std.testing.expect(std.mem.indexOf(u8, raw, "bne zeropage_stack_cond_0_body\n    jmp while_") != null);
+    try std.testing.expect(std.mem.indexOf(u8, raw, "bne zeropage_stack_cond_1_body\n    jmp if_") != null);
+    try std.testing.expect(std.mem.indexOf(u8, raw, "bcc zeropage_stack_cond_2_body\n    jmp for_") != null);
+    // Scratch condition labels must not perturb source-structure sequences.
+    const expected = try labels(raw);
+    defer a.free(expected);
+    const final = try pipeline.emitProgram(a, parsed.program);
+    defer a.free(final);
+    const actual = try labels(final);
+    defer a.free(actual);
+    try std.testing.expectEqualStrings(expected, actual);
+}
+
+test "stack conditions remain range safe when inline assembly prevents branch shortening" {
+    const source = try stackRangeSource(true);
+    defer a.free(source);
+    const parsed = try parser.parseSource(a, source);
+    defer parsed.deinit(a);
+    const final = try pipeline.emitProgram(a, parsed.program);
+    defer a.free(final);
+    try std.testing.expect(std.mem.indexOf(u8, final, "bne zeropage_stack_cond_0_body\n    jmp while_") != null);
+    try std.testing.expect(std.mem.indexOf(u8, final, "bcc zeropage_stack_cond_2_body\n    jmp for_") != null);
+}

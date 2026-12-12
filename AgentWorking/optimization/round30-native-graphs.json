@@ -1,0 +1,4238 @@
+{
+  "format": "zeropage-r30-cfg-identity-native-graphs-v1",
+  "status": "success",
+  "graphs": 90,
+  "pairs": 1474560,
+  "decimal_pairs": 737280,
+  "rows": [
+    {
+      "name": "branch_bcc_forward",
+      "cases": 16384,
+      "decimal_cases": 8192,
+      "before_cycles": 246016,
+      "after_cycles": 229504,
+      "removed": [
+        {
+          "line": 11,
+          "text": "ora #0",
+          "kind": "identity",
+          "outputs": [
+            "N",
+            "Z"
+          ],
+          "visited_states": 2,
+          "all_successors_dead_before_read_on_final_survivors": true
+        }
+      ],
+      "pass_stats": {
+        "old": {
+          "removed": 0,
+          "loads_removed": 0,
+          "carry_removed": 0,
+          "bytes_saved": 0
+        },
+        "new": {
+          "removed": 1,
+          "loads_removed": 0,
+          "carry_removed": 0,
+          "identities_removed": 1,
+          "bytes_saved": 2
+        }
+      },
+      "stages": {
+        "input": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_bcc_forward-input.asm",
+          "sha256": "02664c743a4b79f5ec7d069770f8cdf2a9153d132951d6cefd4b36a4085a081b"
+        },
+        "pre-cfg": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_bcc_forward-pre-cfg.asm",
+          "sha256": "bce596dda7dbde0d7038b08df327431d14c7663a3e0393605e419d07ad03cbac"
+        },
+        "before": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_bcc_forward-before.asm",
+          "sha256": "bce596dda7dbde0d7038b08df327431d14c7663a3e0393605e419d07ad03cbac"
+        },
+        "after": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_bcc_forward-after.asm",
+          "sha256": "98ee7c69e9c9054f9fb1af7258a016b37fabaad89dd12e058b9c37583dcb62e7"
+        }
+      }
+    },
+    {
+      "name": "branch_bcc_backward",
+      "cases": 16384,
+      "decimal_cases": 8192,
+      "before_cycles": 295168,
+      "after_cycles": 278656,
+      "removed": [
+        {
+          "line": 8,
+          "text": "ora #0",
+          "kind": "identity",
+          "outputs": [
+            "N",
+            "Z"
+          ],
+          "visited_states": 2,
+          "all_successors_dead_before_read_on_final_survivors": true
+        }
+      ],
+      "pass_stats": {
+        "old": {
+          "removed": 0,
+          "loads_removed": 0,
+          "carry_removed": 0,
+          "bytes_saved": 0
+        },
+        "new": {
+          "removed": 1,
+          "loads_removed": 0,
+          "carry_removed": 0,
+          "identities_removed": 1,
+          "bytes_saved": 2
+        }
+      },
+      "stages": {
+        "input": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_bcc_backward-input.asm",
+          "sha256": "edb6fad73ab511e2f8481fd19c051b8a6610bb478b5da4e87bcf4b2eb0959fbd"
+        },
+        "pre-cfg": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_bcc_backward-pre-cfg.asm",
+          "sha256": "13f962bf920b22a9aeb1433b361bba9168c49582533e2d22ddb395f9c7ab80e8"
+        },
+        "before": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_bcc_backward-before.asm",
+          "sha256": "13f962bf920b22a9aeb1433b361bba9168c49582533e2d22ddb395f9c7ab80e8"
+        },
+        "after": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_bcc_backward-after.asm",
+          "sha256": "65bb5b6d7a79850c283f3c61ac4decc92a6771b13b392b0e9572215e1500c8d8"
+        }
+      }
+    },
+    {
+      "name": "branch_bcs_forward",
+      "cases": 16384,
+      "decimal_cases": 8192,
+      "before_cycles": 245504,
+      "after_cycles": 229248,
+      "removed": [
+        {
+          "line": 11,
+          "text": "ora #0",
+          "kind": "identity",
+          "outputs": [
+            "N",
+            "Z"
+          ],
+          "visited_states": 2,
+          "all_successors_dead_before_read_on_final_survivors": true
+        }
+      ],
+      "pass_stats": {
+        "old": {
+          "removed": 0,
+          "loads_removed": 0,
+          "carry_removed": 0,
+          "bytes_saved": 0
+        },
+        "new": {
+          "removed": 1,
+          "loads_removed": 0,
+          "carry_removed": 0,
+          "identities_removed": 1,
+          "bytes_saved": 2
+        }
+      },
+      "stages": {
+        "input": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_bcs_forward-input.asm",
+          "sha256": "b300bd9338ec498361df30eff183f2ffce11ec1618485c9cac6295c7ad6d37e4"
+        },
+        "pre-cfg": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_bcs_forward-pre-cfg.asm",
+          "sha256": "1bb988f27b496474c3697cdb63bf9566f37482367b91d8fb0df5227e745feeaa"
+        },
+        "before": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_bcs_forward-before.asm",
+          "sha256": "1bb988f27b496474c3697cdb63bf9566f37482367b91d8fb0df5227e745feeaa"
+        },
+        "after": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_bcs_forward-after.asm",
+          "sha256": "84b009c3bb5748b4da4bc156a286f04585b70cc89a5c2f2b3e400718663b0a8b"
+        }
+      }
+    },
+    {
+      "name": "branch_bcs_backward",
+      "cases": 16384,
+      "decimal_cases": 8192,
+      "before_cycles": 294656,
+      "after_cycles": 278400,
+      "removed": [
+        {
+          "line": 8,
+          "text": "ora #0",
+          "kind": "identity",
+          "outputs": [
+            "N",
+            "Z"
+          ],
+          "visited_states": 2,
+          "all_successors_dead_before_read_on_final_survivors": true
+        }
+      ],
+      "pass_stats": {
+        "old": {
+          "removed": 0,
+          "loads_removed": 0,
+          "carry_removed": 0,
+          "bytes_saved": 0
+        },
+        "new": {
+          "removed": 1,
+          "loads_removed": 0,
+          "carry_removed": 0,
+          "identities_removed": 1,
+          "bytes_saved": 2
+        }
+      },
+      "stages": {
+        "input": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_bcs_backward-input.asm",
+          "sha256": "17ab65c12f812556ef19e8d2e0fcdc5715125384a653b8cfeadc8324911a74ac"
+        },
+        "pre-cfg": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_bcs_backward-pre-cfg.asm",
+          "sha256": "73711014582e0c49330fedc2084de18a855e15d5680dfbb42f981aea3cbdfcda"
+        },
+        "before": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_bcs_backward-before.asm",
+          "sha256": "73711014582e0c49330fedc2084de18a855e15d5680dfbb42f981aea3cbdfcda"
+        },
+        "after": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_bcs_backward-after.asm",
+          "sha256": "b89a40e99f896af3aae9aa12134567e223acbce1650ea49f1839940c7a63fdf6"
+        }
+      }
+    },
+    {
+      "name": "branch_beq_forward",
+      "cases": 16384,
+      "decimal_cases": 8192,
+      "before_cycles": 213248,
+      "after_cycles": 213120,
+      "removed": [
+        {
+          "line": 11,
+          "text": "ora #0",
+          "kind": "identity",
+          "outputs": [
+            "N",
+            "Z"
+          ],
+          "visited_states": 2,
+          "all_successors_dead_before_read_on_final_survivors": true
+        }
+      ],
+      "pass_stats": {
+        "old": {
+          "removed": 0,
+          "loads_removed": 0,
+          "carry_removed": 0,
+          "bytes_saved": 0
+        },
+        "new": {
+          "removed": 1,
+          "loads_removed": 0,
+          "carry_removed": 0,
+          "identities_removed": 1,
+          "bytes_saved": 2
+        }
+      },
+      "stages": {
+        "input": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_beq_forward-input.asm",
+          "sha256": "5b84a13c11928120278a1cf904dc372a212f19133771ffc9a1c3be28442cc860"
+        },
+        "pre-cfg": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_beq_forward-pre-cfg.asm",
+          "sha256": "2d5a06c606072c9fbad520f98f56310234ef8dbeda9e5e04b13a8337547f4e13"
+        },
+        "before": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_beq_forward-before.asm",
+          "sha256": "2d5a06c606072c9fbad520f98f56310234ef8dbeda9e5e04b13a8337547f4e13"
+        },
+        "after": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_beq_forward-after.asm",
+          "sha256": "248713e479b312a21cfe9316c670d1fa24b60617d0318f1d6974bb4a666247c3"
+        }
+      }
+    },
+    {
+      "name": "branch_beq_backward",
+      "cases": 16384,
+      "decimal_cases": 8192,
+      "before_cycles": 262400,
+      "after_cycles": 262272,
+      "removed": [
+        {
+          "line": 8,
+          "text": "ora #0",
+          "kind": "identity",
+          "outputs": [
+            "N",
+            "Z"
+          ],
+          "visited_states": 2,
+          "all_successors_dead_before_read_on_final_survivors": true
+        }
+      ],
+      "pass_stats": {
+        "old": {
+          "removed": 0,
+          "loads_removed": 0,
+          "carry_removed": 0,
+          "bytes_saved": 0
+        },
+        "new": {
+          "removed": 1,
+          "loads_removed": 0,
+          "carry_removed": 0,
+          "identities_removed": 1,
+          "bytes_saved": 2
+        }
+      },
+      "stages": {
+        "input": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_beq_backward-input.asm",
+          "sha256": "dddef16c2a9f9753f501320d7c728edfd6490584823812aa3ab723560aa71f73"
+        },
+        "pre-cfg": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_beq_backward-pre-cfg.asm",
+          "sha256": "8dc9d0a01ef3ce8b38a5e67cfb9ef4c9ab89f2116a41ff91d745b864ed84de5e"
+        },
+        "before": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_beq_backward-before.asm",
+          "sha256": "8dc9d0a01ef3ce8b38a5e67cfb9ef4c9ab89f2116a41ff91d745b864ed84de5e"
+        },
+        "after": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_beq_backward-after.asm",
+          "sha256": "f1a2419f196385f22dc2550c9619b45a76690687aac5210052bf9bba8c550335"
+        }
+      }
+    },
+    {
+      "name": "branch_bne_forward",
+      "cases": 16384,
+      "decimal_cases": 8192,
+      "before_cycles": 278272,
+      "after_cycles": 245632,
+      "removed": [
+        {
+          "line": 11,
+          "text": "ora #0",
+          "kind": "identity",
+          "outputs": [
+            "N",
+            "Z"
+          ],
+          "visited_states": 2,
+          "all_successors_dead_before_read_on_final_survivors": true
+        }
+      ],
+      "pass_stats": {
+        "old": {
+          "removed": 0,
+          "loads_removed": 0,
+          "carry_removed": 0,
+          "bytes_saved": 0
+        },
+        "new": {
+          "removed": 1,
+          "loads_removed": 0,
+          "carry_removed": 0,
+          "identities_removed": 1,
+          "bytes_saved": 2
+        }
+      },
+      "stages": {
+        "input": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_bne_forward-input.asm",
+          "sha256": "f4d76a5e40886ce10c575d0decc77b334f0d1ca511850f63600bc4db3f6563e0"
+        },
+        "pre-cfg": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_bne_forward-pre-cfg.asm",
+          "sha256": "f87fff25b0b68c3972ca129117979d7b6dbd077c1c89401a50e5eabfeeaea5cb"
+        },
+        "before": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_bne_forward-before.asm",
+          "sha256": "f87fff25b0b68c3972ca129117979d7b6dbd077c1c89401a50e5eabfeeaea5cb"
+        },
+        "after": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_bne_forward-after.asm",
+          "sha256": "ec6738693c4dc0cee89946e9a02f7d3ffc0e6a090c3aa6dae2444ab4971f92a8"
+        }
+      }
+    },
+    {
+      "name": "branch_bne_backward",
+      "cases": 16384,
+      "decimal_cases": 8192,
+      "before_cycles": 327424,
+      "after_cycles": 294784,
+      "removed": [
+        {
+          "line": 8,
+          "text": "ora #0",
+          "kind": "identity",
+          "outputs": [
+            "N",
+            "Z"
+          ],
+          "visited_states": 2,
+          "all_successors_dead_before_read_on_final_survivors": true
+        }
+      ],
+      "pass_stats": {
+        "old": {
+          "removed": 0,
+          "loads_removed": 0,
+          "carry_removed": 0,
+          "bytes_saved": 0
+        },
+        "new": {
+          "removed": 1,
+          "loads_removed": 0,
+          "carry_removed": 0,
+          "identities_removed": 1,
+          "bytes_saved": 2
+        }
+      },
+      "stages": {
+        "input": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_bne_backward-input.asm",
+          "sha256": "524edfaa3bddf92485e5bf99d1806271238c12913a744a392a5bfa07f1ec174c"
+        },
+        "pre-cfg": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_bne_backward-pre-cfg.asm",
+          "sha256": "6568670ee21eeaa33c6d5c8fdd16906c49f42240d8f2973604674a2ad148a345"
+        },
+        "before": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_bne_backward-before.asm",
+          "sha256": "6568670ee21eeaa33c6d5c8fdd16906c49f42240d8f2973604674a2ad148a345"
+        },
+        "after": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_bne_backward-after.asm",
+          "sha256": "6e6ce0994ee75b2184c65e1fce845ed8c7a2a658083c9ed0b44c8650456657ef"
+        }
+      }
+    },
+    {
+      "name": "branch_bmi_forward",
+      "cases": 16384,
+      "decimal_cases": 8192,
+      "before_cycles": 245760,
+      "after_cycles": 229376,
+      "removed": [
+        {
+          "line": 11,
+          "text": "ora #0",
+          "kind": "identity",
+          "outputs": [
+            "N",
+            "Z"
+          ],
+          "visited_states": 2,
+          "all_successors_dead_before_read_on_final_survivors": true
+        }
+      ],
+      "pass_stats": {
+        "old": {
+          "removed": 0,
+          "loads_removed": 0,
+          "carry_removed": 0,
+          "bytes_saved": 0
+        },
+        "new": {
+          "removed": 1,
+          "loads_removed": 0,
+          "carry_removed": 0,
+          "identities_removed": 1,
+          "bytes_saved": 2
+        }
+      },
+      "stages": {
+        "input": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_bmi_forward-input.asm",
+          "sha256": "ee8a07fd1b4efd23a0ea6fc6f8d13b8ef4ed29799d71def8a3680275db8fd5a1"
+        },
+        "pre-cfg": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_bmi_forward-pre-cfg.asm",
+          "sha256": "6cc2c71075e5bf8d188f4db5e22da2a57e6576947746d708f47c4758f0fc8e67"
+        },
+        "before": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_bmi_forward-before.asm",
+          "sha256": "6cc2c71075e5bf8d188f4db5e22da2a57e6576947746d708f47c4758f0fc8e67"
+        },
+        "after": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_bmi_forward-after.asm",
+          "sha256": "62f1a83e2500b61896ab494954d211abf745e37eba20f8a8c59af11fb4ead247"
+        }
+      }
+    },
+    {
+      "name": "branch_bmi_backward",
+      "cases": 16384,
+      "decimal_cases": 8192,
+      "before_cycles": 294912,
+      "after_cycles": 278528,
+      "removed": [
+        {
+          "line": 8,
+          "text": "ora #0",
+          "kind": "identity",
+          "outputs": [
+            "N",
+            "Z"
+          ],
+          "visited_states": 2,
+          "all_successors_dead_before_read_on_final_survivors": true
+        }
+      ],
+      "pass_stats": {
+        "old": {
+          "removed": 0,
+          "loads_removed": 0,
+          "carry_removed": 0,
+          "bytes_saved": 0
+        },
+        "new": {
+          "removed": 1,
+          "loads_removed": 0,
+          "carry_removed": 0,
+          "identities_removed": 1,
+          "bytes_saved": 2
+        }
+      },
+      "stages": {
+        "input": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_bmi_backward-input.asm",
+          "sha256": "340359f4d159a94505d01a8944382187199d30a8b64a28c70d11903743fae86a"
+        },
+        "pre-cfg": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_bmi_backward-pre-cfg.asm",
+          "sha256": "46c2180f0f557eee46ec594e15c47158b8b18b01f223a7a11763a91c3bb3e3fb"
+        },
+        "before": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_bmi_backward-before.asm",
+          "sha256": "46c2180f0f557eee46ec594e15c47158b8b18b01f223a7a11763a91c3bb3e3fb"
+        },
+        "after": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_bmi_backward-after.asm",
+          "sha256": "5fc406c93c7f5e78e53f8d268e3488971caaacc68c0dce230f7bb549defa787c"
+        }
+      }
+    },
+    {
+      "name": "branch_bpl_forward",
+      "cases": 16384,
+      "decimal_cases": 8192,
+      "before_cycles": 245760,
+      "after_cycles": 229376,
+      "removed": [
+        {
+          "line": 11,
+          "text": "ora #0",
+          "kind": "identity",
+          "outputs": [
+            "N",
+            "Z"
+          ],
+          "visited_states": 2,
+          "all_successors_dead_before_read_on_final_survivors": true
+        }
+      ],
+      "pass_stats": {
+        "old": {
+          "removed": 0,
+          "loads_removed": 0,
+          "carry_removed": 0,
+          "bytes_saved": 0
+        },
+        "new": {
+          "removed": 1,
+          "loads_removed": 0,
+          "carry_removed": 0,
+          "identities_removed": 1,
+          "bytes_saved": 2
+        }
+      },
+      "stages": {
+        "input": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_bpl_forward-input.asm",
+          "sha256": "fa61b9d9da3d2e6f25de18549ac60f96ad0cd187658a36522c32c6026d3447b6"
+        },
+        "pre-cfg": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_bpl_forward-pre-cfg.asm",
+          "sha256": "3853888ff5a00bdecc38c41b0fcc0cf77fcddef4e65a6270c179d38a7222fe93"
+        },
+        "before": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_bpl_forward-before.asm",
+          "sha256": "3853888ff5a00bdecc38c41b0fcc0cf77fcddef4e65a6270c179d38a7222fe93"
+        },
+        "after": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_bpl_forward-after.asm",
+          "sha256": "bd79c4077c8f212fb2e275402a8b536c95a85203b4a9d4edef34fe56faab1b05"
+        }
+      }
+    },
+    {
+      "name": "branch_bpl_backward",
+      "cases": 16384,
+      "decimal_cases": 8192,
+      "before_cycles": 294912,
+      "after_cycles": 278528,
+      "removed": [
+        {
+          "line": 8,
+          "text": "ora #0",
+          "kind": "identity",
+          "outputs": [
+            "N",
+            "Z"
+          ],
+          "visited_states": 2,
+          "all_successors_dead_before_read_on_final_survivors": true
+        }
+      ],
+      "pass_stats": {
+        "old": {
+          "removed": 0,
+          "loads_removed": 0,
+          "carry_removed": 0,
+          "bytes_saved": 0
+        },
+        "new": {
+          "removed": 1,
+          "loads_removed": 0,
+          "carry_removed": 0,
+          "identities_removed": 1,
+          "bytes_saved": 2
+        }
+      },
+      "stages": {
+        "input": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_bpl_backward-input.asm",
+          "sha256": "af2188cb8ef11e8e56a9fbe638f911a2b76ec3d3e0e22c730e3def5346dfe843"
+        },
+        "pre-cfg": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_bpl_backward-pre-cfg.asm",
+          "sha256": "a816e63b0cefdf3c3fdcdd939e5f823f345676c0f5b80c57513d81a76ddbf5ce"
+        },
+        "before": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_bpl_backward-before.asm",
+          "sha256": "a816e63b0cefdf3c3fdcdd939e5f823f345676c0f5b80c57513d81a76ddbf5ce"
+        },
+        "after": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_bpl_backward-after.asm",
+          "sha256": "7083ed946d74b0148fc675757d86ff20da2503614a5233ffb65ff5cd85adb81f"
+        }
+      }
+    },
+    {
+      "name": "branch_bvc_forward",
+      "cases": 16384,
+      "decimal_cases": 8192,
+      "before_cycles": 245760,
+      "after_cycles": 229376,
+      "removed": [
+        {
+          "line": 11,
+          "text": "ora #0",
+          "kind": "identity",
+          "outputs": [
+            "N",
+            "Z"
+          ],
+          "visited_states": 2,
+          "all_successors_dead_before_read_on_final_survivors": true
+        }
+      ],
+      "pass_stats": {
+        "old": {
+          "removed": 0,
+          "loads_removed": 0,
+          "carry_removed": 0,
+          "bytes_saved": 0
+        },
+        "new": {
+          "removed": 1,
+          "loads_removed": 0,
+          "carry_removed": 0,
+          "identities_removed": 1,
+          "bytes_saved": 2
+        }
+      },
+      "stages": {
+        "input": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_bvc_forward-input.asm",
+          "sha256": "4dca440dd2d82505c4f242a3c5048836b9c84d6980a0614382f8b5eba15bef28"
+        },
+        "pre-cfg": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_bvc_forward-pre-cfg.asm",
+          "sha256": "ef56cc10f355d07b835393d6f30691685ff7c41bbecc85a1b53ade1beb449241"
+        },
+        "before": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_bvc_forward-before.asm",
+          "sha256": "ef56cc10f355d07b835393d6f30691685ff7c41bbecc85a1b53ade1beb449241"
+        },
+        "after": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_bvc_forward-after.asm",
+          "sha256": "a27552a3b5c568ce8c6649a4207371aa8c7dfefaf55b64d2d2fafe815b2dd63a"
+        }
+      }
+    },
+    {
+      "name": "branch_bvc_backward",
+      "cases": 16384,
+      "decimal_cases": 8192,
+      "before_cycles": 294912,
+      "after_cycles": 278528,
+      "removed": [
+        {
+          "line": 8,
+          "text": "ora #0",
+          "kind": "identity",
+          "outputs": [
+            "N",
+            "Z"
+          ],
+          "visited_states": 2,
+          "all_successors_dead_before_read_on_final_survivors": true
+        }
+      ],
+      "pass_stats": {
+        "old": {
+          "removed": 0,
+          "loads_removed": 0,
+          "carry_removed": 0,
+          "bytes_saved": 0
+        },
+        "new": {
+          "removed": 1,
+          "loads_removed": 0,
+          "carry_removed": 0,
+          "identities_removed": 1,
+          "bytes_saved": 2
+        }
+      },
+      "stages": {
+        "input": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_bvc_backward-input.asm",
+          "sha256": "e29fc83b47ed6ffcb7afc5190f010d84cc6aa571f5b69f378ac2cc8ef3edd91a"
+        },
+        "pre-cfg": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_bvc_backward-pre-cfg.asm",
+          "sha256": "84d362918788df3a5821fff0d2b638002cc559af4ff360455ad0ac1abf016112"
+        },
+        "before": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_bvc_backward-before.asm",
+          "sha256": "84d362918788df3a5821fff0d2b638002cc559af4ff360455ad0ac1abf016112"
+        },
+        "after": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_bvc_backward-after.asm",
+          "sha256": "6cccd416230872ee9a463cf226cd7489854b38b7d6b20ac086d169db07b54c7d"
+        }
+      }
+    },
+    {
+      "name": "branch_bvs_forward",
+      "cases": 16384,
+      "decimal_cases": 8192,
+      "before_cycles": 245760,
+      "after_cycles": 229376,
+      "removed": [
+        {
+          "line": 11,
+          "text": "ora #0",
+          "kind": "identity",
+          "outputs": [
+            "N",
+            "Z"
+          ],
+          "visited_states": 2,
+          "all_successors_dead_before_read_on_final_survivors": true
+        }
+      ],
+      "pass_stats": {
+        "old": {
+          "removed": 0,
+          "loads_removed": 0,
+          "carry_removed": 0,
+          "bytes_saved": 0
+        },
+        "new": {
+          "removed": 1,
+          "loads_removed": 0,
+          "carry_removed": 0,
+          "identities_removed": 1,
+          "bytes_saved": 2
+        }
+      },
+      "stages": {
+        "input": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_bvs_forward-input.asm",
+          "sha256": "ef359dd987fd84e0cde1c8cde2524e7e3333f4326d6300bc637c8fb1b7c44706"
+        },
+        "pre-cfg": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_bvs_forward-pre-cfg.asm",
+          "sha256": "133725bd8defdc532003640af94cce2b5785860dcfc517a24044f8d336edada8"
+        },
+        "before": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_bvs_forward-before.asm",
+          "sha256": "133725bd8defdc532003640af94cce2b5785860dcfc517a24044f8d336edada8"
+        },
+        "after": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_bvs_forward-after.asm",
+          "sha256": "510f1db436b92cda4e61a67592c3ebb5a5dadb7a745ff1926250a047ce3d1653"
+        }
+      }
+    },
+    {
+      "name": "branch_bvs_backward",
+      "cases": 16384,
+      "decimal_cases": 8192,
+      "before_cycles": 294912,
+      "after_cycles": 278528,
+      "removed": [
+        {
+          "line": 8,
+          "text": "ora #0",
+          "kind": "identity",
+          "outputs": [
+            "N",
+            "Z"
+          ],
+          "visited_states": 2,
+          "all_successors_dead_before_read_on_final_survivors": true
+        }
+      ],
+      "pass_stats": {
+        "old": {
+          "removed": 0,
+          "loads_removed": 0,
+          "carry_removed": 0,
+          "bytes_saved": 0
+        },
+        "new": {
+          "removed": 1,
+          "loads_removed": 0,
+          "carry_removed": 0,
+          "identities_removed": 1,
+          "bytes_saved": 2
+        }
+      },
+      "stages": {
+        "input": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_bvs_backward-input.asm",
+          "sha256": "f90863d6e522983ba59ae3260d8fbd1d476cbb7723feab8c1e6d50a060121b20"
+        },
+        "pre-cfg": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_bvs_backward-pre-cfg.asm",
+          "sha256": "ec98b1ae5b9497596a057a1ab2c5f8ca176d26f9cdbc3860a62c9f443a1c9462"
+        },
+        "before": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_bvs_backward-before.asm",
+          "sha256": "ec98b1ae5b9497596a057a1ab2c5f8ca176d26f9cdbc3860a62c9f443a1c9462"
+        },
+        "after": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_bvs_backward-after.asm",
+          "sha256": "d99ed8d1267120e5f020bdb63f11e08d2b8ea2b4e2740c5904ad2975304c2ae4"
+        }
+      }
+    },
+    {
+      "name": "branch_cmp_zero",
+      "cases": 16384,
+      "decimal_cases": 8192,
+      "before_cycles": 212992,
+      "after_cycles": 212992,
+      "removed": [
+        {
+          "line": 11,
+          "text": "ora #0",
+          "kind": "identity",
+          "outputs": [
+            "N",
+            "Z"
+          ],
+          "visited_states": 2,
+          "all_successors_dead_before_read_on_final_survivors": true
+        }
+      ],
+      "pass_stats": {
+        "old": {
+          "removed": 0,
+          "loads_removed": 0,
+          "carry_removed": 0,
+          "bytes_saved": 0
+        },
+        "new": {
+          "removed": 1,
+          "loads_removed": 0,
+          "carry_removed": 0,
+          "identities_removed": 1,
+          "bytes_saved": 2
+        }
+      },
+      "stages": {
+        "input": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_cmp_zero-input.asm",
+          "sha256": "aeda9205c1cbcc0b06bb6254ef00cdd9a2211c5abcfd9e4c5ecf875f98c64f76"
+        },
+        "pre-cfg": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_cmp_zero-pre-cfg.asm",
+          "sha256": "92e115912fd77a9f0049de093cdfa3fa628a1263c20620c27300327e7446fc54"
+        },
+        "before": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_cmp_zero-before.asm",
+          "sha256": "92e115912fd77a9f0049de093cdfa3fa628a1263c20620c27300327e7446fc54"
+        },
+        "after": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_cmp_zero-after.asm",
+          "sha256": "a65f217d5f03d0cd027031ed16222fb67898b3c1cb394515eb8b037588561b08"
+        }
+      }
+    },
+    {
+      "name": "branch_same_byte_alias",
+      "cases": 16384,
+      "decimal_cases": 8192,
+      "before_cycles": 246016,
+      "after_cycles": 229504,
+      "removed": [
+        {
+          "line": 11,
+          "text": "ora #0",
+          "kind": "identity",
+          "outputs": [
+            "N",
+            "Z"
+          ],
+          "visited_states": 2,
+          "all_successors_dead_before_read_on_final_survivors": true
+        }
+      ],
+      "pass_stats": {
+        "old": {
+          "removed": 0,
+          "loads_removed": 0,
+          "carry_removed": 0,
+          "bytes_saved": 0
+        },
+        "new": {
+          "removed": 1,
+          "loads_removed": 0,
+          "carry_removed": 0,
+          "identities_removed": 1,
+          "bytes_saved": 2
+        }
+      },
+      "stages": {
+        "input": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_same_byte_alias-input.asm",
+          "sha256": "4220a8a4e1397c2954375fc67dedabba3cb442980a027005f97366a5b9841459"
+        },
+        "pre-cfg": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_same_byte_alias-pre-cfg.asm",
+          "sha256": "bce596dda7dbde0d7038b08df327431d14c7663a3e0393605e419d07ad03cbac"
+        },
+        "before": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_same_byte_alias-before.asm",
+          "sha256": "bce596dda7dbde0d7038b08df327431d14c7663a3e0393605e419d07ad03cbac"
+        },
+        "after": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_same_byte_alias-after.asm",
+          "sha256": "98ee7c69e9c9054f9fb1af7258a016b37fabaad89dd12e058b9c37583dcb62e7"
+        }
+      }
+    },
+    {
+      "name": "branch_unused_colabels",
+      "cases": 16384,
+      "decimal_cases": 8192,
+      "before_cycles": 246016,
+      "after_cycles": 229504,
+      "removed": [
+        {
+          "line": 13,
+          "text": "ora #0",
+          "kind": "identity",
+          "outputs": [
+            "N",
+            "Z"
+          ],
+          "visited_states": 2,
+          "all_successors_dead_before_read_on_final_survivors": true
+        }
+      ],
+      "pass_stats": {
+        "old": {
+          "removed": 0,
+          "loads_removed": 0,
+          "carry_removed": 0,
+          "bytes_saved": 0
+        },
+        "new": {
+          "removed": 1,
+          "loads_removed": 0,
+          "carry_removed": 0,
+          "identities_removed": 1,
+          "bytes_saved": 2
+        }
+      },
+      "stages": {
+        "input": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_unused_colabels-input.asm",
+          "sha256": "c5100293c0750b6f9355f4fc592add5e06bb1566e41a0c0f9581bca73966ee91"
+        },
+        "pre-cfg": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_unused_colabels-pre-cfg.asm",
+          "sha256": "6ed3763dad4466f7d12e91b3ed1cb52dd1b89d2a5c63ae1298f8ceba1b92bf92"
+        },
+        "before": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_unused_colabels-before.asm",
+          "sha256": "6ed3763dad4466f7d12e91b3ed1cb52dd1b89d2a5c63ae1298f8ceba1b92bf92"
+        },
+        "after": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_unused_colabels-after.asm",
+          "sha256": "ca44c22823f1e4720146087f0679fb61c0398e86225116d087a139d339be591c"
+        }
+      }
+    },
+    {
+      "name": "branch_body_fallthrough",
+      "cases": 16384,
+      "decimal_cases": 8192,
+      "before_cycles": 319424,
+      "after_cycles": 319424,
+      "removed": [],
+      "pass_stats": {
+        "old": {
+          "removed": 0,
+          "loads_removed": 0,
+          "carry_removed": 0,
+          "bytes_saved": 0
+        },
+        "new": {
+          "removed": 0,
+          "loads_removed": 0,
+          "carry_removed": 0,
+          "identities_removed": 0,
+          "bytes_saved": 0
+        }
+      },
+      "stages": {
+        "input": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_body_fallthrough-input.asm",
+          "sha256": "37ea31cee1c1d40e6d743de90039e7a5bbb797fe1f9fdaae246e4037f482767a"
+        },
+        "pre-cfg": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_body_fallthrough-pre-cfg.asm",
+          "sha256": "37ea31cee1c1d40e6d743de90039e7a5bbb797fe1f9fdaae246e4037f482767a"
+        },
+        "before": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_body_fallthrough-before.asm",
+          "sha256": "37ea31cee1c1d40e6d743de90039e7a5bbb797fe1f9fdaae246e4037f482767a"
+        },
+        "after": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_body_fallthrough-after.asm",
+          "sha256": "37ea31cee1c1d40e6d743de90039e7a5bbb797fe1f9fdaae246e4037f482767a"
+        }
+      }
+    },
+    {
+      "name": "branch_header_bypass",
+      "cases": 16384,
+      "decimal_cases": 8192,
+      "before_cycles": 262528,
+      "after_cycles": 262528,
+      "removed": [],
+      "pass_stats": {
+        "old": {
+          "removed": 0,
+          "loads_removed": 0,
+          "carry_removed": 0,
+          "bytes_saved": 0
+        },
+        "new": {
+          "removed": 0,
+          "loads_removed": 0,
+          "carry_removed": 0,
+          "identities_removed": 0,
+          "bytes_saved": 0
+        }
+      },
+      "stages": {
+        "input": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_header_bypass-input.asm",
+          "sha256": "554ff5d7bfb354e67f460b89811d2a161bf183a4df60578121eadf842c026307"
+        },
+        "pre-cfg": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_header_bypass-pre-cfg.asm",
+          "sha256": "554ff5d7bfb354e67f460b89811d2a161bf183a4df60578121eadf842c026307"
+        },
+        "before": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_header_bypass-before.asm",
+          "sha256": "554ff5d7bfb354e67f460b89811d2a161bf183a4df60578121eadf842c026307"
+        },
+        "after": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_header_bypass-after.asm",
+          "sha256": "554ff5d7bfb354e67f460b89811d2a161bf183a4df60578121eadf842c026307"
+        }
+      }
+    },
+    {
+      "name": "branch_branch_bypass",
+      "cases": 16384,
+      "decimal_cases": 8192,
+      "before_cycles": 262528,
+      "after_cycles": 262528,
+      "removed": [],
+      "pass_stats": {
+        "old": {
+          "removed": 0,
+          "loads_removed": 0,
+          "carry_removed": 0,
+          "bytes_saved": 0
+        },
+        "new": {
+          "removed": 0,
+          "loads_removed": 0,
+          "carry_removed": 0,
+          "identities_removed": 0,
+          "bytes_saved": 0
+        }
+      },
+      "stages": {
+        "input": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_branch_bypass-input.asm",
+          "sha256": "7e9e5da9c9292360f75c4342d83a299594dc172fefda8e457b0ad5457be46484"
+        },
+        "pre-cfg": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_branch_bypass-pre-cfg.asm",
+          "sha256": "7e9e5da9c9292360f75c4342d83a299594dc172fefda8e457b0ad5457be46484"
+        },
+        "before": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_branch_bypass-before.asm",
+          "sha256": "7e9e5da9c9292360f75c4342d83a299594dc172fefda8e457b0ad5457be46484"
+        },
+        "after": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_branch_bypass-after.asm",
+          "sha256": "7e9e5da9c9292360f75c4342d83a299594dc172fefda8e457b0ad5457be46484"
+        }
+      }
+    },
+    {
+      "name": "branch_body_extra_jump",
+      "cases": 16384,
+      "decimal_cases": 8192,
+      "before_cycles": 262528,
+      "after_cycles": 262528,
+      "removed": [],
+      "pass_stats": {
+        "old": {
+          "removed": 0,
+          "loads_removed": 0,
+          "carry_removed": 0,
+          "bytes_saved": 0
+        },
+        "new": {
+          "removed": 0,
+          "loads_removed": 0,
+          "carry_removed": 0,
+          "identities_removed": 0,
+          "bytes_saved": 0
+        }
+      },
+      "stages": {
+        "input": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_body_extra_jump-input.asm",
+          "sha256": "bcd1a8f7856eabe593246fcbe8d262589a9ae0ce4cc0506c38d5b6e4d0622fb2"
+        },
+        "pre-cfg": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_body_extra_jump-pre-cfg.asm",
+          "sha256": "bcd1a8f7856eabe593246fcbe8d262589a9ae0ce4cc0506c38d5b6e4d0622fb2"
+        },
+        "before": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_body_extra_jump-before.asm",
+          "sha256": "bcd1a8f7856eabe593246fcbe8d262589a9ae0ce4cc0506c38d5b6e4d0622fb2"
+        },
+        "after": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_body_extra_jump-after.asm",
+          "sha256": "bcd1a8f7856eabe593246fcbe8d262589a9ae0ce4cc0506c38d5b6e4d0622fb2"
+        }
+      }
+    },
+    {
+      "name": "branch_body_extra_call",
+      "cases": 16384,
+      "decimal_cases": 8192,
+      "before_cycles": 262528,
+      "after_cycles": 262528,
+      "removed": [],
+      "pass_stats": {
+        "old": {
+          "removed": 0,
+          "loads_removed": 0,
+          "carry_removed": 0,
+          "bytes_saved": 0
+        },
+        "new": {
+          "removed": 0,
+          "loads_removed": 0,
+          "carry_removed": 0,
+          "identities_removed": 0,
+          "bytes_saved": 0
+        }
+      },
+      "stages": {
+        "input": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_body_extra_call-input.asm",
+          "sha256": "28e85104580c90567987a626dd7e3853a93d8557553baf5e5210ce1353903220"
+        },
+        "pre-cfg": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_body_extra_call-pre-cfg.asm",
+          "sha256": "28e85104580c90567987a626dd7e3853a93d8557553baf5e5210ce1353903220"
+        },
+        "before": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_body_extra_call-before.asm",
+          "sha256": "28e85104580c90567987a626dd7e3853a93d8557553baf5e5210ce1353903220"
+        },
+        "after": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_body_extra_call-after.asm",
+          "sha256": "28e85104580c90567987a626dd7e3853a93d8557553baf5e5210ce1353903220"
+        }
+      }
+    },
+    {
+      "name": "branch_body_address_reference",
+      "cases": 16384,
+      "decimal_cases": 8192,
+      "before_cycles": 262528,
+      "after_cycles": 262528,
+      "removed": [],
+      "pass_stats": {
+        "old": {
+          "removed": 0,
+          "loads_removed": 0,
+          "carry_removed": 0,
+          "bytes_saved": 0
+        },
+        "new": {
+          "removed": 0,
+          "loads_removed": 0,
+          "carry_removed": 0,
+          "identities_removed": 0,
+          "bytes_saved": 0
+        }
+      },
+      "stages": {
+        "input": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_body_address_reference-input.asm",
+          "sha256": "5a48a46a279aa9b5c67495aca62a8edc1ce964a367885894c4baf5003cce9fb7"
+        },
+        "pre-cfg": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_body_address_reference-pre-cfg.asm",
+          "sha256": "5a48a46a279aa9b5c67495aca62a8edc1ce964a367885894c4baf5003cce9fb7"
+        },
+        "before": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_body_address_reference-before.asm",
+          "sha256": "5a48a46a279aa9b5c67495aca62a8edc1ce964a367885894c4baf5003cce9fb7"
+        },
+        "after": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_body_address_reference-after.asm",
+          "sha256": "5a48a46a279aa9b5c67495aca62a8edc1ce964a367885894c4baf5003cce9fb7"
+        }
+      }
+    },
+    {
+      "name": "branch_body_data_reference",
+      "cases": 16384,
+      "decimal_cases": 8192,
+      "before_cycles": 262528,
+      "after_cycles": 262528,
+      "removed": [],
+      "pass_stats": {
+        "old": {
+          "removed": 0,
+          "loads_removed": 0,
+          "carry_removed": 0,
+          "bytes_saved": 0
+        },
+        "new": {
+          "removed": 0,
+          "loads_removed": 0,
+          "carry_removed": 0,
+          "identities_removed": 0,
+          "bytes_saved": 0
+        }
+      },
+      "stages": {
+        "input": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_body_data_reference-input.asm",
+          "sha256": "35baf470ceb7c9cb0dd6d239e02096c60ebdf6534ebe261d1c6a831694c4e1cd"
+        },
+        "pre-cfg": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_body_data_reference-pre-cfg.asm",
+          "sha256": "35baf470ceb7c9cb0dd6d239e02096c60ebdf6534ebe261d1c6a831694c4e1cd"
+        },
+        "before": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_body_data_reference-before.asm",
+          "sha256": "35baf470ceb7c9cb0dd6d239e02096c60ebdf6534ebe261d1c6a831694c4e1cd"
+        },
+        "after": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_body_data_reference-after.asm",
+          "sha256": "35baf470ceb7c9cb0dd6d239e02096c60ebdf6534ebe261d1c6a831694c4e1cd"
+        }
+      }
+    },
+    {
+      "name": "branch_body_control_alias",
+      "cases": 16384,
+      "decimal_cases": 8192,
+      "before_cycles": 262528,
+      "after_cycles": 262528,
+      "removed": [],
+      "pass_stats": {
+        "old": {
+          "removed": 0,
+          "loads_removed": 0,
+          "carry_removed": 0,
+          "bytes_saved": 0
+        },
+        "new": {
+          "removed": 0,
+          "loads_removed": 0,
+          "carry_removed": 0,
+          "identities_removed": 0,
+          "bytes_saved": 0
+        }
+      },
+      "stages": {
+        "input": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_body_control_alias-input.asm",
+          "sha256": "8df8e1aaf9d9cf8d429ae7cf40c84f1a1ee1fcb30502f7af0277ae7876f22d4c"
+        },
+        "pre-cfg": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_body_control_alias-pre-cfg.asm",
+          "sha256": "8df8e1aaf9d9cf8d429ae7cf40c84f1a1ee1fcb30502f7af0277ae7876f22d4c"
+        },
+        "before": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_body_control_alias-before.asm",
+          "sha256": "8df8e1aaf9d9cf8d429ae7cf40c84f1a1ee1fcb30502f7af0277ae7876f22d4c"
+        },
+        "after": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_body_control_alias-after.asm",
+          "sha256": "8df8e1aaf9d9cf8d429ae7cf40c84f1a1ee1fcb30502f7af0277ae7876f22d4c"
+        }
+      }
+    },
+    {
+      "name": "branch_colabel_incoming",
+      "cases": 16384,
+      "decimal_cases": 8192,
+      "before_cycles": 262528,
+      "after_cycles": 262528,
+      "removed": [],
+      "pass_stats": {
+        "old": {
+          "removed": 0,
+          "loads_removed": 0,
+          "carry_removed": 0,
+          "bytes_saved": 0
+        },
+        "new": {
+          "removed": 0,
+          "loads_removed": 0,
+          "carry_removed": 0,
+          "identities_removed": 0,
+          "bytes_saved": 0
+        }
+      },
+      "stages": {
+        "input": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_colabel_incoming-input.asm",
+          "sha256": "7bbd279faaaccbe9636a197bbae736ef25f97d59cea9c96ef75ca862aaaa453a"
+        },
+        "pre-cfg": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_colabel_incoming-pre-cfg.asm",
+          "sha256": "7bbd279faaaccbe9636a197bbae736ef25f97d59cea9c96ef75ca862aaaa453a"
+        },
+        "before": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_colabel_incoming-before.asm",
+          "sha256": "7bbd279faaaccbe9636a197bbae736ef25f97d59cea9c96ef75ca862aaaa453a"
+        },
+        "after": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_colabel_incoming-after.asm",
+          "sha256": "7bbd279faaaccbe9636a197bbae736ef25f97d59cea9c96ef75ca862aaaa453a"
+        }
+      }
+    },
+    {
+      "name": "branch_colabel_address",
+      "cases": 16384,
+      "decimal_cases": 8192,
+      "before_cycles": 262528,
+      "after_cycles": 262528,
+      "removed": [],
+      "pass_stats": {
+        "old": {
+          "removed": 0,
+          "loads_removed": 0,
+          "carry_removed": 0,
+          "bytes_saved": 0
+        },
+        "new": {
+          "removed": 0,
+          "loads_removed": 0,
+          "carry_removed": 0,
+          "identities_removed": 0,
+          "bytes_saved": 0
+        }
+      },
+      "stages": {
+        "input": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_colabel_address-input.asm",
+          "sha256": "7ccf3a0c34447a190c66b033b836c7e2a26b1c28a334ee1553bbf369c8486a5f"
+        },
+        "pre-cfg": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_colabel_address-pre-cfg.asm",
+          "sha256": "7ccf3a0c34447a190c66b033b836c7e2a26b1c28a334ee1553bbf369c8486a5f"
+        },
+        "before": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_colabel_address-before.asm",
+          "sha256": "7ccf3a0c34447a190c66b033b836c7e2a26b1c28a334ee1553bbf369c8486a5f"
+        },
+        "after": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_colabel_address-after.asm",
+          "sha256": "7ccf3a0c34447a190c66b033b836c7e2a26b1c28a334ee1553bbf369c8486a5f"
+        }
+      }
+    },
+    {
+      "name": "branch_body_first_operation",
+      "cases": 16384,
+      "decimal_cases": 8192,
+      "before_cycles": 279040,
+      "after_cycles": 279040,
+      "removed": [],
+      "pass_stats": {
+        "old": {
+          "removed": 0,
+          "loads_removed": 0,
+          "carry_removed": 0,
+          "bytes_saved": 0
+        },
+        "new": {
+          "removed": 0,
+          "loads_removed": 0,
+          "carry_removed": 0,
+          "identities_removed": 0,
+          "bytes_saved": 0
+        }
+      },
+      "stages": {
+        "input": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_body_first_operation-input.asm",
+          "sha256": "062608b80bbb9ed6ca41ee48f7a8150e0101d3c2d521d049221b177d8995344e"
+        },
+        "pre-cfg": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_body_first_operation-pre-cfg.asm",
+          "sha256": "062608b80bbb9ed6ca41ee48f7a8150e0101d3c2d521d049221b177d8995344e"
+        },
+        "before": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_body_first_operation-before.asm",
+          "sha256": "062608b80bbb9ed6ca41ee48f7a8150e0101d3c2d521d049221b177d8995344e"
+        },
+        "after": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_body_first_operation-after.asm",
+          "sha256": "062608b80bbb9ed6ca41ee48f7a8150e0101d3c2d521d049221b177d8995344e"
+        }
+      }
+    },
+    {
+      "name": "branch_wrong_byte",
+      "cases": 16384,
+      "decimal_cases": 8192,
+      "before_cycles": 262528,
+      "after_cycles": 262528,
+      "removed": [],
+      "pass_stats": {
+        "old": {
+          "removed": 0,
+          "loads_removed": 0,
+          "carry_removed": 0,
+          "bytes_saved": 0
+        },
+        "new": {
+          "removed": 0,
+          "loads_removed": 0,
+          "carry_removed": 0,
+          "identities_removed": 0,
+          "bytes_saved": 0
+        }
+      },
+      "stages": {
+        "input": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_wrong_byte-input.asm",
+          "sha256": "362ca32bcc9a21bcbed0c29e1a1d8d519e46cbe40f974bbfe0a6fe62bc705405"
+        },
+        "pre-cfg": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_wrong_byte-pre-cfg.asm",
+          "sha256": "362ca32bcc9a21bcbed0c29e1a1d8d519e46cbe40f974bbfe0a6fe62bc705405"
+        },
+        "before": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_wrong_byte-before.asm",
+          "sha256": "362ca32bcc9a21bcbed0c29e1a1d8d519e46cbe40f974bbfe0a6fe62bc705405"
+        },
+        "after": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_wrong_byte-after.asm",
+          "sha256": "362ca32bcc9a21bcbed0c29e1a1d8d519e46cbe40f974bbfe0a6fe62bc705405"
+        }
+      }
+    },
+    {
+      "name": "branch_nonliteral_compare",
+      "cases": 16384,
+      "decimal_cases": 8192,
+      "before_cycles": 316032,
+      "after_cycles": 316032,
+      "removed": [],
+      "pass_stats": {
+        "old": {
+          "removed": 0,
+          "loads_removed": 0,
+          "carry_removed": 0,
+          "bytes_saved": 0
+        },
+        "new": {
+          "removed": 0,
+          "loads_removed": 0,
+          "carry_removed": 0,
+          "identities_removed": 0,
+          "bytes_saved": 0
+        }
+      },
+      "stages": {
+        "input": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_nonliteral_compare-input.asm",
+          "sha256": "195e4b078c0482d4e72be4e6117787ce35d10b4ffca32b514c32111e31ed75d0"
+        },
+        "pre-cfg": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_nonliteral_compare-pre-cfg.asm",
+          "sha256": "195e4b078c0482d4e72be4e6117787ce35d10b4ffca32b514c32111e31ed75d0"
+        },
+        "before": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_nonliteral_compare-before.asm",
+          "sha256": "195e4b078c0482d4e72be4e6117787ce35d10b4ffca32b514c32111e31ed75d0"
+        },
+        "after": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_nonliteral_compare-after.asm",
+          "sha256": "195e4b078c0482d4e72be4e6117787ce35d10b4ffca32b514c32111e31ed75d0"
+        }
+      }
+    },
+    {
+      "name": "branch_numeric_control",
+      "cases": 16384,
+      "decimal_cases": 8192,
+      "before_cycles": 262528,
+      "after_cycles": 262528,
+      "removed": [],
+      "pass_stats": {
+        "old": {
+          "removed": 0,
+          "loads_removed": 0,
+          "carry_removed": 0,
+          "bytes_saved": 0
+        },
+        "new": {
+          "removed": 0,
+          "loads_removed": 0,
+          "carry_removed": 0,
+          "identities_removed": 0,
+          "bytes_saved": 0
+        }
+      },
+      "stages": {
+        "input": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_numeric_control-input.asm",
+          "sha256": "e4e617abe804fcfeb42787a0d9f76c119d48d5169c3ecc70bb03621f2e519083"
+        },
+        "pre-cfg": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_numeric_control-pre-cfg.asm",
+          "sha256": "e4e617abe804fcfeb42787a0d9f76c119d48d5169c3ecc70bb03621f2e519083"
+        },
+        "before": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_numeric_control-before.asm",
+          "sha256": "e4e617abe804fcfeb42787a0d9f76c119d48d5169c3ecc70bb03621f2e519083"
+        },
+        "after": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_numeric_control-after.asm",
+          "sha256": "e4e617abe804fcfeb42787a0d9f76c119d48d5169c3ecc70bb03621f2e519083"
+        }
+      }
+    },
+    {
+      "name": "branch_offset_control",
+      "cases": 16384,
+      "decimal_cases": 8192,
+      "before_cycles": 262528,
+      "after_cycles": 262528,
+      "removed": [],
+      "pass_stats": {
+        "old": {
+          "removed": 0,
+          "loads_removed": 0,
+          "carry_removed": 0,
+          "bytes_saved": 0
+        },
+        "new": {
+          "removed": 0,
+          "loads_removed": 0,
+          "carry_removed": 0,
+          "identities_removed": 0,
+          "bytes_saved": 0
+        }
+      },
+      "stages": {
+        "input": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_offset_control-input.asm",
+          "sha256": "d311a3f7ef8d0e76e37eb2c470d895acd7e838fbb64bb79fcf4985cd7647c7cb"
+        },
+        "pre-cfg": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_offset_control-pre-cfg.asm",
+          "sha256": "d311a3f7ef8d0e76e37eb2c470d895acd7e838fbb64bb79fcf4985cd7647c7cb"
+        },
+        "before": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_offset_control-before.asm",
+          "sha256": "d311a3f7ef8d0e76e37eb2c470d895acd7e838fbb64bb79fcf4985cd7647c7cb"
+        },
+        "after": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_offset_control-after.asm",
+          "sha256": "d311a3f7ef8d0e76e37eb2c470d895acd7e838fbb64bb79fcf4985cd7647c7cb"
+        }
+      }
+    },
+    {
+      "name": "branch_indirect_control",
+      "cases": 16384,
+      "decimal_cases": 8192,
+      "before_cycles": 262528,
+      "after_cycles": 262528,
+      "removed": [],
+      "pass_stats": {
+        "old": {
+          "removed": 0,
+          "loads_removed": 0,
+          "carry_removed": 0,
+          "bytes_saved": 0
+        },
+        "new": {
+          "removed": 0,
+          "loads_removed": 0,
+          "carry_removed": 0,
+          "identities_removed": 0,
+          "bytes_saved": 0
+        }
+      },
+      "stages": {
+        "input": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_indirect_control-input.asm",
+          "sha256": "fa91bd2b6892b57480df3666ca799466f7f03f58953f02cd0acbd0ce24f4d901"
+        },
+        "pre-cfg": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_indirect_control-pre-cfg.asm",
+          "sha256": "fa91bd2b6892b57480df3666ca799466f7f03f58953f02cd0acbd0ce24f4d901"
+        },
+        "before": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_indirect_control-before.asm",
+          "sha256": "fa91bd2b6892b57480df3666ca799466f7f03f58953f02cd0acbd0ce24f4d901"
+        },
+        "after": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_indirect_control-after.asm",
+          "sha256": "fa91bd2b6892b57480df3666ca799466f7f03f58953f02cd0acbd0ce24f4d901"
+        }
+      }
+    },
+    {
+      "name": "branch_unknown_code_directive",
+      "cases": 16384,
+      "decimal_cases": 8192,
+      "before_cycles": 262528,
+      "after_cycles": 262528,
+      "removed": [],
+      "pass_stats": {
+        "old": {
+          "removed": 0,
+          "loads_removed": 0,
+          "carry_removed": 0,
+          "bytes_saved": 0
+        },
+        "new": {
+          "removed": 0,
+          "loads_removed": 0,
+          "carry_removed": 0,
+          "identities_removed": 0,
+          "bytes_saved": 0
+        }
+      },
+      "stages": {
+        "input": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_unknown_code_directive-input.asm",
+          "sha256": "b2a16e01faf334de15cae3714a5602d758577eeed24d9a12e5a4879b4ad49a8e"
+        },
+        "pre-cfg": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_unknown_code_directive-pre-cfg.asm",
+          "sha256": "b2a16e01faf334de15cae3714a5602d758577eeed24d9a12e5a4879b4ad49a8e"
+        },
+        "before": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_unknown_code_directive-before.asm",
+          "sha256": "b2a16e01faf334de15cae3714a5602d758577eeed24d9a12e5a4879b4ad49a8e"
+        },
+        "after": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_unknown_code_directive-after.asm",
+          "sha256": "b2a16e01faf334de15cae3714a5602d758577eeed24d9a12e5a4879b4ad49a8e"
+        }
+      }
+    },
+    {
+      "name": "branch_global_asm",
+      "cases": 16384,
+      "decimal_cases": 8192,
+      "before_cycles": 262528,
+      "after_cycles": 262528,
+      "removed": [],
+      "pass_stats": {
+        "old": {
+          "removed": 0,
+          "loads_removed": 0,
+          "carry_removed": 0,
+          "bytes_saved": 0
+        },
+        "new": {
+          "removed": 0,
+          "loads_removed": 0,
+          "carry_removed": 0,
+          "identities_removed": 0,
+          "bytes_saved": 0
+        }
+      },
+      "stages": {
+        "input": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_global_asm-input.asm",
+          "sha256": "33cf7316adcf75e10bae691208d870c7e9a9d6ae1818ffe1c0e286a37ff9415a"
+        },
+        "pre-cfg": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_global_asm-pre-cfg.asm",
+          "sha256": "33cf7316adcf75e10bae691208d870c7e9a9d6ae1818ffe1c0e286a37ff9415a"
+        },
+        "before": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_global_asm-before.asm",
+          "sha256": "33cf7316adcf75e10bae691208d870c7e9a9d6ae1818ffe1c0e286a37ff9415a"
+        },
+        "after": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_global_asm-after.asm",
+          "sha256": "33cf7316adcf75e10bae691208d870c7e9a9d6ae1818ffe1c0e286a37ff9415a"
+        }
+      }
+    },
+    {
+      "name": "branch_ordinary_counter",
+      "cases": 16384,
+      "decimal_cases": 8192,
+      "before_cycles": 262528,
+      "after_cycles": 262528,
+      "removed": [],
+      "pass_stats": {
+        "old": {
+          "removed": 0,
+          "loads_removed": 0,
+          "carry_removed": 0,
+          "bytes_saved": 0
+        },
+        "new": {
+          "removed": 0,
+          "loads_removed": 0,
+          "carry_removed": 0,
+          "identities_removed": 0,
+          "bytes_saved": 0
+        }
+      },
+      "stages": {
+        "input": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_ordinary_counter-input.asm",
+          "sha256": "05cc8fcd9e2f8b3bcd063d3b7d611975cc2fe87adc702c23c5c4a9c550db146a"
+        },
+        "pre-cfg": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_ordinary_counter-pre-cfg.asm",
+          "sha256": "05cc8fcd9e2f8b3bcd063d3b7d611975cc2fe87adc702c23c5c4a9c550db146a"
+        },
+        "before": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_ordinary_counter-before.asm",
+          "sha256": "05cc8fcd9e2f8b3bcd063d3b7d611975cc2fe87adc702c23c5c4a9c550db146a"
+        },
+        "after": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_ordinary_counter-after.asm",
+          "sha256": "05cc8fcd9e2f8b3bcd063d3b7d611975cc2fe87adc702c23c5c4a9c550db146a"
+        }
+      }
+    },
+    {
+      "name": "branch_ordinary_body",
+      "cases": 16384,
+      "decimal_cases": 8192,
+      "before_cycles": 262528,
+      "after_cycles": 262528,
+      "removed": [],
+      "pass_stats": {
+        "old": {
+          "removed": 0,
+          "loads_removed": 0,
+          "carry_removed": 0,
+          "bytes_saved": 0
+        },
+        "new": {
+          "removed": 0,
+          "loads_removed": 0,
+          "carry_removed": 0,
+          "identities_removed": 0,
+          "bytes_saved": 0
+        }
+      },
+      "stages": {
+        "input": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_ordinary_body-input.asm",
+          "sha256": "dd5987ffaccf0bd19e3f2307fd3e5e34842095cd313a3de4984fee2428c25813"
+        },
+        "pre-cfg": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_ordinary_body-pre-cfg.asm",
+          "sha256": "dd5987ffaccf0bd19e3f2307fd3e5e34842095cd313a3de4984fee2428c25813"
+        },
+        "before": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_ordinary_body-before.asm",
+          "sha256": "dd5987ffaccf0bd19e3f2307fd3e5e34842095cd313a3de4984fee2428c25813"
+        },
+        "after": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_ordinary_body-after.asm",
+          "sha256": "dd5987ffaccf0bd19e3f2307fd3e5e34842095cd313a3de4984fee2428c25813"
+        }
+      }
+    },
+    {
+      "name": "branch_basic_rom",
+      "cases": 16384,
+      "decimal_cases": 8192,
+      "before_cycles": 262528,
+      "after_cycles": 262528,
+      "removed": [],
+      "pass_stats": {
+        "old": {
+          "removed": 0,
+          "loads_removed": 0,
+          "carry_removed": 0,
+          "bytes_saved": 0
+        },
+        "new": {
+          "removed": 0,
+          "loads_removed": 0,
+          "carry_removed": 0,
+          "identities_removed": 0,
+          "bytes_saved": 0
+        }
+      },
+      "stages": {
+        "input": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_basic_rom-input.asm",
+          "sha256": "0d108dedded11ea7ae6ec6a8a1cb3ae628d81b0a025e515b710cbdbe7495e8c8"
+        },
+        "pre-cfg": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_basic_rom-pre-cfg.asm",
+          "sha256": "0d108dedded11ea7ae6ec6a8a1cb3ae628d81b0a025e515b710cbdbe7495e8c8"
+        },
+        "before": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_basic_rom-before.asm",
+          "sha256": "0d108dedded11ea7ae6ec6a8a1cb3ae628d81b0a025e515b710cbdbe7495e8c8"
+        },
+        "after": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_basic_rom-after.asm",
+          "sha256": "0d108dedded11ea7ae6ec6a8a1cb3ae628d81b0a025e515b710cbdbe7495e8c8"
+        }
+      }
+    },
+    {
+      "name": "branch_kernal_rom",
+      "cases": 16384,
+      "decimal_cases": 8192,
+      "before_cycles": 262528,
+      "after_cycles": 262528,
+      "removed": [],
+      "pass_stats": {
+        "old": {
+          "removed": 0,
+          "loads_removed": 0,
+          "carry_removed": 0,
+          "bytes_saved": 0
+        },
+        "new": {
+          "removed": 0,
+          "loads_removed": 0,
+          "carry_removed": 0,
+          "identities_removed": 0,
+          "bytes_saved": 0
+        }
+      },
+      "stages": {
+        "input": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_kernal_rom-input.asm",
+          "sha256": "258523dad8af97d4871de1d3c6eb8523db68fb6956f7c932f02d4a8c3a8aaff5"
+        },
+        "pre-cfg": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_kernal_rom-pre-cfg.asm",
+          "sha256": "258523dad8af97d4871de1d3c6eb8523db68fb6956f7c932f02d4a8c3a8aaff5"
+        },
+        "before": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_kernal_rom-before.asm",
+          "sha256": "258523dad8af97d4871de1d3c6eb8523db68fb6956f7c932f02d4a8c3a8aaff5"
+        },
+        "after": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_kernal_rom-after.asm",
+          "sha256": "258523dad8af97d4871de1d3c6eb8523db68fb6956f7c932f02d4a8c3a8aaff5"
+        }
+      }
+    },
+    {
+      "name": "branch_frame_cross_io",
+      "cases": 16384,
+      "decimal_cases": 8192,
+      "before_cycles": 262528,
+      "after_cycles": 262528,
+      "removed": [],
+      "pass_stats": {
+        "old": {
+          "removed": 0,
+          "loads_removed": 0,
+          "carry_removed": 0,
+          "bytes_saved": 0
+        },
+        "new": {
+          "removed": 0,
+          "loads_removed": 0,
+          "carry_removed": 0,
+          "identities_removed": 0,
+          "bytes_saved": 0
+        }
+      },
+      "stages": {
+        "input": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_frame_cross_io-input.asm",
+          "sha256": "a7cc65d83146025092f01edf0e2ed245e153d9bb2c1102703a41a63ac5773e6b"
+        },
+        "pre-cfg": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_frame_cross_io-pre-cfg.asm",
+          "sha256": "a7cc65d83146025092f01edf0e2ed245e153d9bb2c1102703a41a63ac5773e6b"
+        },
+        "before": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_frame_cross_io-before.asm",
+          "sha256": "a7cc65d83146025092f01edf0e2ed245e153d9bb2c1102703a41a63ac5773e6b"
+        },
+        "after": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/branch_frame_cross_io-after.asm",
+          "sha256": "a7cc65d83146025092f01edf0e2ed245e153d9bb2c1102703a41a63ac5773e6b"
+        }
+      }
+    },
+    {
+      "name": "ora_store_a_then_tax",
+      "cases": 16384,
+      "decimal_cases": 8192,
+      "before_cycles": 131072,
+      "after_cycles": 98304,
+      "removed": [
+        {
+          "line": 4,
+          "text": "ora #0",
+          "kind": "identity",
+          "outputs": [
+            "N",
+            "Z"
+          ],
+          "visited_states": 2,
+          "all_successors_dead_before_read_on_final_survivors": true
+        }
+      ],
+      "pass_stats": {
+        "old": {
+          "removed": 0,
+          "loads_removed": 0,
+          "carry_removed": 0,
+          "bytes_saved": 0
+        },
+        "new": {
+          "removed": 1,
+          "loads_removed": 0,
+          "carry_removed": 0,
+          "identities_removed": 1,
+          "bytes_saved": 2
+        }
+      },
+      "stages": {
+        "input": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/ora_store_a_then_tax-input.asm",
+          "sha256": "c70ead941fbbf5c626c720d36d2cedc2b22731044ac408c20044e540a74c8d00"
+        },
+        "pre-cfg": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/ora_store_a_then_tax-pre-cfg.asm",
+          "sha256": "c70ead941fbbf5c626c720d36d2cedc2b22731044ac408c20044e540a74c8d00"
+        },
+        "before": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/ora_store_a_then_tax-before.asm",
+          "sha256": "c70ead941fbbf5c626c720d36d2cedc2b22731044ac408c20044e540a74c8d00"
+        },
+        "after": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/ora_store_a_then_tax-after.asm",
+          "sha256": "0ec09a24ca14fbacc7ea76c511e5dd4f2db2a44506734db3bb449b7ef71e9c05"
+        }
+      }
+    },
+    {
+      "name": "ora_compare_a",
+      "cases": 16384,
+      "decimal_cases": 8192,
+      "before_cycles": 65536,
+      "after_cycles": 32768,
+      "removed": [
+        {
+          "line": 4,
+          "text": "ora #0",
+          "kind": "identity",
+          "outputs": [
+            "N",
+            "Z"
+          ],
+          "visited_states": 1,
+          "all_successors_dead_before_read_on_final_survivors": true
+        }
+      ],
+      "pass_stats": {
+        "old": {
+          "removed": 0,
+          "loads_removed": 0,
+          "carry_removed": 0,
+          "bytes_saved": 0
+        },
+        "new": {
+          "removed": 1,
+          "loads_removed": 0,
+          "carry_removed": 0,
+          "identities_removed": 1,
+          "bytes_saved": 2
+        }
+      },
+      "stages": {
+        "input": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/ora_compare_a-input.asm",
+          "sha256": "7611f7a0945d6ef83cbdaa0a686a35057df06746ff5257d7413ea24205ce30d5"
+        },
+        "pre-cfg": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/ora_compare_a-pre-cfg.asm",
+          "sha256": "7611f7a0945d6ef83cbdaa0a686a35057df06746ff5257d7413ea24205ce30d5"
+        },
+        "before": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/ora_compare_a-before.asm",
+          "sha256": "7611f7a0945d6ef83cbdaa0a686a35057df06746ff5257d7413ea24205ce30d5"
+        },
+        "after": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/ora_compare_a-after.asm",
+          "sha256": "97d2eff195b49a521143460522322f240a9a3d413f7f4e79e3a3607cdea25560"
+        }
+      }
+    },
+    {
+      "name": "ora_bit_a",
+      "cases": 16384,
+      "decimal_cases": 8192,
+      "before_cycles": 98304,
+      "after_cycles": 65536,
+      "removed": [
+        {
+          "line": 4,
+          "text": "ora #0",
+          "kind": "identity",
+          "outputs": [
+            "N",
+            "Z"
+          ],
+          "visited_states": 1,
+          "all_successors_dead_before_read_on_final_survivors": true
+        }
+      ],
+      "pass_stats": {
+        "old": {
+          "removed": 0,
+          "loads_removed": 0,
+          "carry_removed": 0,
+          "bytes_saved": 0
+        },
+        "new": {
+          "removed": 1,
+          "loads_removed": 0,
+          "carry_removed": 0,
+          "identities_removed": 1,
+          "bytes_saved": 2
+        }
+      },
+      "stages": {
+        "input": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/ora_bit_a-input.asm",
+          "sha256": "643ed9007ee455b14c21dc708ea92830c34c14e3f2cc74ad7b0631d5befe2d01"
+        },
+        "pre-cfg": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/ora_bit_a-pre-cfg.asm",
+          "sha256": "643ed9007ee455b14c21dc708ea92830c34c14e3f2cc74ad7b0631d5befe2d01"
+        },
+        "before": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/ora_bit_a-before.asm",
+          "sha256": "643ed9007ee455b14c21dc708ea92830c34c14e3f2cc74ad7b0631d5befe2d01"
+        },
+        "after": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/ora_bit_a-after.asm",
+          "sha256": "92c9f3343f8154f8b9ed921c11432915c057aa69ca756cb3493b515e0aa69f50"
+        }
+      }
+    },
+    {
+      "name": "ora_z_branch_live",
+      "cases": 16384,
+      "decimal_cases": 8192,
+      "before_cycles": 147328,
+      "after_cycles": 147328,
+      "removed": [],
+      "pass_stats": {
+        "old": {
+          "removed": 0,
+          "loads_removed": 0,
+          "carry_removed": 0,
+          "bytes_saved": 0
+        },
+        "new": {
+          "removed": 0,
+          "loads_removed": 0,
+          "carry_removed": 0,
+          "identities_removed": 0,
+          "bytes_saved": 0
+        }
+      },
+      "stages": {
+        "input": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/ora_z_branch_live-input.asm",
+          "sha256": "824a38fb5729631a66a6bed7ba1b50d14a7468f21ed74f4b7dae044df77731ff"
+        },
+        "pre-cfg": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/ora_z_branch_live-pre-cfg.asm",
+          "sha256": "824a38fb5729631a66a6bed7ba1b50d14a7468f21ed74f4b7dae044df77731ff"
+        },
+        "before": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/ora_z_branch_live-before.asm",
+          "sha256": "824a38fb5729631a66a6bed7ba1b50d14a7468f21ed74f4b7dae044df77731ff"
+        },
+        "after": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/ora_z_branch_live-after.asm",
+          "sha256": "824a38fb5729631a66a6bed7ba1b50d14a7468f21ed74f4b7dae044df77731ff"
+        }
+      }
+    },
+    {
+      "name": "ora_php_flags_live",
+      "cases": 16384,
+      "decimal_cases": 8192,
+      "before_cycles": 180224,
+      "after_cycles": 180224,
+      "removed": [],
+      "pass_stats": {
+        "old": {
+          "removed": 0,
+          "loads_removed": 0,
+          "carry_removed": 0,
+          "bytes_saved": 0
+        },
+        "new": {
+          "removed": 0,
+          "loads_removed": 0,
+          "carry_removed": 0,
+          "identities_removed": 0,
+          "bytes_saved": 0
+        }
+      },
+      "stages": {
+        "input": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/ora_php_flags_live-input.asm",
+          "sha256": "45cb87ce5980bdc7f50edfa13efea79e6aeccc74d9ad09fbf5bae472045b0503"
+        },
+        "pre-cfg": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/ora_php_flags_live-pre-cfg.asm",
+          "sha256": "45cb87ce5980bdc7f50edfa13efea79e6aeccc74d9ad09fbf5bae472045b0503"
+        },
+        "before": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/ora_php_flags_live-before.asm",
+          "sha256": "45cb87ce5980bdc7f50edfa13efea79e6aeccc74d9ad09fbf5bae472045b0503"
+        },
+        "after": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/ora_php_flags_live-after.asm",
+          "sha256": "45cb87ce5980bdc7f50edfa13efea79e6aeccc74d9ad09fbf5bae472045b0503"
+        }
+      }
+    },
+    {
+      "name": "ora_return_nz_live",
+      "cases": 16384,
+      "decimal_cases": 8192,
+      "before_cycles": 98304,
+      "after_cycles": 98304,
+      "removed": [],
+      "pass_stats": {
+        "old": {
+          "removed": 0,
+          "loads_removed": 0,
+          "carry_removed": 0,
+          "bytes_saved": 0
+        },
+        "new": {
+          "removed": 0,
+          "loads_removed": 0,
+          "carry_removed": 0,
+          "identities_removed": 0,
+          "bytes_saved": 0
+        }
+      },
+      "stages": {
+        "input": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/ora_return_nz_live-input.asm",
+          "sha256": "5e1e675c38b11bfb7ca29aa8aa7d066996ad1e7956a24fe8b6c9d615d1d55bae"
+        },
+        "pre-cfg": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/ora_return_nz_live-pre-cfg.asm",
+          "sha256": "5e1e675c38b11bfb7ca29aa8aa7d066996ad1e7956a24fe8b6c9d615d1d55bae"
+        },
+        "before": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/ora_return_nz_live-before.asm",
+          "sha256": "5e1e675c38b11bfb7ca29aa8aa7d066996ad1e7956a24fe8b6c9d615d1d55bae"
+        },
+        "after": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/ora_return_nz_live-after.asm",
+          "sha256": "5e1e675c38b11bfb7ca29aa8aa7d066996ad1e7956a24fe8b6c9d615d1d55bae"
+        }
+      }
+    },
+    {
+      "name": "ora_diamond_both_kill",
+      "cases": 16384,
+      "decimal_cases": 8192,
+      "before_cycles": 131072,
+      "after_cycles": 98304,
+      "removed": [
+        {
+          "line": 4,
+          "text": "ora #0",
+          "kind": "identity",
+          "outputs": [
+            "N",
+            "Z"
+          ],
+          "visited_states": 4,
+          "all_successors_dead_before_read_on_final_survivors": true
+        }
+      ],
+      "pass_stats": {
+        "old": {
+          "removed": 0,
+          "loads_removed": 0,
+          "carry_removed": 0,
+          "bytes_saved": 0
+        },
+        "new": {
+          "removed": 1,
+          "loads_removed": 0,
+          "carry_removed": 0,
+          "identities_removed": 1,
+          "bytes_saved": 2
+        }
+      },
+      "stages": {
+        "input": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/ora_diamond_both_kill-input.asm",
+          "sha256": "04058f12cec1c5f625edefe34454b2a7b40420fdfb67a038d9ebc8e8bb3775b9"
+        },
+        "pre-cfg": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/ora_diamond_both_kill-pre-cfg.asm",
+          "sha256": "04058f12cec1c5f625edefe34454b2a7b40420fdfb67a038d9ebc8e8bb3775b9"
+        },
+        "before": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/ora_diamond_both_kill-before.asm",
+          "sha256": "04058f12cec1c5f625edefe34454b2a7b40420fdfb67a038d9ebc8e8bb3775b9"
+        },
+        "after": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/ora_diamond_both_kill-after.asm",
+          "sha256": "7adfe3174be4653897edc68d32e73f0e7ad64b3adeca605c5f277a442c4bc929"
+        }
+      }
+    },
+    {
+      "name": "ora_diamond_one_live",
+      "cases": 16384,
+      "decimal_cases": 8192,
+      "before_cycles": 147456,
+      "after_cycles": 147456,
+      "removed": [],
+      "pass_stats": {
+        "old": {
+          "removed": 0,
+          "loads_removed": 0,
+          "carry_removed": 0,
+          "bytes_saved": 0
+        },
+        "new": {
+          "removed": 0,
+          "loads_removed": 0,
+          "carry_removed": 0,
+          "identities_removed": 0,
+          "bytes_saved": 0
+        }
+      },
+      "stages": {
+        "input": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/ora_diamond_one_live-input.asm",
+          "sha256": "f81ac323c6cdc019594094eb9eae230b069495172c8f34be4cd2c5d836e95b1c"
+        },
+        "pre-cfg": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/ora_diamond_one_live-pre-cfg.asm",
+          "sha256": "f81ac323c6cdc019594094eb9eae230b069495172c8f34be4cd2c5d836e95b1c"
+        },
+        "before": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/ora_diamond_one_live-before.asm",
+          "sha256": "f81ac323c6cdc019594094eb9eae230b069495172c8f34be4cd2c5d836e95b1c"
+        },
+        "after": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/ora_diamond_one_live-after.asm",
+          "sha256": "f81ac323c6cdc019594094eb9eae230b069495172c8f34be4cd2c5d836e95b1c"
+        }
+      }
+    },
+    {
+      "name": "ora_unreachable_cycle",
+      "cases": 16384,
+      "decimal_cases": 8192,
+      "before_cycles": 131072,
+      "after_cycles": 131072,
+      "removed": [],
+      "pass_stats": {
+        "old": {
+          "removed": 0,
+          "loads_removed": 0,
+          "carry_removed": 0,
+          "bytes_saved": 0
+        },
+        "new": {
+          "removed": 0,
+          "loads_removed": 0,
+          "carry_removed": 0,
+          "identities_removed": 0,
+          "bytes_saved": 0
+        }
+      },
+      "stages": {
+        "input": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/ora_unreachable_cycle-input.asm",
+          "sha256": "c2d831ec2b6b916bab8e192bea20ff641706a5da95a0af0db385d593c2ca6f43"
+        },
+        "pre-cfg": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/ora_unreachable_cycle-pre-cfg.asm",
+          "sha256": "c2d831ec2b6b916bab8e192bea20ff641706a5da95a0af0db385d593c2ca6f43"
+        },
+        "before": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/ora_unreachable_cycle-before.asm",
+          "sha256": "c2d831ec2b6b916bab8e192bea20ff641706a5da95a0af0db385d593c2ca6f43"
+        },
+        "after": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/ora_unreachable_cycle-after.asm",
+          "sha256": "c2d831ec2b6b916bab8e192bea20ff641706a5da95a0af0db385d593c2ca6f43"
+        }
+      }
+    },
+    {
+      "name": "ora_stack_a_reads",
+      "cases": 16384,
+      "decimal_cases": 8192,
+      "before_cycles": 180224,
+      "after_cycles": 147456,
+      "removed": [
+        {
+          "line": 4,
+          "text": "ora #0",
+          "kind": "identity",
+          "outputs": [
+            "N",
+            "Z"
+          ],
+          "visited_states": 2,
+          "all_successors_dead_before_read_on_final_survivors": true
+        }
+      ],
+      "pass_stats": {
+        "old": {
+          "removed": 0,
+          "loads_removed": 0,
+          "carry_removed": 0,
+          "bytes_saved": 0
+        },
+        "new": {
+          "removed": 1,
+          "loads_removed": 0,
+          "carry_removed": 0,
+          "identities_removed": 1,
+          "bytes_saved": 2
+        }
+      },
+      "stages": {
+        "input": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/ora_stack_a_reads-input.asm",
+          "sha256": "79512221f0087be9e679038859308a6698974d46e8953c9e6c1e99e397b205a6"
+        },
+        "pre-cfg": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/ora_stack_a_reads-pre-cfg.asm",
+          "sha256": "79512221f0087be9e679038859308a6698974d46e8953c9e6c1e99e397b205a6"
+        },
+        "before": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/ora_stack_a_reads-before.asm",
+          "sha256": "79512221f0087be9e679038859308a6698974d46e8953c9e6c1e99e397b205a6"
+        },
+        "after": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/ora_stack_a_reads-after.asm",
+          "sha256": "c4b0b828aa408ab74726e26f9a0f84a194f087bfe2dd14c13228ff6f9c8d7182"
+        }
+      }
+    },
+    {
+      "name": "eor_store_a_then_tax",
+      "cases": 16384,
+      "decimal_cases": 8192,
+      "before_cycles": 131072,
+      "after_cycles": 98304,
+      "removed": [
+        {
+          "line": 4,
+          "text": "eor #0",
+          "kind": "identity",
+          "outputs": [
+            "N",
+            "Z"
+          ],
+          "visited_states": 2,
+          "all_successors_dead_before_read_on_final_survivors": true
+        }
+      ],
+      "pass_stats": {
+        "old": {
+          "removed": 0,
+          "loads_removed": 0,
+          "carry_removed": 0,
+          "bytes_saved": 0
+        },
+        "new": {
+          "removed": 1,
+          "loads_removed": 0,
+          "carry_removed": 0,
+          "identities_removed": 1,
+          "bytes_saved": 2
+        }
+      },
+      "stages": {
+        "input": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/eor_store_a_then_tax-input.asm",
+          "sha256": "dcb44323ec470a42b309367691e4efdc9b7b1343727084107075b5baf01429c0"
+        },
+        "pre-cfg": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/eor_store_a_then_tax-pre-cfg.asm",
+          "sha256": "dcb44323ec470a42b309367691e4efdc9b7b1343727084107075b5baf01429c0"
+        },
+        "before": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/eor_store_a_then_tax-before.asm",
+          "sha256": "dcb44323ec470a42b309367691e4efdc9b7b1343727084107075b5baf01429c0"
+        },
+        "after": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/eor_store_a_then_tax-after.asm",
+          "sha256": "0ec09a24ca14fbacc7ea76c511e5dd4f2db2a44506734db3bb449b7ef71e9c05"
+        }
+      }
+    },
+    {
+      "name": "eor_compare_a",
+      "cases": 16384,
+      "decimal_cases": 8192,
+      "before_cycles": 65536,
+      "after_cycles": 32768,
+      "removed": [
+        {
+          "line": 4,
+          "text": "eor #0",
+          "kind": "identity",
+          "outputs": [
+            "N",
+            "Z"
+          ],
+          "visited_states": 1,
+          "all_successors_dead_before_read_on_final_survivors": true
+        }
+      ],
+      "pass_stats": {
+        "old": {
+          "removed": 0,
+          "loads_removed": 0,
+          "carry_removed": 0,
+          "bytes_saved": 0
+        },
+        "new": {
+          "removed": 1,
+          "loads_removed": 0,
+          "carry_removed": 0,
+          "identities_removed": 1,
+          "bytes_saved": 2
+        }
+      },
+      "stages": {
+        "input": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/eor_compare_a-input.asm",
+          "sha256": "fddd17146bc5f7ed96762dd5656c85d3899c6c21ef516820472b6778940dc235"
+        },
+        "pre-cfg": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/eor_compare_a-pre-cfg.asm",
+          "sha256": "fddd17146bc5f7ed96762dd5656c85d3899c6c21ef516820472b6778940dc235"
+        },
+        "before": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/eor_compare_a-before.asm",
+          "sha256": "fddd17146bc5f7ed96762dd5656c85d3899c6c21ef516820472b6778940dc235"
+        },
+        "after": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/eor_compare_a-after.asm",
+          "sha256": "97d2eff195b49a521143460522322f240a9a3d413f7f4e79e3a3607cdea25560"
+        }
+      }
+    },
+    {
+      "name": "eor_bit_a",
+      "cases": 16384,
+      "decimal_cases": 8192,
+      "before_cycles": 98304,
+      "after_cycles": 65536,
+      "removed": [
+        {
+          "line": 4,
+          "text": "eor #0",
+          "kind": "identity",
+          "outputs": [
+            "N",
+            "Z"
+          ],
+          "visited_states": 1,
+          "all_successors_dead_before_read_on_final_survivors": true
+        }
+      ],
+      "pass_stats": {
+        "old": {
+          "removed": 0,
+          "loads_removed": 0,
+          "carry_removed": 0,
+          "bytes_saved": 0
+        },
+        "new": {
+          "removed": 1,
+          "loads_removed": 0,
+          "carry_removed": 0,
+          "identities_removed": 1,
+          "bytes_saved": 2
+        }
+      },
+      "stages": {
+        "input": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/eor_bit_a-input.asm",
+          "sha256": "370c691663a0aab8c62ca0982f461e14830b9ae1ae9677a0dd759a3468f7d700"
+        },
+        "pre-cfg": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/eor_bit_a-pre-cfg.asm",
+          "sha256": "370c691663a0aab8c62ca0982f461e14830b9ae1ae9677a0dd759a3468f7d700"
+        },
+        "before": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/eor_bit_a-before.asm",
+          "sha256": "370c691663a0aab8c62ca0982f461e14830b9ae1ae9677a0dd759a3468f7d700"
+        },
+        "after": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/eor_bit_a-after.asm",
+          "sha256": "92c9f3343f8154f8b9ed921c11432915c057aa69ca756cb3493b515e0aa69f50"
+        }
+      }
+    },
+    {
+      "name": "eor_z_branch_live",
+      "cases": 16384,
+      "decimal_cases": 8192,
+      "before_cycles": 147328,
+      "after_cycles": 147328,
+      "removed": [],
+      "pass_stats": {
+        "old": {
+          "removed": 0,
+          "loads_removed": 0,
+          "carry_removed": 0,
+          "bytes_saved": 0
+        },
+        "new": {
+          "removed": 0,
+          "loads_removed": 0,
+          "carry_removed": 0,
+          "identities_removed": 0,
+          "bytes_saved": 0
+        }
+      },
+      "stages": {
+        "input": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/eor_z_branch_live-input.asm",
+          "sha256": "4da3644e85217c81e689e2ec7628c756dc47f1f8a577be713c40ae41baa377b8"
+        },
+        "pre-cfg": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/eor_z_branch_live-pre-cfg.asm",
+          "sha256": "4da3644e85217c81e689e2ec7628c756dc47f1f8a577be713c40ae41baa377b8"
+        },
+        "before": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/eor_z_branch_live-before.asm",
+          "sha256": "4da3644e85217c81e689e2ec7628c756dc47f1f8a577be713c40ae41baa377b8"
+        },
+        "after": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/eor_z_branch_live-after.asm",
+          "sha256": "4da3644e85217c81e689e2ec7628c756dc47f1f8a577be713c40ae41baa377b8"
+        }
+      }
+    },
+    {
+      "name": "eor_php_flags_live",
+      "cases": 16384,
+      "decimal_cases": 8192,
+      "before_cycles": 180224,
+      "after_cycles": 180224,
+      "removed": [],
+      "pass_stats": {
+        "old": {
+          "removed": 0,
+          "loads_removed": 0,
+          "carry_removed": 0,
+          "bytes_saved": 0
+        },
+        "new": {
+          "removed": 0,
+          "loads_removed": 0,
+          "carry_removed": 0,
+          "identities_removed": 0,
+          "bytes_saved": 0
+        }
+      },
+      "stages": {
+        "input": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/eor_php_flags_live-input.asm",
+          "sha256": "b980e1661d0de434b53813280e35c54daedc9d67138766e9dea48dabe9ee2128"
+        },
+        "pre-cfg": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/eor_php_flags_live-pre-cfg.asm",
+          "sha256": "b980e1661d0de434b53813280e35c54daedc9d67138766e9dea48dabe9ee2128"
+        },
+        "before": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/eor_php_flags_live-before.asm",
+          "sha256": "b980e1661d0de434b53813280e35c54daedc9d67138766e9dea48dabe9ee2128"
+        },
+        "after": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/eor_php_flags_live-after.asm",
+          "sha256": "b980e1661d0de434b53813280e35c54daedc9d67138766e9dea48dabe9ee2128"
+        }
+      }
+    },
+    {
+      "name": "eor_return_nz_live",
+      "cases": 16384,
+      "decimal_cases": 8192,
+      "before_cycles": 98304,
+      "after_cycles": 98304,
+      "removed": [],
+      "pass_stats": {
+        "old": {
+          "removed": 0,
+          "loads_removed": 0,
+          "carry_removed": 0,
+          "bytes_saved": 0
+        },
+        "new": {
+          "removed": 0,
+          "loads_removed": 0,
+          "carry_removed": 0,
+          "identities_removed": 0,
+          "bytes_saved": 0
+        }
+      },
+      "stages": {
+        "input": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/eor_return_nz_live-input.asm",
+          "sha256": "3de66f29041465845f6555a792786a5074d60605b92d6de53a91ccffb2ff3342"
+        },
+        "pre-cfg": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/eor_return_nz_live-pre-cfg.asm",
+          "sha256": "3de66f29041465845f6555a792786a5074d60605b92d6de53a91ccffb2ff3342"
+        },
+        "before": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/eor_return_nz_live-before.asm",
+          "sha256": "3de66f29041465845f6555a792786a5074d60605b92d6de53a91ccffb2ff3342"
+        },
+        "after": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/eor_return_nz_live-after.asm",
+          "sha256": "3de66f29041465845f6555a792786a5074d60605b92d6de53a91ccffb2ff3342"
+        }
+      }
+    },
+    {
+      "name": "eor_diamond_both_kill",
+      "cases": 16384,
+      "decimal_cases": 8192,
+      "before_cycles": 131072,
+      "after_cycles": 98304,
+      "removed": [
+        {
+          "line": 4,
+          "text": "eor #0",
+          "kind": "identity",
+          "outputs": [
+            "N",
+            "Z"
+          ],
+          "visited_states": 4,
+          "all_successors_dead_before_read_on_final_survivors": true
+        }
+      ],
+      "pass_stats": {
+        "old": {
+          "removed": 0,
+          "loads_removed": 0,
+          "carry_removed": 0,
+          "bytes_saved": 0
+        },
+        "new": {
+          "removed": 1,
+          "loads_removed": 0,
+          "carry_removed": 0,
+          "identities_removed": 1,
+          "bytes_saved": 2
+        }
+      },
+      "stages": {
+        "input": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/eor_diamond_both_kill-input.asm",
+          "sha256": "609c948bcd0ca0b83bff32cd7ea424a2b3e996fdd68c4bae020f7e6acf3aaad5"
+        },
+        "pre-cfg": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/eor_diamond_both_kill-pre-cfg.asm",
+          "sha256": "609c948bcd0ca0b83bff32cd7ea424a2b3e996fdd68c4bae020f7e6acf3aaad5"
+        },
+        "before": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/eor_diamond_both_kill-before.asm",
+          "sha256": "609c948bcd0ca0b83bff32cd7ea424a2b3e996fdd68c4bae020f7e6acf3aaad5"
+        },
+        "after": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/eor_diamond_both_kill-after.asm",
+          "sha256": "7adfe3174be4653897edc68d32e73f0e7ad64b3adeca605c5f277a442c4bc929"
+        }
+      }
+    },
+    {
+      "name": "eor_diamond_one_live",
+      "cases": 16384,
+      "decimal_cases": 8192,
+      "before_cycles": 147456,
+      "after_cycles": 147456,
+      "removed": [],
+      "pass_stats": {
+        "old": {
+          "removed": 0,
+          "loads_removed": 0,
+          "carry_removed": 0,
+          "bytes_saved": 0
+        },
+        "new": {
+          "removed": 0,
+          "loads_removed": 0,
+          "carry_removed": 0,
+          "identities_removed": 0,
+          "bytes_saved": 0
+        }
+      },
+      "stages": {
+        "input": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/eor_diamond_one_live-input.asm",
+          "sha256": "987ffd773693acdd69a4791077546a0912ddf727eeeeaec5bc432b46c137340e"
+        },
+        "pre-cfg": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/eor_diamond_one_live-pre-cfg.asm",
+          "sha256": "987ffd773693acdd69a4791077546a0912ddf727eeeeaec5bc432b46c137340e"
+        },
+        "before": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/eor_diamond_one_live-before.asm",
+          "sha256": "987ffd773693acdd69a4791077546a0912ddf727eeeeaec5bc432b46c137340e"
+        },
+        "after": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/eor_diamond_one_live-after.asm",
+          "sha256": "987ffd773693acdd69a4791077546a0912ddf727eeeeaec5bc432b46c137340e"
+        }
+      }
+    },
+    {
+      "name": "eor_unreachable_cycle",
+      "cases": 16384,
+      "decimal_cases": 8192,
+      "before_cycles": 131072,
+      "after_cycles": 131072,
+      "removed": [],
+      "pass_stats": {
+        "old": {
+          "removed": 0,
+          "loads_removed": 0,
+          "carry_removed": 0,
+          "bytes_saved": 0
+        },
+        "new": {
+          "removed": 0,
+          "loads_removed": 0,
+          "carry_removed": 0,
+          "identities_removed": 0,
+          "bytes_saved": 0
+        }
+      },
+      "stages": {
+        "input": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/eor_unreachable_cycle-input.asm",
+          "sha256": "97761afb9e75b1333cb49b1e399361a9808ba17612ce99772838d30d68480263"
+        },
+        "pre-cfg": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/eor_unreachable_cycle-pre-cfg.asm",
+          "sha256": "97761afb9e75b1333cb49b1e399361a9808ba17612ce99772838d30d68480263"
+        },
+        "before": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/eor_unreachable_cycle-before.asm",
+          "sha256": "97761afb9e75b1333cb49b1e399361a9808ba17612ce99772838d30d68480263"
+        },
+        "after": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/eor_unreachable_cycle-after.asm",
+          "sha256": "97761afb9e75b1333cb49b1e399361a9808ba17612ce99772838d30d68480263"
+        }
+      }
+    },
+    {
+      "name": "eor_stack_a_reads",
+      "cases": 16384,
+      "decimal_cases": 8192,
+      "before_cycles": 180224,
+      "after_cycles": 147456,
+      "removed": [
+        {
+          "line": 4,
+          "text": "eor #0",
+          "kind": "identity",
+          "outputs": [
+            "N",
+            "Z"
+          ],
+          "visited_states": 2,
+          "all_successors_dead_before_read_on_final_survivors": true
+        }
+      ],
+      "pass_stats": {
+        "old": {
+          "removed": 0,
+          "loads_removed": 0,
+          "carry_removed": 0,
+          "bytes_saved": 0
+        },
+        "new": {
+          "removed": 1,
+          "loads_removed": 0,
+          "carry_removed": 0,
+          "identities_removed": 1,
+          "bytes_saved": 2
+        }
+      },
+      "stages": {
+        "input": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/eor_stack_a_reads-input.asm",
+          "sha256": "d912cb60a03506f07abc1a95be4d6551049da605192bff52a6c3b248cdd24c44"
+        },
+        "pre-cfg": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/eor_stack_a_reads-pre-cfg.asm",
+          "sha256": "d912cb60a03506f07abc1a95be4d6551049da605192bff52a6c3b248cdd24c44"
+        },
+        "before": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/eor_stack_a_reads-before.asm",
+          "sha256": "d912cb60a03506f07abc1a95be4d6551049da605192bff52a6c3b248cdd24c44"
+        },
+        "after": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/eor_stack_a_reads-after.asm",
+          "sha256": "c4b0b828aa408ab74726e26f9a0f84a194f087bfe2dd14c13228ff6f9c8d7182"
+        }
+      }
+    },
+    {
+      "name": "and_store_a_then_tax",
+      "cases": 16384,
+      "decimal_cases": 8192,
+      "before_cycles": 131072,
+      "after_cycles": 98304,
+      "removed": [
+        {
+          "line": 4,
+          "text": "and #255",
+          "kind": "identity",
+          "outputs": [
+            "N",
+            "Z"
+          ],
+          "visited_states": 2,
+          "all_successors_dead_before_read_on_final_survivors": true
+        }
+      ],
+      "pass_stats": {
+        "old": {
+          "removed": 0,
+          "loads_removed": 0,
+          "carry_removed": 0,
+          "bytes_saved": 0
+        },
+        "new": {
+          "removed": 1,
+          "loads_removed": 0,
+          "carry_removed": 0,
+          "identities_removed": 1,
+          "bytes_saved": 2
+        }
+      },
+      "stages": {
+        "input": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/and_store_a_then_tax-input.asm",
+          "sha256": "147a031229b836732e9a319066817c839e7f6c7fa093e69a240aaf54409c92df"
+        },
+        "pre-cfg": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/and_store_a_then_tax-pre-cfg.asm",
+          "sha256": "147a031229b836732e9a319066817c839e7f6c7fa093e69a240aaf54409c92df"
+        },
+        "before": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/and_store_a_then_tax-before.asm",
+          "sha256": "147a031229b836732e9a319066817c839e7f6c7fa093e69a240aaf54409c92df"
+        },
+        "after": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/and_store_a_then_tax-after.asm",
+          "sha256": "0ec09a24ca14fbacc7ea76c511e5dd4f2db2a44506734db3bb449b7ef71e9c05"
+        }
+      }
+    },
+    {
+      "name": "and_compare_a",
+      "cases": 16384,
+      "decimal_cases": 8192,
+      "before_cycles": 65536,
+      "after_cycles": 32768,
+      "removed": [
+        {
+          "line": 4,
+          "text": "and #255",
+          "kind": "identity",
+          "outputs": [
+            "N",
+            "Z"
+          ],
+          "visited_states": 1,
+          "all_successors_dead_before_read_on_final_survivors": true
+        }
+      ],
+      "pass_stats": {
+        "old": {
+          "removed": 0,
+          "loads_removed": 0,
+          "carry_removed": 0,
+          "bytes_saved": 0
+        },
+        "new": {
+          "removed": 1,
+          "loads_removed": 0,
+          "carry_removed": 0,
+          "identities_removed": 1,
+          "bytes_saved": 2
+        }
+      },
+      "stages": {
+        "input": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/and_compare_a-input.asm",
+          "sha256": "9fcdbef7e567de6604ee6f2b01a858020b2b2b580a6828b2cfa66097fd1b066e"
+        },
+        "pre-cfg": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/and_compare_a-pre-cfg.asm",
+          "sha256": "9fcdbef7e567de6604ee6f2b01a858020b2b2b580a6828b2cfa66097fd1b066e"
+        },
+        "before": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/and_compare_a-before.asm",
+          "sha256": "9fcdbef7e567de6604ee6f2b01a858020b2b2b580a6828b2cfa66097fd1b066e"
+        },
+        "after": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/and_compare_a-after.asm",
+          "sha256": "97d2eff195b49a521143460522322f240a9a3d413f7f4e79e3a3607cdea25560"
+        }
+      }
+    },
+    {
+      "name": "and_bit_a",
+      "cases": 16384,
+      "decimal_cases": 8192,
+      "before_cycles": 98304,
+      "after_cycles": 65536,
+      "removed": [
+        {
+          "line": 4,
+          "text": "and #255",
+          "kind": "identity",
+          "outputs": [
+            "N",
+            "Z"
+          ],
+          "visited_states": 1,
+          "all_successors_dead_before_read_on_final_survivors": true
+        }
+      ],
+      "pass_stats": {
+        "old": {
+          "removed": 0,
+          "loads_removed": 0,
+          "carry_removed": 0,
+          "bytes_saved": 0
+        },
+        "new": {
+          "removed": 1,
+          "loads_removed": 0,
+          "carry_removed": 0,
+          "identities_removed": 1,
+          "bytes_saved": 2
+        }
+      },
+      "stages": {
+        "input": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/and_bit_a-input.asm",
+          "sha256": "3093b72e1d2e0cd0553e1789541217e536ef8e4bd440eb7e91714b25c3295e3e"
+        },
+        "pre-cfg": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/and_bit_a-pre-cfg.asm",
+          "sha256": "3093b72e1d2e0cd0553e1789541217e536ef8e4bd440eb7e91714b25c3295e3e"
+        },
+        "before": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/and_bit_a-before.asm",
+          "sha256": "3093b72e1d2e0cd0553e1789541217e536ef8e4bd440eb7e91714b25c3295e3e"
+        },
+        "after": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/and_bit_a-after.asm",
+          "sha256": "92c9f3343f8154f8b9ed921c11432915c057aa69ca756cb3493b515e0aa69f50"
+        }
+      }
+    },
+    {
+      "name": "and_z_branch_live",
+      "cases": 16384,
+      "decimal_cases": 8192,
+      "before_cycles": 147328,
+      "after_cycles": 147328,
+      "removed": [],
+      "pass_stats": {
+        "old": {
+          "removed": 0,
+          "loads_removed": 0,
+          "carry_removed": 0,
+          "bytes_saved": 0
+        },
+        "new": {
+          "removed": 0,
+          "loads_removed": 0,
+          "carry_removed": 0,
+          "identities_removed": 0,
+          "bytes_saved": 0
+        }
+      },
+      "stages": {
+        "input": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/and_z_branch_live-input.asm",
+          "sha256": "1cbb3cbad78ebe6fb7db48cc1dd0807799d18deaf76d9b0b0e28bc0d06e305de"
+        },
+        "pre-cfg": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/and_z_branch_live-pre-cfg.asm",
+          "sha256": "1cbb3cbad78ebe6fb7db48cc1dd0807799d18deaf76d9b0b0e28bc0d06e305de"
+        },
+        "before": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/and_z_branch_live-before.asm",
+          "sha256": "1cbb3cbad78ebe6fb7db48cc1dd0807799d18deaf76d9b0b0e28bc0d06e305de"
+        },
+        "after": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/and_z_branch_live-after.asm",
+          "sha256": "1cbb3cbad78ebe6fb7db48cc1dd0807799d18deaf76d9b0b0e28bc0d06e305de"
+        }
+      }
+    },
+    {
+      "name": "and_php_flags_live",
+      "cases": 16384,
+      "decimal_cases": 8192,
+      "before_cycles": 180224,
+      "after_cycles": 180224,
+      "removed": [],
+      "pass_stats": {
+        "old": {
+          "removed": 0,
+          "loads_removed": 0,
+          "carry_removed": 0,
+          "bytes_saved": 0
+        },
+        "new": {
+          "removed": 0,
+          "loads_removed": 0,
+          "carry_removed": 0,
+          "identities_removed": 0,
+          "bytes_saved": 0
+        }
+      },
+      "stages": {
+        "input": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/and_php_flags_live-input.asm",
+          "sha256": "bb68fbbc436cf54805b35a2cf5223fdbf1e635b2b5265def19a0c938e9e24d5c"
+        },
+        "pre-cfg": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/and_php_flags_live-pre-cfg.asm",
+          "sha256": "bb68fbbc436cf54805b35a2cf5223fdbf1e635b2b5265def19a0c938e9e24d5c"
+        },
+        "before": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/and_php_flags_live-before.asm",
+          "sha256": "bb68fbbc436cf54805b35a2cf5223fdbf1e635b2b5265def19a0c938e9e24d5c"
+        },
+        "after": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/and_php_flags_live-after.asm",
+          "sha256": "bb68fbbc436cf54805b35a2cf5223fdbf1e635b2b5265def19a0c938e9e24d5c"
+        }
+      }
+    },
+    {
+      "name": "and_return_nz_live",
+      "cases": 16384,
+      "decimal_cases": 8192,
+      "before_cycles": 98304,
+      "after_cycles": 98304,
+      "removed": [],
+      "pass_stats": {
+        "old": {
+          "removed": 0,
+          "loads_removed": 0,
+          "carry_removed": 0,
+          "bytes_saved": 0
+        },
+        "new": {
+          "removed": 0,
+          "loads_removed": 0,
+          "carry_removed": 0,
+          "identities_removed": 0,
+          "bytes_saved": 0
+        }
+      },
+      "stages": {
+        "input": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/and_return_nz_live-input.asm",
+          "sha256": "e72488da7543497c307890ce7914c8215df2016f41de610857105d0423cd2c3a"
+        },
+        "pre-cfg": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/and_return_nz_live-pre-cfg.asm",
+          "sha256": "e72488da7543497c307890ce7914c8215df2016f41de610857105d0423cd2c3a"
+        },
+        "before": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/and_return_nz_live-before.asm",
+          "sha256": "e72488da7543497c307890ce7914c8215df2016f41de610857105d0423cd2c3a"
+        },
+        "after": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/and_return_nz_live-after.asm",
+          "sha256": "e72488da7543497c307890ce7914c8215df2016f41de610857105d0423cd2c3a"
+        }
+      }
+    },
+    {
+      "name": "and_diamond_both_kill",
+      "cases": 16384,
+      "decimal_cases": 8192,
+      "before_cycles": 131072,
+      "after_cycles": 98304,
+      "removed": [
+        {
+          "line": 4,
+          "text": "and #255",
+          "kind": "identity",
+          "outputs": [
+            "N",
+            "Z"
+          ],
+          "visited_states": 4,
+          "all_successors_dead_before_read_on_final_survivors": true
+        }
+      ],
+      "pass_stats": {
+        "old": {
+          "removed": 0,
+          "loads_removed": 0,
+          "carry_removed": 0,
+          "bytes_saved": 0
+        },
+        "new": {
+          "removed": 1,
+          "loads_removed": 0,
+          "carry_removed": 0,
+          "identities_removed": 1,
+          "bytes_saved": 2
+        }
+      },
+      "stages": {
+        "input": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/and_diamond_both_kill-input.asm",
+          "sha256": "228727f8220370320949ec1c24e3e8e9f8ea9132639fd06dc287f5e954fa0a36"
+        },
+        "pre-cfg": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/and_diamond_both_kill-pre-cfg.asm",
+          "sha256": "228727f8220370320949ec1c24e3e8e9f8ea9132639fd06dc287f5e954fa0a36"
+        },
+        "before": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/and_diamond_both_kill-before.asm",
+          "sha256": "228727f8220370320949ec1c24e3e8e9f8ea9132639fd06dc287f5e954fa0a36"
+        },
+        "after": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/and_diamond_both_kill-after.asm",
+          "sha256": "7adfe3174be4653897edc68d32e73f0e7ad64b3adeca605c5f277a442c4bc929"
+        }
+      }
+    },
+    {
+      "name": "and_diamond_one_live",
+      "cases": 16384,
+      "decimal_cases": 8192,
+      "before_cycles": 147456,
+      "after_cycles": 147456,
+      "removed": [],
+      "pass_stats": {
+        "old": {
+          "removed": 0,
+          "loads_removed": 0,
+          "carry_removed": 0,
+          "bytes_saved": 0
+        },
+        "new": {
+          "removed": 0,
+          "loads_removed": 0,
+          "carry_removed": 0,
+          "identities_removed": 0,
+          "bytes_saved": 0
+        }
+      },
+      "stages": {
+        "input": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/and_diamond_one_live-input.asm",
+          "sha256": "757ebeb867f29080b1286c8dda74a0d1ac7774a02f4b47acecf8898b1cc06651"
+        },
+        "pre-cfg": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/and_diamond_one_live-pre-cfg.asm",
+          "sha256": "757ebeb867f29080b1286c8dda74a0d1ac7774a02f4b47acecf8898b1cc06651"
+        },
+        "before": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/and_diamond_one_live-before.asm",
+          "sha256": "757ebeb867f29080b1286c8dda74a0d1ac7774a02f4b47acecf8898b1cc06651"
+        },
+        "after": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/and_diamond_one_live-after.asm",
+          "sha256": "757ebeb867f29080b1286c8dda74a0d1ac7774a02f4b47acecf8898b1cc06651"
+        }
+      }
+    },
+    {
+      "name": "and_unreachable_cycle",
+      "cases": 16384,
+      "decimal_cases": 8192,
+      "before_cycles": 131072,
+      "after_cycles": 131072,
+      "removed": [],
+      "pass_stats": {
+        "old": {
+          "removed": 0,
+          "loads_removed": 0,
+          "carry_removed": 0,
+          "bytes_saved": 0
+        },
+        "new": {
+          "removed": 0,
+          "loads_removed": 0,
+          "carry_removed": 0,
+          "identities_removed": 0,
+          "bytes_saved": 0
+        }
+      },
+      "stages": {
+        "input": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/and_unreachable_cycle-input.asm",
+          "sha256": "3b058c7c0a434806879646e10ce4dda6482ae41c9bfa414facab7d5b5d51ce09"
+        },
+        "pre-cfg": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/and_unreachable_cycle-pre-cfg.asm",
+          "sha256": "3b058c7c0a434806879646e10ce4dda6482ae41c9bfa414facab7d5b5d51ce09"
+        },
+        "before": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/and_unreachable_cycle-before.asm",
+          "sha256": "3b058c7c0a434806879646e10ce4dda6482ae41c9bfa414facab7d5b5d51ce09"
+        },
+        "after": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/and_unreachable_cycle-after.asm",
+          "sha256": "3b058c7c0a434806879646e10ce4dda6482ae41c9bfa414facab7d5b5d51ce09"
+        }
+      }
+    },
+    {
+      "name": "and_stack_a_reads",
+      "cases": 16384,
+      "decimal_cases": 8192,
+      "before_cycles": 180224,
+      "after_cycles": 147456,
+      "removed": [
+        {
+          "line": 4,
+          "text": "and #255",
+          "kind": "identity",
+          "outputs": [
+            "N",
+            "Z"
+          ],
+          "visited_states": 2,
+          "all_successors_dead_before_read_on_final_survivors": true
+        }
+      ],
+      "pass_stats": {
+        "old": {
+          "removed": 0,
+          "loads_removed": 0,
+          "carry_removed": 0,
+          "bytes_saved": 0
+        },
+        "new": {
+          "removed": 1,
+          "loads_removed": 0,
+          "carry_removed": 0,
+          "identities_removed": 1,
+          "bytes_saved": 2
+        }
+      },
+      "stages": {
+        "input": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/and_stack_a_reads-input.asm",
+          "sha256": "0d63c1e571b9b047f13dd415884895d417a5c50f1eef97e6ed75d432f6cfaa31"
+        },
+        "pre-cfg": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/and_stack_a_reads-pre-cfg.asm",
+          "sha256": "0d63c1e571b9b047f13dd415884895d417a5c50f1eef97e6ed75d432f6cfaa31"
+        },
+        "before": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/and_stack_a_reads-before.asm",
+          "sha256": "0d63c1e571b9b047f13dd415884895d417a5c50f1eef97e6ed75d432f6cfaa31"
+        },
+        "after": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/and_stack_a_reads-after.asm",
+          "sha256": "c4b0b828aa408ab74726e26f9a0f84a194f087bfe2dd14c13228ff6f9c8d7182"
+        }
+      }
+    },
+    {
+      "name": "unknown_nop_barrier",
+      "cases": 16384,
+      "decimal_cases": 8192,
+      "before_cycles": 98304,
+      "after_cycles": 98304,
+      "removed": [],
+      "pass_stats": {
+        "old": {
+          "removed": 0,
+          "loads_removed": 0,
+          "carry_removed": 0,
+          "bytes_saved": 0
+        },
+        "new": {
+          "removed": 0,
+          "loads_removed": 0,
+          "carry_removed": 0,
+          "identities_removed": 0,
+          "bytes_saved": 0
+        }
+      },
+      "stages": {
+        "input": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/unknown_nop_barrier-input.asm",
+          "sha256": "c745acd0cfc553113c11a23d7af91c43dd0141c04764956d4006274ba25d8f08"
+        },
+        "pre-cfg": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/unknown_nop_barrier-pre-cfg.asm",
+          "sha256": "c745acd0cfc553113c11a23d7af91c43dd0141c04764956d4006274ba25d8f08"
+        },
+        "before": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/unknown_nop_barrier-before.asm",
+          "sha256": "c745acd0cfc553113c11a23d7af91c43dd0141c04764956d4006274ba25d8f08"
+        },
+        "after": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/unknown_nop_barrier-after.asm",
+          "sha256": "c745acd0cfc553113c11a23d7af91c43dd0141c04764956d4006274ba25d8f08"
+        }
+      }
+    },
+    {
+      "name": "call_boundary",
+      "cases": 16384,
+      "decimal_cases": 8192,
+      "before_cycles": 442368,
+      "after_cycles": 442368,
+      "removed": [],
+      "pass_stats": {
+        "old": {
+          "removed": 0,
+          "loads_removed": 0,
+          "carry_removed": 0,
+          "bytes_saved": 0
+        },
+        "new": {
+          "removed": 0,
+          "loads_removed": 0,
+          "carry_removed": 0,
+          "identities_removed": 0,
+          "bytes_saved": 0
+        }
+      },
+      "stages": {
+        "input": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/call_boundary-input.asm",
+          "sha256": "eb2589fe41f6009c77e9d7c9ea43ffb234946090065523b96d9555d93ca174d6"
+        },
+        "pre-cfg": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/call_boundary-pre-cfg.asm",
+          "sha256": "eb2589fe41f6009c77e9d7c9ea43ffb234946090065523b96d9555d93ca174d6"
+        },
+        "before": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/call_boundary-before.asm",
+          "sha256": "eb2589fe41f6009c77e9d7c9ea43ffb234946090065523b96d9555d93ca174d6"
+        },
+        "after": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/call_boundary-after.asm",
+          "sha256": "eb2589fe41f6009c77e9d7c9ea43ffb234946090065523b96d9555d93ca174d6"
+        }
+      }
+    },
+    {
+      "name": "mode_barrier",
+      "cases": 16384,
+      "decimal_cases": 8192,
+      "before_cycles": 98304,
+      "after_cycles": 98304,
+      "removed": [],
+      "pass_stats": {
+        "old": {
+          "removed": 0,
+          "loads_removed": 0,
+          "carry_removed": 0,
+          "bytes_saved": 0
+        },
+        "new": {
+          "removed": 0,
+          "loads_removed": 0,
+          "carry_removed": 0,
+          "identities_removed": 0,
+          "bytes_saved": 0
+        }
+      },
+      "stages": {
+        "input": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/mode_barrier-input.asm",
+          "sha256": "eb04bcde2d85608ff41e7dc2ade0303b182a225b3a8ea9a2e769cc2e0f7cf4db"
+        },
+        "pre-cfg": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/mode_barrier-pre-cfg.asm",
+          "sha256": "eb04bcde2d85608ff41e7dc2ade0303b182a225b3a8ea9a2e769cc2e0f7cf4db"
+        },
+        "before": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/mode_barrier-before.asm",
+          "sha256": "eb04bcde2d85608ff41e7dc2ade0303b182a225b3a8ea9a2e769cc2e0f7cf4db"
+        },
+        "after": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/mode_barrier-after.asm",
+          "sha256": "eb04bcde2d85608ff41e7dc2ade0303b182a225b3a8ea9a2e769cc2e0f7cf4db"
+        }
+      }
+    },
+    {
+      "name": "irq_mode_barrier",
+      "cases": 16384,
+      "decimal_cases": 8192,
+      "before_cycles": 98304,
+      "after_cycles": 98304,
+      "removed": [],
+      "pass_stats": {
+        "old": {
+          "removed": 0,
+          "loads_removed": 0,
+          "carry_removed": 0,
+          "bytes_saved": 0
+        },
+        "new": {
+          "removed": 0,
+          "loads_removed": 0,
+          "carry_removed": 0,
+          "identities_removed": 0,
+          "bytes_saved": 0
+        }
+      },
+      "stages": {
+        "input": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/irq_mode_barrier-input.asm",
+          "sha256": "b4a7c1f8095f78b035cb1ab963df1c5828b664cf23226159ebbd70759c3f88b2"
+        },
+        "pre-cfg": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/irq_mode_barrier-pre-cfg.asm",
+          "sha256": "b4a7c1f8095f78b035cb1ab963df1c5828b664cf23226159ebbd70759c3f88b2"
+        },
+        "before": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/irq_mode_barrier-before.asm",
+          "sha256": "b4a7c1f8095f78b035cb1ab963df1c5828b664cf23226159ebbd70759c3f88b2"
+        },
+        "after": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/irq_mode_barrier-after.asm",
+          "sha256": "b4a7c1f8095f78b035cb1ab963df1c5828b664cf23226159ebbd70759c3f88b2"
+        }
+      }
+    },
+    {
+      "name": "global_asm",
+      "cases": 16384,
+      "decimal_cases": 8192,
+      "before_cycles": 65536,
+      "after_cycles": 65536,
+      "removed": [],
+      "pass_stats": {
+        "old": {
+          "removed": 0,
+          "loads_removed": 0,
+          "carry_removed": 0,
+          "bytes_saved": 0
+        },
+        "new": {
+          "removed": 0,
+          "loads_removed": 0,
+          "carry_removed": 0,
+          "identities_removed": 0,
+          "bytes_saved": 0
+        }
+      },
+      "stages": {
+        "input": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/global_asm-input.asm",
+          "sha256": "883d581d71b0e8a861c5fcfa6ded7cc007f08ef436fb43b7e55ea5638cad47ed"
+        },
+        "pre-cfg": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/global_asm-pre-cfg.asm",
+          "sha256": "883d581d71b0e8a861c5fcfa6ded7cc007f08ef436fb43b7e55ea5638cad47ed"
+        },
+        "before": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/global_asm-before.asm",
+          "sha256": "883d581d71b0e8a861c5fcfa6ded7cc007f08ef436fb43b7e55ea5638cad47ed"
+        },
+        "after": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/global_asm-after.asm",
+          "sha256": "883d581d71b0e8a861c5fcfa6ded7cc007f08ef436fb43b7e55ea5638cad47ed"
+        }
+      }
+    },
+    {
+      "name": "volatile_reads",
+      "cases": 16384,
+      "decimal_cases": 8192,
+      "before_cycles": 262144,
+      "after_cycles": 229376,
+      "removed": [
+        {
+          "line": 4,
+          "text": "ora #0",
+          "kind": "identity",
+          "outputs": [
+            "N",
+            "Z"
+          ],
+          "visited_states": 1,
+          "all_successors_dead_before_read_on_final_survivors": true
+        }
+      ],
+      "pass_stats": {
+        "old": {
+          "removed": 0,
+          "loads_removed": 0,
+          "carry_removed": 0,
+          "bytes_saved": 0
+        },
+        "new": {
+          "removed": 1,
+          "loads_removed": 0,
+          "carry_removed": 0,
+          "identities_removed": 1,
+          "bytes_saved": 2
+        }
+      },
+      "stages": {
+        "input": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/volatile_reads-input.asm",
+          "sha256": "60fd4b79424f05c34f67075ec6cabc06894e393338b55c5651485b24da026222"
+        },
+        "pre-cfg": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/volatile_reads-pre-cfg.asm",
+          "sha256": "60fd4b79424f05c34f67075ec6cabc06894e393338b55c5651485b24da026222"
+        },
+        "before": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/volatile_reads-before.asm",
+          "sha256": "60fd4b79424f05c34f67075ec6cabc06894e393338b55c5651485b24da026222"
+        },
+        "after": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/volatile_reads-after.asm",
+          "sha256": "020514b180a7c2db02d24c23c48732b776358428828587def64dbe4dcc487ddc"
+        }
+      }
+    },
+    {
+      "name": "progressive_literal",
+      "cases": 16384,
+      "decimal_cases": 8192,
+      "before_cycles": 98304,
+      "after_cycles": 32768,
+      "removed": [
+        {
+          "line": 4,
+          "text": "lda #0",
+          "kind": "literal",
+          "outputs": [
+            "A",
+            "N",
+            "Z"
+          ],
+          "visited_states": 2,
+          "all_successors_dead_before_read_on_final_survivors": true
+        },
+        {
+          "line": 5,
+          "text": "ora #0",
+          "kind": "identity",
+          "outputs": [
+            "N",
+            "Z"
+          ],
+          "visited_states": 1,
+          "all_successors_dead_before_read_on_final_survivors": true
+        }
+      ],
+      "pass_stats": {
+        "old": {
+          "removed": 0,
+          "loads_removed": 0,
+          "carry_removed": 0,
+          "bytes_saved": 0
+        },
+        "new": {
+          "removed": 2,
+          "loads_removed": 1,
+          "carry_removed": 0,
+          "identities_removed": 1,
+          "bytes_saved": 4
+        }
+      },
+      "stages": {
+        "input": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/progressive_literal-input.asm",
+          "sha256": "6e6c86db7f6aee7b4dd01ab7b4278b79b0313a18681651ee9fcf6b4009ef3bfd"
+        },
+        "pre-cfg": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/progressive_literal-pre-cfg.asm",
+          "sha256": "6e6c86db7f6aee7b4dd01ab7b4278b79b0313a18681651ee9fcf6b4009ef3bfd"
+        },
+        "before": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/progressive_literal-before.asm",
+          "sha256": "6e6c86db7f6aee7b4dd01ab7b4278b79b0313a18681651ee9fcf6b4009ef3bfd"
+        },
+        "after": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/progressive_literal-after.asm",
+          "sha256": "1a8d227cbbd8aa91f0a21e5ec514298055e2c9b9e06bc8573e6b291d49a92c1d"
+        }
+      }
+    },
+    {
+      "name": "progressive_a_live",
+      "cases": 16384,
+      "decimal_cases": 8192,
+      "before_cycles": 131072,
+      "after_cycles": 98304,
+      "removed": [
+        {
+          "line": 5,
+          "text": "ora #0",
+          "kind": "identity",
+          "outputs": [
+            "N",
+            "Z"
+          ],
+          "visited_states": 1,
+          "all_successors_dead_before_read_on_final_survivors": true
+        }
+      ],
+      "pass_stats": {
+        "old": {
+          "removed": 0,
+          "loads_removed": 0,
+          "carry_removed": 0,
+          "bytes_saved": 0
+        },
+        "new": {
+          "removed": 1,
+          "loads_removed": 0,
+          "carry_removed": 0,
+          "identities_removed": 1,
+          "bytes_saved": 2
+        }
+      },
+      "stages": {
+        "input": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/progressive_a_live-input.asm",
+          "sha256": "96868b35e4299f494cc0c403f1011abff8aab9c2804c4052541a532e444f472e"
+        },
+        "pre-cfg": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/progressive_a_live-pre-cfg.asm",
+          "sha256": "96868b35e4299f494cc0c403f1011abff8aab9c2804c4052541a532e444f472e"
+        },
+        "before": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/progressive_a_live-before.asm",
+          "sha256": "96868b35e4299f494cc0c403f1011abff8aab9c2804c4052541a532e444f472e"
+        },
+        "after": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/progressive_a_live-after.asm",
+          "sha256": "0c03b10fb95d8441df313372c0265ba46ff177eac79f4a69229d4645574e9555"
+        }
+      }
+    },
+    {
+      "name": "progressive_identity_chain",
+      "cases": 16384,
+      "decimal_cases": 8192,
+      "before_cycles": 131072,
+      "after_cycles": 32768,
+      "removed": [
+        {
+          "line": 4,
+          "text": "ora #0",
+          "kind": "identity",
+          "outputs": [
+            "N",
+            "Z"
+          ],
+          "visited_states": 3,
+          "all_successors_dead_before_read_on_final_survivors": true
+        },
+        {
+          "line": 5,
+          "text": "eor #0",
+          "kind": "identity",
+          "outputs": [
+            "N",
+            "Z"
+          ],
+          "visited_states": 2,
+          "all_successors_dead_before_read_on_final_survivors": true
+        },
+        {
+          "line": 6,
+          "text": "and #255",
+          "kind": "identity",
+          "outputs": [
+            "N",
+            "Z"
+          ],
+          "visited_states": 1,
+          "all_successors_dead_before_read_on_final_survivors": true
+        }
+      ],
+      "pass_stats": {
+        "old": {
+          "removed": 0,
+          "loads_removed": 0,
+          "carry_removed": 0,
+          "bytes_saved": 0
+        },
+        "new": {
+          "removed": 3,
+          "loads_removed": 0,
+          "carry_removed": 0,
+          "identities_removed": 3,
+          "bytes_saved": 6
+        }
+      },
+      "stages": {
+        "input": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/progressive_identity_chain-input.asm",
+          "sha256": "d491efcd52e50d6babfa0260b6c04d46f0b6d025f3964a25cc75b15320b57046"
+        },
+        "pre-cfg": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/progressive_identity_chain-pre-cfg.asm",
+          "sha256": "d491efcd52e50d6babfa0260b6c04d46f0b6d025f3964a25cc75b15320b57046"
+        },
+        "before": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/progressive_identity_chain-before.asm",
+          "sha256": "d491efcd52e50d6babfa0260b6c04d46f0b6d025f3964a25cc75b15320b57046"
+        },
+        "after": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/progressive_identity_chain-after.asm",
+          "sha256": "1a8d227cbbd8aa91f0a21e5ec514298055e2c9b9e06bc8573e6b291d49a92c1d"
+        }
+      }
+    },
+    {
+      "name": "progressive_last_identity_live",
+      "cases": 16384,
+      "decimal_cases": 8192,
+      "before_cycles": 98304,
+      "after_cycles": 65536,
+      "removed": [
+        {
+          "line": 5,
+          "text": "ora #0",
+          "kind": "identity",
+          "outputs": [
+            "N",
+            "Z"
+          ],
+          "visited_states": 1,
+          "all_successors_dead_before_read_on_final_survivors": true
+        }
+      ],
+      "pass_stats": {
+        "old": {
+          "removed": 0,
+          "loads_removed": 0,
+          "carry_removed": 0,
+          "bytes_saved": 0
+        },
+        "new": {
+          "removed": 1,
+          "loads_removed": 0,
+          "carry_removed": 0,
+          "identities_removed": 1,
+          "bytes_saved": 2
+        }
+      },
+      "stages": {
+        "input": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/progressive_last_identity_live-input.asm",
+          "sha256": "4326377b011ec4e060e908320390db4205ee41188f13c65eb58f5c4d84e7ec7e"
+        },
+        "pre-cfg": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/progressive_last_identity_live-pre-cfg.asm",
+          "sha256": "4326377b011ec4e060e908320390db4205ee41188f13c65eb58f5c4d84e7ec7e"
+        },
+        "before": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/progressive_last_identity_live-before.asm",
+          "sha256": "4326377b011ec4e060e908320390db4205ee41188f13c65eb58f5c4d84e7ec7e"
+        },
+        "after": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/progressive_last_identity_live-after.asm",
+          "sha256": "08b013b1254954d651ec8b63a3bd1d90ed1db35a883c18f080a024d2f1ef50c1"
+        }
+      }
+    },
+    {
+      "name": "carry_dependency",
+      "cases": 16384,
+      "decimal_cases": 8192,
+      "before_cycles": 98304,
+      "after_cycles": 65536,
+      "removed": [
+        {
+          "line": 5,
+          "text": "ora #0",
+          "kind": "identity",
+          "outputs": [
+            "N",
+            "Z"
+          ],
+          "visited_states": 1,
+          "all_successors_dead_before_read_on_final_survivors": true
+        }
+      ],
+      "pass_stats": {
+        "old": {
+          "removed": 0,
+          "loads_removed": 0,
+          "carry_removed": 0,
+          "bytes_saved": 0
+        },
+        "new": {
+          "removed": 1,
+          "loads_removed": 0,
+          "carry_removed": 0,
+          "identities_removed": 1,
+          "bytes_saved": 2
+        }
+      },
+      "stages": {
+        "input": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/carry_dependency-input.asm",
+          "sha256": "ff06e681136441423f59f76590136491ffef0cc2854d3f6cfb5f1897f3839ddf"
+        },
+        "pre-cfg": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/carry_dependency-pre-cfg.asm",
+          "sha256": "ff06e681136441423f59f76590136491ffef0cc2854d3f6cfb5f1897f3839ddf"
+        },
+        "before": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/carry_dependency-before.asm",
+          "sha256": "ff06e681136441423f59f76590136491ffef0cc2854d3f6cfb5f1897f3839ddf"
+        },
+        "after": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/carry_dependency-after.asm",
+          "sha256": "4e90817d52f61e31a154d1d6611f52c0aec778f058e1935dfaf343517fc5a023"
+        }
+      }
+    },
+    {
+      "name": "carry_literal_newly_dead",
+      "cases": 16384,
+      "decimal_cases": 8192,
+      "before_cycles": 65536,
+      "after_cycles": 32768,
+      "removed": [
+        {
+          "line": 4,
+          "text": "eor #0",
+          "kind": "identity",
+          "outputs": [
+            "N",
+            "Z"
+          ],
+          "visited_states": 1,
+          "all_successors_dead_before_read_on_final_survivors": true
+        }
+      ],
+      "pass_stats": {
+        "old": {
+          "removed": 1,
+          "loads_removed": 0,
+          "carry_removed": 1,
+          "bytes_saved": 1
+        },
+        "new": {
+          "removed": 2,
+          "loads_removed": 0,
+          "carry_removed": 1,
+          "identities_removed": 1,
+          "bytes_saved": 3
+        }
+      },
+      "stages": {
+        "input": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/carry_literal_newly_dead-input.asm",
+          "sha256": "b373d465c92f399866f73f94d0b572b8f363de763ab2457b1b29fb31c63982ae"
+        },
+        "pre-cfg": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/carry_literal_newly_dead-pre-cfg.asm",
+          "sha256": "b373d465c92f399866f73f94d0b572b8f363de763ab2457b1b29fb31c63982ae"
+        },
+        "before": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/carry_literal_newly_dead-before.asm",
+          "sha256": "757f1206af2eca97dd4c70dac6ebfe7a987cd4cbe52f95473c03ed1cc17ed359"
+        },
+        "after": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/carry_literal_newly_dead-after.asm",
+          "sha256": "b5e7e27e844d3dac3b4dd73dbd0d28e137326e7cd71b8edf4b83b7c805dff89c"
+        }
+      }
+    },
+    {
+      "name": "nonidentity_ora",
+      "cases": 16384,
+      "decimal_cases": 8192,
+      "before_cycles": 65536,
+      "after_cycles": 65536,
+      "removed": [],
+      "pass_stats": {
+        "old": {
+          "removed": 0,
+          "loads_removed": 0,
+          "carry_removed": 0,
+          "bytes_saved": 0
+        },
+        "new": {
+          "removed": 0,
+          "loads_removed": 0,
+          "carry_removed": 0,
+          "identities_removed": 0,
+          "bytes_saved": 0
+        }
+      },
+      "stages": {
+        "input": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/nonidentity_ora-input.asm",
+          "sha256": "ffeba6308c89071ec2cc024914c4a6061f4beb9203826659d0ab1bb9e2bc5452"
+        },
+        "pre-cfg": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/nonidentity_ora-pre-cfg.asm",
+          "sha256": "ffeba6308c89071ec2cc024914c4a6061f4beb9203826659d0ab1bb9e2bc5452"
+        },
+        "before": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/nonidentity_ora-before.asm",
+          "sha256": "ffeba6308c89071ec2cc024914c4a6061f4beb9203826659d0ab1bb9e2bc5452"
+        },
+        "after": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/nonidentity_ora-after.asm",
+          "sha256": "ffeba6308c89071ec2cc024914c4a6061f4beb9203826659d0ab1bb9e2bc5452"
+        }
+      }
+    },
+    {
+      "name": "nonidentity_eor",
+      "cases": 16384,
+      "decimal_cases": 8192,
+      "before_cycles": 65536,
+      "after_cycles": 65536,
+      "removed": [],
+      "pass_stats": {
+        "old": {
+          "removed": 0,
+          "loads_removed": 0,
+          "carry_removed": 0,
+          "bytes_saved": 0
+        },
+        "new": {
+          "removed": 0,
+          "loads_removed": 0,
+          "carry_removed": 0,
+          "identities_removed": 0,
+          "bytes_saved": 0
+        }
+      },
+      "stages": {
+        "input": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/nonidentity_eor-input.asm",
+          "sha256": "9328fbbc9a1b4fa22bbadad7530bead9910e92551f04e84fe1216ac0926ebde7"
+        },
+        "pre-cfg": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/nonidentity_eor-pre-cfg.asm",
+          "sha256": "9328fbbc9a1b4fa22bbadad7530bead9910e92551f04e84fe1216ac0926ebde7"
+        },
+        "before": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/nonidentity_eor-before.asm",
+          "sha256": "9328fbbc9a1b4fa22bbadad7530bead9910e92551f04e84fe1216ac0926ebde7"
+        },
+        "after": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/nonidentity_eor-after.asm",
+          "sha256": "9328fbbc9a1b4fa22bbadad7530bead9910e92551f04e84fe1216ac0926ebde7"
+        }
+      }
+    },
+    {
+      "name": "nonidentity_and",
+      "cases": 16384,
+      "decimal_cases": 8192,
+      "before_cycles": 65536,
+      "after_cycles": 65536,
+      "removed": [],
+      "pass_stats": {
+        "old": {
+          "removed": 0,
+          "loads_removed": 0,
+          "carry_removed": 0,
+          "bytes_saved": 0
+        },
+        "new": {
+          "removed": 0,
+          "loads_removed": 0,
+          "carry_removed": 0,
+          "identities_removed": 0,
+          "bytes_saved": 0
+        }
+      },
+      "stages": {
+        "input": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/nonidentity_and-input.asm",
+          "sha256": "465d457fa9a9bcd293aaa6521e336660cc482d5c032d365fad1e9533d94ffa1b"
+        },
+        "pre-cfg": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/nonidentity_and-pre-cfg.asm",
+          "sha256": "465d457fa9a9bcd293aaa6521e336660cc482d5c032d365fad1e9533d94ffa1b"
+        },
+        "before": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/nonidentity_and-before.asm",
+          "sha256": "465d457fa9a9bcd293aaa6521e336660cc482d5c032d365fad1e9533d94ffa1b"
+        },
+        "after": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/nonidentity_and-after.asm",
+          "sha256": "465d457fa9a9bcd293aaa6521e336660cc482d5c032d365fad1e9533d94ffa1b"
+        }
+      }
+    },
+    {
+      "name": "symbolic_identity",
+      "cases": 16384,
+      "decimal_cases": 8192,
+      "before_cycles": 65536,
+      "after_cycles": 65536,
+      "removed": [],
+      "pass_stats": {
+        "old": {
+          "removed": 0,
+          "loads_removed": 0,
+          "carry_removed": 0,
+          "bytes_saved": 0
+        },
+        "new": {
+          "removed": 0,
+          "loads_removed": 0,
+          "carry_removed": 0,
+          "identities_removed": 0,
+          "bytes_saved": 0
+        }
+      },
+      "stages": {
+        "input": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/symbolic_identity-input.asm",
+          "sha256": "18bd3cd72bd54f38875f0417ab2bca01ffdf22549c88ce6da85b87c4a33482ff"
+        },
+        "pre-cfg": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/symbolic_identity-pre-cfg.asm",
+          "sha256": "18bd3cd72bd54f38875f0417ab2bca01ffdf22549c88ce6da85b87c4a33482ff"
+        },
+        "before": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/symbolic_identity-before.asm",
+          "sha256": "18bd3cd72bd54f38875f0417ab2bca01ffdf22549c88ce6da85b87c4a33482ff"
+        },
+        "after": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/symbolic_identity-after.asm",
+          "sha256": "18bd3cd72bd54f38875f0417ab2bca01ffdf22549c88ce6da85b87c4a33482ff"
+        }
+      }
+    },
+    {
+      "name": "n_branch_live",
+      "cases": 16384,
+      "decimal_cases": 8192,
+      "before_cycles": 131072,
+      "after_cycles": 131072,
+      "removed": [],
+      "pass_stats": {
+        "old": {
+          "removed": 0,
+          "loads_removed": 0,
+          "carry_removed": 0,
+          "bytes_saved": 0
+        },
+        "new": {
+          "removed": 0,
+          "loads_removed": 0,
+          "carry_removed": 0,
+          "identities_removed": 0,
+          "bytes_saved": 0
+        }
+      },
+      "stages": {
+        "input": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/n_branch_live-input.asm",
+          "sha256": "c12fa0e2272d90e4cd3471d8726142e65c542198bcbbdfcfbbd26563fa86ade7"
+        },
+        "pre-cfg": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/n_branch_live-pre-cfg.asm",
+          "sha256": "c12fa0e2272d90e4cd3471d8726142e65c542198bcbbdfcfbbd26563fa86ade7"
+        },
+        "before": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/n_branch_live-before.asm",
+          "sha256": "c12fa0e2272d90e4cd3471d8726142e65c542198bcbbdfcfbbd26563fa86ade7"
+        },
+        "after": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/n_branch_live-after.asm",
+          "sha256": "c12fa0e2272d90e4cd3471d8726142e65c542198bcbbdfcfbbd26563fa86ade7"
+        }
+      }
+    },
+    {
+      "name": "v_branch_safe",
+      "cases": 16384,
+      "decimal_cases": 8192,
+      "before_cycles": 131072,
+      "after_cycles": 98304,
+      "removed": [
+        {
+          "line": 4,
+          "text": "eor #0",
+          "kind": "identity",
+          "outputs": [
+            "N",
+            "Z"
+          ],
+          "visited_states": 4,
+          "all_successors_dead_before_read_on_final_survivors": true
+        }
+      ],
+      "pass_stats": {
+        "old": {
+          "removed": 0,
+          "loads_removed": 0,
+          "carry_removed": 0,
+          "bytes_saved": 0
+        },
+        "new": {
+          "removed": 1,
+          "loads_removed": 0,
+          "carry_removed": 0,
+          "identities_removed": 1,
+          "bytes_saved": 2
+        }
+      },
+      "stages": {
+        "input": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/v_branch_safe-input.asm",
+          "sha256": "d5b9c0d459bc926406d38c742530197ca5283248cea470037c24decdf2a278c7"
+        },
+        "pre-cfg": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/v_branch_safe-pre-cfg.asm",
+          "sha256": "d5b9c0d459bc926406d38c742530197ca5283248cea470037c24decdf2a278c7"
+        },
+        "before": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/v_branch_safe-before.asm",
+          "sha256": "d5b9c0d459bc926406d38c742530197ca5283248cea470037c24decdf2a278c7"
+        },
+        "after": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/graphs/v_branch_safe-after.asm",
+          "sha256": "6dbb937000a842beee52e56979d6c8e97f979e80842e9e49653c0502daf9774a"
+        }
+      }
+    }
+  ],
+  "scope": "SameactualR29branchpassoutput fed to coherentOLD R29 CFG and NEW R30 CFG, so inheritedliteral/carrydeletions excludedfromnewdelta. Eachgraphall256A/inputbytes\u00d764flags. ExactAXYP/SP/all256ZP/all256stack/fullC000-C2FFRAMandallframebytes; onlyapprovedcandidateinstructiondeletions independently proved againstfinalsurvivorCFG. SourceformalstoreA andstatefulCIAoracles. NativefinaltopRTSexcluded6cycles. ROMshadowcontrols usePeddleRAMmodel andclaimnodeclinednewidentitybehaviorbeyondactualgraphs."
+}

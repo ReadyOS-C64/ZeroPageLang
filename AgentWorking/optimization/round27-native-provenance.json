@@ -1,0 +1,728 @@
+{
+  "format": "zeropage-r27-dead-call-writes-native-provenance-v1",
+  "status": "success",
+  "compilers": {
+    "before": {
+      "path": "build/dead-write-qa-agent/zp64c-before",
+      "sha256": "5ff2000987a753555fe799cbac626f83466bbe60c7f37809cf5553ecefc8a28e"
+    },
+    "after": {
+      "path": "build/dead-write-qa-agent/zp64c-after",
+      "sha256": "11c63d92a8b47e8142dce5a19c4beca9d53ad6712dbdd3b0b5bfb176e712062d"
+    }
+  },
+  "source_count": 14,
+  "sources": [
+    {
+      "family": "focused",
+      "variant": "mixed",
+      "source": "tests/fixtures/optimization/last_word_argument_mixed.zp64",
+      "source_sha256": "823cfc5dcec2d53a939f0d19a15614f2a71637bfc19bb6751c119f7a20a63437",
+      "artifacts": {
+        "before": {
+          "": {
+            "path": "build/dead-write-qa-agent/before/last_word_argument_mixed.prg",
+            "sha256": "f95f46781daf06e1dcdafb622bf1240f027357eb23fbb30e17b87f32013d7de0"
+          },
+          ".asm": {
+            "path": "build/dead-write-qa-agent/before/last_word_argument_mixed.prg.asm",
+            "sha256": "56f975620a2745bbc7b0e0218f33c5b647ac691b9052261008684cdf92496f0f"
+          },
+          ".labels": {
+            "path": "build/dead-write-qa-agent/before/last_word_argument_mixed.prg.labels",
+            "sha256": "e437c0e9236f99a1c60b0bbb41d6f836608e0add2661c98825083b87907fdfb9"
+          },
+          ".zpmap.json": {
+            "path": "build/dead-write-qa-agent/before/last_word_argument_mixed.prg.zpmap.json",
+            "sha256": "94c8cf29a5b7fda737600ab6d8e8a414eeb5b9d5a346ce52a718b297c4334c31"
+          }
+        },
+        "after": {
+          "": {
+            "path": "build/dead-write-qa-agent/after/last_word_argument_mixed.prg",
+            "sha256": "a4dd97c6387a5513c294605dbafc374b030d316f53a53bdebd4ec18981c6bda2"
+          },
+          ".asm": {
+            "path": "build/dead-write-qa-agent/after/last_word_argument_mixed.prg.asm",
+            "sha256": "a1ab038cce6ffc98868e137c57f8afba5a3269d1c3130c2834b8bc6eda6f4feb"
+          },
+          ".labels": {
+            "path": "build/dead-write-qa-agent/after/last_word_argument_mixed.prg.labels",
+            "sha256": "68dd1bd09852e85fd469a270bb9dec69c391b3adaf4282e15df9fd398d525d68"
+          },
+          ".zpmap.json": {
+            "path": "build/dead-write-qa-agent/after/last_word_argument_mixed.prg.zpmap.json",
+            "sha256": "c4654f411ba8c656a4e6461336488e4a0d53f73adef5fd3ee8020b6bb2af0220"
+          }
+        }
+      }
+    },
+    {
+      "family": "focused",
+      "variant": "reserved",
+      "source": "tests/fixtures/optimization/last_word_argument_reserved.zp64",
+      "source_sha256": "69ce86891c9824dc72e385b9a6fc10ecf00832d5fa440138e1c70a9417512717",
+      "artifacts": {
+        "before": {
+          "": {
+            "path": "build/dead-write-qa-agent/before/last_word_argument_reserved.prg",
+            "sha256": "0852074f6dcc6b62ebe1cbe4f3b15471a4726f82d49a9cff352248cb5a63136f"
+          },
+          ".asm": {
+            "path": "build/dead-write-qa-agent/before/last_word_argument_reserved.prg.asm",
+            "sha256": "1bfe0486399303c5fa738672baef9945441d68ca6cffa59dde570cb678b5cbaa"
+          },
+          ".labels": {
+            "path": "build/dead-write-qa-agent/before/last_word_argument_reserved.prg.labels",
+            "sha256": "91b213a9438a1e07c1689dbf0d53e96be388d99a39f718befd6ead9736eb254a"
+          },
+          ".zpmap.json": {
+            "path": "build/dead-write-qa-agent/before/last_word_argument_reserved.prg.zpmap.json",
+            "sha256": "62f8b5c20e38241d41670a89c4cf3ee14d1f40ce09fe0d8807511e5ff084dfda"
+          }
+        },
+        "after": {
+          "": {
+            "path": "build/dead-write-qa-agent/after/last_word_argument_reserved.prg",
+            "sha256": "0852074f6dcc6b62ebe1cbe4f3b15471a4726f82d49a9cff352248cb5a63136f"
+          },
+          ".asm": {
+            "path": "build/dead-write-qa-agent/after/last_word_argument_reserved.prg.asm",
+            "sha256": "1bfe0486399303c5fa738672baef9945441d68ca6cffa59dde570cb678b5cbaa"
+          },
+          ".labels": {
+            "path": "build/dead-write-qa-agent/after/last_word_argument_reserved.prg.labels",
+            "sha256": "91b213a9438a1e07c1689dbf0d53e96be388d99a39f718befd6ead9736eb254a"
+          },
+          ".zpmap.json": {
+            "path": "build/dead-write-qa-agent/after/last_word_argument_reserved.prg.zpmap.json",
+            "sha256": "4d44229eec0be359bca7f648bfa2abb4c1809eb55a61c44351290027ceb6290d"
+          }
+        }
+      }
+    },
+    {
+      "family": "focused",
+      "variant": "rom_roundtrip",
+      "source": "tests/fixtures/optimization/last_word_argument_rom_roundtrip.zp64",
+      "source_sha256": "b9480571cabd64f5c1023bee0bb385a9e5a569e4d8ed94e4568a63e460e4651f",
+      "artifacts": {
+        "before": {
+          "": {
+            "path": "build/dead-write-qa-agent/before/last_word_argument_rom_roundtrip.prg",
+            "sha256": "aefe79c43c79c8e487cc0fd13c2d88efa1ead98e1dc7aded6b02d68f9ebe74ec"
+          },
+          ".asm": {
+            "path": "build/dead-write-qa-agent/before/last_word_argument_rom_roundtrip.prg.asm",
+            "sha256": "66832d42a336d150cde0f442ad67995ae56cc970fc4e89a18db891efb6f12ecf"
+          },
+          ".labels": {
+            "path": "build/dead-write-qa-agent/before/last_word_argument_rom_roundtrip.prg.labels",
+            "sha256": "a55d2b11ad438b4fc4b672dd6e89b6508e30d3d010d99655fd0bec0fbb1fb455"
+          },
+          ".zpmap.json": {
+            "path": "build/dead-write-qa-agent/before/last_word_argument_rom_roundtrip.prg.zpmap.json",
+            "sha256": "f62a35c49ff6b2109441099fae446790a481c5b2a139f6fa43ab2346e199379f"
+          }
+        },
+        "after": {
+          "": {
+            "path": "build/dead-write-qa-agent/after/last_word_argument_rom_roundtrip.prg",
+            "sha256": "aefe79c43c79c8e487cc0fd13c2d88efa1ead98e1dc7aded6b02d68f9ebe74ec"
+          },
+          ".asm": {
+            "path": "build/dead-write-qa-agent/after/last_word_argument_rom_roundtrip.prg.asm",
+            "sha256": "66832d42a336d150cde0f442ad67995ae56cc970fc4e89a18db891efb6f12ecf"
+          },
+          ".labels": {
+            "path": "build/dead-write-qa-agent/after/last_word_argument_rom_roundtrip.prg.labels",
+            "sha256": "a55d2b11ad438b4fc4b672dd6e89b6508e30d3d010d99655fd0bec0fbb1fb455"
+          },
+          ".zpmap.json": {
+            "path": "build/dead-write-qa-agent/after/last_word_argument_rom_roundtrip.prg.zpmap.json",
+            "sha256": "8aa2f14b0c995c23de4f8cc60b3b61bfff1675a47d70ae8cbd81956a491dcd96"
+          }
+        }
+      }
+    },
+    {
+      "family": "focused",
+      "variant": "values",
+      "source": "tests/fixtures/optimization/last_word_argument_values.zp64",
+      "source_sha256": "913caadd9208dbb8737e01708287268c5b2e2b4c1a111436b7aef496e12ff83a",
+      "artifacts": {
+        "before": {
+          "": {
+            "path": "build/dead-write-qa-agent/before/last_word_argument_values.prg",
+            "sha256": "2e1752fa93ecb42cc3f44f6fc80ef813e95adfc9bc39bf2855ae0e0f0c3489aa"
+          },
+          ".asm": {
+            "path": "build/dead-write-qa-agent/before/last_word_argument_values.prg.asm",
+            "sha256": "db52cfd4b317bcfb799db9501b11658859c141fd1be70784bccf139c7e952629"
+          },
+          ".labels": {
+            "path": "build/dead-write-qa-agent/before/last_word_argument_values.prg.labels",
+            "sha256": "537d10783f4d5cda33078c377d8ffd56db5ccecf3ceba6beb62be452dbfc4dd4"
+          },
+          ".zpmap.json": {
+            "path": "build/dead-write-qa-agent/before/last_word_argument_values.prg.zpmap.json",
+            "sha256": "45ef67a46d31c2b4c8c9ea3d48d32dd137f837d814defde8c3615689ac1fbcbe"
+          }
+        },
+        "after": {
+          "": {
+            "path": "build/dead-write-qa-agent/after/last_word_argument_values.prg",
+            "sha256": "2e1752fa93ecb42cc3f44f6fc80ef813e95adfc9bc39bf2855ae0e0f0c3489aa"
+          },
+          ".asm": {
+            "path": "build/dead-write-qa-agent/after/last_word_argument_values.prg.asm",
+            "sha256": "db52cfd4b317bcfb799db9501b11658859c141fd1be70784bccf139c7e952629"
+          },
+          ".labels": {
+            "path": "build/dead-write-qa-agent/after/last_word_argument_values.prg.labels",
+            "sha256": "537d10783f4d5cda33078c377d8ffd56db5ccecf3ceba6beb62be452dbfc4dd4"
+          },
+          ".zpmap.json": {
+            "path": "build/dead-write-qa-agent/after/last_word_argument_values.prg.zpmap.json",
+            "sha256": "179ccbaf377e29f77f725836ab8467e41c4dc8666c56a8a8aefe4727bc8625ff"
+          }
+        }
+      }
+    },
+    {
+      "family": "reused",
+      "variant": "alias",
+      "source": "tests/fixtures/optimization/call_argument_alias.zp64",
+      "source_sha256": "302768d7b7f776920959937ba0f8ba6154428fdd82504fd9f87e3558f7954e64",
+      "artifacts": {
+        "before": {
+          "": {
+            "path": "build/dead-write-qa-agent/before/call_argument_alias.prg",
+            "sha256": "bb7d2ab65ca64a7fdfbf70788f4df243da756bb46cfbb6f9ce1f82a33ea230e2"
+          },
+          ".asm": {
+            "path": "build/dead-write-qa-agent/before/call_argument_alias.prg.asm",
+            "sha256": "6e42651aad398b14f1e42ff5353c3c4878aee638b02e34d5e547c711cd4d5d4b"
+          },
+          ".labels": {
+            "path": "build/dead-write-qa-agent/before/call_argument_alias.prg.labels",
+            "sha256": "7f48cb012f381e59e2e90becfe099f08f07ffa83b18e16a4800c3cdd091d92d7"
+          },
+          ".zpmap.json": {
+            "path": "build/dead-write-qa-agent/before/call_argument_alias.prg.zpmap.json",
+            "sha256": "d0b701d0118073be7b3913933ea0246dfcd25e92e9e601ea41b1f09d051b6410"
+          }
+        },
+        "after": {
+          "": {
+            "path": "build/dead-write-qa-agent/after/call_argument_alias.prg",
+            "sha256": "bb7d2ab65ca64a7fdfbf70788f4df243da756bb46cfbb6f9ce1f82a33ea230e2"
+          },
+          ".asm": {
+            "path": "build/dead-write-qa-agent/after/call_argument_alias.prg.asm",
+            "sha256": "6e42651aad398b14f1e42ff5353c3c4878aee638b02e34d5e547c711cd4d5d4b"
+          },
+          ".labels": {
+            "path": "build/dead-write-qa-agent/after/call_argument_alias.prg.labels",
+            "sha256": "7f48cb012f381e59e2e90becfe099f08f07ffa83b18e16a4800c3cdd091d92d7"
+          },
+          ".zpmap.json": {
+            "path": "build/dead-write-qa-agent/after/call_argument_alias.prg.zpmap.json",
+            "sha256": "f76f1d914ec8b05e6c0c14402c405d4d2e6d4816a241d096249f296e7ad7a080"
+          }
+        }
+      }
+    },
+    {
+      "family": "reused",
+      "variant": "asm",
+      "source": "tests/fixtures/optimization/call_argument_asm.zp64",
+      "source_sha256": "d9614eb03eb2599e4ff66bda202505c06907ef8d07e91f512a3c330231a8d6b4",
+      "artifacts": {
+        "before": {
+          "": {
+            "path": "build/dead-write-qa-agent/before/call_argument_asm.prg",
+            "sha256": "e13bb1d030ab643b510e2520ee07498b60bec3991831fcb02214dac38f1d881a"
+          },
+          ".asm": {
+            "path": "build/dead-write-qa-agent/before/call_argument_asm.prg.asm",
+            "sha256": "d7287a19934e4c690a42f9bef029d341943c8309181eac3a313b7f14ed6fdae9"
+          },
+          ".labels": {
+            "path": "build/dead-write-qa-agent/before/call_argument_asm.prg.labels",
+            "sha256": "38d1039b3dd32d2511421ffeb6f4a6958c98ccdda55c382d48cb72b88044ec13"
+          },
+          ".zpmap.json": {
+            "path": "build/dead-write-qa-agent/before/call_argument_asm.prg.zpmap.json",
+            "sha256": "2b8331ad20557774bc2a03330e8352c0ef49bf9e6bf7dda59dc783ffb045b3e9"
+          }
+        },
+        "after": {
+          "": {
+            "path": "build/dead-write-qa-agent/after/call_argument_asm.prg",
+            "sha256": "e13bb1d030ab643b510e2520ee07498b60bec3991831fcb02214dac38f1d881a"
+          },
+          ".asm": {
+            "path": "build/dead-write-qa-agent/after/call_argument_asm.prg.asm",
+            "sha256": "d7287a19934e4c690a42f9bef029d341943c8309181eac3a313b7f14ed6fdae9"
+          },
+          ".labels": {
+            "path": "build/dead-write-qa-agent/after/call_argument_asm.prg.labels",
+            "sha256": "38d1039b3dd32d2511421ffeb6f4a6958c98ccdda55c382d48cb72b88044ec13"
+          },
+          ".zpmap.json": {
+            "path": "build/dead-write-qa-agent/after/call_argument_asm.prg.zpmap.json",
+            "sha256": "ab42d4808f8b0655fc227e706de6790c068e4b1b8c26b683e3d589f34c86017e"
+          }
+        }
+      }
+    },
+    {
+      "family": "reused",
+      "variant": "boundaries",
+      "source": "tests/fixtures/optimization/call_argument_boundaries.zp64",
+      "source_sha256": "f6b20412590b54ee0e9be5e0beef359d0840373f1ebea79a6ca5e2f8ac9af903",
+      "artifacts": {
+        "before": {
+          "": {
+            "path": "build/dead-write-qa-agent/before/call_argument_boundaries.prg",
+            "sha256": "d6df4473f70d160acca34e6286b7b0df5014723715cdf1a1c4d70dbd9a866ecd"
+          },
+          ".asm": {
+            "path": "build/dead-write-qa-agent/before/call_argument_boundaries.prg.asm",
+            "sha256": "1dd6ace9874ae8264e3ad5b935ffdc9097c5fd1565049a8c62c76842c6fa4c23"
+          },
+          ".labels": {
+            "path": "build/dead-write-qa-agent/before/call_argument_boundaries.prg.labels",
+            "sha256": "ba033570e89e0543ad578379475cbf5b60a67f76a1bb0f1377192abfdca6bf35"
+          },
+          ".zpmap.json": {
+            "path": "build/dead-write-qa-agent/before/call_argument_boundaries.prg.zpmap.json",
+            "sha256": "b39b4bdacdd5e5187a316d24dd319dceb38ccb2159463ef0f78252dd0a292893"
+          }
+        },
+        "after": {
+          "": {
+            "path": "build/dead-write-qa-agent/after/call_argument_boundaries.prg",
+            "sha256": "d6df4473f70d160acca34e6286b7b0df5014723715cdf1a1c4d70dbd9a866ecd"
+          },
+          ".asm": {
+            "path": "build/dead-write-qa-agent/after/call_argument_boundaries.prg.asm",
+            "sha256": "1dd6ace9874ae8264e3ad5b935ffdc9097c5fd1565049a8c62c76842c6fa4c23"
+          },
+          ".labels": {
+            "path": "build/dead-write-qa-agent/after/call_argument_boundaries.prg.labels",
+            "sha256": "ba033570e89e0543ad578379475cbf5b60a67f76a1bb0f1377192abfdca6bf35"
+          },
+          ".zpmap.json": {
+            "path": "build/dead-write-qa-agent/after/call_argument_boundaries.prg.zpmap.json",
+            "sha256": "14774e222a2d770a04f307d01380a3629aa9dae88d799be6cc6f16442cb10104"
+          }
+        }
+      }
+    },
+    {
+      "family": "reused",
+      "variant": "module",
+      "source": "tests/fixtures/optimization/call_argument_module.zp64",
+      "source_sha256": "3533f23bafd773b3c378fe6525cc2d2c531112024c75774c7f2a08600823dde7",
+      "artifacts": {
+        "before": {
+          "": {
+            "path": "build/dead-write-qa-agent/before/call_argument_module.prg",
+            "sha256": "681e37a480d5621c0dbb2955b9dbf3c4c0c51bd3f96b0b95c12ae24ff9a0ca86"
+          },
+          ".asm": {
+            "path": "build/dead-write-qa-agent/before/call_argument_module.prg.asm",
+            "sha256": "5dfdf3151835e7078da9c352974f11b9acc3431d396660d742b27f4370eef791"
+          },
+          ".labels": {
+            "path": "build/dead-write-qa-agent/before/call_argument_module.prg.labels",
+            "sha256": "3a3e52f081d69e08bf4ae080545ca15c1e45e5be5b28c08f3710c6761f5d6edb"
+          },
+          ".zpmap.json": {
+            "path": "build/dead-write-qa-agent/before/call_argument_module.prg.zpmap.json",
+            "sha256": "2ed14393813b3b74566f24892c0fd7df4a26fc937b886d1d70eb7aa382c0f5c2"
+          }
+        },
+        "after": {
+          "": {
+            "path": "build/dead-write-qa-agent/after/call_argument_module.prg",
+            "sha256": "681e37a480d5621c0dbb2955b9dbf3c4c0c51bd3f96b0b95c12ae24ff9a0ca86"
+          },
+          ".asm": {
+            "path": "build/dead-write-qa-agent/after/call_argument_module.prg.asm",
+            "sha256": "5dfdf3151835e7078da9c352974f11b9acc3431d396660d742b27f4370eef791"
+          },
+          ".labels": {
+            "path": "build/dead-write-qa-agent/after/call_argument_module.prg.labels",
+            "sha256": "3a3e52f081d69e08bf4ae080545ca15c1e45e5be5b28c08f3710c6761f5d6edb"
+          },
+          ".zpmap.json": {
+            "path": "build/dead-write-qa-agent/after/call_argument_module.prg.zpmap.json",
+            "sha256": "3dabc6bc3bca4c225b25d8ef522aac45dbf9792903010fc0c1a0efe93112b7cb"
+          }
+        }
+      }
+    },
+    {
+      "family": "reused",
+      "variant": "nested",
+      "source": "tests/fixtures/optimization/call_argument_nested.zp64",
+      "source_sha256": "b8d68c1c0b0965ff20aa9fdae3932dec29e8f311e47bdbc055d3f09862980d18",
+      "artifacts": {
+        "before": {
+          "": {
+            "path": "build/dead-write-qa-agent/before/call_argument_nested.prg",
+            "sha256": "2d3555f8adaea58cbc724b36b54cd4d0a21df1942d8173f215417fda5110a3d5"
+          },
+          ".asm": {
+            "path": "build/dead-write-qa-agent/before/call_argument_nested.prg.asm",
+            "sha256": "ab29948d4b582065669278762bc5221341bbff060dcb74b9f773e2dc4aab50b5"
+          },
+          ".labels": {
+            "path": "build/dead-write-qa-agent/before/call_argument_nested.prg.labels",
+            "sha256": "4951a48f3998eefeeb838149bcbe6301044defec9f5ba4ed91d6c66e4e38a31e"
+          },
+          ".zpmap.json": {
+            "path": "build/dead-write-qa-agent/before/call_argument_nested.prg.zpmap.json",
+            "sha256": "2208b132aeab27195cb4b9675c433bf1af63fd361b17237835fd33bdb0798348"
+          }
+        },
+        "after": {
+          "": {
+            "path": "build/dead-write-qa-agent/after/call_argument_nested.prg",
+            "sha256": "2d3555f8adaea58cbc724b36b54cd4d0a21df1942d8173f215417fda5110a3d5"
+          },
+          ".asm": {
+            "path": "build/dead-write-qa-agent/after/call_argument_nested.prg.asm",
+            "sha256": "ab29948d4b582065669278762bc5221341bbff060dcb74b9f773e2dc4aab50b5"
+          },
+          ".labels": {
+            "path": "build/dead-write-qa-agent/after/call_argument_nested.prg.labels",
+            "sha256": "4951a48f3998eefeeb838149bcbe6301044defec9f5ba4ed91d6c66e4e38a31e"
+          },
+          ".zpmap.json": {
+            "path": "build/dead-write-qa-agent/after/call_argument_nested.prg.zpmap.json",
+            "sha256": "0022e93cdeb486769da7f0bb881d56ea3ea5f52ba8261d8d3db7e9d35a4afb77"
+          }
+        }
+      }
+    },
+    {
+      "family": "reused",
+      "variant": "resident",
+      "source": "tests/fixtures/optimization/call_argument_resident.zp64",
+      "source_sha256": "3e553dee8e21ac3b081f4b728f8a688c26fa2c23df3e46789de147b87756214d",
+      "artifacts": {
+        "before": {
+          "": {
+            "path": "build/dead-write-qa-agent/before/call_argument_resident.prg",
+            "sha256": "358e72a2749dcb0757bdd72840611ef60cf38de90047faaec75ca2e89e8fd3e9"
+          },
+          ".asm": {
+            "path": "build/dead-write-qa-agent/before/call_argument_resident.prg.asm",
+            "sha256": "fba5310ddadab913d005c9c5aee2b606d7b77ccc54306be879821011ef9585cb"
+          },
+          ".labels": {
+            "path": "build/dead-write-qa-agent/before/call_argument_resident.prg.labels",
+            "sha256": "e361bcde9f6eb0a903d1dddf6ed0171e22bba3008eaa28fc979b45801c3e85fd"
+          },
+          ".zpmap.json": {
+            "path": "build/dead-write-qa-agent/before/call_argument_resident.prg.zpmap.json",
+            "sha256": "f3ece26f2a8aa43307cf7172d7205f309d483ff82a5f1b3a86175dba93d519e1"
+          }
+        },
+        "after": {
+          "": {
+            "path": "build/dead-write-qa-agent/after/call_argument_resident.prg",
+            "sha256": "d323f96ca562c57bd9ee8a2e8ad38e76ff9d457f9b987169bfff2379ec38cfa1"
+          },
+          ".asm": {
+            "path": "build/dead-write-qa-agent/after/call_argument_resident.prg.asm",
+            "sha256": "fe68ed4bd3d564f04d0bd202dbe3a0d53a105a43f933951eb8ec6601bc6c7553"
+          },
+          ".labels": {
+            "path": "build/dead-write-qa-agent/after/call_argument_resident.prg.labels",
+            "sha256": "4c51f3eb0dd86373909a080a48fdf56d1e60ac3f532edd34f2fc20c19d708fe6"
+          },
+          ".zpmap.json": {
+            "path": "build/dead-write-qa-agent/after/call_argument_resident.prg.zpmap.json",
+            "sha256": "871c3c8dac087a4a43149e8c9fbe08b16a10a0291defa5a493945b11d6b463ac"
+          }
+        }
+      }
+    },
+    {
+      "family": "reused",
+      "variant": "values",
+      "source": "tests/fixtures/optimization/call_argument_values.zp64",
+      "source_sha256": "4c639171749bd33f0c01649d4bc1347d5d47a34b05412b1ec69e46294d92b5da",
+      "artifacts": {
+        "before": {
+          "": {
+            "path": "build/dead-write-qa-agent/before/call_argument_values.prg",
+            "sha256": "9abf6bfd3ebabf8652cd5929889fceb56c5754a4162354d2e550b4cedc318673"
+          },
+          ".asm": {
+            "path": "build/dead-write-qa-agent/before/call_argument_values.prg.asm",
+            "sha256": "d24279cc9c70093140c97488f75eb53040fbf87f96a745ad296df48311af0383"
+          },
+          ".labels": {
+            "path": "build/dead-write-qa-agent/before/call_argument_values.prg.labels",
+            "sha256": "4ee07bbfb442ed3511557e7b5d941fc06f0728a1449815a0fcf2c9c545782556"
+          },
+          ".zpmap.json": {
+            "path": "build/dead-write-qa-agent/before/call_argument_values.prg.zpmap.json",
+            "sha256": "e95c56dc68917fa72693a45aa82bcfed060477c7852dc64bfae601fb6df6563e"
+          }
+        },
+        "after": {
+          "": {
+            "path": "build/dead-write-qa-agent/after/call_argument_values.prg",
+            "sha256": "afdb606dcb9b4bcd15caae9d6c7b940446cb4c2b44dfa27fd2145cf204aba793"
+          },
+          ".asm": {
+            "path": "build/dead-write-qa-agent/after/call_argument_values.prg.asm",
+            "sha256": "b40ba4f722136282da634a290e04e176a88fab0baf9b05fcc5000b0b428e0576"
+          },
+          ".labels": {
+            "path": "build/dead-write-qa-agent/after/call_argument_values.prg.labels",
+            "sha256": "23da39a57e28856d45b83343804035bdd8ff1bc9f2ca461a326fb75031066ffe"
+          },
+          ".zpmap.json": {
+            "path": "build/dead-write-qa-agent/after/call_argument_values.prg.zpmap.json",
+            "sha256": "ce673ab284f6ec156a8fee1f456bbca303d3c92e2c11b6344e17916398ebafaa"
+          }
+        }
+      }
+    },
+    {
+      "family": "supplement",
+      "variant": "byte",
+      "source": "build/dead-write-qa-agent/sources/dead_write_byte.zp64",
+      "source_sha256": "bfa59f8745ad0b643042c180643dd5bd0b08f554ebf68c3c01095995d19238ea",
+      "artifacts": {
+        "before": {
+          "": {
+            "path": "build/dead-write-qa-agent/before/dead_write_byte.prg",
+            "sha256": "2944da717e3160b74da39dd249269904e5d781b3d7d13c774a8a6600eeada961"
+          },
+          ".asm": {
+            "path": "build/dead-write-qa-agent/before/dead_write_byte.prg.asm",
+            "sha256": "9db6a2ce8f46ddc70b1421c58ee942e9929a4af7c7fa79c493b379aa6db09924"
+          },
+          ".labels": {
+            "path": "build/dead-write-qa-agent/before/dead_write_byte.prg.labels",
+            "sha256": "9089cfd4ba5ba88db2f2c98781325fdf5a73af6dd2667ba154b8bbfdf44ebe73"
+          },
+          ".zpmap.json": {
+            "path": "build/dead-write-qa-agent/before/dead_write_byte.prg.zpmap.json",
+            "sha256": "ad4f2b74f437d393c2ea39d05ac13828fe3bf5b408773950165df13cc0047bb5"
+          }
+        },
+        "after": {
+          "": {
+            "path": "build/dead-write-qa-agent/after/dead_write_byte.prg",
+            "sha256": "9e87b4988fa68b66c7f3d0fde93038c4374fa9a153e60118f009e5bb8431c141"
+          },
+          ".asm": {
+            "path": "build/dead-write-qa-agent/after/dead_write_byte.prg.asm",
+            "sha256": "292c7cde7657eda99daf9170b33e1c16e89294d674c446e59d59cb88372571f9"
+          },
+          ".labels": {
+            "path": "build/dead-write-qa-agent/after/dead_write_byte.prg.labels",
+            "sha256": "3a08ff19d0461ff28c9ce3df07b7f877dfd05dc9b68e29a15d1e008c38cd3197"
+          },
+          ".zpmap.json": {
+            "path": "build/dead-write-qa-agent/after/dead_write_byte.prg.zpmap.json",
+            "sha256": "c40263a654a6585d7bbee32f4eb4e529ccaba31f00dc4019fa5397a015695a53"
+          }
+        }
+      },
+      "source_text": "// Private byte capture producer remains; unused compiler store may disappear.\nconst test6502 = @import(\"test6502\");\npub const zeropage_options = .{ .zero_page = .{ .profile = .kernal, .allocation = .scalars } };\nfn byteIdentity(value: u8) u8 { return value ^ 0x55; }\nfn byteCase(location: *u8) u8 { return byteIdentity(location.*); }\nexport fn main() void {\n    const location: *u8 = @ptrFromInt(0xc100);\n    location.* = 0x81;\n    test6502.expectEqualU8(1, 0xd4, byteCase(location));\n    test6502.pass();\n}\n"
+    },
+    {
+      "family": "supplement",
+      "variant": "partial",
+      "source": "build/dead-write-qa-agent/sources/dead_write_partial.zp64",
+      "source_sha256": "5e55783e51343188f204255975b07c7ac44e78993afcb2e33a5be4fb4a58cbed",
+      "artifacts": {
+        "before": {
+          "": {
+            "path": "build/dead-write-qa-agent/before/dead_write_partial.prg",
+            "sha256": "e28731854c73d3d6e0fe7eb499862272eebf0f45bb4bf49e49d125f439e9b264"
+          },
+          ".asm": {
+            "path": "build/dead-write-qa-agent/before/dead_write_partial.prg.asm",
+            "sha256": "f6f0f8b4a9afcf3a9b9343bc53ff57c030e77ba49db9bac840a4820fe27e9eaf"
+          },
+          ".labels": {
+            "path": "build/dead-write-qa-agent/before/dead_write_partial.prg.labels",
+            "sha256": "c54877b200a048b46d2242c982567de7528b983460dbdb1ba033ac52882d15c1"
+          },
+          ".zpmap.json": {
+            "path": "build/dead-write-qa-agent/before/dead_write_partial.prg.zpmap.json",
+            "sha256": "f573e75f0d2978762b237523d3ff70655019a615b7eb8631415a9399ed0576d3"
+          }
+        },
+        "after": {
+          "": {
+            "path": "build/dead-write-qa-agent/after/dead_write_partial.prg",
+            "sha256": "8891f617af0f429e12995b885bd7eb6c39db74e472719b4acd1031d9c0784bd2"
+          },
+          ".asm": {
+            "path": "build/dead-write-qa-agent/after/dead_write_partial.prg.asm",
+            "sha256": "2e855929eaf9d3bfa5f0de1cd7b7da2285226f7436bea89e8a7b45aa3feff3c1"
+          },
+          ".labels": {
+            "path": "build/dead-write-qa-agent/after/dead_write_partial.prg.labels",
+            "sha256": "f1930a8cee3de003444350b09922aca567911a847c74369dd6dbecdccbcf9dd5"
+          },
+          ".zpmap.json": {
+            "path": "build/dead-write-qa-agent/after/dead_write_partial.prg.zpmap.json",
+            "sha256": "c6c665fb4341409e6e1b29073726a709fabe966f5a6d3b7f240ac46d1bb51cb0"
+          }
+        }
+      },
+      "source_text": "// Exported formal storage stays; caller capture low may be dead while high is read.\nconst test6502 = @import(\"test6502\");\npub const zeropage_options = .{ .zero_page = .{ .profile = .kernal, .allocation = .scalars } };\nexport fn publicWord(value: u16) u16 { return value ^ 0x55aa; }\nfn wordCase(location: *u16) u16 { return publicWord(location.*); }\nexport fn main() void {\n    const location: *u16 = @ptrFromInt(0xc1ff);\n    location.* = 0x81ff;\n    test6502.expectEqualU16(1, 0xd455, wordCase(location));\n    test6502.pass();\n}\n"
+    },
+    {
+      "family": "supplement",
+      "variant": "volatile",
+      "source": "build/dead-write-qa-agent/sources/dead_write_volatile.zp64",
+      "source_sha256": "3bc238314783cb7991c1b4fd0ce42c48068378402bf36dd9cb01bab1b77514d3",
+      "artifacts": {
+        "before": {
+          "": {
+            "path": "build/dead-write-qa-agent/before/dead_write_volatile.prg",
+            "sha256": "a11e5f977fddd5f822f180bf62d20b0d46f22aa9f086e9258719f3d2ec3ed3d7"
+          },
+          ".asm": {
+            "path": "build/dead-write-qa-agent/before/dead_write_volatile.prg.asm",
+            "sha256": "6d1219808379c06f0842d071ce2b5e91cd6a8fa25f74a3d75b58f48edd193ee8"
+          },
+          ".labels": {
+            "path": "build/dead-write-qa-agent/before/dead_write_volatile.prg.labels",
+            "sha256": "150cccf13b933587149acdbda7bd302f3aedbc1b5545c966d61798674de851c5"
+          },
+          ".zpmap.json": {
+            "path": "build/dead-write-qa-agent/before/dead_write_volatile.prg.zpmap.json",
+            "sha256": "97be6066aba7a0d3584ec43839e99bc973c46800800288c3e7b77a994b597c9e"
+          }
+        },
+        "after": {
+          "": {
+            "path": "build/dead-write-qa-agent/after/dead_write_volatile.prg",
+            "sha256": "c7c00de4c29d4067a316737b388ab78c6dc63377530bf50a89665b45a7badcf4"
+          },
+          ".asm": {
+            "path": "build/dead-write-qa-agent/after/dead_write_volatile.prg.asm",
+            "sha256": "012dbbee5f7b85f12fe0e04e0191cb3999f625aa6042246aa1b41dbc48b04b9f"
+          },
+          ".labels": {
+            "path": "build/dead-write-qa-agent/after/dead_write_volatile.prg.labels",
+            "sha256": "9827fcac435c7a2add2768b2bc75f2b5bfe4011b01e22cb3269ffa4905f601d2"
+          },
+          ".zpmap.json": {
+            "path": "build/dead-write-qa-agent/after/dead_write_volatile.prg.zpmap.json",
+            "sha256": "0501306cf9cd9c2da102bb36d888f7b8726abb907f0f50e67547fd1f4e2d8d70"
+          }
+        }
+      },
+      "source_text": "// Ordered CIA reads prove that an unread capture store does not remove its producer.\nconst test6502 = @import(\"test6502\");\npub const zeropage_options = .{ .zero_page = .{ .profile = .kernal, .allocation = .scalars } };\nfn byteIdentity(value: u8) u8 { return value ^ 0x55; }\nfn volatileCase(location: *volatile u8) u8 {\n    const selected: u8 = byteIdentity(location.*);\n    const observed: *u8 = @ptrFromInt(0xc201);\n    observed.* = location.*;\n    return selected;\n}\nexport fn main() void {\n    const location: *volatile u8 = @ptrFromInt(0xdc04);\n    const observed: *u8 = @ptrFromInt(0xc201);\n    test6502.expectEqualU8(1, 0x54, volatileCase(location));\n    test6502.expectEqualU8(2, 2, observed.*);\n    test6502.pass();\n}\n"
+    }
+  ],
+  "families": {
+    "focused": {
+      "pairs": 10560,
+      "decimal_pairs": 5280
+    },
+    "reused": {
+      "pairs": 18240,
+      "decimal_pairs": 8640
+    },
+    "supplement": {
+      "pairs": 17408,
+      "decimal_pairs": 8704
+    }
+  },
+  "total_pairs": 46208,
+  "decimal_pairs": 22624,
+  "verifiers": {
+    "verify-focused-frozen.py": {
+      "path": "build/dead-write-qa-agent/verify-focused-frozen.py",
+      "sha256": "2f76e3636e0e65e703913b69009a58efbc1d76994cb0ffac9f41fc0a845aa5e5"
+    },
+    "verify-reused-frozen.py": {
+      "path": "build/dead-write-qa-agent/verify-reused-frozen.py",
+      "sha256": "80bcbdcd8bf8bcec1c7fb10cdf14306e418c2ad8243b55f2acddcc19dac634df"
+    },
+    "verify-supplement.py": {
+      "path": "build/dead-write-qa-agent/verify-supplement.py",
+      "sha256": "5e5fb27e25640ecc9cb341f55645d15a43654569b1863a1ef8176a75737f3829"
+    },
+    "verify-focused-entries.py": {
+      "path": "build/dead-write-qa-agent/verify-focused-entries.py",
+      "sha256": "35cfb4d39010cefe5520bc85e7e4313aaa3673849d8fa2cd962be5574770688e"
+    },
+    "verify-reused-entries.py": {
+      "path": "build/dead-write-qa-agent/verify-reused-entries.py",
+      "sha256": "81eea5c784ca48a22fdf458530e77943445cf6a803b503074f0a501bc67851c2"
+    },
+    "verify-supplement-entries.py": {
+      "path": "build/dead-write-qa-agent/verify-supplement-entries.py",
+      "sha256": "871070560a4e2d78fe105da9138283f0246b6af335b14ad69db44b8d4becedfd"
+    },
+    "verify-symbolic-frozen.py": {
+      "path": "build/dead-write-qa-agent/verify-symbolic-frozen.py",
+      "sha256": "afd92e7a62d993a0636becb153249c204ffdaa6df8933c817d64dd112a9a86bd"
+    },
+    "verify-validator-mocks.py": {
+      "path": "build/dead-write-qa-agent/verify-validator-mocks.py",
+      "sha256": "6fa3fb81e97d4046c6ab0c6cdd540f00b4bb3440cb3a0d2dba71e9f4cf6c17a9"
+    }
+  },
+  "proof_artifacts": {
+    "build/dead-write-qa-agent/focused-proof.json": "d50accf1da752e109b711228679225244f69abcc58295efba0ebd1bce71bacbb",
+    "build/dead-write-qa-agent/reused-proof.json": "8cc24127375e94d0c181fcf8f9de34a0aed118b2e709ffbfd9e70a78974139cc",
+    "build/dead-write-qa-agent/supplement-proof.json": "b854d40b1c8c86fcdc5c8754ef6a629989f05abef9533a252757565d4d36a1a1",
+    "build/dead-write-qa-agent/entry-proof.json": "d94dcc4e682c1f5fb61f9066bf334f7e5a85d1fd269390b49a983ec0b3093586",
+    "build/dead-write-qa-agent/symbolic-proof.json": "beb0134ac82fedb95ee0e5954af8b1d882d5d9a8255bbc91085131ae357db7f1",
+    "build/dead-write-qa-agent/capture-byte-inventory.json": "60a3f08be66f18b2ca956e68d8d1e8cab9a0b17c7e2bfa05df45313e5f54da8b",
+    "build/dead-write-qa-agent/validator-mocks/proof.json": "e085c196521f427ab3e293f8a10962bd32de7689dab43ba127bdef84513cd0ed",
+    "build/dead-write-qa-agent/before-manifest.json": "a16ab76fac0ec16ae74a7f0f7f713a63835b0ed6369eac6fcc273f66cf845e81",
+    "build/dead-write-qa-agent/after-manifest.json": "de5b414b7eb45c1b7fc261730f0477f606f8f964b77e7c60d33c71f103d1bbc1",
+    "build/dead-write-qa-agent/corpus-symbolic-proof.json": "8b30e08f58176b267bd8dd32a7120be6a3b0c639123e8ba63a9fedf930c5b169",
+    "build/dead-write-qa-agent/corpus-symbolic-proof.log": "d852f1a26bada5b10110cdb65fa0f1f777bf161c3fde8ba7c716b850bbe3aaaa",
+    "build/dead-write-qa-agent/store-proof-bundle.json": "0e540e8023f32d4d2f5f79ecfca6cd9ece04caf78b5ada4b914502cad24ada09",
+    "build/dead-write-qa-agent/regression-profile.json": "a595194584f4ec51dbdae8a33c4cf50836f3e21c68cd9c9cf03089b2c3b8a896",
+    "build/dead-write-qa-agent/regression-profile.log": "8ab25dad5d33a45066bdb43244c1061db6988166017cd94ee84e022848620174"
+  },
+  "native_capture_scope": "All retained/read private capture bytes receive identical adversarial initial values by canonical label/byte and compare exactly after each native function. Only eligible private bytes with independent global readmask bitclear may differ/disappear. Cells pinned by any alias/escape compare both bytes. All source/formal objects and raw preJSR/exitAXYP/SP remain exact; typed source pointers alone use verified logical object identity. No broad CPU/sourceRAM/frame masks.",
+  "entry_scope": "Thirteen entry program pairs(26phase runs) compare all active source/formal objects at mainRTS before releasing borrowed ZP; exact finalAXYP/SP after cleanup. Each phase restores its actual142BASIC caller bytes, except deliberate app-owned reserved20=A5(141otherschecked). Assertionhooks checked/intercepted; finaltopRTS notexecuted.",
+  "lifecycle_scope": "Each generated enter/leave is independently decoded/executed for two distinct caller-register/status/ZP seeds. Exact source-independent initialization and restore masks derive from claims/profile; every memory read/write footprint and snapshot byte is checked, no unplanned memory/stack effects. Only then may generated wrapper/lifecycle/snapshot text be normalized. All22 R26 baseline corpus lifecycle profiles preflightpassed.",
+  "symbolic_scope": "Only canonical RAMcapture STA/STX/STY stores to globally unread bytes plus resulting deadword declarations may disappear. RMW is read+write; alias/address/index/indirect/data/unknown/outwidth hazards pin. Physical RAM/no-other-code-or-source-data-overlap bindings checked for every affected cell. Verified claim bindings canrerank/promote existing eligible objects while role/size/typefacts remain; fixed pointers/stack addresses stay.",
+  "mocks_scope": "Seventeen private verifier-only textual mocks reject unsafe read/RMW/alias/escape/producer/formal/MMIO/overlap deletion; valid partiallow/high and all-dead captures accepted. They are not assembled/native counts.",
+  "decimal_scope": "All64 C/Z/I/D/V/N patterns for original+supplement source probes, all byte values for bytepositive, wordboundaries/pagecrossings for partialword. Bitwise/fixedexternal pointer/storage semantics avoid unrelated decimalframeALU; reused softwarestack/module rows D0only.",
+  "vice_scope": "No R27 VICE run orclaim; priorR25 realROM gate is not relabeled asnew evidence.",
+  "frozen_utc": "2026-11-10T13:15:23.473520+00:00",
+  "production_sources": {
+    "src/codegen/tass64/dead_call_writes.zig": "553e79f97e224d6dd4ef2fbd386f1f56e9217c78c6f084ad65b64ad7a68a6fca",
+    "src/codegen/tass64/dead_call_storage.zig": "77ddfc6764b8b0b2ccb18d0ea42d8b1b2015636948fbb701a48521b70afec51a",
+    "src/codegen/tass64/storage_model.zig": "ae771511ec63aa01c28a1c4c912487f4ca9cef7bf4114caf2fd970fc7def0a6b",
+    "src/codegen/tass64/instruction.zig": "c31edc4f8f10384c1fd46479572d67277f21c939d064b2a8e6899e85171cad2d"
+  },
+  "full_corpus_summary": {
+    "artifacts": 288,
+    "changed": 88,
+    "stores_removed": 638,
+    "logical_capture_words_removed": 139,
+    "prg_delta": -2022,
+    "guarded_binary_identical": 92,
+    "claim_memberships_added": 0,
+    "dead_capture_claims_removed": 12
+  },
+  "whole_corpus_command": "PYTHONPATH=scripts python3 build/dead-write-qa-agent/verify-symbolic-frozen.py --before build/opt-after/round26/artifacts --before build/opt-after/round26/comparison --after build/opt-after/round27/artifacts --after build/opt-after/round27/comparison --library build/opt-after/round13/peddle-profile.dylib --output build/dead-write-qa-agent/corpus-symbolic-proof.json",
+  "regression": "AgentWorking/optimization/round27-regressions.json records the retained+23cycle indexed-data pagecrossing regression exactly; no reduction kernel orbranchpage slowdown."
+}

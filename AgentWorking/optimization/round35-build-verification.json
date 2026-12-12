@@ -1,0 +1,90 @@
+{
+  "status": "accepted",
+  "compiler_sha256": "1eb9d43cfd93efd39f41b3395331e6773e5202de37cbf7fee8b93826cb7db46d",
+  "prior_compiler_sha256": "e9ead98687c635baa951341ba4e8344a2b7ac17e4c9b5b04738ada121aef22d3",
+  "units": 678,
+  "targeted_peddle": 44,
+  "host": {
+    "language_pass": 173,
+    "compile_fail": 546,
+    "runtime_fail": 7,
+    "smoke": 109
+  },
+  "other": {
+    "sections": 74,
+    "demos": 96,
+    "report_tests": 8
+  },
+  "measurement": {
+    "sources": 288,
+    "smaller": 7,
+    "larger": 0,
+    "prg_delta": -99,
+    "faster": 7,
+    "slower": 0
+  },
+  "native_graphs": {
+    "pairs": 5931008,
+    "D_set_pairs": 2965504,
+    "bounded_cycle_pairs_included": 7552,
+    "graphs": 47,
+    "selected_reloads": 43,
+    "memory_bytes_compared": 65536,
+    "masks": 0
+  },
+  "integrated_qa": {
+    "stage_triple_identities": 20,
+    "ordinary_reloads": 51,
+    "rooted_dependencies": 24,
+    "second_CFG_NZ_identity_deletions": 39,
+    "paired_source_calls": 1504,
+    "D_set_source_pairs": 752,
+    "entry_phase_runs": 20,
+    "map_audits": 20,
+    "entry_lifecycle_runs": 40,
+    "map_lifecycle_runs": 40,
+    "static_controls": 39,
+    "reviewed_typed_pointer_call_bindings": 378
+  },
+  "corpus_invariants": {
+    "guarded_binary_identities": 103,
+    "parameter_policy_arrays_identical": 288,
+    "source_label_sequences_identical": 288
+  },
+  "core_profile_replays": 6,
+  "scope": "Accepted separate ordinary edge pass after firstCFG with conditional secondCFG; legacy42graphs/stats exact. Preliminary11-site probes superseded; authoritative exactpipeline9preCFG/10postCFG. Graph includes7552bounded nonterminating controls. Source entries bind only verified winner_board:*Board to9BfindWinningMove_trial atoffset0; raw CPU/ordinary integers not normalized. Paired/source/entry/lifecycle counts separate. No VICE; latest realROM gate R30.",
+  "sha256": {
+    "build/opt-after/round35/zp64c": "1eb9d43cfd93efd39f41b3395331e6773e5202de37cbf7fee8b93826cb7db46d",
+    "build/opt-after/round35/unit.log": "755a96a15096c36044ffabfef11d662b8cb2f24ecec44f1ce11262d1d0646943",
+    "build/opt-after/round35/build.log": "384f245a689b00dfa3b06ccd20c3eb3fca73a684f5d1ac38350e6414be279a62",
+    "build/opt-after/round35/targeted.log": "8b6414a2c7511bc44b594bb8a40f0111df8ed701a85d7ebe5899bc85a66eafe6",
+    "build/opt-after/round35/host.log": "851a3e5861f460fbe911e5812129ba2f17c5e61c5686b8cf7198ab6543641dce",
+    "build/opt-after/round35/sections-e2e-report.log": "146741637960b078227a9a2b895f29bc4d2424ad113b3d9213be33bb4efebb6d",
+    "AgentWorking/optimization/round35-ordinary-cli-after-build.json": "16ea251ec214084b2fe3e1b741e5881b623a28240f6e5039e26a784b81490b25",
+    "AgentWorking/optimization/round35-ordinary-cli-before-build.json": "4979806c13c184cd7cdb541275a529f1355af9d79ad7aa7d25ad5d15947da574",
+    "AgentWorking/optimization/round35-ordinary-cli-census.json": "c8debd0cb33d178ca94b9934e1816a51c6f09ac7c08802525e0c44612012edde",
+    "AgentWorking/optimization/round35-ordinary-cli-entries.json": "69b2f2591eb7c63acb0b855683309ce6e8d84584f05274a6f9aba2219d84b53c",
+    "AgentWorking/optimization/round35-ordinary-cli-kernels.json": "5db7b603b3fc610e1bb9ee49409bcc7cdf0e72ba4dda5ad26a7da48e21ce425f",
+    "AgentWorking/optimization/round35-ordinary-cli-leave-layout.json": "e224a4868b51620df90a0262853d0cccf6329bf9069153b2f27d93652e03cf7b",
+    "AgentWorking/optimization/round35-ordinary-cli-maps.json": "f7b8fa0a4347c6d910a03427aa493c3a3c983155111f6be93ae12b7b9e27493d",
+    "AgentWorking/optimization/round35-ordinary-cli-mocks.json": "0a1284a26cfcc250ec33ad1b808439b57efae78762ba3a5425ef44a2e9fccc7c",
+    "AgentWorking/optimization/round35-ordinary-cli-provenance.json": "a82238d1d035cf50e324abe2c316cdba79d9e887ffc887ab11736a6a7a89f25d",
+    "AgentWorking/optimization/round35-ordinary-cli-stages.json": "40f4cca3a389bbc90218f527bb6eccdcc3ffaf958e1b0be005a6de2ca86bd93e",
+    "AgentWorking/optimization/round35-ordinary-cli-trace-manifest.json": "2f55143a525e4dea3012c2c98b6189bb9a841aea24cbb0b000800f7f67c1ac69",
+    "AgentWorking/optimization/round35-ordinary-cli-SUMMARY.md": "e6cc88ab4937a934d7df6e4a809e09195051ed5c2bf0c2e20173ef51100df731",
+    "AgentWorking/optimization/round35-before.jsonl": "65482cce83cffd1291e28e7b7df15fa53fc6d0d0759166c9eddf666d753ae0db",
+    "AgentWorking/optimization/round35-after.jsonl": "2fcf680e663afcc249111926674add40d4967b46962db8c3171b25dd3b02839b",
+    "AgentWorking/optimization/round35-comparison.md": "977978a2195904e30132e4d812a71517d87c2e7b7c2a37c80bbfcea36c30ed7b",
+    "AgentWorking/optimization/round35-labels.json": "855a5bef98bc6352fa40afa59bf7466dd41522fe15f18874a20310e3a7abbae4",
+    "AgentWorking/optimization/round3-before-to-round35.md": "52285ffb41516ea42c53677460b136fb422ef122d91062be605e0bb9cb2d45b7",
+    "AgentWorking/optimization/round35-source-freeze.json": "a25f127bd91726c0b86f09cd1b95df34909e310792bca995ed13be3d77fef1a6",
+    "AgentWorking/optimization/round35-core-profiles.json": "7b82a92123f78b4ed94e8bd2006549b70954a28c922fbec4b48261a184aa02dd",
+    "AgentWorking/optimization/round35-corpus-eligibility.json": "28f0d618fd71b7b429f3dbf459af347f58c4dd5d007139965be211f4b8940490",
+    "AgentWorking/optimization/round35-backend-tdd.json": "2c1a2c3c37849b0e52d32f84c2ce09c657b4f4119d438eb445fff6af18ce7942",
+    "AgentWorking/optimization/round35-edge-proof.json": "9f8bbd726a21c04b40f2074c9b7ef4a90e6d53bb55aacad13b8244e94bbd25c4",
+    "AgentWorking/optimization/round35-native-edges.json": "bfd6f8d4135819c6e3875346cbec61cb2eaa9ff033a87e0f512e5c73eaf7027b",
+    "AgentWorking/optimization/round35-edge-provenance.json": "1bf839ea829b4e22ff16829ec0b30f76e8d95919e790a1436709c08698fb25b5",
+    "AgentWorking/optimization/round35-legacy-identity.json": "a93ac77e5ec00b788b8978ec0fbbeddef05fba6637d85a6affd7b3db781a8889",
+    "AgentWorking/optimization/round35-authoritative-stage-counts.jsonl": "20f8765468112339d7292b85ccda77610ed447963b1710cfe02c09dd79eff23a"
+  }
+}

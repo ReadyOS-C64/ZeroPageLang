@@ -1,0 +1,284 @@
+{
+  "status": "green",
+  "before_compiler_sha256": "5b9379f2acb1021e8a63f866c1b1408256235bd4404394b43ffdfa15ad9e2c8b",
+  "after_compiler_sha256": "6d5a9178345e2f0e9dc780c3e9ad7aae7930c0c6f601e61262d98c6e41a52906",
+  "rows": [
+    {
+      "name": "zeropage-xor-stack-xor",
+      "source": "/Users/karlprosserpp/dev/c64projects/zig64/examples/benchmarks/calls/xor_stack.zp64",
+      "source_sha256": "d6eb60f7c322d7a3dff464b8d327e16da181ea8f7153650e1ff56be79f17d49a",
+      "input_sha256": "128e845a018e7d18a75d6542e33d4219ba2e67940c40607b6ba1bf350e6d339d",
+      "before": "build/opt-after/round264/targeted/zeropage-xor-stack-xor-before.prg",
+      "after": "build/opt-after/round264/targeted/zeropage-xor-stack-xor-after.prg",
+      "prg_bytes": [
+        370,
+        370
+      ],
+      "working_bytes": 20,
+      "software_stack": {
+        "base": 51200,
+        "capacity": 256,
+        "zp_sp": 247,
+        "zp_fp": 249
+      },
+      "guard": {
+        "owner": "workload_step",
+        "result": 51209,
+        "extent": 20,
+        "start": 2105,
+        "overflow": 2125,
+        "done": 2128
+      },
+      "metrics": {
+        "status": "green",
+        "pairs": 225,
+        "isolated_packet_pairs": 128,
+        "oracles": 225,
+        "benchmark_cycles": [
+          2445568,
+          2380102
+        ],
+        "total_cycles": [
+          2451868,
+          2386402
+        ],
+        "packet_cuts_per_phase": 21822,
+        "source_and_packet_cuts_per_phase": 67266,
+        "real_jsrs_per_phase": 22497,
+        "own_return_bytes_per_phase": 44994,
+        "hardware_peak": [
+          10,
+          10
+        ],
+        "arena_highwater": [
+          9,
+          9
+        ],
+        "zero_page_bytes": [
+          6,
+          6
+        ]
+      },
+      "faults": [
+        {
+          "name": "x-result",
+          "address": 2108,
+          "status": 5,
+          "diagnostic": "pair1 inputs0/0/1/0 flags24 valid1/1 oracle1 data1 cpu1 cuts0 writes1 peak10/10 high9/9 cycles468/462",
+          "sha256": "f98621c6107afb5aaf7fa15cf1decb573fbeaac5733b49d275029d6597148d88"
+        },
+        {
+          "name": "overflow-only",
+          "address": 2109,
+          "status": 6,
+          "diagnostic": "packet-only flags60 cpu0 data1",
+          "sha256": "e3f41efc7e877e063d7c10a8cb01a50d402a4aa477bba04933f2aaddfcbe7347"
+        }
+      ]
+    },
+    {
+      "name": "zeropage-byte-stack-byte_nested",
+      "source": "/Users/karlprosserpp/dev/c64projects/zig64/examples/benchmarks/calls/byte_nested_stack.zp64",
+      "source_sha256": "5f7e9882e111fc5e42b77fcab65775b95b1be922a237d263a6fd38fdd84a7828",
+      "input_sha256": "9bdb96298da15894942fcedaa6eb68ae9fc19d4893113dd545bf9960099c196b",
+      "before": "build/opt-after/round264/targeted/zeropage-byte-stack-byte_nested-before.prg",
+      "after": "build/opt-after/round264/targeted/zeropage-byte-stack-byte_nested-after.prg",
+      "prg_bytes": [
+        339,
+        339
+      ],
+      "working_bytes": 15,
+      "software_stack": {
+        "base": 51200,
+        "capacity": 256,
+        "zp_sp": 247,
+        "zp_fp": 249
+      },
+      "guard": {
+        "owner": "workload_step",
+        "result": 51208,
+        "extent": 20,
+        "start": 2095,
+        "overflow": 2115,
+        "done": 2118
+      },
+      "metrics": {
+        "status": "green",
+        "pairs": 257,
+        "isolated_packet_pairs": 128,
+        "oracles": 257,
+        "benchmark_cycles": [
+          2386913,
+          2313263
+        ],
+        "total_cycles": [
+          2394109,
+          2320459
+        ],
+        "packet_cuts_per_phase": 24550,
+        "source_and_packet_cuts_per_phase": 75192,
+        "real_jsrs_per_phase": 25064,
+        "own_return_bytes_per_phase": 50128,
+        "hardware_peak": [
+          8,
+          8
+        ],
+        "arena_highwater": [
+          8,
+          8
+        ],
+        "zero_page_bytes": [
+          6,
+          6
+        ]
+      },
+      "faults": [
+        {
+          "name": "x-result",
+          "address": 2098,
+          "status": 5,
+          "diagnostic": "pair1 inputs0/1/1/0 flags24 valid1/1 oracle1 data1 cpu1 cuts0 writes1 peak8/8 high8/8 cycles407/401",
+          "sha256": "e3b737102553e059733c542c32b4ddfba63493b115ea66ee94582bde19bd4ade"
+        },
+        {
+          "name": "overflow-only",
+          "address": 2099,
+          "status": 5,
+          "diagnostic": "pair3 inputs0/17/3/0 flags24 valid1/1 oracle1 data1 cpu1 cuts0 writes1 peak8/8 high8/8 cycles801/783",
+          "sha256": "86c0993b7e0fb9a364c482393ba9086e3a9334bdba11646c2eee5114aca8cbd6"
+        }
+      ]
+    },
+    {
+      "name": "divide-stack",
+      "source": "examples/benchmarks/arithmetic/divide_stack.zp64",
+      "source_sha256": "b3e59ae122ed620d97561d0a21df299b8b532487931aa3549a2314f39f05df8b",
+      "input_sha256": "54d0705c96133ecb50f7791ac6685ef868173860e53dee287889220c710c12b2",
+      "before": "build/opt-after/round264/targeted/divide-stack-before.prg",
+      "after": "build/opt-after/round264/targeted/divide-stack-after.prg",
+      "prg_bytes": [
+        568,
+        568
+      ],
+      "working_bytes": 23,
+      "software_stack": {
+        "base": 51449,
+        "capacity": 256,
+        "zp_sp": 224,
+        "zp_fp": 226
+      },
+      "guard": {
+        "owner": "divide",
+        "result": 51457,
+        "extent": 22,
+        "start": 2342,
+        "overflow": 2364,
+        "done": 2367
+      },
+      "metrics": {
+        "status": "green",
+        "pairs": 5879,
+        "isolated_packet_pairs": 128,
+        "oracles": 5879,
+        "benchmark_cycles": [
+          42948495,
+          42783883
+        ],
+        "total_cycles": [
+          43113107,
+          42948495
+        ],
+        "packet_cuts_per_phase": 23516,
+        "source_and_packet_cuts_per_phase": 94064,
+        "real_jsrs_per_phase": 29395,
+        "own_return_bytes_per_phase": 58790,
+        "hardware_peak": [
+          8,
+          8
+        ],
+        "arena_highwater": [
+          8,
+          8
+        ],
+        "zero_page_bytes": [
+          6,
+          6
+        ]
+      },
+      "faults": [
+        {
+          "name": "x-result",
+          "address": 2345,
+          "status": 5,
+          "diagnostic": "pair0 inputs0/0/0/0 flags24 valid1/1 oracle1 data1 cpu1 cuts0 writes1 peak8/8 high8/8 cycles9011/8983",
+          "sha256": "a2d648df80ec9073979e10e737292a96c0f5e837b0995f73dc5dd363b49dfade"
+        },
+        {
+          "name": "overflow-only",
+          "address": 2346,
+          "status": 5,
+          "diagnostic": "pair5735 inputs255/255/1/1 flags60 valid1/1 oracle1 data1 cpu1 cuts0 writes1 peak8/8 high8/8 cycles7451/7423",
+          "sha256": "f9da6a2599936e62af2f2daa1de5c12655d0c34d8c1c191a2f60a875205d2d96"
+        }
+      ]
+    }
+  ],
+  "method": "Original full-width source and normal CLI images; every old label, callPC, map/frame/reservation unchanged and bytes outside guard unchanged. Complete startup/source/caller executions use independent original protocol oracles; full AXYP/SP, source/guard cuts with owned frames, ZP, arena and allhardwarebytes; ordered writes/allnoncodefinalRAM/realJSRRTS/FP-SP/canaries/peaks.128isolatednativepacket flag/register/SP comparisons per actualguard supplement wholeprogramproof. SourceDclear ABI; realX-result/V-only opcodefaultsreject.",
+  "sha256": {
+    "tests/perf/literal_stack_guard_peddle.cpp": "390fbd236c28ea035d5c51a82a6c04660338d8b48ef07e3b77c05d5146d1fa53",
+    "/Users/karlprosserpp/dev/c64projects/zig64/scripts/verify_literal_stack_guards.py": "cfc6953c3198decc75c2fe938955583d12e0756c18d0b461859bdf96e3b0e80d",
+    "build/opt-after/round263/benchmark-controls.json": "342f5955bfba9bd3e9b6ebfaa6b7e68b7e4e874f27b00144adac4908bc29450d",
+    "build/opt-after/round264/targeted/literal-guard-native": "c0944565fb066d1daba2e00e7b2cb399a5cdb49775074cbb8697f1c77883765d",
+    "build/opt-after/round264/targeted/zeropage-byte-stack-byte_nested-after.prg.labels": "490cf16c2b2a40b739beaff01bb377926b916c6760a1a903a343ec2333ae40c2",
+    "build/opt-after/round264/targeted/divide-stack-x-result-fault.prg": "a2d648df80ec9073979e10e737292a96c0f5e837b0995f73dc5dd363b49dfade",
+    "build/opt-after/round264/targeted/zeropage-xor-stack-xor-after.prg.zpmap.json": "dabfb76af97567b5b5f9ec5294927f9ddc8389e44c820969978c193218465ca3",
+    "build/opt-after/round264/targeted/zeropage-xor-stack-xor-before.prg.asm": "b628bab092411ed3c9d9abe6a9266cd5ff2abef1862cd189d713236d79f8267d",
+    "build/opt-after/round264/targeted/zeropage-byte-stack-byte_nested-x-result-fault.prg": "e3b737102553e059733c542c32b4ddfba63493b115ea66ee94582bde19bd4ade",
+    "build/opt-after/round264/targeted/zeropage-byte-stack-byte_nested-after.prg": "e441383b045193632cabfa966366d26b4ff8ed71f5602577724cc6e17a7107b4",
+    "build/opt-after/round264/targeted/divide-stack-after.prg": "88ea65a1b63e05f372daf984176993c96a9c7d42c2fe42b02621db97ae4198e0",
+    "build/opt-after/round264/targeted/divide-stack-before.prg.asm": "9fd85bf7054806ea010a09f81eb726c4c82e95dca05b6f090a97f6364a219edc",
+    "build/opt-after/round264/targeted/zeropage-xor-stack-xor-after.prg.log": "8d6a80dd9a5d49f08a9b8bdb522e27bbffe68d29ac3da29406a40ad273969b52",
+    "build/opt-after/round264/targeted/zeropage-xor-stack-xor-after.prg.labels": "dd71cd5d78e0ae772f7442d94ce0efda462b94bf0047f737a193ff98ce06a284",
+    "build/opt-after/round264/targeted/zeropage-byte-stack-byte_nested-before.prg.asm": "e1da424a6098717edbef4750ed37a91389e2021a287c3f8331b666f1e19b36b5",
+    "build/opt-after/round264/targeted/zeropage-byte-stack-byte_nested-after.prg.asm": "a5868c955d2868ff321888ce92fc56171dec0afed75d1be6e0a5740ca092ac1d",
+    "build/opt-after/round264/targeted/divide-stack-overflow-only-fault.prg": "f9da6a2599936e62af2f2daa1de5c12655d0c34d8c1c191a2f60a875205d2d96",
+    "build/opt-after/round264/targeted/divide-stack-after.prg.asm": "0d1cd5ba11a3b746eb6746f252c1b78b346c7b51113db45e5cda87f620ee6bde",
+    "build/opt-after/round264/targeted/divide-stack-before.prg": "1b3fe823663e37afba5de6c31402537aa3a89c296790a1bbb2ef7cf8094f2eb9",
+    "build/opt-after/round264/targeted/divide-stack-before.prg.zpmap.json": "7bc7059c8e03d64ece91a117c8fda6e510d530357c262bbfdec4b3b74c0a0a84",
+    "build/opt-after/round264/targeted/zeropage-xor-stack-xor-before.prg.zpmap.json": "0560d59a9dc4ba1953a648de699362cc0af1d4426aa2ea282b54aedc4cab9c0b",
+    "build/opt-after/round264/targeted/zeropage-xor-stack-xor-before.prg.labels": "dd71cd5d78e0ae772f7442d94ce0efda462b94bf0047f737a193ff98ce06a284",
+    "build/opt-after/round264/targeted/zeropage-byte-stack-byte_nested-before.prg": "1d4fca3cc4ed54a041581e6a7e61b1609a34c781f99c085039d19198ce8a0b2e",
+    "build/opt-after/round264/targeted/divide-stack-before.prg.labels": "33a65f1a902dfb61d2c7a19f59769a383fe1fc9dd6e0ea628610839de63867ee",
+    "build/opt-after/round264/targeted/zeropage-byte-stack-byte_nested-after.prg.zpmap.json": "fe61fdc54ab5533ee1da7d2c7865949b77ff84d652dab24046ab3c34d21d7b49",
+    "build/opt-after/round264/targeted/divide-stack-before.prg.log": "1f38a156956e0b03953b1b5852d2c02d6291eff757eb94d1ca3191903333e292",
+    "build/opt-after/round264/targeted/zeropage-xor-stack-xor-after.prg.asm": "352e93a60c2b0e94ffa9c3be154f5fd2b23150400a50978bbc42b91568924db7",
+    "build/opt-after/round264/targeted/zeropage-byte-stack-byte_nested-before.prg.zpmap.json": "42a78f052d79db52e556fd6b315ebead1666cd7521ab7aa5e27b98926866bb24",
+    "build/opt-after/round264/targeted/divide-stack-after.prg.zpmap.json": "a3c6cd6ee17be3b9d3041a771109fc5de4a7f6fc0030c07412e731eba109251b",
+    "build/opt-after/round264/targeted/divide-stack-after.prg.labels": "33a65f1a902dfb61d2c7a19f59769a383fe1fc9dd6e0ea628610839de63867ee",
+    "build/opt-after/round264/targeted/zeropage-xor-stack-xor-before.prg": "934eb736634b0e5eea077d6b1381f2a9849146e57d93e9004320c6dc07428e8f",
+    "build/opt-after/round264/targeted/zeropage-xor-stack-xor-before.prg.log": "f371f035c6537e645488a39db55dc2cad8fcb41b96794858c219fee955c67ba6",
+    "build/opt-after/round264/targeted/divide-stack-after.prg.log": "708084decdfe4e5b8143ac48b51b8c66ff180beada349d956722f6b9b34d78f2",
+    "build/opt-after/round264/targeted/zeropage-byte-stack-byte_nested-before.prg.labels": "490cf16c2b2a40b739beaff01bb377926b916c6760a1a903a343ec2333ae40c2",
+    "build/opt-after/round264/targeted/zeropage-byte-stack-byte_nested-after.prg.log": "fe62f2235c745bbcf280bd5c3c21d5a75f399dbe045f56f1891c73ffb54c7618",
+    "build/opt-after/round264/targeted/zeropage-byte-stack-byte_nested-overflow-only-fault.prg": "86c0993b7e0fb9a364c482393ba9086e3a9334bdba11646c2eee5114aca8cbd6",
+    "build/opt-after/round264/targeted/zeropage-xor-stack-xor-x-result-fault.prg": "f98621c6107afb5aaf7fa15cf1decb573fbeaac5733b49d275029d6597148d88",
+    "build/opt-after/round264/targeted/zeropage-byte-stack-byte_nested-before.prg.log": "0b23f8e1c2f0a991d18ca775a35bc59caa13c016189dc0b1b207e40bd0d1ae44",
+    "build/opt-after/round264/targeted/zeropage-xor-stack-xor-after.prg": "f32a8d35e1aa5a9656642e368c903027cec939e4299baa926f72c946da98dc39",
+    "build/opt-after/round264/targeted/zeropage-xor-stack-xor-overflow-only-fault.prg": "e3f41efc7e877e063d7c10a8cb01a50d402a4aa477bba04933f2aaddfcbe7347",
+    "build/opt-after/round264/targeted/divide-stack.plan": "524614fd15b4f47e0b4feac4d033e99adea500f5b5080102d5e6bf7e68359511",
+    "build/opt-after/round264/targeted/zeropage-byte-stack-byte_nested.plan": "454e58ef25b26e437f888da201e933b964f9e7ce8f7b90129b5aa84faae970b0",
+    "build/opt-after/round264/targeted/zeropage-xor-stack-xor.plan": "dd2293c7f04a593aacfd6d11d27a357c6d1d60477b802c5a44f3c4037f95adee",
+    "build/opt-after/round264/targeted/divide-stack.cases": "af337b9dce59b1781f298b9c67e90433a52f41edfd01c8e7d484f5e94c2e2ab1",
+    "build/opt-after/round264/targeted/zeropage-xor-stack-xor.cases": "05b4147d5fc94c08967df90f00c878e6d2914d69a2fca00816f4261da6bbb1bf",
+    "build/opt-after/round264/targeted/zeropage-byte-stack-byte_nested.cases": "cdd78471969c3ec976250810509ab46f0ebd34ec04644e692b1edac07fa85f34",
+    "build/opt-after/round264/targeted/zeropage-byte-stack-byte_nested-native.log": "0c76a3f4c86e9e2b7010c53b2bd50dfc1de2f2bd8a82d414573f322ac31b1621",
+    "build/opt-after/round264/targeted/zeropage-xor-stack-xor-native.log": "82be748c4e7be30cb8e4900d637a2317cf2b4fa7716806abcb115d5f92547291",
+    "build/opt-after/round264/targeted/divide-stack-native.log": "2aa14bf02149433bba976414e32396aa6c464ce28c33a383aec4f9f5d3b87c76",
+    "build/opt-after/round264/targeted/zeropage-byte-stack-byte_nested-overflow-only-fault.log": "4937c84d0f56bdb1d1f152a366815e3c2fa73ddd4b4bab402f3f5be31f381c7a",
+    "build/opt-after/round264/targeted/zeropage-xor-stack-xor-x-result-fault.log": "eeaed4d7eb9f9ac918fbbd243a4f24fb4e82df4321c77fba5f1b76b9b391fbea",
+    "build/opt-after/round264/targeted/zeropage-xor-stack-xor-overflow-only-fault.log": "4a70025caded2d336a2613b4985bea5299f57935cc9f7f6c01e8aa2e907d7c35",
+    "build/opt-after/round264/targeted/divide-stack-x-result-fault.log": "8f1a1493ac2fc20a0f5ec250ff0b9ea36bef1b486cd2d58d04d12cfb8b7cc466",
+    "build/opt-after/round264/targeted/zeropage-byte-stack-byte_nested-x-result-fault.log": "dcbecc28f7e2ad140148a4b3975b33febe3aefb43244c2dbec25a9e5f44df59b",
+    "build/opt-after/round264/targeted/divide-stack-overflow-only-fault.log": "fdc13cc4b6668ffbc09824625e4ab6709c5439a578a6c0a3147ad8b3f1369f72"
+  }
+}

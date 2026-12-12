@@ -56,7 +56,9 @@ fn looksControl(text: []const u8) bool {
 }
 // Same conservative control boundary as branch_A: all explicit control targets
 // are unique named code entries, never numeric, offset, indirect or raw data.
-fn isStackOverflowTrap(lines: []const Line, index: usize) bool {
+/// The sole BRK packet accepted by stack-aware layout consumers. It must be
+/// the complete runtime code section, with no extra entry or instruction.
+pub fn isStackOverflowTrap(lines: []const Line, index: usize) bool {
     if (index == 0 or index + 1 >= lines.len) return false;
     const trap = lines[index];
     if (!trap.runtime or trap.zone != .code or !std.mem.eql(u8, trap.text, "brk")) return false;
@@ -281,6 +283,11 @@ pub fn parseForSize(a: std.mem.Allocator, text: []const u8) !Analysis {
 /// A mnemonic or directive name does not refer to a same-named function.
 pub fn controlsUnobserved(a: std.mem.Allocator, analysis: Analysis) !bool {
     return analysis.complete and try controlsKnown(a, analysis.nodes.items, false) and
+        !codeObserved(analysis.nodes.items, true);
+}
+
+pub fn controlsUnobservedWithStackOverflowTrap(a: std.mem.Allocator, analysis: Analysis) !bool {
+    return analysis.complete and try controlsKnown(a, analysis.nodes.items, true) and
         !codeObserved(analysis.nodes.items, true);
 }
 

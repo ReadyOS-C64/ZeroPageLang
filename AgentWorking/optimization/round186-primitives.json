@@ -1,0 +1,217 @@
+{
+  "status": "green",
+  "paired_cases": 1769472,
+  "rows": [
+    {
+      "name": "tax-txa",
+      "observed": {
+        "cases": 196608,
+        "saved_cycles": 393216,
+        "saved_bytes": 1,
+        "all_status_bytes": 256,
+        "all_source_bytes": 256,
+        "other_register_variants": 3
+      }
+    },
+    {
+      "name": "txa-tax",
+      "observed": {
+        "cases": 196608,
+        "saved_cycles": 393216,
+        "saved_bytes": 1,
+        "all_status_bytes": 256,
+        "all_source_bytes": 256,
+        "other_register_variants": 3
+      }
+    },
+    {
+      "name": "tay-tya",
+      "observed": {
+        "cases": 196608,
+        "saved_cycles": 393216,
+        "saved_bytes": 1,
+        "all_status_bytes": 256,
+        "all_source_bytes": 256,
+        "other_register_variants": 3
+      }
+    },
+    {
+      "name": "tya-tay",
+      "observed": {
+        "cases": 196608,
+        "saved_cycles": 393216,
+        "saved_bytes": 1,
+        "all_status_bytes": 256,
+        "all_source_bytes": 256,
+        "other_register_variants": 3
+      }
+    },
+    {
+      "name": "dead-NZ",
+      "observed": {
+        "cases": 196608,
+        "saved_cycles": 393216,
+        "saved_bytes": 1,
+        "all_status_bytes": 256,
+        "all_source_bytes": 256,
+        "other_register_variants": 3
+      }
+    },
+    {
+      "name": "live-NZ",
+      "observed": {
+        "cases": 196608,
+        "saved_cycles": 0,
+        "saved_bytes": 0,
+        "all_status_bytes": 256,
+        "all_source_bytes": 256,
+        "other_register_variants": 3
+      }
+    },
+    {
+      "name": "simultaneous",
+      "observed": {
+        "cases": 196608,
+        "saved_cycles": 786432,
+        "saved_bytes": 2,
+        "all_status_bytes": 256,
+        "all_source_bytes": 256,
+        "other_register_variants": 3
+      }
+    },
+    {
+      "name": "memory",
+      "observed": {
+        "cases": 196608,
+        "saved_cycles": 393216,
+        "saved_bytes": 1,
+        "all_status_bytes": 256,
+        "all_source_bytes": 256,
+        "other_register_variants": 3
+      }
+    },
+    {
+      "name": "compare-control",
+      "observed": {
+        "cases": 196608,
+        "saved_cycles": 0,
+        "saved_bytes": 0,
+        "all_status_bytes": 256,
+        "all_source_bytes": 256,
+        "other_register_variants": 3
+      }
+    }
+  ],
+  "command": [
+    "/usr/bin/clang++",
+    "-std=c++20",
+    "-O2",
+    "build/opt-after/round186/primitive-check.cpp",
+    "third_party/peddle/zeropage_peddle.cpp",
+    "third_party/peddle/Peddle/Peddle.cpp",
+    "third_party/peddle/Peddle/PeddleDebugger.cpp",
+    "third_party/peddle/Peddle/PeddleDisassembler.cpp",
+    "third_party/peddle/Peddle/StrWriter.cpp",
+    "-o",
+    "build/opt-after/round186/primitive-check"
+  ],
+  "method": "Nine exact production-API transfer probes, all256 status bytes including decimal, all256 source bytes and three other-register patterns. Execute actual RTS, compare complete raw AXYP/SP/return PC, relocated source byte and all256 hardware-stack bytes. Every removed byte must save exactly two instruction cycles; live compare/BIT controls retain their bytes. These are separate instruction domains, not original source-language benchmark inputs.",
+  "sha256": {
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round186/primitives.py": "17b2d18886052133629ed8e669b3b4a5c007c822d348217f98d605b5c898676e",
+    "build/opt-after/round186/primitive-generate.py": "44175de3954923a70abf14b555caa2c6c91924c975c81bc0e726369116c1dd26",
+    "build/opt-after/round186/primitive-check.cpp": "bd6ec2663a97af8fcd9ad7554d46e40287f9fd8396accd28d5c08f2036cb4859",
+    "third_party/peddle/zeropage_peddle.cpp": "03f9dba3029d025c8185a1237e0feb15dbb7752c5687897921bb9e379adfb063",
+    "third_party/peddle/Peddle/Peddle.cpp": "ffedff83b4bcce1a698e2a98ef4fd04b6d6a8f3858aaae243b376cbefa8d269f",
+    "third_party/peddle/Peddle/PeddleDebugger.cpp": "3e1df70e137946707a42c2ece3ae95bfd29f15d6af71d60c429b6301ba631d12",
+    "third_party/peddle/Peddle/PeddleDisassembler.cpp": "c3d9bc13bff7af84f7822a5d1e3eccfe3b7a5116a654c751eb713d647bf090f5",
+    "third_party/peddle/Peddle/StrWriter.cpp": "6762cedf870935db3c05c8ddd8d64f800caf6f760a9951a6bac9766200e14f1f",
+    "third_party/peddle/zeropage_peddle.h": "59766344ca517ec6c5c5ee12ebd0ab235013d8c3cddced2434b2ff8af47d07d5",
+    "src/codegen/tass64/register_values.zig": "a271a387fbc91faef2b4c65324f1ab56f16f366635f9abe9c81fc666179f0b56",
+    "build/opt-after/round186/primitive-check": "bda6da6f80ba632d6525a6e4d9b5ff0c60e43bad07b0678e6556302df1edd2b2",
+    "build/opt-after/round186/primitives-build.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "build/opt-after/round186/primitives/cases.json": "ee1c1618fb9358471b4d803bf722ba14225faa42c7e7782b0e01ca40a2ccaf9f",
+    "build/opt-after/round186/primitives/generate.zig": "f0f0fc887ccde0afb8690e127ccc590e374bb75a3176aca3cceb0a9da90041cc",
+    "build/opt-after/round186/primitives/generate.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "build/opt-after/round186/primitives/tax-txa-before.prg": "daf7cc1798c5dc30a58152aff928efeb99dd355016b5f0320fef0f03175052bd",
+    "build/opt-after/round186/primitives/tax-txa-before.prg.labels": "9a99dbc2590786440534800890201775d3e57807c5824f6ef4620e3defc6e9e1",
+    "build/opt-after/round186/primitives/tax-txa-before.asm": "d6299826aa2e28ec5ca48934012e1d46787e65acc5f2c3a635fa83cdb288aa0a",
+    "build/opt-after/round186/primitives/tax-txa-before.log": "00622a06eb41cc36a29d287116a44d34d2888ab02aef2be20468478c716849b8",
+    "build/opt-after/round186/primitives/tax-txa-after.prg": "88b5af798ecc54528a7cb4abadd1a7cb993a11240ea16660f1f11f06405542b9",
+    "build/opt-after/round186/primitives/tax-txa-after.prg.labels": "6c6c5605abe7dafa45bf05135c5426c2315f7b3c6aee0ab432c030bd9511b5f6",
+    "build/opt-after/round186/primitives/tax-txa-after.asm": "3ac78b7a8701425bc85a5f7cad1d6d94e422bf2b6a7fb34089e846e8f2eba1ed",
+    "build/opt-after/round186/primitives/tax-txa-after.log": "3ad893662115cc3e3d5877717cee640437b16bbb9c36ba197aefdb603fe77cd6",
+    "build/opt-after/round186/primitives/tax-txa-proof.log": "a5481f93c062c4cd414429c719db45c2e55cd8b3c4e17fbbb17acff15677b06d",
+    "build/opt-after/round186/primitives/txa-tax-before.prg": "1fc7f1fe4227a6c829f1831abee1c8664bd20c3bdb1a7c5184d990d7a8275689",
+    "build/opt-after/round186/primitives/txa-tax-before.prg.labels": "9a99dbc2590786440534800890201775d3e57807c5824f6ef4620e3defc6e9e1",
+    "build/opt-after/round186/primitives/txa-tax-before.asm": "47d73da8338e689d2c90b4acc7c954ef7bdc2032d7e8f88abbe3d705e5d1e09a",
+    "build/opt-after/round186/primitives/txa-tax-before.log": "65203c720130933902a0420ce2d5450d2e4e7758d0ec566c75e17cbf1cb8db66",
+    "build/opt-after/round186/primitives/txa-tax-after.prg": "3157474ea8a4afe721b5abaf54f18cda5481fb2d3c23e96062662045e9980237",
+    "build/opt-after/round186/primitives/txa-tax-after.prg.labels": "6c6c5605abe7dafa45bf05135c5426c2315f7b3c6aee0ab432c030bd9511b5f6",
+    "build/opt-after/round186/primitives/txa-tax-after.asm": "e32d138faa7714248a85a6ce06ed33871e41c0c26aab57a227bceac3d46fe54c",
+    "build/opt-after/round186/primitives/txa-tax-after.log": "3bca291e7376dd3f250bc6469011460f681736158d38452624f328193c4d3f76",
+    "build/opt-after/round186/primitives/txa-tax-proof.log": "a5481f93c062c4cd414429c719db45c2e55cd8b3c4e17fbbb17acff15677b06d",
+    "build/opt-after/round186/primitives/tay-tya-before.prg": "a202f7838e965d4cc6d7a2fc365d00842e61d4237b52919ea4694665978f7a12",
+    "build/opt-after/round186/primitives/tay-tya-before.prg.labels": "9a99dbc2590786440534800890201775d3e57807c5824f6ef4620e3defc6e9e1",
+    "build/opt-after/round186/primitives/tay-tya-before.asm": "92d4a61c84a342b38d38a5461328d220f1acd35df42c54f2b1b13d9039a0f414",
+    "build/opt-after/round186/primitives/tay-tya-before.log": "afb5e241a3e7aa50ed552b2c47afcb3a72ce381b42d60d813c84a72025a357a5",
+    "build/opt-after/round186/primitives/tay-tya-after.prg": "e7739f8f49f2e31cebae852f2f4a4ac1aaa0064386dfd2f07ab9a7cef7c2a0f7",
+    "build/opt-after/round186/primitives/tay-tya-after.prg.labels": "6c6c5605abe7dafa45bf05135c5426c2315f7b3c6aee0ab432c030bd9511b5f6",
+    "build/opt-after/round186/primitives/tay-tya-after.asm": "d6f6feff457bbc45a1bc4e4d92b2b519376a104a412d2b3ad9c243605d6bc323",
+    "build/opt-after/round186/primitives/tay-tya-after.log": "3fef39f81ef711232ca13add22c3359a902c9089d7a47d1470ef0740cd7cac67",
+    "build/opt-after/round186/primitives/tay-tya-proof.log": "a5481f93c062c4cd414429c719db45c2e55cd8b3c4e17fbbb17acff15677b06d",
+    "build/opt-after/round186/primitives/tya-tay-before.prg": "3672695fe7151b539d9e596d3bcf8e4898ed689053fd736d89391ca8ebc6950b",
+    "build/opt-after/round186/primitives/tya-tay-before.prg.labels": "9a99dbc2590786440534800890201775d3e57807c5824f6ef4620e3defc6e9e1",
+    "build/opt-after/round186/primitives/tya-tay-before.asm": "33d25c7d9b92dcef0030faec30652f63be29b5aad79f9808e4deefa0c85f0485",
+    "build/opt-after/round186/primitives/tya-tay-before.log": "af89da9201721692edbe101dbe4b54781851f3ffa30add5849305b86e9095757",
+    "build/opt-after/round186/primitives/tya-tay-after.prg": "0db87595a5aaa025d41f1ceb6903af64af21d5248cfafaf88621323ac7d1db7b",
+    "build/opt-after/round186/primitives/tya-tay-after.prg.labels": "6c6c5605abe7dafa45bf05135c5426c2315f7b3c6aee0ab432c030bd9511b5f6",
+    "build/opt-after/round186/primitives/tya-tay-after.asm": "70e06379eab5d7b9ddaed5a86b713420f14214a1ef094234de4fcd957bb2ddec",
+    "build/opt-after/round186/primitives/tya-tay-after.log": "6296dc74b2ccee99aa94982bd3f69946060d8086bf7f17baddd7eff8cc5f63e0",
+    "build/opt-after/round186/primitives/tya-tay-proof.log": "a5481f93c062c4cd414429c719db45c2e55cd8b3c4e17fbbb17acff15677b06d",
+    "build/opt-after/round186/primitives/dead-NZ-before.prg": "3bb0605d159ae76df13468626dad2fc3bcbcd074e4fb17a8c43f616ce6886810",
+    "build/opt-after/round186/primitives/dead-NZ-before.prg.labels": "f07e5304cde8941e4369b948ad4e5b050942783ea0939e5e5a8f6d6c495034ac",
+    "build/opt-after/round186/primitives/dead-NZ-before.asm": "2c0d69efe3134c16c1916ec8cc306a1a764aafb9ccc2525e9fc13c694b37c7e0",
+    "build/opt-after/round186/primitives/dead-NZ-before.log": "ef72cd5496271dcbdfc77e0f0ff45c680c99f6c031c93364038a5cdaadd9cc94",
+    "build/opt-after/round186/primitives/dead-NZ-after.prg": "b7dcbf2114a0c619d7ead92bfabc4ac0c2a504d1c19002827df715ba894fcbf3",
+    "build/opt-after/round186/primitives/dead-NZ-after.prg.labels": "c955ed836a5b8ee95d19a6f0a78720db89f870ebc8f1285801a34b70cdbd7292",
+    "build/opt-after/round186/primitives/dead-NZ-after.asm": "8e91391c1c93bf1a47f2167535697a31a7fc1143236b3c3cd7814dceb3145572",
+    "build/opt-after/round186/primitives/dead-NZ-after.log": "2c69e13a81027427de4e6365286b5d51796fbb1806f93a6b395fd726fed3a7f8",
+    "build/opt-after/round186/primitives/dead-NZ-proof.log": "a5481f93c062c4cd414429c719db45c2e55cd8b3c4e17fbbb17acff15677b06d",
+    "build/opt-after/round186/primitives/live-NZ-before.prg": "f531cf942dc97c0738a42fafe332c478f9bb7410e14b18af660a5ecf962591fd",
+    "build/opt-after/round186/primitives/live-NZ-before.prg.labels": "9f5f3662fb860416a426212814f918640825bec75f6b2048b954ae1682c09d68",
+    "build/opt-after/round186/primitives/live-NZ-before.asm": "9aac96ac89316c45643d91a942c710965f74674ad0ca0263c60a05b14188c09e",
+    "build/opt-after/round186/primitives/live-NZ-before.log": "9f26300efd2f7041bc2f9b7ad33e80aa86a64bd76b296b7efb5ddb2489d9e824",
+    "build/opt-after/round186/primitives/live-NZ-after.prg": "f531cf942dc97c0738a42fafe332c478f9bb7410e14b18af660a5ecf962591fd",
+    "build/opt-after/round186/primitives/live-NZ-after.prg.labels": "9f5f3662fb860416a426212814f918640825bec75f6b2048b954ae1682c09d68",
+    "build/opt-after/round186/primitives/live-NZ-after.asm": "9aac96ac89316c45643d91a942c710965f74674ad0ca0263c60a05b14188c09e",
+    "build/opt-after/round186/primitives/live-NZ-after.log": "746b43708b5c282c516c3cf767a9648344bcb53a2dc6a54d9f916d048e717d3c",
+    "build/opt-after/round186/primitives/live-NZ-proof.log": "95e401c9240e2e115ba5f3e5840dc00f8642609fb980506ed9f1a91195642fa9",
+    "build/opt-after/round186/primitives/simultaneous-before.prg": "7f14ac1fb18321b57ec921bdd57fe41400366edaf2cf2c287998dba61c1e15e8",
+    "build/opt-after/round186/primitives/simultaneous-before.prg.labels": "7a6f1f66d3df5d62726c2a6918b440a6e034b1899e1a6fc3453db414d086dada",
+    "build/opt-after/round186/primitives/simultaneous-before.asm": "ebb9c5f2578b587fefc669ec69fc258453bf5074f3ca926dde4047ac400270d8",
+    "build/opt-after/round186/primitives/simultaneous-before.log": "49cf41de22c924823444b2fad8815cff8a0d6718ffa49c7538d51bba42ef54db",
+    "build/opt-after/round186/primitives/simultaneous-after.prg": "b1601c2d56fdc945c889b7d61a7051f3a74a939b7aa2d181aff8776bf7db6cd4",
+    "build/opt-after/round186/primitives/simultaneous-after.prg.labels": "c955ed836a5b8ee95d19a6f0a78720db89f870ebc8f1285801a34b70cdbd7292",
+    "build/opt-after/round186/primitives/simultaneous-after.asm": "328d2a43a8e41a777147f7f60c4ab414dbe93bd5dc8e4ed1dd0d7c87b904299d",
+    "build/opt-after/round186/primitives/simultaneous-after.log": "27ca694e677a7e83b8514433e7b27ae8d68baac85f98f3284ff6cf8bbf35b13c",
+    "build/opt-after/round186/primitives/simultaneous-proof.log": "0b8066b707b8e7b9a8f73871e507d09f81d05a727abe4e3b903a857ceba6d483",
+    "build/opt-after/round186/primitives/memory-before.prg": "16e06a6c49010fa146b2463a6be4335d41ffc1c2260a00fe2bbbe21c1a4c252a",
+    "build/opt-after/round186/primitives/memory-before.prg.labels": "f07e5304cde8941e4369b948ad4e5b050942783ea0939e5e5a8f6d6c495034ac",
+    "build/opt-after/round186/primitives/memory-before.asm": "9fb5be0ec0bfb735ccd143233f4a01c9722bf4f96af020c203d30bc9a675fd99",
+    "build/opt-after/round186/primitives/memory-before.log": "6f7aff9885be92723c427a16a1d0df3ab28920742286eb0efa327ae971d3effc",
+    "build/opt-after/round186/primitives/memory-after.prg": "a5723a86716c5b37b57aff74efca402663693f8c36fb44668a28831c8d528513",
+    "build/opt-after/round186/primitives/memory-after.prg.labels": "c955ed836a5b8ee95d19a6f0a78720db89f870ebc8f1285801a34b70cdbd7292",
+    "build/opt-after/round186/primitives/memory-after.asm": "0cbd15942ac970511fe854763e752128ad096a1a2ac1b0f74377762a57b1a232",
+    "build/opt-after/round186/primitives/memory-after.log": "b5ec8dd60e33892a7b01ce5b2aa7a21882ba0331eb949bb08ad55457c5311cac",
+    "build/opt-after/round186/primitives/memory-proof.log": "a5481f93c062c4cd414429c719db45c2e55cd8b3c4e17fbbb17acff15677b06d",
+    "build/opt-after/round186/primitives/compare-control-before.prg": "5ba4afa78061ffb6b36d67c9f38b1b6d2da17e339476480212e01f68c6fede79",
+    "build/opt-after/round186/primitives/compare-control-before.prg.labels": "c955ed836a5b8ee95d19a6f0a78720db89f870ebc8f1285801a34b70cdbd7292",
+    "build/opt-after/round186/primitives/compare-control-before.asm": "a44feec1d2502b8e8d9faa65f96d4dc4c470b54595223b65dff42aae197f838b",
+    "build/opt-after/round186/primitives/compare-control-before.log": "762f254507834a71380e20d3c16be0b7fdf0f55046c21c50490f4484c211bed1",
+    "build/opt-after/round186/primitives/compare-control-after.prg": "5ba4afa78061ffb6b36d67c9f38b1b6d2da17e339476480212e01f68c6fede79",
+    "build/opt-after/round186/primitives/compare-control-after.prg.labels": "c955ed836a5b8ee95d19a6f0a78720db89f870ebc8f1285801a34b70cdbd7292",
+    "build/opt-after/round186/primitives/compare-control-after.asm": "a44feec1d2502b8e8d9faa65f96d4dc4c470b54595223b65dff42aae197f838b",
+    "build/opt-after/round186/primitives/compare-control-after.log": "c02dd01823eb03609947db3e407f11a083fae94f15fb8f3e360246b46cd70002",
+    "build/opt-after/round186/primitives/compare-control-proof.log": "95e401c9240e2e115ba5f3e5840dc00f8642609fb980506ed9f1a91195642fa9"
+  }
+}

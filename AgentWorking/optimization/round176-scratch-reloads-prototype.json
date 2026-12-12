@@ -1,0 +1,120 @@
+{
+  "status": "green",
+  "enrolled_in_production": false,
+  "paired_cases": 131072,
+  "rows": [
+    {
+      "convention": "static",
+      "scope": "direct same static kernel only; stack bridge and main not measured yet",
+      "prg_bytes": [
+        124,
+        121
+      ],
+      "mean_cycles": [
+        49.5,
+        45.5
+      ],
+      "observed": {
+        "cases": 65536,
+        "binary_oracles": 65536,
+        "cycles": [
+          3244032,
+          2981888
+        ],
+        "gain_range": [
+          4,
+          4
+        ],
+        "peak": [
+          1,
+          1
+        ],
+        "software_peak": [
+          0,
+          0
+        ],
+        "dead_frame_byte_differences": 0,
+        "max_dead_frame_bytes": 0,
+        "virtual_assignment_events": 0,
+        "source_boundary_value_checks": 0
+      },
+      "removed_reload_lines": [
+        40
+      ],
+      "owned_address": 2168
+    },
+    {
+      "convention": "stack",
+      "scope": "direct same static kernel only; stack bridge and main not measured yet",
+      "prg_bytes": [
+        319,
+        316
+      ],
+      "mean_cycles": [
+        49.5,
+        45.5
+      ],
+      "observed": {
+        "cases": 65536,
+        "binary_oracles": 65536,
+        "cycles": [
+          3244032,
+          2981888
+        ],
+        "gain_range": [
+          4,
+          4
+        ],
+        "peak": [
+          1,
+          1
+        ],
+        "software_peak": [
+          0,
+          0
+        ],
+        "dead_frame_byte_differences": 0,
+        "max_dead_frame_bytes": 0,
+        "virtual_assignment_events": 0,
+        "source_boundary_value_checks": 0
+      },
+      "removed_reload_lines": [
+        48
+      ],
+      "owned_address": 2361
+    }
+  ],
+  "method": "Actual current scratch pass prototype on frozen R175 public examples, independently assembled. Exact all-other-text preservation, retained adjacent matching STX and actual map-owned ordinary scratch byte, independent CFG dead-NZ proof. Exhaust all65536 input/register-context seeds per image with independent2*byte+1 oracle, exact AXYP/SP and every hardware-stack byte and ordered bus access, all ordinary RAM and actual mapped retained resident bytes. Enter the pure exported static kernel directly in each image: no internal JSR, source initializer, stack parameter bridge or main runs are claimed. Minimal native plans intentionally contain no typed-local or internal call markers because this prototype covers the parameter-only pure helper. Full source/ABI/corpus/main and relocated-return-PC verification remain required before production enrollment.",
+  "sha256": {
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round176/prototype.py": "d7238d97040a231d52989fba56fa8a4504025e43cbfa12a18ea552b5c62e9447",
+    "build/opt-after/round175/native/shift_audit.py": "208922b6ca0c88e7a78d7ae0f4a151330334f63dbe511993b4d2daa75bff028a",
+    "scripts/optimization_report.py": "662d1dd9fda228a99ed8d8cdee23bfb5b8b38ed54334354223837e38923a303b",
+    "src/codegen/tass64/scratch_reloads.zig": "cee58530b47c4dc9fd29f91d04c89ee6cb6802b51ffd7af7cd5780b47a1adb40",
+    "build/opt-after/round175/native/compare-public": "7dc609621cfc229e7b40bad2a3f1d66d81c9b2f28458ece950d13d7a4346698e",
+    "build/opt-after/round175/native/compare-public.cpp": "84963e256a5ebcdce52cc71f0d38eade590f491f038d8f538ba0d5eafd4a4e15",
+    "examples/benchmarks/calls/public_shift_static.zp64": "9168881eb8b94630c5511ef2fb73d682092a5f195fc52f74b03cca4851c5a0b7",
+    "build/opt-after/round175/public/static-after.prg": "05ce3c3eaed88fc42f83cd5079b0d9f32e7a3e3e03a0f28374ce76f95274c5f2",
+    "build/opt-after/round175/public/static-after.prg.asm": "0bfdd35824f1993283238cb0eb34aa8bf526b105d8d2529b4aa4f91d5e05ef0c",
+    "build/opt-after/round175/public/static-after.prg.labels": "a5ca945b5db3520ad628803dcc010b78fd68439ca2874c796a48a57af4c10261",
+    "build/opt-after/round175/public/static-after.prg.zpmap.json": "d0ce8ce6eb5ff41c81fde720418f98d3c9d881b028faf3bc0e8b0dae02f09236",
+    "examples/benchmarks/calls/public_shift_stack.zp64": "e327293d104eaa9659291313395adb20a92debea2b98a29409c57140a03c14bf",
+    "build/opt-after/round175/public/stack-after.prg": "f2b4b6a1b91790e2153ed05aa9f97d5f38c9d8c53224fd26408212184c7bd876",
+    "build/opt-after/round175/public/stack-after.prg.asm": "084c276e948db7c6a66ed71771d0397044c15bf576065ef7bde9f4ac33b4016d",
+    "build/opt-after/round175/public/stack-after.prg.labels": "ac01ff8abe6d2e3852e94f99eb3b6558f52eef344604abdfd25af672edcca673",
+    "build/opt-after/round175/public/stack-after.prg.zpmap.json": "2fa5671dcd9f01944fd1ec89492d22bcc1af1be6028fbc7c8042decbc59eb008",
+    "build/opt-after/round176/prototype/generator.zig": "bdc62498f88648d841193db1db173bc670b2d4938f6d07531a60a3465845e3fa",
+    "build/opt-after/round176/prototype/generator.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "build/opt-after/round176/prototype/static-after.prg": "d7888695b8aee06c9068c1387c32c95b5a2c5dfa30545a82c87d117c494ddb8b",
+    "build/opt-after/round176/prototype/static-after.asm": "01567a21785e67f51b4b7aea4a15d2dd892291b0ea9ad6e52aeebef56ecfeb4d",
+    "build/opt-after/round176/prototype/static-after.prg.labels": "a73bc848718291cbb39f5db7f63c9a12b7a38f7cd11cdd9d99bd907d9960a21d",
+    "build/opt-after/round176/prototype/static.txt": "7d23b459c7c694e7a8eb81eb856a7be4a4199950c89d606b0378468ea063c84a",
+    "build/opt-after/round176/prototype/static-compare.log": "234d7e76e33582915f2ddaee3fc382a2e8645d55c305d4e8965fb0d16337cc87",
+    "build/opt-after/round176/prototype/static-assemble.log": "3246466078b14b8bb431c8032b7b5b71faa7222b4114f68c2ae88ffb5aaf0354",
+    "build/opt-after/round176/prototype/stack-after.prg": "2ff24fb71d173042aa8b7da4c23889a36f704f587b6d6b0b841160ed853a31c7",
+    "build/opt-after/round176/prototype/stack-after.asm": "d6afbd7fc19b89a16073de3d19c1dfcc2772474328210a849bfa1d8b973b5dd6",
+    "build/opt-after/round176/prototype/stack-after.prg.labels": "d6e4a9cbdddc9519ad7e039f3e3c5a23aa477e278d65f0f94efefd6cfada5971",
+    "build/opt-after/round176/prototype/stack.txt": "a43a9c053f766704aa0cbff8ecbc89b2741da9ecb2fb44fc443a8f39a1e41ed8",
+    "build/opt-after/round176/prototype/stack-compare.log": "234d7e76e33582915f2ddaee3fc382a2e8645d55c305d4e8965fb0d16337cc87",
+    "build/opt-after/round176/prototype/stack-assemble.log": "c0fdb3f18801fefcbc8abc71b54dc764d977f3e36c6589257eba76af000e69e5"
+  }
+}

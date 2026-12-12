@@ -1,0 +1,179 @@
+--- a/src/codegen/tass64/emitter.zig
++++ b/src/codegen/tass64/emitter.zig
+@@ -2078,17 +2078,21 @@
+         switch (operand) {
+             .literal => |value| try self.out.writer.print("    {s} #${x:0>2}\n", .{ mnemonic, @as(u8, @truncate(value >> (@as(u4, byte) * 8))) }),
+             .slot => |offset| {
+-                for (layout.slots) |slot| {
+-                    if (slot.offset != offset) continue;
+-                    if (try self.knownStackSlotAddress(layout, slot, @as(u16, byte) + 1)) |address| {
+-                        try self.out.writer.print("    {s} ${x:0>4}\n", .{ mnemonic, address + byte });
+-                        return;
+-                    }
+-                    break;
++                if (try self.knownSoftwareStackOperandAddress(layout, operand, @as(u16, byte) + 1)) |address| {
++                    try self.out.writer.print("    {s} ${x:0>4}\n", .{ mnemonic, address + byte });
++                    return;
+                 }
+                 try self.out.writer.print("    ldy #${x:0>2}\n    {s} (zeropage_stack_fp),y\n", .{ offset + @as(u8, byte), mnemonic });
+             },
+         }
++    }
++
++    fn knownSoftwareStackOperandAddress(self: *Emitter, layout: frame_layout.FrameLayout, operand: frame_layout.DirectOperand, width: u16) !?u16 {
++        if (operand != .slot) return null;
++        for (layout.slots) |slot| {
++            if (slot.offset == operand.slot) return self.knownStackSlotAddress(layout, slot, width);
++        }
++        return null;
+     }
+ 
+     fn knownStackSlotAddress(self: *Emitter, layout: frame_layout.FrameLayout, slot: frame_layout.FrameSlot, width: u16) !?u16 {
+@@ -2219,8 +2223,9 @@
+         const offset: ?u8 = if (operand == .slot) operand.slot else null;
+         if (!try self.hasPrivateStackLayout()) return false;
+ 
+-        // Both operands are stable across the operation. Keep the low result
+-        // in the existing scratch byte to preserve hardware-stack depth.
++        // Both operands are stable across the operation. A relative high
++        // operand needs Y; absolute/immediate operands can leave the low
++        // result there without extra memory or hardware-stack traffic.
+         const w = &self.out.writer;
+         const carry, const mnemonic = switch (op) {
+             .add => .{ "clc", "adc" },
+@@ -2239,11 +2244,17 @@
+         try self.loadSoftwareStackSlotAX(layout, lhs);
+         try w.print("    {s}\n", .{carry});
+         try self.emitSoftwareStackOperandByte(layout, operand, 0, mnemonic);
+-        try self.storeSoftwareStackScratchA(layout, "zeropage_math_tmp");
++        const low_in_y = try self.canRewritePrivateStackBridge() and
++            (operand == .literal or try self.knownSoftwareStackOperandAddress(layout, operand, 2) != null);
++        if (low_in_y) {
++            try w.writeAll("    tay\n");
++        } else try self.storeSoftwareStackScratchA(layout, "zeropage_math_tmp");
+         try w.writeAll("    txa\n");
+         try self.emitSoftwareStackOperandByte(layout, operand, 1, mnemonic);
+         try w.writeAll("    tax\n");
+-        try self.loadSoftwareStackScratchA(layout, "zeropage_math_tmp");
++        if (low_in_y) {
++            try w.writeAll("    tya\n");
++        } else try self.loadSoftwareStackScratchA(layout, "zeropage_math_tmp");
+         return true;
+     }
+ 
+@@ -2264,10 +2275,9 @@
+             .sub => .{ "sec", "sbc" },
+         };
+         if (try self.knownStackSlotAddress(layout, scratch, 2)) |address| {
+-            // No continuation consumes the indirect path's Y value in a
+-            // proven private frame. Keep identical low-to-high carry flow,
+-            // low scratch ownership, and the final low-result N/Z.
+-            try w.print("    {s}\n    {s} ${x:0>4}\n    sta ${x:0>4}\n    txa\n    {s} ${x:0>4}\n    tax\n    lda ${x:0>4}\n", .{ carry, mnemonic, address, address, mnemonic, address + 1, address });
++            // Proven absolute scratch never consumes Y between these two
++            // transfers. Keep the RHS intact and return low-result N/Z.
++            try w.print("    {s}\n    {s} ${x:0>4}\n    tay\n    txa\n    {s} ${x:0>4}\n    tax\n    tya\n", .{ carry, mnemonic, address, mnemonic, address + 1 });
+             return;
+         }
+         try w.print(
+--- a/src/codegen/tass64/backend_tests.zig
++++ b/src/codegen/tass64/backend_tests.zig
+@@ -1222,7 +1222,7 @@
+     defer parsed.deinit(a);
+     const assembly = try pipeline.emitUnoptimizedAssembly(a, parsed.program);
+     defer a.free(assembly);
+-    try expectContainsInOrder(assembly, &.{ "plus:", "clc\n    adc $c901\n    sta $c903\n    txa\n    adc $c902\n    tax\n    lda $c903", "minus:", "sec\n    sbc $c901\n    sta $c903\n    txa\n    sbc $c902\n    tax\n    lda $c903", "widen:", "clc\n    adc $c900\n    sta $c900\n    txa\n    adc $c901\n    tax\n    lda $c900" });
++    try expectContainsInOrder(assembly, &.{ "plus:", "clc\n    adc $c901\n    tay\n    txa\n    adc $c902\n    tax\n    tya", "minus:", "sec\n    sbc $c901\n    tay\n    txa\n    sbc $c902\n    tax\n    tya", "widen:", "clc\n    adc $c900\n    tay\n    txa\n    adc $c901\n    tax\n    tya" });
+     var layout = try frame_layout.planFunction(a, parsed.program, parsed.program.findFunction("plus").?, .stack);
+     defer layout.deinit(a);
+     try std.testing.expectEqual(@as(u16, 5), layout.byte_size);
+@@ -1241,6 +1241,42 @@
+     const assembly = try pipeline.emitUnoptimizedAssembly(a, parsed.program);
+     defer a.free(assembly);
+     try expectContainsInOrder(assembly, &.{ "plus:", "clc\n    ldy #$02\n    adc (zeropage_stack_fp),y", "txa\n    ldy #$03\n    adc (zeropage_stack_fp),y", "relay:" });
++}
++
++test "unknown private FP uses Y for literal high operands without changing frames" {
++    const a = std.testing.allocator;
++    const parsed = try parser.parseSource(a,
++        \\memory { region frames: c64 at 0xc8ff size 128; stack in frames; }
++        \\fn step(n: u16) callconv(.stack) u16 { return n + 3; }
++        \\fn relay(n: u16) callconv(.stack) u16 { return step(n); }
++        \\export fn main() void { _ = step(0xffff); _ = relay(0x7fff); }
++    );
++    defer parsed.deinit(a);
++    const assembly = try pipeline.emitUnoptimizedAssembly(a, parsed.program);
++    defer a.free(assembly);
++    try expectContainsInOrder(assembly, &.{ "step:", "ldy #$01\n    lda (zeropage_stack_fp),y\n    tax", "adc #$03\n    tay\n    txa\n    adc #$00\n    tax\n    tya\n    rts", "relay:" });
++    var layout = try frame_layout.planFunction(a, parsed.program, parsed.program.findFunction("step").?, .stack);
++    defer layout.deinit(a);
++    try std.testing.expectEqual(@as(u16, 3), layout.byte_size);
++    try std.testing.expectEqual(@as(u16, 1), layout.findSlot("zeropage_math_tmp").?.size);
++}
++
++test "relative word high operands keep the low memory save" {
++    const a = std.testing.allocator;
++    const parsed = try parser.parseSource(a,
++        \\memory { region frames: c64 at 0xc8ff size 128; stack in frames; }
++        \\fn plus(a: u16, b: u16) callconv(.stack) u16 { return a + b; }
++        \\fn relay(a: u16, b: u16) callconv(.stack) u16 { return plus(a, b); }
++        \\export fn main() void { _ = plus(255, 1); _ = relay(255, 1); }
++    );
++    defer parsed.deinit(a);
++    const assembly = try pipeline.emitUnoptimizedAssembly(a, parsed.program);
++    defer a.free(assembly);
++    const start = std.mem.indexOf(u8, assembly, "plus:\n").?;
++    const end = std.mem.indexOfPos(u8, assembly, start, "relay:\n").?;
++    const body = assembly[start..end];
++    try expectContainsInOrder(body, &.{ "adc (zeropage_stack_fp),y", "ldy #$04\n    sta (zeropage_stack_fp),y", "txa\n    ldy #$03\n    adc (zeropage_stack_fp),y", "ldy #$04\n    lda (zeropage_stack_fp),y" });
++    try std.testing.expect(std.mem.indexOf(u8, body, "    tay\n") == null);
+ }
+ 
+ test "stable word compares omit staging with conflicting frame contexts" {
+@@ -1344,7 +1380,7 @@
+     defer parsed.deinit(a);
+     const assembly = try pipeline.emitUnoptimizedAssembly(a, parsed.program);
+     defer a.free(assembly);
+-    try expectContainsInOrder(assembly, &.{ "leaf:\n    ldx $c900\n    lda $c8ff\n    sta $c901\n    stx $c902", "sta $c903\n    txa", "lda $c903\n    rts", "widen:\n    ldx #0\n    lda $c8ff\n    rts" });
++    try expectContainsInOrder(assembly, &.{ "leaf:\n    ldx $c900\n    lda $c8ff\n    sta $c901\n    stx $c902", "tay\n    txa", "tya\n    rts", "widen:\n    ldx #0\n    lda $c8ff\n    rts" });
+ }
+ 
+ test "conflicting frame contexts keep relative callee operands" {
+--- /dev/null
++++ b/tests/fixtures/emu/lang/pass/parity/abi/stack_word_y_result.zp64
+@@ -0,0 +1,36 @@
++const test6502 = @import("test6502");
++memory { region frames: c64 at 0xc8ff size 128; stack in frames zp sp 0xe0 fp 0xe2; }
++fn add_literal(n: u16) callconv(.stack) u16 { return n + 3; }
++fn sub_literal(n: u16) callconv(.stack) u16 { return n - 0x8101; }
++fn relay(n: u16) callconv(.stack) u16 { return add_literal(n); }
++fn sum(a: u16, b: u16) callconv(.stack) u16 { return a + b; }
++fn difference(a: u16, b: u16) callconv(.stack) u16 { return a - b; }
++fn mixed(a: u8, b: u8) callconv(.stack) u16 { return a + b; }
++fn calls(a: u16, b: u16) callconv(.stack) u16 { return add_literal(a) - sub_literal(b); }
++fn condition(a: u16, b: u16) callconv(.stack) u8 {
++    const value: u16 = a + b;
++    if (value == 0x0100) { return 1; }
++    if (value == 0) { return 2; }
++    return 3;
++}
++fn update(a: u16, b: u16) callconv(.stack) u16 {
++    var value: u16 = a;
++    value += b;
++    value -= 3;
++    value += value;
++    return value;
++}
++export fn main() void {
++    test6502.expectEqualU16(1, 0x0100, add_literal(253));
++    test6502.expectEqualU16(2, 2, relay(0xffff));
++    test6502.expectEqualU16(3, 0x7fff, sub_literal(0x0100));
++    test6502.expectEqualU16(4, 0, sum(0xffff, 1));
++    test6502.expectEqualU16(5, 0xffff, difference(0, 1));
++    test6502.expectEqualU16(6, 510, mixed(255, 255));
++    test6502.expectEqualU16(7, 0x8103, calls(0, 1));
++    test6502.expectEqualU8(8, 1, condition(255, 1));
++    test6502.expectEqualU8(9, 2, condition(0xffff, 1));
++    test6502.expectEqualU8(10, 3, condition(1, 2));
++    test6502.expectEqualU16(11, 0, update(1, 2));
++    test6502.expectEqualU16(12, 0xfffa, update(0xffff, 1));
++}

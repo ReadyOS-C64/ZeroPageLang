@@ -1,0 +1,287 @@
+--- a/src/codegen/tass64/pipeline.zig
++++ b/src/codegen/tass64/pipeline.zig
+@@ -46,6 +46,7 @@
+ const stack_pointer_constants = @import("stack_pointer_constants.zig");
+ const word_add_packets = @import("word_add_packets.zig");
+ const private_local_stores = @import("private_local_stores.zig");
++const arena_local_stores = @import("arena_local_stores.zig");
+ const short_saves = @import("short_saves.zig");
+ const word_store = @import("word_store.zig");
+ const fixed_word_load = @import("fixed_word_load.zig");
+@@ -635,6 +636,14 @@
+             allocator.free(optimized);
+             optimized = rewritten;
+         }
++        const arena_stores = arena_local_stores.rewrite(allocator, program, optimized) catch |err| {
++            allocator.free(optimized);
++            return err;
++        };
++        if (arena_stores) |rewritten| {
++            allocator.free(optimized);
++            optimized = rewritten;
++        }
+         const backedges = short_branches.threadBackedges(allocator, optimized) catch |err| {
+             allocator.free(optimized);
+             return err;
+--- a/src/root.zig
++++ b/src/root.zig
+@@ -75,6 +75,7 @@
+     _ = @import("arena_load_value_tests.zig");
+     _ = @import("managed_load_value_tests.zig");
+     _ = @import("private_local_store_tests.zig");
++    _ = @import("arena_local_store_tests.zig");
+     _ = @import("codegen/tass64/short_saves.zig");
+     _ = @import("codegen/tass64/literal_pointer_io.zig");
+     _ = @import("codegen/tass64/word_store.zig");
+--- /dev/null
++++ b/src/codegen/tass64/arena_local_stores.zig
+@@ -0,0 +1,154 @@
++const std = @import("std");
++const ast = @import("../../ast.zig");
++const machine = @import("instruction.zig");
++const layout = @import("branch_layout.zig");
++const storage = @import("storage_model.zig");
++const frames = @import("frame_layout.zig");
++const loops = @import("loop_invariants.zig");
++const pointers = @import("stack_pointer_proof.zig");
++const private = @import("private_stack_memory.zig");
++const image = @import("unreachable_code.zig");
++
++const Local = struct {
++    owner: []const u8,
++    binding: []const u8,
++    first: usize,
++    end: usize,
++    fp: u16,
++    frame_size: u16,
++    offset: u16,
++    width: u16,
++    address: u32,
++    dead: bool = true,
++    writes: usize = 0,
++};
++
++fn store(op: machine.Op) bool {
++    return op == .sta or op == .stx or op == .sty;
++}
++fn singleton(bound: pointers.PointerBounds) ?u16 {
++    return if (bound == .known and bound.known.minimum == bound.known.maximum) bound.known.minimum else null;
++}
++fn intersects(local: Local, bound: pointers.PointerBounds) bool {
++    return bound != .known or (bound.known.minimum < local.address + local.width and bound.known.maximum >= local.address);
++}
++fn owns(local: Local, node: layout.Line, inst: machine.Instruction, proof: pointers.Certificate) bool {
++    return store(inst.op) and inst.operand == .address and node.index >= local.first and node.index < local.end and
++        inst.operand.address >= local.address and inst.operand.address < local.address + local.width and
++        singleton(proof.frame_pointer_bounds[node.index]) == local.fp;
++}
++
++/// A fixed address alone is not a source slot. Require the actual declared
++/// stack frame, allocated entry SP, singleton FP and source code owner. Global
++/// physical read exclusion deliberately retains lifetime-aliased/mixed contexts.
++pub fn rewrite(a: std.mem.Allocator, program: ast.Program, assembly: []const u8) !?[]u8 {
++    const options = program.zeropage_options;
++    if (options.stack == null or program.zeropage_module != null or options.modules != null or options.memory.placements.len != 0) return null;
++    var possible = false;
++    for (program.functions) |function| {
++        if (function.exported and !std.mem.eql(u8, function.name, "main")) return null;
++        if (frames.effectivePolicy(program, function.name) == .stack) possible = true;
++    }
++    if (!possible or std.mem.indexOf(u8, assembly, "zeropage_stack_fp") == null) return null;
++    var graph = try layout.parseForSize(a, assembly);
++    defer graph.deinit(a);
++    if (!graph.complete) return null;
++    const domain = (try private.prove(a, program, graph.raw.items)) orelse return null;
++    if (!try image.permitsPrivateStackRewriteWithOverflowTrap(a, graph, program)) return null;
++    var model = storage.Model.init(a);
++    defer model.deinit();
++    try model.collectWithPromotedParameters(assembly, graph.raw.items);
++    var functions = try loops.collectFunctions(a, graph.raw.items);
++    defer functions.deinit(a);
++    // Avoid another interpreter run when there is no emitted typed local.
++    var locals: std.ArrayList(Local) = .empty;
++    defer locals.deinit(a);
++    for (functions.items) |code| {
++        const function = program.findFunction(code.name) orelse continue;
++        if (frames.effectivePolicy(program, function.name) != .stack) continue;
++        var plan = frames.planFunction(a, program, function, .stack) catch |err| switch (err) {
++            error.OutOfMemory => return err,
++            else => continue,
++        };
++        defer plan.deinit(a);
++        for (plan.slots) |slot| {
++            if (slot.kind != .local or slot.size == 0 or slot.size > 2 or @as(u32, slot.offset) + slot.size > plan.byte_size) continue;
++            switch (slot.ty) {
++                .bool, .u8, .i8, .u16, .i16, .usize => {},
++                .custom => |name| if (program.findEnum(name) == null) continue,
++                else => continue,
++            }
++            try locals.append(a, .{ .owner = code.name, .binding = slot.name, .first = code.first, .end = code.end, .fp = 0, .frame_size = plan.byte_size, .offset = slot.offset, .width = slot.size, .address = 0 });
++        }
++    }
++    if (locals.items.len == 0) return null;
++    const certificate = (try pointers.prove(a, graph, &model, domain, functions.items)) orelse return null;
++    defer certificate.deinit(a);
++    for (locals.items) |*local| {
++        const entry = graph.target(local.owner) orelse {
++            local.dead = false;
++            continue;
++        };
++        const raw = graph.nodes.items[entry].index;
++        const fp = singleton(certificate.frame_pointer_bounds[raw]) orelse {
++            local.dead = false;
++            continue;
++        };
++        const sp = singleton(certificate.stack_pointer_bounds[raw]) orelse {
++            local.dead = false;
++            continue;
++        };
++        const frame_size = local.frame_size;
++        if (raw < local.first or raw >= local.end) {
++            local.dead = false;
++            continue;
++        }
++        if (fp < domain.start or @as(u32, fp) + frame_size > domain.end or @as(u32, fp) + frame_size != sp) {
++            local.dead = false;
++            continue;
++        }
++        local.fp = fp;
++        local.address = @as(u32, fp) + local.offset;
++    }
++    for (graph.nodes.items) |node| {
++        const inst = machine.Instruction.parse(node.text) orelse continue;
++        if (inst.operand == .none or inst.operand == .immediate or inst.op == .jsr or inst.op == .jmp or layout.conditional(inst.op)) continue;
++        if (inst.operand == .direct) {
++            if (model.resolve(inst.operand.direct, 1)) |location| {
++                const owner = model.frames.items[location.frame];
++                if (owner.valid and owner.ordinary_ram and owner.lower >= 0x200 and owner.upper <= 0xa000) continue;
++            }
++        }
++        const bound = certificate.access_bounds[node.index];
++        for (locals.items) |*local| {
++            if (!local.dead or !intersects(local.*, bound)) continue;
++            if (owns(local.*, node, inst, certificate)) local.writes += 1 else local.dead = false;
++        }
++    }
++    var out: std.Io.Writer.Allocating = .init(a);
++    errdefer out.deinit();
++    var changed = false;
++    for (graph.raw.items, 0..) |raw, index| {
++        const inst = machine.Instruction.parse(std.mem.trim(u8, raw, " \t\r"));
++        var selected: ?Local = null;
++        if (inst) |op| if (store(op.op) and op.operand == .address) {
++            for (locals.items) |local| if (local.dead and local.writes != 0 and index >= local.first and index < local.end and
++                op.operand.address >= local.address and op.operand.address < local.address + local.width)
++            {
++                selected = local;
++                break;
++            };
++        };
++        if (selected) |local| {
++            const reg: u8 = if (inst.?.op == .sta) 'a' else if (inst.?.op == .stx) 'x' else 'y';
++            try out.writer.print("    ; zeropage_private_arena_store owner={s} binding={s} offset={d} width={d} fp={d} byte={d} register={c}", .{ local.owner, local.binding, local.offset, local.width, local.fp, inst.?.operand.address - local.address, reg });
++            changed = true;
++        } else try out.writer.writeAll(raw);
++        if (index + 1 < graph.raw.items.len) try out.writer.writeByte('\n');
++    }
++    if (!changed) {
++        out.deinit();
++        return null;
++    }
++    return try out.toOwnedSlice();
++}
+--- /dev/null
++++ b/src/arena_local_store_tests.zig
+@@ -0,0 +1,92 @@
++const std = @import("std");
++const parser = @import("parser.zig");
++const pass = @import("codegen/tass64/arena_local_stores.zig");
++const a = std.testing.allocator;
++const source = "memory {region frames:c64 at 0xc800 size 256;stack in frames;image prg {address_limit=0xc000;}}\nfn f(param:u16) callconv(.stack) void {var value:u16=0;_=value;_=param;} export fn main() void {f(1);}";
++const prefix = "zeropage_stack_sp = $f7\nzeropage_stack_fp = $f9\n* = $2000\n; zeropage_section_begin owner=function:main kind=code\nmain:\n    lda #0\n    sta zeropage_stack_fp\n    lda #4\n    sta zeropage_stack_sp\n    lda #$c8\n    sta zeropage_stack_sp+1\n    sta zeropage_stack_fp+1\n    jsr f\n    rts\n; zeropage_section_end owner=function:main kind=code\n; zeropage_section_begin owner=function:f kind=code\nf:\n";
++const suffix = "    rts\n; zeropage_section_end owner=function:f kind=code\n";
++fn check(text: []const u8, head: []const u8, body: []const u8, tail: []const u8, count: usize) !void {
++    const parsed = try parser.parseSource(a, text);
++    defer parsed.deinit(a);
++    const input = try std.mem.concat(a, u8, &.{ head, body, tail });
++    defer a.free(input);
++    const result = try pass.rewrite(a, parsed.program, input);
++    defer if (result) |value| a.free(value);
++    if (count == 0) {
++        if (result != null) std.debug.print("unexpected arena rewrite: {s}\n", .{body});
++        try std.testing.expect(result == null);
++        return;
++    }
++    const output = result orelse return error.ExpectedArenaStoreRemoval;
++    try std.testing.expectEqual(count, std.mem.count(u8, output, "; zeropage_private_arena_store owner=f binding=value offset=2 width=2 "));
++    // Only the certified numeric stores may differ; every producer, flag
++    // consumer, parameter/other write, label and declaration must remain.
++    var old = std.mem.splitScalar(u8, input, '\n');
++    var new = std.mem.splitScalar(u8, output, '\n');
++    var actual: usize = 0;
++    while (old.next()) |line| {
++        const after = new.next() orelse return error.MissingOutput;
++        if (std.mem.eql(u8, line, after)) continue;
++        try std.testing.expect(std.mem.startsWith(u8, after, "    ; zeropage_private_arena_store owner=f binding=value offset=2 width=2 "));
++        try std.testing.expect(std.mem.startsWith(u8, line, "    sta $c8") or std.mem.startsWith(u8, line, "    stx $c8") or std.mem.startsWith(u8, line, "    sty $c8") or std.mem.startsWith(u8, line, "    stx $c900"));
++        actual += 1;
++    }
++    try std.testing.expect(new.next() == null);
++    try std.testing.expectEqual(count, actual);
++}
++
++test "arena locals remove only complete unread typed local stores preserving all producers and flags" {
++    try check(source, prefix, "    lda $c100\n    ldx #$80\n    sta $c800\n    stx $c801\n    sta $c802\n    stx $c803\n    tay\n    sta $c802\n    sty $c803\n    bmi done\ndone:\n", suffix, 4);
++}
++test "arena locals preserve both halves for direct indirect RMW and cross helper reads" {
++    for ([_][]const u8{ "    lda $c802\n", "    adc $c803\n", "    inc $c802\n", "    ldy #3\n    lda (zeropage_stack_fp),y\n" }) |read| {
++        const body = try std.mem.concat(a, u8, &.{ "    sta $c802\n    stx $c803\n", read });
++        defer a.free(body);
++        try check(source, prefix, body, suffix, 0);
++    }
++    try check(source ++ " fn g() void {}", prefix, "    sta $c802\n    stx $c803\n    jsr g\n", suffix ++ "; zeropage_section_begin owner=function:g kind=code\ng:\n    lda $c802\n    rts\n; zeropage_section_end owner=function:g kind=code\n", 0);
++}
++test "arena locals require declared local ownership and actual complete entry allocation" {
++    const no_local = try std.mem.replaceOwned(u8, a, source, "var value:u16=0;_=value;", "");
++    defer a.free(no_local);
++    try check(no_local, prefix, "    sta $c802\n    stx $c803\n", suffix, 0);
++    const too_small = try std.mem.replaceOwned(u8, a, prefix, "    lda #4\n", "    lda #2\n");
++    defer a.free(too_small);
++    try check(source, too_small, "    sta $c802\n    stx $c803\n", suffix, 0);
++    try check(source, prefix, "    sta $c800\n    stx $c801\n    sta $c804\n", suffix, 0);
++}
++test "arena locals decline mixed entry FP and temporary mismatched FP stores" {
++    const mixed = try std.mem.replaceOwned(u8, a, prefix, "    jsr f\n    rts\n", "    jsr f\n    lda #16\n    sta zeropage_stack_fp\n    lda #20\n    sta zeropage_stack_sp\n    jsr f\n    rts\n");
++    defer a.free(mixed);
++    try check(source, mixed, "    sta $c802\n    stx $c803\n", suffix, 0);
++    try check(source, prefix, "    lda #4\n    sta zeropage_stack_fp\n    sta $c802\n    stx $c803\n", suffix, 0);
++}
++test "arena locals preserve unknown addresses other-owner writes and opaque effects" {
++    for ([_][]const u8{ "    ldy $c100\n    lda (zeropage_stack_fp),y\n", "    lda $d020\n", "    jsr opaque\n", "    tsx\n" }) |effect| {
++        const body = try std.mem.concat(a, u8, &.{ "    sta $c802\n    stx $c803\n", effect });
++        defer a.free(body);
++        try check(source, prefix, body, suffix, 0);
++    }
++    try check(source ++ " fn g() void {}", prefix, "    sta $c802\n    stx $c803\n    jsr g\n", suffix ++ "; zeropage_section_begin owner=function:g kind=code\ng:\n    sta $c802\n    rts\n; zeropage_section_end owner=function:g kind=code\n", 0);
++}
++test "arena locals keep public and source arena image hardware observers" {
++    const body = "    sta $c802\n    stx $c803\n";
++    try check(source ++ " export fn external() void {}", prefix, body, suffix, 0);
++    for ([_][]const u8{ "0xc802", "0x2000", "0x0100", "0x00f7" }) |address| {
++        const main = try std.fmt.allocPrint(a, "f(1);const p:*volatile u8=@ptrFromInt({s});_=p.*;", .{address});
++        defer a.free(main);
++        const text = try std.mem.replaceOwned(u8, a, source, "f(1);", main);
++        defer a.free(text);
++        try check(text, prefix, body, suffix, 0);
++    }
++}
++test "arena locals support page crossing exact fit and disjoint indirect parameter reads" {
++    try check(source, prefix, "    ldy #0\n    lda (zeropage_stack_fp),y\n    sta $c802\n    stx $c803\n", suffix, 2);
++    const text = try std.mem.replaceOwned(u8, a, source, "at 0xc800 size 256", "at 0xc8fd size 4");
++    defer a.free(text);
++    const head = "zeropage_stack_sp = $f7\nzeropage_stack_fp = $f9\n* = $2000\n; zeropage_section_begin owner=function:main kind=code\nmain:\n    lda #$fd\n    sta zeropage_stack_fp\n    lda #$c8\n    sta zeropage_stack_fp+1\n    lda #1\n    sta zeropage_stack_sp\n    lda #$c9\n    sta zeropage_stack_sp+1\n    jsr f\n    rts\n; zeropage_section_end owner=function:main kind=code\n; zeropage_section_begin owner=function:f kind=code\nf:\n";
++    try check(text, head, "    sta $c8ff\n    stx $c900\n", suffix, 2);
++    const small = try std.mem.replaceOwned(u8, a, text, "size 4", "size 3");
++    defer a.free(small);
++    try check(small, head, "    sta $c8ff\n    stx $c900\n", suffix, 0);
++}

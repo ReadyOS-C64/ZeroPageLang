@@ -1,0 +1,315 @@
+--- a/src/codegen/tass64/pipeline.zig
++++ b/src/codegen/tass64/pipeline.zig
+@@ -44,6 +44,7 @@
+ const stack_guard_elision = @import("stack_guard_elision.zig");
+ const stack_fixed_access = @import("stack_fixed_access.zig");
+ const stack_pointer_constants = @import("stack_pointer_constants.zig");
++const word_add_packets = @import("word_add_packets.zig");
+ const short_saves = @import("short_saves.zig");
+ const word_store = @import("word_store.zig");
+ const fixed_word_load = @import("fixed_word_load.zig");
+@@ -617,6 +618,14 @@
+             allocator.free(optimized);
+             optimized = rewritten;
+         }
++        const word_packets = word_add_packets.rewrite(allocator, program, optimized) catch |err| {
++            allocator.free(optimized);
++            return err;
++        };
++        if (word_packets) |rewritten| {
++            allocator.free(optimized);
++            optimized = rewritten;
++        }
+         const backedges = short_branches.threadBackedges(allocator, optimized) catch |err| {
+             allocator.free(optimized);
+             return err;
+--- a/src/root.zig
++++ b/src/root.zig
+@@ -71,6 +71,7 @@
+     _ = @import("stack_fixed_access_tests.zig");
+     _ = @import("stack_pointer_constants_tests.zig");
+     _ = @import("stack_pointer_load_tests.zig");
++    _ = @import("word_add_packet_tests.zig");
+     _ = @import("codegen/tass64/short_saves.zig");
+     _ = @import("codegen/tass64/literal_pointer_io.zig");
+     _ = @import("codegen/tass64/word_store.zig");
+--- /dev/null
++++ b/src/codegen/tass64/word_add_packets.zig
+@@ -0,0 +1,164 @@
++const std = @import("std");
++const ast = @import("../../ast.zig");
++const machine = @import("instruction.zig");
++const layout = @import("branch_layout.zig");
++const storage = @import("storage_model.zig");
++const private = @import("private_stack_memory.zig");
++const image = @import("unreachable_code.zig");
++const cfg = @import("cfg_dead_values.zig");
++
++const Word = union(enum) { owned: storage.Location, arena: u32, literal: u16 };
++const Edit = union(enum) { keep, drop, adc: []const u8, asl, rol };
++const Doubling = struct { first: usize };
++const Memory = struct {
++    model: *const storage.Model,
++    arena: ?private.Domain,
++
++    fn word(self: Memory, low: machine.Operand, high: machine.Operand, literals: bool) ?Word {
++        if (low == .immediate and high == .immediate and literals) {
++            const lo = machine.integer(low.immediate) orelse return null;
++            const hi = machine.integer(high.immediate) orelse return null;
++            if (lo > 255 or hi > 255) return null;
++            return .{ .literal = @intCast(lo | (hi << 8)) };
++        }
++        if (low == .address and high == .address) {
++            const arena = self.arena orelse return null;
++            if (low.address < arena.start or @as(u64, low.address) + 1 != high.address or high.address >= arena.end) return null;
++            return .{ .arena = low.address };
++        }
++        if (low != .direct or high != .direct) return null;
++        const lo = self.model.resolve(low.direct, 1) orelse return null;
++        const hi = self.model.resolve(high.direct, 1) orelse return null;
++        if (lo.frame != hi.frame or @as(u64, lo.offset) + 1 != hi.offset) return null;
++        const frame = self.model.frames.items[lo.frame];
++        if (!frame.valid or !frame.ordinary_ram or hi.offset >= frame.bytes) return null;
++        const visible = (frame.lower >= 2 and frame.upper <= 0x100) or
++            (frame.lower >= 0x200 and frame.upper <= 0xa000) or (frame.lower >= 0xc000 and frame.upper <= 0xd000);
++        if (!visible) return null;
++        if (self.arena) |arena| if (frame.lower < arena.end and frame.upper > arena.start) return null;
++        return .{ .owned = lo };
++    }
++};
++
++fn instruction(node: layout.Line, op: machine.Op) ?machine.Instruction {
++    const inst = machine.Instruction.parse(node.text) orelse return null;
++    return if (inst.op == op) inst else null;
++}
++fn implied(node: layout.Line, op: machine.Op) bool {
++    const inst = instruction(node, op) orelse return false;
++    return inst.operand == .none;
++}
++fn packet(nodes: []const layout.Line, first: usize, count: usize) ?[]const layout.Line {
++    if (first + count > nodes.len) return null;
++    const part = nodes[first..][0..count];
++    for (part) |node| if (node.zone != .code or node.runtime or node.scope != part[0].scope or layout.label(node.text) != null) return null;
++    return part;
++}
++fn storedWord(memory: Memory, part: []const layout.Line) ?Word {
++    const low = instruction(part[0], .sta) orelse return null;
++    const high = instruction(part[1], .stx) orelse return null;
++    return memory.word(low.operand, high.operand, false);
++}
++fn addTail(memory: Memory, part: []const layout.Line, saved: Word) bool {
++    if (!implied(part[0], .clc) or !implied(part[2], .tay) or !implied(part[3], .txa) or
++        !implied(part[5], .tax) or !implied(part[6], .tya)) return false;
++    const low = instruction(part[1], .adc) orelse return false;
++    const high = instruction(part[4], .adc) orelse return false;
++    const operand = memory.word(low.operand, high.operand, false) orelse return false;
++    return std.meta.eql(saved, operand);
++}
++
++pub fn rewrite(a: std.mem.Allocator, program: ast.Program, assembly: []const u8) !?[]u8 {
++    if (std.mem.indexOf(u8, assembly, "    stx ") == null or std.mem.indexOf(u8, assembly, "    adc ") == null) return null;
++    const options = program.zeropage_options;
++    if (program.zeropage_module != null or options.modules != null or options.memory.placements.len != 0) return null;
++    for (program.functions) |function| if (function.exported and !std.mem.eql(u8, function.name, "main")) return null;
++    var graph = try layout.parseForSize(a, assembly);
++    defer graph.deinit(a);
++    if (!graph.complete) return null;
++    var needs_private = options.abi.default_frame != .static;
++    for (options.abi.functions) |policy| if (policy.frame != .static) {
++        needs_private = true;
++        break;
++    };
++    const arena: ?private.Domain = if (needs_private) (try private.prove(a, program, graph.raw.items)) orelse return null else null;
++    var model = storage.Model.init(a);
++    defer model.deinit();
++    try model.collectWithPromotedParameters(assembly, graph.raw.items);
++    const memory: Memory = .{ .model = &model, .arena = arena };
++    const edits = try a.alloc(Edit, graph.raw.items.len);
++    defer a.free(edits);
++    @memset(edits, .keep);
++    var doubles: std.ArrayList(Doubling) = .empty;
++    defer doubles.deinit(a);
++    var changed = false;
++    var first: usize = 0;
++    while (first < graph.nodes.items.len) : (first += 1) {
++        const head = packet(graph.nodes.items, first, 2) orelse continue;
++        const saved = storedWord(memory, head) orelse continue;
++        if (packet(graph.nodes.items, first, 11)) |part| {
++            const high = instruction(part[2], .ldx);
++            const low = instruction(part[3], .lda);
++            if (high != null and low != null and memory.word(low.?.operand, high.?.operand, true) != null and
++                std.mem.startsWith(u8, part[2].text, "ldx ") and std.mem.startsWith(u8, part[3].text, "lda ") and addTail(memory, part[4..], saved))
++            {
++                edits[part[2].index] = .drop;
++                edits[part[3].index] = .drop;
++                edits[part[5].index] = .{ .adc = part[3].text[4..] };
++                edits[part[8].index] = .{ .adc = part[2].text[4..] };
++                changed = true;
++                first += 10;
++                continue;
++            }
++        }
++        if (packet(graph.nodes.items, first, 9)) |part| if (addTail(memory, part[2..], saved)) {
++            try doubles.append(a, .{ .first = first });
++            first += 8;
++        };
++    }
++    if (!changed and doubles.items.len == 0) return null;
++    if (arena != null) {
++        if (!try image.permitsPrivateStackRewriteWithOverflowTrap(a, graph, program)) return null;
++    } else if (!try image.permitsLocalShrink(a, graph, program)) return null;
++    if (doubles.items.len != 0) {
++        var query = try cfg.OutputQuery.initWithLiteralIndex(a, assembly);
++        defer query.deinit();
++        // Both ADCs lose their V definitions. Prove against the maximally
++        // removed set, including through a loop; a disappearing ADC cannot
++        // certify another disappearing packet's overflow output.
++        for (doubles.items) |plan| {
++            query.markRemoved(graph.nodes.items[plan.first + 3].index);
++            query.markRemoved(graph.nodes.items[plan.first + 6].index);
++        }
++        var cursor = doubles.items.len;
++        while (cursor != 0) {
++            cursor -= 1;
++            const part = graph.nodes.items[doubles.items[cursor].first..][0..9];
++            if (!try query.deadAfterLine(part[8].index, machine.v)) {
++                // Restore later demanded definitions first. Restoring adds V
++                // kills and cannot invalidate an already accepted dead proof.
++                query.restoreLine(part[3].index);
++                query.restoreLine(part[6].index);
++                continue;
++            }
++            edits[part[2].index] = .drop;
++            edits[part[3].index] = .asl;
++            edits[part[6].index] = .rol;
++            changed = true;
++        }
++    }
++    if (!changed) return null;
++    var out: std.Io.Writer.Allocating = .init(a);
++    errdefer out.deinit();
++    for (graph.raw.items, edits, 0..) |line, edit, raw| {
++        switch (edit) {
++            .keep => try out.writer.writeAll(line),
++            .drop => continue,
++            .adc => |operand| try out.writer.print("    adc {s}", .{operand}),
++            .asl => try out.writer.writeAll("    asl"),
++            .rol => try out.writer.writeAll("    rol"),
++        }
++        if (raw + 1 < graph.raw.items.len) try out.writer.writeByte('\n');
++    }
++    return try out.toOwnedSlice();
++}
+--- /dev/null
++++ b/src/word_add_packet_tests.zig
+@@ -0,0 +1,110 @@
++const std = @import("std");
++const parser = @import("parser.zig");
++const pass = @import("codegen/tass64/word_add_packets.zig");
++const a = std.testing.allocator;
++const source =
++    \\memory {region frames:c64 at 0xc800 size 256;stack in frames;image prg {address_limit=0xc000;}}
++    \\fn f() callconv(.stack) void {}
++    \\export fn main() void {f();}
++;
++const prefix = "zeropage_stack_sp = $f7\nzeropage_stack_fp = $f9\n* = $2000\n; zeropage_section_begin owner=function:main kind=code\nmain:\n" ++
++    "    lda #0\n    sta zeropage_stack_sp\n    sta zeropage_stack_fp\n    lda #$c8\n    sta zeropage_stack_sp+1\n    sta zeropage_stack_fp+1\n    jsr f\n    rts\n; zeropage_section_end owner=function:main kind=code\n; zeropage_section_begin owner=function:f kind=code\nf:\n";
++const suffix = "    rts\n; zeropage_section_end owner=function:f kind=code\n";
++
++fn check(text: []const u8, head: []const u8, body: []const u8, expected: ?[]const u8) !void {
++    const parsed = try parser.parseSource(a, text);
++    defer parsed.deinit(a);
++    const input = try std.mem.concat(a, u8, &.{ head, body, suffix });
++    defer a.free(input);
++    const result = try pass.rewrite(a, parsed.program, input);
++    defer if (result) |value| a.free(value);
++    if (expected) |want| {
++        const output = try std.mem.concat(a, u8, &.{ head, want, suffix });
++        defer a.free(output);
++        try std.testing.expectEqualStrings(output, result orelse return error.ExpectedWordPacket);
++    } else try std.testing.expect(result == null);
++}
++
++const commute = "    sta $c820\n    stx $c821\n    ldx $c811\n    lda $c810\n    clc\n    adc $c820\n    tay\n    txa\n    adc $c821\n    tax\n    tya\n";
++const commuted = "    sta $c820\n    stx $c821\n    clc\n    adc $c810\n    tay\n    txa\n    adc $c811\n    tax\n    tya\n";
++const double = "    sta $c820\n    stx $c821\n    clc\n    adc $c820\n    tay\n    txa\n    adc $c821\n    tax\n    tya\n";
++const doubled = "    sta $c820\n    stx $c821\n    asl\n    tay\n    txa\n    rol\n    tax\n    tya\n";
++
++test "word addition packet commutes private words while retaining stores and all flags" {
++    try check(source, prefix, commute, commuted);
++    try check(source, prefix, commute ++ "    bvs done\ndone:\n", commuted ++ "    bvs done\ndone:\n");
++}
++
++test "word addition packet doubles only with dead overflow preserving carry and low NZ" {
++    try check(source, prefix, double ++ "    clv\n", doubled ++ "    clv\n");
++    try check(source, prefix, double, null);
++    try check(source, prefix, double ++ "    bvc done\ndone:\n", null);
++}
++
++test "word addition packet restores final overflow definition before proving earlier doubling" {
++    try check(source, prefix, double ++ double, doubled ++ double);
++    try check(source, prefix, double ++ double ++ "    clv\n", doubled ++ doubled ++ "    clv\n");
++}
++
++test "word addition packet rejects split words mismatched temporaries and alternate entries" {
++    for ([_][2][]const u8{ .{ "stx $c821", "stx $c822" }, .{ "adc $c821", "adc $c823" }, .{ "ldx $c811", "ldx $c812" }, .{ "    clc", "inside:\n    clc" }, .{ "adc $c820", "sbc $c820" } }) |pair| {
++        const body = try std.mem.replaceOwned(u8, a, commute, pair[0], pair[1]);
++        defer a.free(body);
++        try check(source, prefix, body, null);
++    }
++}
++
++test "word addition packet rejects MMIO visible ROM unknown and indexed reads" {
++    for ([_][2][]const u8{ .{ "$c811", "$d811" }, .{ "$c810", "$a100" }, .{ "$c810", "unknown" }, .{ "$c810", "$c810,x" } }) |pair| {
++        const body = try std.mem.replaceOwned(u8, a, commute, pair[0], pair[1]);
++        defer a.free(body);
++        try check(source, prefix, body, null);
++    }
++}
++
++test "word addition packet keeps public memory code and hardware observers protected" {
++    try check(source ++ "\nexport fn public() void {}", prefix, commute, null);
++    for ([_][]const u8{ "0xc800", "0x0100", "0x2000", "0x00f7" }) |address| {
++        const main = try std.fmt.allocPrint(a, "f();const p:*volatile u8=@ptrFromInt({s});_=p.*;", .{address});
++        defer a.free(main);
++        const text = try std.mem.replaceOwned(u8, a, source, "f();", main);
++        defer a.free(text);
++        try check(text, prefix, commute, null);
++    }
++}
++
++test "word addition packet supports literal source words with exact operand flags" {
++    const hi = try std.mem.replaceOwned(u8, a, commute, "ldx $c811", "ldx #$80");
++    defer a.free(hi);
++    const body = try std.mem.replaceOwned(u8, a, hi, "lda $c810", "lda #$ff");
++    defer a.free(body);
++    try check(source, prefix, body, "    sta $c820\n    stx $c821\n    clc\n    adc #$ff\n    tay\n    txa\n    adc #$80\n    tax\n    tya\n");
++}
++
++test "word addition packet supports ordinary static owned words and adjacent alias labels" {
++    const parsed = try parser.parseSource(a, "fn f() callconv(.static) void {} export fn main() void {f();}");
++    defer parsed.deinit(a);
++    const head = "* = $2000\n; zeropage_section_begin owner=function:main kind=code\nmain:\n    jsr f\n    rts\n; zeropage_section_end owner=function:main kind=code\n; zeropage_section_begin owner=function:f kind=code\nf:\n";
++    const data = "; zeropage_section_begin owner=function:f kind=static_frame\nf_tmp:\n    .byte 0\nf_tmp_hi:\n    .byte 0\nf_other:\n    .word 0\n; zeropage_section_end owner=function:f kind=static_frame\n";
++    const bodies = [_][2][]const u8{ .{ commute, commuted }, .{ double ++ "    clv\n", doubled ++ "    clv\n" } };
++    for (bodies) |b| {
++        var values: [2][]u8 = undefined;
++        for (b, 0..) |text, index| {
++            var value = try a.dupe(u8, text);
++            for ([_][2][]const u8{ .{ "$c820", "f_tmp" }, .{ "$c821", "f_tmp_hi" }, .{ "$c810", "f_other" }, .{ "$c811", "f_other+1" } }) |pair| {
++                const next = try std.mem.replaceOwned(u8, a, value, pair[0], pair[1]);
++                a.free(value);
++                value = next;
++            }
++            values[index] = value;
++        }
++        defer for (values) |value| a.free(value);
++        const input = try std.mem.concat(a, u8, &.{ head, values[0], suffix, data });
++        defer a.free(input);
++        const expected = try std.mem.concat(a, u8, &.{ head, values[1], suffix, data });
++        defer a.free(expected);
++        const result = try pass.rewrite(a, parsed.program, input);
++        defer if (result) |value| a.free(value);
++        try std.testing.expectEqualStrings(expected, result orelse return error.ExpectedStaticWordPacket);
++    }
++}

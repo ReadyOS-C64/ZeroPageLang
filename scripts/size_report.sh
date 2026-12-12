@@ -26,7 +26,7 @@ baseline_size() {
     ! -path 'build/refactor-after/*' \
     ! -path 'build/size-report/*' \
     -print | sort | while IFS= read -r path; do
-      size="$(wc -c < "$path" | tr -d '[:space:]')"
+      size="$(stat -f '%z' "$path")"
       payload="$((size - 2))"
       load="$(od -An -tx1 -N2 "$path" | awk '{print toupper($2 $1)}')"
       before="$(baseline_size "$path")"

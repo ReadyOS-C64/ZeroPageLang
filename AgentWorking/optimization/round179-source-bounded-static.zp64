@@ -1,0 +1,12 @@
+// A runtime masked byte-to-word scale with live return flags.
+// Public byte-to-word arithmetic: runtime input at $c100, result at $c110.
+// The exported entry keeps its real external-caller ABI.
+export fn widened(value: u8) callconv(.static) u16 {
+    return @as(u16, value & 127) << 1;
+}
+fn benchmark() callconv(.static) void {
+    const input: *volatile u8 = @ptrFromInt(0xc100);
+    const output: *volatile u16 = @ptrFromInt(0xc110);
+    output.* = widened(input.*);
+}
+export fn main() void { benchmark(); }

@@ -1,0 +1,473 @@
+--- a/src/codegen/tass64/cfg_dead_values.zig
++++ b/src/codegen/tass64/cfg_dead_values.zig
+@@ -245,6 +245,12 @@
+ 
+ /// null closes a proof at an unknown/malformed source event. A known note has
+ /// no dynamic register consumer; actual control edges remain real instructions.
++/// Read-only recognition for control rewrites that preserve every source CPU
++/// value but must still reject unknown future physical-observer annotations.
++pub fn sourceNoteKnown(text: []const u8) bool {
++    return sourceReads(text) != null;
++}
++
+ fn sourceReads(text: []const u8) ?u16 {
+     var fields = std.mem.tokenizeAny(u8, text, " \t");
+     if (!std.mem.eql(u8, fields.next() orelse return 0, ";")) return null;
+--- a/src/codegen/tass64/pipeline.zig
++++ b/src/codegen/tass64/pipeline.zig
+@@ -98,7 +98,12 @@
+ 
+ // The final-only bypass is an internal test view of earlier value passes.
+ // Ordinary CLI emission always uses .final and includes structural recurrence.
+-const Stop = enum { before_unreachable, before_single_call_leaf, without_closed_recurrence, without_closed_affine, before_stack_affine, before_regional_pointer, before_selector_word_add, before_loop_stack, final };
++const Stop = enum { before_unreachable, before_single_call_leaf, without_closed_recurrence, without_closed_affine, before_stack_affine, before_regional_pointer, before_selector_word_add, before_loop_stack, before_regional_control, final };
++
++pub fn emitBeforeRegionalControlForTest(allocator: std.mem.Allocator, program: ast.Program) ![]u8 {
++    std.debug.assert(@import("builtin").is_test);
++    return emitProgramInternal(allocator, program, .{}, null, .before_regional_control);
++}
+ 
+ pub fn emitBeforeLoopStackForTest(allocator: std.mem.Allocator, program: ast.Program) ![]u8 {
+     std.debug.assert(@import("builtin").is_test);
+@@ -1022,6 +1027,15 @@
+         return err;
+     };
+     if (loop_stack) |text| {
++        allocator.free(optimized);
++        optimized = text;
++    }
++    if (@import("builtin").is_test and stop == .before_regional_control) return optimized;
++    const regional_control = @import("regional_control.zig").rewrite(allocator, program, optimized) catch |err| {
++        allocator.free(optimized);
++        return err;
++    };
++    if (regional_control) |text| {
+         allocator.free(optimized);
+         optimized = text;
+     }
+--- a/src/codegen/tass64/pointer_add_forwarding.zig
++++ b/src/codegen/tass64/pointer_add_forwarding.zig
+@@ -189,7 +189,7 @@
+ // All physical JSRs must precede EVERY edit; tail padding then preserves their
+ // PCs/return bytes as well as following functions/data. This is deliberately
+ // separate from the normal whole-image pass's opaque-assembly exclusion.
+-fn regionControls(program: ast.Program, graph: layout.Analysis, lines: []const []const u8, first: usize, end: usize, first_edit: usize, owner: []const u8) bool {
++pub fn regionControls(program: ast.Program, graph: layout.Analysis, lines: []const []const u8, first: usize, end: usize, first_edit: ?usize, owner: []const u8) bool {
+     if (!graph.complete or graph.nodes.items.len < 2 or !std.mem.eql(u8, layout.label(graph.nodes.items[0].text) orelse "", owner) or
+         !std.mem.eql(u8, graph.nodes.items[graph.nodes.items.len - 1].text, "rts")) return false;
+     for (graph.nodes.items) |node| {
+@@ -218,7 +218,7 @@
+             const split = std.mem.indexOfAny(u8, node.text, " \t") orelse return false;
+             if (!std.mem.eql(u8, trim(node.text[split..]), inst.operand.direct.name)) return false;
+             if (inst.op == .jsr) {
+-                if (node.index >= first_edit or program.findFunction(inst.operand.direct.name) == null) return false;
++                if ((if (first_edit) |edit| node.index >= edit else false) or program.findFunction(inst.operand.direct.name) == null) return false;
+                 var definitions: usize = 0;
+                 for (lines) |raw| if (layout.label(trim(raw))) |name| {
+                     if (same(name, inst.operand.direct.name)) definitions += 1;
+--- a/src/codegen/tass64/regional_control.zig
++++ b/src/codegen/tass64/regional_control.zig
+@@ -0,0 +1,122 @@
++const std = @import("std");
++const ast = @import("../../ast.zig");
++const machine = @import("instruction.zig");
++const layout = @import("branch_layout.zig");
++const storage = @import("storage_model.zig");
++const regions = @import("leaf_region_layout.zig");
++const branches = @import("short_branches.zig");
++const selectors = @import("selector_word_add.zig");
++fn trim(raw: []const u8) []const u8 {
++    return std.mem.trim(u8, raw, " \t\r");
++}
++fn same(x: []const u8, y: []const u8) bool {
++    return std.mem.eql(u8, x, y);
++}
++fn lower(a: std.mem.Allocator, text: []const u8) ![]u8 {
++    const result = try a.dupe(u8, text);
++    for (result) |*c| c.* = std.ascii.toLower(c.*);
++    return result;
++}
++// In particular there is no computed/numeric/interior entry that can bypass a
++// compiler lookup guard. ROM JSRs cannot enter an unlabelled resident packet;
++// their caller itself is not admitted as a region by regionControls.
++fn globalControls(a: std.mem.Allocator, lines: []const []const u8, model: storage.Model) !bool {
++    var names = std.StringHashMap(void).init(a);
++    for (lines) |raw| if (layout.label(trim(raw))) |name| {
++        const entry = try names.getOrPut(try lower(a, name));
++        if (entry.found_existing) return false;
++    };
++    for (lines) |raw| {
++        const text = trim(raw);
++        const inst = machine.Instruction.parse(text) orelse continue;
++        if (inst.op != .jmp and inst.op != .jsr and !layout.conditional(inst.op)) continue;
++        if (inst.operand == .address and inst.op == .jsr and inst.operand.address >= 0xe000) continue;
++        if (inst.operand != .direct or inst.operand.direct.offset != 0 or model.labels.contains(inst.operand.direct.name) or
++            !names.contains(try lower(a, inst.operand.direct.name))) return false;
++    }
++    return true;
++}
++
++/// Apply shared control simplifications to proved private application regions.
++/// No arithmetic, store, source label, object or caller convention is changed.
++/// Exact tail fill keeps subsequent entries/data fixed; internal JSR PCs can
++/// move, so the consumer contract excludes physical stack/code observers and
++/// requires each real image to retain its own return-PC/payload correctness.
++pub fn rewrite(allocator: std.mem.Allocator, program: ast.Program, assembly: []const u8) !?[]u8 {
++    const options = program.zeropage_options;
++    if (program.zeropage_module != null or options.modules != null or options.stack != null or options.memory.placements.len != 0 or
++        options.abi.functions.len != 0 or options.abi.default_frame != .static or options.zero_page.declared or options.image.load_addr < 0x0801 or
++        std.mem.indexOf(u8, assembly, "; inline asm") == null or std.mem.indexOf(u8, assembly, "; fixed-extent regional control ") != null) return null;
++    for (program.functions) |f| if (f.exported and !same(f.name, "main")) return null;
++    var arena = std.heap.ArenaAllocator.init(allocator);
++    defer arena.deinit();
++    const a = arena.allocator();
++    const index_bytes = try @import("placement_domains.zig").boundedLeafIndexBytes(a, program, .{ .start = options.image.load_addr, .end = 0x8000 }) orelse return null;
++    var lines: std.ArrayList([]const u8) = .empty;
++    var split = std.mem.splitScalar(u8, assembly, '\n');
++    while (split.next()) |line| try lines.append(a, line);
++    var model = storage.Model.init(a);
++    try model.collect(assembly);
++    if (!try globalControls(a, lines.items, model)) return null;
++    const bounds = try regions.collect(a, lines.items, model) orelse return null;
++    const lookups = try selectors.guardedLookups(a, program, lines.items, model, bounds, index_bytes) orelse return null;
++    for (lines.items, 0..) |raw, i| {
++        const note = trim(raw);
++        if (!std.mem.startsWith(u8, note, "; zeropage_") or std.mem.startsWith(u8, note, "; zeropage_section_") or
++            same(note, "; zeropage_zero_page_runtime_anchor") or @import("cfg_dead_values.zig").sourceNoteKnown(note)) continue;
++        var certified = false;
++        for (lookups) |lookup| if (lookup.note_raw == i) {
++            certified = true;
++        };
++        if (!certified) return null;
++    }
++    // This is ONLY an origin-analysis projection. Keep the immutable full
++    // native input for all control, table, byte-size and emitted-code checks.
++    const origin_lines = try a.dupe([]const u8, lines.items);
++    for (lookups) |lookup| origin_lines[lookup.raw_load] = "";
++    var output: std.Io.Writer.Allocating = .init(a);
++    var copied: usize = 0;
++    var changed = false;
++    var cursor: usize = 0;
++    while (cursor < lines.items.len) : (cursor += 1) {
++        const owner = storage.sectionOwner(trim(lines.items[cursor]), "code") orelse continue;
++        const function = program.findFunction(owner) orelse continue;
++        if (function.exported) continue;
++        const span = bounds.function(owner) orelse continue;
++        if (span.first < 0x0801 or span.end >= 0x8000 or !bounds.disjointOriginsWithFollowingIndexed(model, origin_lines, owner, index_bytes)) continue;
++        var end = cursor + 1;
++        while (end < lines.items.len and !std.mem.startsWith(u8, trim(lines.items[end]), "; zeropage_section_end ")) : (end += 1) {}
++        if (end == lines.items.len) return null;
++        var tables_safe = true;
++        for (lookups) |lookup| {
++            const frame = model.frames.items[lookup.frame];
++            const physical = bounds.frames[lookup.frame] orelse return null;
++            if (!frame.valid or !frame.ordinary_ram or physical.first < 0x200 or physical.end >= 0x8000 or
++                !(lookup.section_end < cursor or lookup.section_first > end)) tables_safe = false;
++        }
++        if (!tables_safe) continue;
++        const part = try std.mem.join(a, "\n", lines.items[cursor .. end + 1]);
++        var graph = try layout.parseForSize(a, part);
++        if (!@import("pointer_add_forwarding.zig").regionControls(program, graph, lines.items, cursor, end, null, owner)) continue;
++        const fallthrough = try branches.removeFallthroughJumpsFromProvedRegion(a, graph);
++        graph = try layout.parseForSize(a, fallthrough.assembly);
++        if (!graph.complete) continue;
++        const short = try branches.rewriteProvedRegion(a, graph);
++        const saved = fallthrough.stats.bytes_saved + short.stats.bytes_saved;
++        if (saved == 0) continue;
++        const verified = try layout.parseForSize(a, short.assembly);
++        if (!verified.complete or !@import("pointer_add_forwarding.zig").regionControls(program, verified, lines.items, cursor, end, null, owner)) continue;
++        // Both transformations delete only fixed3-byte absolute JMPs. All
++        // remaining branches shrink or are independently range-proved by the
++        // shared shortener. Preserve every original internal label verbatim.
++        for (lines.items[copied..cursor]) |line| try output.writer.print("{s}\n", .{line});
++        try output.writer.writeAll(short.assembly);
++        try output.writer.print("\n; fixed-extent regional control owner={s} jumps={d} bytes={d}\n    .fill {d},0\n", .{ owner, fallthrough.stats.folds + short.stats.folds, saved, saved });
++        copied = end + 1;
++        changed = true;
++        cursor = end;
++    }
++    if (!changed) return null;
++    for (lines.items[copied..]) |line| try output.writer.print("{s}\n", .{line});
++    return try allocator.dupe(u8, output.written());
++}
+--- a/src/codegen/tass64/selector_word_add.zig
++++ b/src/codegen/tass64/selector_word_add.zig
+@@ -204,6 +204,93 @@
+     }
+     if (!try cursor.formatted(a, "lda {s}", .{state}) or !cursor.take("rts") or !cursor.take("rts") or cursor.index != cursor.nodes.len) return null;
+     return start;
++}
++
++pub const Lookup = struct { raw_load: usize, note_raw: usize, section_first: usize, section_end: usize, frame: usize, count: usize };
++
++/// An introduced compiler lookup is not an arbitrary original source origin.
++/// Require its complete source plan, exact immutable native guard, isolated
++/// owner and literal table. The caller separately proves global native control
++/// and the table's spatial relation to each newly edited region.
++pub fn guardedLookups(allocator: std.mem.Allocator, program: ast.Program, lines: []const []const u8, model: storage.Model, bounds: regions.Bounds, index_bytes: u32) !?[]Lookup {
++    var arena = std.heap.ArenaAllocator.init(allocator);
++    defer arena.deinit();
++    const a = arena.allocator();
++    var result: std.ArrayList(Lookup) = .empty;
++    errdefer result.deinit(a);
++    for (program.functions, 0..) |function, id| {
++        const plan = sourcePlan(function) orelse continue;
++        const name = try std.fmt.allocPrint(a, "zeropage_selector_add_{d}_table", .{id});
++        defer a.free(name);
++        const loc = model.resolveObject(.{ .name = name }, @intCast(plan.count)) orelse continue;
++        if (!model.frames.items[loc.frame].valid or loc.offset != 0 or model.frames.items[loc.frame].bytes != plan.count or
++            !bounds.disjointOriginsWithFollowingIndexed(model, lines, function.name, index_bytes)) return null;
++        const load = try std.fmt.allocPrint(a, "lda @w {s},x", .{name});
++        defer a.free(load);
++        var raw_load: ?usize = null;
++        var first: ?usize = null;
++        const begin = try std.fmt.allocPrint(a, "; zeropage_section_begin owner=compiler:selector_add_{d} kind=rodata lifetime=static address=near", .{id});
++        defer a.free(begin);
++        for (lines, 0..) |line, i| {
++            if (std.mem.eql(u8, trim(line), load)) {
++                if (raw_load != null) return null;
++                raw_load = i;
++            }
++            if (std.mem.eql(u8, trim(line), begin)) {
++                if (first != null) return null;
++                first = i;
++            }
++        }
++        const raw = raw_load orelse return null;
++        const start = first orelse return null;
++        if (raw < 5 or start + 3 >= lines.len) return null;
++        const note = try std.fmt.allocPrint(a, "; zeropage_selector_word_add id={d} entries={d}", .{ id, plan.count });
++        defer a.free(note);
++        if (!std.mem.eql(u8, trim(lines[raw - 5]), note)) return null;
++        const selector = try std.fmt.allocPrint(a, "{s}_{s}", .{ function.name, plan.selector });
++        defer a.free(selector);
++        for ([_][]const u8{
++            try std.fmt.allocPrint(a, "lda {s}", .{selector}),
++            try std.fmt.allocPrint(a, "cmp #{d}", .{plan.count}),
++            try std.fmt.allocPrint(a, "bcs zeropage_selector_add_{d}_done", .{id}),
++            try a.dupe(u8, "tax"),
++        }, 0..) |expected, i| {
++            defer a.free(expected);
++            if (!std.mem.eql(u8, trim(lines[raw - 4 + i]), expected)) return null;
++        }
++        const label_name = try std.fmt.allocPrint(a, "{s}:", .{name});
++        defer a.free(label_name);
++        const ending = try std.fmt.allocPrint(a, "; zeropage_section_end owner=compiler:selector_add_{d} kind=rodata", .{id});
++        defer a.free(ending);
++        const bytes = trim(lines[start + 2]);
++        if (!std.mem.eql(u8, trim(lines[start + 1]), label_name) or !std.mem.startsWith(u8, bytes, ".byte ") or
++            !std.mem.eql(u8, trim(lines[start + 3]), ending)) return null;
++        var values = std.mem.splitScalar(u8, bytes[6..], ',');
++        var count: usize = 0;
++        while (values.next()) |value| {
++            if (count >= plan.count or machine.integer(trim(value)) != plan.entries[count]) return null;
++            count += 1;
++        }
++        if (count != plan.count) return null;
++        var function_first: ?usize = null;
++        var function_end: ?usize = null;
++        for (lines, 0..) |line, i| {
++            if (storage.sectionOwner(trim(line), "code")) |owner| {
++                if (std.mem.eql(u8, owner, function.name)) function_first = i;
++            }
++            if (function_first != null and function_end == null and i > function_first.? and std.mem.startsWith(u8, trim(line), "; zeropage_section_end ")) function_end = i;
++        }
++        const lo = function_first orelse return null;
++        const hi = function_end orelse return null;
++        if (raw <= lo or raw >= hi) return null;
++        const text = try std.mem.join(a, "\n", lines[lo .. hi + 1]);
++        defer a.free(text);
++        var graph = try layout.parse(a, text);
++        defer graph.deinit(a);
++        if (!graph.complete or !isolated(lines, graph.nodes.items, function.name, lo, hi)) return null;
++        try result.append(a, .{ .raw_load = raw, .note_raw = raw - 5, .section_first = start, .section_end = start + 3, .frame = loc.frame, .count = plan.count });
++    }
++    return try allocator.dupe(Lookup, result.items);
+ }
+ 
+ pub fn rewrite(a: std.mem.Allocator, program: ast.Program, assembly: []const u8) !?[]u8 {
+--- a/src/codegen/tass64/short_branches.zig
++++ b/src/codegen/tass64/short_branches.zig
+@@ -95,6 +95,15 @@
+     var analysis = if (allow_stack_trap) try layout.parseWithStackOverflowTrap(a, text) else try layout.parse(a, text);
+     defer analysis.deinit(a);
+     if (!analysis.complete) return .{ .assembly = try a.dupe(u8, text), .stats = .{} };
++    return rewriteProvedRegion(a, analysis);
++}
++
++/// The caller must prove all actual controls/entries/observers and original
++/// address origins separately. A size-only parse alone is not that proof.
++pub fn rewriteProvedRegion(a: std.mem.Allocator, analysis: layout.Analysis) !Result {
++    if (!analysis.complete) return error.UnprovenRegion;
++    const text = try std.mem.join(a, "\n", analysis.raw.items);
++    defer a.free(text);
+     const nodes = analysis.nodes.items;
+     const replacements = try a.alloc(?Replacement, analysis.raw.items.len);
+     defer a.free(replacements);
+@@ -147,6 +156,60 @@
+     }
+     return .{ .assembly = try out.toOwnedSlice(), .stats = stats };
+ }
++
++/// Delete only JMPs whose target is among the immediately following labels.
++/// Retain every label. Requires the same consumer proof as rewriteProvedRegion.
++pub fn removeFallthroughJumpsFromProvedRegion(a: std.mem.Allocator, analysis: layout.Analysis) !Result {
++    if (!analysis.complete) return error.UnprovenRegion;
++    var output: std.Io.Writer.Allocating = .init(a);
++    errdefer output.deinit();
++    var stats: Stats = .{};
++    for (analysis.raw.items, 0..) |raw, index| {
++        var remove = false;
++        if (analysis.complete) for (analysis.nodes.items, 0..) |node, i| {
++            if (node.index != index or node.zone != .code) continue;
++            const inst = machine.Instruction.parse(node.text) orelse break;
++            if (inst.op != .jmp or inst.operand != .direct or inst.operand.direct.offset != 0) break;
++            var next = i + 1;
++            while (next < analysis.nodes.items.len and analysis.nodes.items[next].scope == node.scope) : (next += 1) {
++                const name = layout.label(analysis.nodes.items[next].text) orelse break;
++                if (std.mem.eql(u8, name, inst.operand.direct.name)) remove = true;
++            }
++            break;
++        };
++        if (remove) {
++            stats.folds += 1;
++            stats.bytes_saved += 3;
++        } else {
++            try output.writer.writeAll(raw);
++            if (index + 1 < analysis.raw.items.len) try output.writer.writeByte('\n');
++        }
++    }
++    return .{ .assembly = try output.toOwnedSlice(), .stats = stats };
++}
++
++test "proved fallthrough jump deletion retains every alias and rejects incomplete input" {
++    const a = std.testing.allocator;
++    const text = "; zeropage_section_begin owner=function:f kind=code\nf:\n    cmp #9\n    jmp first\n; provenance\nfirst:\nsecond:\n    jmp elsewhere\n    lda #1\nelsewhere:\n    rts\n; zeropage_section_end owner=function:f kind=code\n";
++    var graph = try layout.parseForSize(a, text);
++    defer graph.deinit(a);
++    const output = try removeFallthroughJumpsFromProvedRegion(a, graph);
++    defer a.free(output.assembly);
++    try std.testing.expectEqual(@as(usize, 3), output.stats.bytes_saved);
++    try std.testing.expect(std.mem.indexOf(u8, output.assembly, "jmp first") == null);
++    try std.testing.expect(std.mem.indexOf(u8, output.assembly, "; provenance\nfirst:\nsecond:\n    jmp elsewhere\n") != null);
++    try std.testing.expectError(error.UnprovenRegion, removeFallthroughJumpsFromProvedRegion(a, .{}));
++    try std.testing.expectError(error.UnprovenRegion, rewriteProvedRegion(a, .{}));
++    try std.testing.checkAllAllocationFailures(a, struct {
++        fn run(allocator: std.mem.Allocator, input: layout.Analysis) !void {
++            const result = removeFallthroughJumpsFromProvedRegion(allocator, input) catch |err| switch (err) {
++                error.WriteFailed => return error.OutOfMemory,
++                else => return err,
++            };
++            defer allocator.free(result.assembly);
++        }
++    }.run, .{graph});
++}
+ const sample =
+     \\; zeropage_section_begin owner=function:f kind=code lifetime=static address=near
+     \\f:
+--- a/src/regional_control_tests.zig
++++ b/src/regional_control_tests.zig
+@@ -0,0 +1,79 @@
++const std = @import("std");
++const parser = @import("parser.zig");
++const pipeline = @import("codegen/tass64/pipeline.zig");
++const pass = @import("codegen/tass64/regional_control.zig");
++const a = std.testing.allocator;
++fn read(path: []const u8) ![]u8 {
++    return std.Io.Dir.cwd().readFileAlloc(std.testing.io, path, a, .limited(65536));
++}
++test "regional control simplifies actual application leaves loops and real calling functions" {
++    for ([_][]const u8{ "sampleapps/tictactoe/tictactoe.zp64", "sampleapps/tictactoe/tictactoe_idiomatic.zp64" }) |path| {
++        const source = try read(path);
++        defer a.free(source);
++        const parsed = try parser.parseSource(a, source);
++        defer parsed.deinit(a);
++        const ast_before = try std.json.Stringify.valueAlloc(a, parsed.program.functions, .{});
++        defer a.free(ast_before);
++        const before = try pipeline.emitBeforeRegionalControlForTest(a, parsed.program);
++        defer a.free(before);
++        const after = try pipeline.emitProgram(a, parsed.program);
++        defer a.free(after);
++        for ([_][]const u8{ "pixelOffset", "glyphFilled", "drawBoard" }) |owner| {
++            const marker = try std.fmt.allocPrint(a, "; fixed-extent regional control owner={s} ", .{owner});
++            defer a.free(marker);
++            try std.testing.expect(std.mem.indexOf(u8, after, marker) != null);
++        }
++        for (parsed.program.functions) |f| {
++            const call = try std.fmt.allocPrint(a, "    jsr {s}\n", .{f.name});
++            defer a.free(call);
++            try std.testing.expectEqual(std.mem.count(u8, before, call), std.mem.count(u8, after, call));
++        }
++        const ast_after = try std.json.Stringify.valueAlloc(a, parsed.program.functions, .{});
++        defer a.free(ast_after);
++        try std.testing.expectEqualStrings(ast_before, ast_after);
++    }
++}
++test "regional control retains lookup guards global controls and unknown source observations" {
++    const source = try read("sampleapps/tictactoe/tictactoe.zp64");
++    defer a.free(source);
++    const parsed = try parser.parseSource(a, source);
++    defer parsed.deinit(a);
++    const before = try pipeline.emitBeforeRegionalControlForTest(a, parsed.program);
++    defer a.free(before);
++    for ([_][2][]const u8{
++        .{ "    cmp #9\n    bcs zeropage_selector_add_20_done", "    cmp #8\n    bcs zeropage_selector_add_20_done" },
++        .{ "    bcs zeropage_selector_add_20_done", "    bcc zeropage_selector_add_20_done" },
++        .{ "    .byte 0,1,2,0,1,2,0,1,2", "    .byte 1,1,2,0,1,2,0,1,2" },
++        .{ "    tax\n    lda @w zeropage_selector_add_20_table,x", "unsafe_entry:\n    tax\n    lda @w zeropage_selector_add_20_table,x" },
++        .{ "    jsr pixelOffset", "    jsr pixelOffset+3" },
++        .{ "    jsr pixelOffset", "    jsr $2000" },
++        .{ "pixelOffset:\n", "pixelOffset:\n; zeropage_future_physical_observer\n" },
++    }) |pair| {
++        try std.testing.expect(std.mem.indexOf(u8, before, pair[0]) != null);
++        const altered = try std.mem.replaceOwned(u8, a, before, pair[0], pair[1]);
++        defer a.free(altered);
++        const result = try pass.rewrite(a, parsed.program, altered);
++        defer if (result) |text| a.free(text);
++        try std.testing.expect(result == null);
++    }
++}
++test "regional control preserves complete source observer and public interface fallbacks" {
++    const source = try read("sampleapps/tictactoe/tictactoe.zp64");
++    defer a.free(source);
++    for ([_][2][]const u8{
++        .{ "fn glyphColor(", "export fn glyphColor(" },
++        .{ "    lda @color", "    lda $0100" },
++        .{ "    lda @color", "    nop" },
++        .{ "export fn main() void {", "export fn main() void {const watch:*volatile u8=@ptrFromInt(0x081c);_=watch.*;" },
++        .{ "export fn main() void {", "export fn main() void {const watch:*volatile u8=@ptrFromInt(0x00fb);_=watch.*;" },
++    }) |pair| {
++        try std.testing.expect(std.mem.indexOf(u8, source, pair[0]) != null);
++        const altered = try std.mem.replaceOwned(u8, a, source, pair[0], pair[1]);
++        defer a.free(altered);
++        const parsed = try parser.parseSource(a, altered);
++        defer parsed.deinit(a);
++        const final = try pipeline.emitProgram(a, parsed.program);
++        defer a.free(final);
++        try std.testing.expect(std.mem.indexOf(u8, final, "; fixed-extent regional control ") == null);
++    }
++}
+--- a/src/root.zig
++++ b/src/root.zig
+@@ -13,6 +13,7 @@
+ pub const vice_plan = @import("vice/plan.zig");
+ 
+ test {
++    _ = @import("regional_control_tests.zig");
+     _ = @import("codegen/tass64/leaf_region_layout.zig");
+     _ = @import("codegen/tass64/selected_byte_register.zig");
+     _ = @import("codegen/tass64/ram_reload_availability.zig");
+--- a/src/selector_word_add_tests.zig
++++ b/src/selector_word_add_tests.zig
+@@ -14,7 +14,10 @@
+         try std.testing.expect(function.params[0].ty == .u16 and function.params[1].ty == .u8);
+         const before = try pipeline.emitBeforeSelectorWordAddForTest(a, parsed.program);
+         defer a.free(before);
+-        const after = try pipeline.emitProgram(a, parsed.program);
++        // This test isolates the selector pass's unchanged following frames
++        // and routines. Later regional control rewrites have their own full
++        // pipeline/source/ABI tests and may change those routine bodies.
++        const after = try pipeline.emitBeforeRegionalControlForTest(a, parsed.program);
+         defer a.free(after);
+         try std.testing.expectEqual(@as(usize, 1), std.mem.count(u8, after, "; zeropage_selector_word_add "));
+         try std.testing.expect(std.mem.indexOf(u8, after, ".byte 0,1,2,0,1,2,0,1,2\n") != null);

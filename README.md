@@ -66,7 +66,7 @@ The spreadsheet sample runs standalone and inside ReadyOS Precog. Follow one cel
 
 ## Explore and test
 
-The small demos show individual features. Tic-Tac-Toe shows how keyboard input, screen drawing, and game state fit together. [Small demos](examples/small/) · [Tic-Tac-Toe](sampleapps/tictactoe/tictactoe_idiomatic.zp64)
+The small demos show individual features. Tic-Tac-Toe shows how keyboard input, screen drawing, and game state fit together. [Small demos](examples/small/) · [Tic-Tac-Toe](sampleapps/tictactoe/tictactoe_idiomatic.zp64) · [ZeroPage Sheet](sampleapps/spreadsheet/)
 
 - `zig build test` runs the compiler and host runner unit tests.
 - `zig build emu-test` assembles and runs generated PRGs on the bundled Peddle-based 6510 runner. ZeroPage test fixtures use `@import("test6502")` for assertions.

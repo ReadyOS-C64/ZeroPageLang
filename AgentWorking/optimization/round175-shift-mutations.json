@@ -1,0 +1,40 @@
+{
+  "status": "green",
+  "mutation_cases": 5,
+  "rows": [
+    {
+      "name": "unknown-high",
+      "detected": true
+    },
+    {
+      "name": "live-c",
+      "detected": true
+    },
+    {
+      "name": "wrong-high-result",
+      "detected": true
+    },
+    {
+      "name": "omitted-push",
+      "detected": true
+    },
+    {
+      "name": "omitted-pop",
+      "detected": true
+    }
+  ],
+  "method": "Use actual production raw outputs as the structural witness. Alter the reaching high definition or make C live in both phases, keeping their remaining text equal. Independent X/CFG proof must reject. A wrong high-byte increment or omitted hardware push/pop must also fail. Live N/Z remains valid because the retained PLA restores it.",
+  "sha256": {
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round175/native/audit-mutations.py": "1a8c6749f27e2d2e45d66c907b4b2c208a75a2050309f26d91a38215952f61b8",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round175/native/shift_audit.py": "208922b6ca0c88e7a78d7ae0f4a151330334f63dbe511993b4d2daa75bff028a",
+    "build/opt-after/round175/raw/double-before.asm": "0a1f4ec3aa771337973fc28559a6b7deb5e5aba7e4b4b39dd119f280c6028458",
+    "build/opt-after/round175/raw/double-after.asm": "b0bbbf2638d8e740270dafd0ea5b830238ce666014ce226bb616e9bdb284e288",
+    "build/opt-after/round175/native/audit-mutations/unknown-high-before.asm": "501df3ad78e09b0795e2d554a56777ec763a68dd2c1b3635c81fcf7eaabd4204",
+    "build/opt-after/round175/native/audit-mutations/unknown-high-after.asm": "1c64255db9a7ea87c663d21f2df4e5bbd5140794a7728547c7fb88a2755ae801",
+    "build/opt-after/round175/native/audit-mutations/live-c-before.asm": "4337d11dde70a9d8cca4ec5672818ca76e190330b0bda20643cefcbe89e9f847",
+    "build/opt-after/round175/native/audit-mutations/live-c-after.asm": "233ad442ff74163b85de70d96dc78da029ead79258f0acc66f7404e500e20c02",
+    "build/opt-after/round175/native/audit-mutations/wrong-high-result-after.asm": "d3ffc59677596483843f03d5dfd3ca00c95b99e38f49f853a971ccbb1e94b61c",
+    "build/opt-after/round175/native/audit-mutations/omitted-push-after.asm": "e2ab611aa2d516d1242a5c7b0d543172abee8959888c9b0e145c2ca8b9853089",
+    "build/opt-after/round175/native/audit-mutations/omitted-pop-after.asm": "47d89d672eedce666f2675d4a9bfde621064ad9d216352f2f8b1c3b4efb4fdfd"
+  }
+}

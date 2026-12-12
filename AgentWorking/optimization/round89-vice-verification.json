@@ -1,0 +1,1453 @@
+{
+  "status": "green",
+  "compiler_sha256": "e45489050c8e3ebacc155f2b90bb8d7268ea1e5ae47f60af870699457f5e6734",
+  "prior_proof_sha256": "95ea97823df2e823f860538745c3269225c4a78020195ae18d0e7a7c06ccfcfd",
+  "fresh_focused_proof": "AgentWorking/optimization/round89-vice-dead-transfers.json",
+  "fresh_focused_proof_sha256": "b46b8377f22379982fbfd9c27980c13ea3ff6ccc0f0e8965e37c71f2aae6c956",
+  "exact_VICE_plan_input_identities": [
+    {
+      "prg": "build/small/02_flow.prg",
+      "prg_sha256": "188aafbc5b2cff38600a2f7c38e44573d9305780de2e20ad3e1ef9eabb31a8ab",
+      "plan": "build/opt-after/round89/vice-plans/small/02_flow.vice.yaml",
+      "plan_sha256": "769a939ea86607b747ef494f077b65908dcb9c3fd3fe0b2faacfb8d954c22bd9",
+      "manifest_sha256": "7257ba6eb7653475503786c993018114b26f65b74e63b5de991f977e376fcfdb",
+      "final_plan": "build/opt-after/round89/vice-final-rebind/standard/small/02_flow.vice.yaml"
+    },
+    {
+      "prg": "build/small/03_functions.prg",
+      "prg_sha256": "9be9a78fefeb763c365339069f5628aee68439278d0318272a079336f488d0a0",
+      "plan": "build/opt-after/round89/vice-plans/small/03_functions.vice.yaml",
+      "plan_sha256": "c7c5a90ba21682ecfdd7043a98054eddfb46a50f7b26810b10fc8013eb896039",
+      "manifest_sha256": "513d2ace3c893cd4e8663d70f5675981f3bc26dacbe43d397d2003204a21dbcf",
+      "final_plan": "build/opt-after/round89/vice-final-rebind/standard/small/03_functions.vice.yaml"
+    },
+    {
+      "prg": "build/small/04_types.prg",
+      "prg_sha256": "bedc421e55165a50e92ac4e1ef44dafde9f64b6152e63748159863e4d7fcda0c",
+      "plan": "build/opt-after/round89/vice-plans/small/04_types.vice.yaml",
+      "plan_sha256": "1054976dacd2e05ad92c65e4f93f53a9d6712b8fecaf503bff94775865d92d10",
+      "manifest_sha256": "c9e6ffd7632b3f4ba2f129790e1509305cd5b5f0cfe05ddbc896fa84f91e1965",
+      "final_plan": "build/opt-after/round89/vice-final-rebind/standard/small/04_types.vice.yaml"
+    },
+    {
+      "prg": "build/small/05_struct_fields.prg",
+      "prg_sha256": "c5a460a28f54376eda2f2765334254497ddba82fe0412dd6346b4f9a197e831d",
+      "plan": "build/opt-after/round89/vice-plans/small/05_struct_fields.vice.yaml",
+      "plan_sha256": "507701bf63ef227a0f632ec507f74acc5f1c2d291267c0b1c642e06731d747b9",
+      "manifest_sha256": "7de79d0ff4808b39247f9f6afe4e3b3eb11298a997b92bc08714223aefbff36c",
+      "final_plan": "build/opt-after/round89/vice-final-rebind/standard/small/05_struct_fields.vice.yaml"
+    },
+    {
+      "prg": "build/small/06_module_main.prg",
+      "prg_sha256": "2ebd5e09d08231cc7fad77a88355c81dd6a8988e3323a37d43862d68e8babcfd",
+      "plan": "build/opt-after/round89/vice-plans/small/06_module_main.vice.yaml",
+      "plan_sha256": "72cee7805d7c44b798ccf8697497119ffa5214fbe041974b17a28ef71d6b16e4",
+      "manifest_sha256": "109bb2cd5838c682cda0aa71e02bd9ec7c15051f16f08cbaac3f318b6cd93bc1",
+      "final_plan": "build/opt-after/round89/vice-final-rebind/standard/small/06_module_main.vice.yaml"
+    },
+    {
+      "prg": "build/small/07_loop_control.prg",
+      "prg_sha256": "5298132b38458d0a21be6b24fd78d5bae092820bcbd9a645454bdfc2c7fc32eb",
+      "plan": "build/opt-after/round89/vice-plans/small/07_loop_control.vice.yaml",
+      "plan_sha256": "d138b59e635d2be00bf4ef0174e7b00c4336cafe4f1598e806bc1a823e0db1aa",
+      "manifest_sha256": "a481f6371623202f80f5ee28a237a7afbb2b828db64e296a5c080a057b5017b2",
+      "final_plan": "build/opt-after/round89/vice-final-rebind/standard/small/07_loop_control.vice.yaml"
+    },
+    {
+      "prg": "build/small/08_assignment_math.prg",
+      "prg_sha256": "f24340add86d9ad029714e25b986a6f614d5caabde42629d87ac01cc3889dd02",
+      "plan": "build/opt-after/round89/vice-plans/small/08_assignment_math.vice.yaml",
+      "plan_sha256": "881b1fdc536a2855c0ba47967d1d809fe5caeb41a3117f5b2c9016e2779478e7",
+      "manifest_sha256": "e70024fe22331d6521f75e1976288cadfb5d773844d1936b9de4316537f23460",
+      "final_plan": "build/opt-after/round89/vice-final-rebind/standard/small/08_assignment_math.vice.yaml"
+    },
+    {
+      "prg": "build/small/09_console_scroll.prg",
+      "prg_sha256": "1bffa6039fafc4e8006f86f67bd64591403513166091ae118abb05d21f75eb36",
+      "plan": "build/opt-after/round89/vice-plans/small/09_console_scroll.vice.yaml",
+      "plan_sha256": "b34aa11073a8bec7011e4cf87854c4a40e79eb05769be559f6cb8319ebfdc426",
+      "manifest_sha256": "34610cd5489e052b096cc41bbd0f1a32c79e186c6a08460d5f5662358813255d",
+      "final_plan": "build/opt-after/round89/vice-final-rebind/standard/small/09_console_scroll.vice.yaml"
+    },
+    {
+      "prg": "build/small/10_inline_asm.prg",
+      "prg_sha256": "e08b63b5e29663211f74296bcbf0f53bb61e98ee74b535ed36f50021b00ec207",
+      "plan": "build/opt-after/round89/vice-plans/small/10_inline_asm.vice.yaml",
+      "plan_sha256": "18c44f3e79f6f1f0f3e835e47e70f19a4424753573a31b35914c263c114de4c1",
+      "manifest_sha256": "f94ff793d7da10f425944ef496c7f111e090255a84176795065687256e7ffb58",
+      "final_plan": "build/opt-after/round89/vice-final-rebind/standard/small/10_inline_asm.vice.yaml"
+    },
+    {
+      "prg": "build/small/11_strings_petscii.prg",
+      "prg_sha256": "100abd6c8e5b655a76924f80ff89a124ac39c43d6a3c94f2beb2e44082f243ab",
+      "plan": "build/opt-after/round89/vice-plans/small/11_strings_petscii.vice.yaml",
+      "plan_sha256": "27d9bcb87d4fabf851e109459e0c2717d3b41c190b4a5bdccf07db60fdcb54fa",
+      "manifest_sha256": "ddc9f4efa2ee7dd6fafa7dfb9d8a54e479d6765d03b80b7505efe6107fd3dab0",
+      "final_plan": "build/opt-after/round89/vice-final-rebind/standard/small/11_strings_petscii.vice.yaml"
+    },
+    {
+      "prg": "build/small/12_mutable_strings.prg",
+      "prg_sha256": "2f152ba1db626b042fe19b87c9dc7af27d4aa2133790c74a6ad41cfc5043e92e",
+      "plan": "build/opt-after/round89/vice-plans/small/12_mutable_strings.vice.yaml",
+      "plan_sha256": "87008fdfc38ed712242bbd734d580f761cf7563e714cee07d4fc169c31b50b4e",
+      "manifest_sha256": "801c1a990781aa25c2325c33b712daa40c10074bcefb13f71fe77fdb35e9df43",
+      "final_plan": "build/opt-after/round89/vice-final-rebind/standard/small/12_mutable_strings.vice.yaml"
+    },
+    {
+      "prg": "build/small/13_string_controls.prg",
+      "prg_sha256": "c93dbaf450552343250a337d4b95aa4103a0e752170e66e52ebcc4631becd8d2",
+      "plan": "build/opt-after/round89/vice-plans/small/13_string_controls.vice.yaml",
+      "plan_sha256": "1acc4b53a99edd3f2754c9f646de24b868cd293c45d30442fc522f943386b6a0",
+      "manifest_sha256": "94e4d3d0bc283ee7c35c5e99bc2178ca55dbb32bdf6c5b077c1567340e2021c2",
+      "final_plan": "build/opt-after/round89/vice-final-rebind/standard/small/13_string_controls.vice.yaml"
+    },
+    {
+      "prg": "build/small/14_keyboard_input.prg",
+      "prg_sha256": "b35c140045447c5443b3340b359127e28378fcfef9e6d3ca2b775c9bc93495b4",
+      "plan": "build/opt-after/round89/vice-plans/small/14_keyboard_input.vice.yaml",
+      "plan_sha256": "a0e3a7f6031237d73ab065f0ab89ac1cc5c431c1d8644429f24726183c8205ec",
+      "manifest_sha256": "3c8c5665c938a75930b99000ba0dbfbf50f2339e188574953cb7e779e9a03dec",
+      "final_plan": "build/opt-after/round89/vice-final-rebind/standard/small/14_keyboard_input.vice.yaml"
+    },
+    {
+      "prg": "build/small/16_inline_asm_strings.prg",
+      "prg_sha256": "4e4b7ade2db5b12d998fe4c9b35d899cc90f29bb4d16c1d8b0ade78782b0e6ea",
+      "plan": "build/opt-after/round89/vice-plans/small/16_inline_asm_strings.vice.yaml",
+      "plan_sha256": "bfa182b0f099c85a6f7eb6faf68c447abca429b202ec95e9499b54733ad90598",
+      "manifest_sha256": "c3424c8a2b9f4ca4682519a5bf02ba964b22a8b013b4db50293093cfc1574e92",
+      "final_plan": "build/opt-after/round89/vice-final-rebind/standard/small/16_inline_asm_strings.vice.yaml"
+    },
+    {
+      "prg": "build/small/17_for_array_loop.prg",
+      "prg_sha256": "62443d2e2a49f2f57ed291bf7590c1e1b20305adf1ab53a74a260cdf83f93a92",
+      "plan": "build/opt-after/round89/vice-plans/small/17_for_array_loop.vice.yaml",
+      "plan_sha256": "553b351426e434226dcf34c2064882a4e4c67a1c13e3790d219405f2da306d9a",
+      "manifest_sha256": "ce59990cf5ad3b2e2cc6fa6f16bffbc810ef2de372817f9771568049a2200cca",
+      "final_plan": "build/opt-after/round89/vice-final-rebind/standard/small/17_for_array_loop.vice.yaml"
+    },
+    {
+      "prg": "build/small/18_switch_dispatch.prg",
+      "prg_sha256": "062e2a67a7dc405b640e489c9c31aa4702c8f856b75e474bdf4fd5dab547066e",
+      "plan": "build/opt-after/round89/vice-plans/small/18_switch_dispatch.vice.yaml",
+      "plan_sha256": "86f5a94790425ffe7a4f9b5026acc3a049c200abb4d92c1d3ecef52041623643",
+      "manifest_sha256": "110b794873184f2dabb8dc9d7cc2dccbf94c86265cb89e64b23fedb5575f5549",
+      "final_plan": "build/opt-after/round89/vice-final-rebind/standard/small/18_switch_dispatch.vice.yaml"
+    },
+    {
+      "prg": "build/small/19_enum_struct_game.prg",
+      "prg_sha256": "bee50e90bab6123d45f189d7688f638407c81e2b2bd89a261ee883ff67ab6bac",
+      "plan": "build/opt-after/round89/vice-plans/small/19_enum_struct_game.vice.yaml",
+      "plan_sha256": "916e39dd48cb0c41c6d5cce9fb727de5ab784ed5ec4bf668b934f216a1050d32",
+      "manifest_sha256": "1ffd6142ffe7d2d38fd1fff45248d6ee250508aeee11839243659779735de7a3",
+      "final_plan": "build/opt-after/round89/vice-final-rebind/standard/small/19_enum_struct_game.vice.yaml"
+    },
+    {
+      "prg": "build/small/20_struct_value_helpers.prg",
+      "prg_sha256": "5a28aae5265ff606edb8c54ca6e56b75e712bb2c67f6388281ded33ababe94db",
+      "plan": "build/opt-after/round89/vice-plans/small/20_struct_value_helpers.vice.yaml",
+      "plan_sha256": "5df0896e413eaaa0198564018aeaa1a0c7d09dbaf7bdc468c1210af7eb3bb222",
+      "manifest_sha256": "a7aeabc9e3e001d28ac6d6297e20cb4b29e746f7e75b8ce9c99309a415b0aa1f",
+      "final_plan": "build/opt-after/round89/vice-final-rebind/standard/small/20_struct_value_helpers.vice.yaml"
+    },
+    {
+      "prg": "build/small/21_pointer_mmio.prg",
+      "prg_sha256": "a73b0210522daa1871070af9167fd706805694b6c6d64f42d4816c2d36e7eade",
+      "plan": "build/opt-after/round89/vice-plans/small/21_pointer_mmio.vice.yaml",
+      "plan_sha256": "8a32835b6a60956b7cb7347432607738b74b533a22461ce5f1704219f71a98fd",
+      "manifest_sha256": "88ba191cbfb684dc395e420eb65fe8e8a786c78ff5322724a20e614a6b54527e",
+      "final_plan": "build/opt-after/round89/vice-final-rebind/standard/small/21_pointer_mmio.vice.yaml"
+    },
+    {
+      "prg": "build/small/23_as_casts.prg",
+      "prg_sha256": "fd8053a3587301190f65b2e779c34bdbe34ff970b1cbc143f6a5b2975e560848",
+      "plan": "build/opt-after/round89/vice-plans/small/23_as_casts.vice.yaml",
+      "plan_sha256": "04be460a3117732d9caa0a61ebe9840d939b03ac083576c3bfe933e4e354636b",
+      "manifest_sha256": "8dc14acec90ed97471e2d649baf5d1bca353ced927764c3ab82afa21d3f44503",
+      "final_plan": "build/opt-after/round89/vice-final-rebind/standard/small/23_as_casts.vice.yaml"
+    },
+    {
+      "prg": "build/small/24_optional_union_event.prg",
+      "prg_sha256": "7b2ba04364f5ca2ee516d8230133bc2afc4d747e9602a9f4955aedb19358ea76",
+      "plan": "build/opt-after/round89/vice-plans/small/24_optional_union_event.vice.yaml",
+      "plan_sha256": "eb4bbebbb8d6004d21a5ea807142dae8471d11d9259b0734d157c172fba254db",
+      "manifest_sha256": "2d601eea8a4bf1a4c3ec65b6a09fd71fbd824ad9b6c4c0e22511134de4a53a6b",
+      "final_plan": "build/opt-after/round89/vice-final-rebind/standard/small/24_optional_union_event.vice.yaml"
+    },
+    {
+      "prg": "build/small/25_struct_array_table.prg",
+      "prg_sha256": "f10f35a6f0db661cd195501d06e6b06dfb82729146421d4ac1eed4da51295b96",
+      "plan": "build/opt-after/round89/vice-plans/small/25_struct_array_table.vice.yaml",
+      "plan_sha256": "c50a44bce6c3356b573e99775ac58fcd137975c70c09dae96f50d298a38fc61f",
+      "manifest_sha256": "a64b379152251393bfe72c75a5a5c014dc6d688e753e373baf5cfd970189de6c",
+      "final_plan": "build/opt-after/round89/vice-final-rebind/standard/small/25_struct_array_table.vice.yaml"
+    },
+    {
+      "prg": "build/small/26_static_abi_metadata.prg",
+      "prg_sha256": "33eef91dfc4602da68c7ba0edc4f5e92f0a7c411570ee0c7fc6042846a53afd3",
+      "plan": "build/opt-after/round89/vice-plans/small/26_static_abi_metadata.vice.yaml",
+      "plan_sha256": "59e9ebfa31670367ac831c5010141eb5a737c871e0aae05654b30f40d7e08392",
+      "manifest_sha256": "2e6d389d051c2917f318d9f405f42cda7898ec8c1718f18333b0a5e8e51ad813",
+      "final_plan": "build/opt-after/round89/vice-final-rebind/standard/small/26_static_abi_metadata.vice.yaml"
+    },
+    {
+      "prg": "build/small/27_stack_main_border.prg",
+      "prg_sha256": "245219d7e439c3cc5244ea2d93daf94213a1b3170d9565f6b45cafc12aa0eb61",
+      "plan": "build/opt-after/round89/vice-plans/small/27_stack_main_border.vice.yaml",
+      "plan_sha256": "dde075baca53b143f9477af3c43af0d846fa41e7e849548506e6d2bf01430f43",
+      "manifest_sha256": "1ba0d7a0f102c8e5c01384302d19dc34658db63e7555777b939630da72f3e5c0",
+      "final_plan": "build/opt-after/round89/vice-final-rebind/standard/small/27_stack_main_border.vice.yaml"
+    },
+    {
+      "prg": "build/small/28_static_calls_stack_helper.prg",
+      "prg_sha256": "30f629aee150ba7c077a44ef2631a6f04f527a81a0b85dbda3a5814093df4fc4",
+      "plan": "build/opt-after/round89/vice-plans/small/28_static_calls_stack_helper.vice.yaml",
+      "plan_sha256": "37907a7399c6c1c2441d2d9af30cefcc6b6887ef2c74885b561f4e9ed30dd944",
+      "manifest_sha256": "98f186a00c71aca5f8719362565ecefedcaf9904f3614782849716e756b3fb82",
+      "final_plan": "build/opt-after/round89/vice-final-rebind/standard/small/28_static_calls_stack_helper.vice.yaml"
+    },
+    {
+      "prg": "build/small/29_module_rodata_assets.prg",
+      "prg_sha256": "bcfb24e9c953e31213da3cf6b7354d305faa0721583282a83e5006867ac712d4",
+      "plan": "build/opt-after/round89/vice-plans/small/29_module_rodata_assets.vice.yaml",
+      "plan_sha256": "9f76920eeea55309e7f4072b86eb3f6e78b9ddb8bf38dc0800b5c111abcf0bc5",
+      "manifest_sha256": "211faaee1fde411eb5ed04527a7cf6e218c85a318ac08642faba55cba17f518c",
+      "final_plan": "build/opt-after/round89/vice-final-rebind/standard/small/29_module_rodata_assets.vice.yaml"
+    },
+    {
+      "prg": "build/small/30_stack_main_calls_static_helper.prg",
+      "prg_sha256": "1f9e01ba5265e6a1ea51143a2ea39a578ce19b61dfc55b3f5258005e0bdbcf3f",
+      "plan": "build/opt-after/round89/vice-plans/small/30_stack_main_calls_static_helper.vice.yaml",
+      "plan_sha256": "28b74915b1a8a5ba6c1a07a6c691863d94c2da5442bc17e29df294a90f1a7ceb",
+      "manifest_sha256": "212136ad75d3628cd8e9e1806a285c1906f938f0d0358a297bda95b83e0fcfa9",
+      "final_plan": "build/opt-after/round89/vice-final-rebind/standard/small/30_stack_main_calls_static_helper.vice.yaml"
+    },
+    {
+      "prg": "build/small/31_stack_calls_stack_helper.prg",
+      "prg_sha256": "b1e514dfabbca6f6fc14fa69c6d03d99f3cf9012e4e079c985be231a6eccf7c3",
+      "plan": "build/opt-after/round89/vice-plans/small/31_stack_calls_stack_helper.vice.yaml",
+      "plan_sha256": "9428cebae75e2079be895d7115dae9fcb80e05809d9aa4ae2d15752c5d6cb525",
+      "manifest_sha256": "2ec4b4e389a372cb4dab17490923097f60fe0c802c545d02893cf67be5bd3b2a",
+      "final_plan": "build/opt-after/round89/vice-final-rebind/standard/small/31_stack_calls_stack_helper.vice.yaml"
+    },
+    {
+      "prg": "build/small/32_stack_recursive_border.prg",
+      "prg_sha256": "8c5813651da0d7a79e96c8440c3629324805c43b9fb740f47665bdb4709d9b0e",
+      "plan": "build/opt-after/round89/vice-plans/small/32_stack_recursive_border.vice.yaml",
+      "plan_sha256": "33d36af63c061a9929b5c51fad624e1cacaec8a61bc480b66bd84cd01d8c2ca4",
+      "manifest_sha256": "e0369fc65de560ec5bc82553998d45c5a9f6fc0d0e7f560338ac313dbafc8795",
+      "final_plan": "build/opt-after/round89/vice-final-rebind/standard/small/32_stack_recursive_border.vice.yaml"
+    },
+    {
+      "prg": "build/small/33_reu_copy_smoke.prg",
+      "prg_sha256": "80ec8c49e44172259d5d1d3457ed5d2724ecae423c66ac622f3e2bf8fd809a69",
+      "plan": "build/opt-after/round89/vice-plans/small/33_reu_copy_smoke.vice.yaml",
+      "plan_sha256": "d8e783c29e447a0ab8f924805d293cc88b621cc6f5189bd0851dad74336fac6e",
+      "manifest_sha256": "18ad355dd79ecbc5711d50a2f7652ed9cdcb02f68fbc416e8d08b54c96a537b3",
+      "final_plan": "build/opt-after/round89/vice-final-rebind/standard/small/33_reu_copy_smoke.vice.yaml"
+    },
+    {
+      "prg": "build/small/34_near_heap_arena.prg",
+      "prg_sha256": "44428baa44ac31f21b93a425bfa5bb87c072164ace535c1a4c4221e966660101",
+      "plan": "build/opt-after/round89/vice-plans/small/34_near_heap_arena.vice.yaml",
+      "plan_sha256": "a5540b5d4fafa43ba9812b004a8459cf97946d68ba1d2030e713c51abea39bc0",
+      "manifest_sha256": "98d4d1323614e270dd5ac130932909b93b168000d1b87fd87e5ecb347af0b6ce",
+      "final_plan": "build/opt-after/round89/vice-final-rebind/standard/small/34_near_heap_arena.vice.yaml"
+    },
+    {
+      "prg": "build/small/35_fixed_heap_blocks.prg",
+      "prg_sha256": "18008b7efddbc6ceb20ec38e141b1ca7487e7fb0337b56af61df541df5fd4be2",
+      "plan": "build/opt-after/round89/vice-plans/small/35_fixed_heap_blocks.vice.yaml",
+      "plan_sha256": "8c35d61325c72d7614662734cdeff1694aa75291a43d1d921e955d157093c08f",
+      "manifest_sha256": "46e74ddd3c4ce3b973af4c1cf0b4dfa004bb2fe5caa1e9c280640bfec0d4fdf3",
+      "final_plan": "build/opt-after/round89/vice-final-rebind/standard/small/35_fixed_heap_blocks.vice.yaml"
+    },
+    {
+      "prg": "build/small/36_far_reu_arena.prg",
+      "prg_sha256": "63a76b79b5ff7a433185edc9ee0369b9b04d10961f83523cb86379179893fbde",
+      "plan": "build/opt-after/round89/vice-plans/small/36_far_reu_arena.vice.yaml",
+      "plan_sha256": "9cd70386aed5a75ff6b837b1911ec6efc687219bf039e1f30877047b9cc14c8a",
+      "manifest_sha256": "7d3d68a7abc2fe47d69b06edc3b724c48ab380fb7f1cd4cba0a8b3ccc9be42d7",
+      "final_plan": "build/opt-after/round89/vice-final-rebind/standard/small/36_far_reu_arena.vice.yaml"
+    },
+    {
+      "prg": "build/small/37_far_reu_struct_view.prg",
+      "prg_sha256": "04ae6ef24528cf20896b44753143a4ec3c47789dcc77409872dbe1c77044b29b",
+      "plan": "build/opt-after/round89/vice-plans/small/37_far_reu_struct_view.vice.yaml",
+      "plan_sha256": "1ef4de4a55ce337d0bfce0c7e0b358fd0171ed5e5ca39b763d1882392e26d0c9",
+      "manifest_sha256": "19cccc5670527b4ef97c8cd57e34bd68993674b62aef6dcb897aeb38bc6b4bb4",
+      "final_plan": "build/opt-after/round89/vice-final-rebind/standard/small/37_far_reu_struct_view.vice.yaml"
+    },
+    {
+      "prg": "build/small/38_far_reu_materialize_flush.prg",
+      "prg_sha256": "65d528cb1c5559d0463ef1bd7f3a29eea9a4f277fd736e1a20924e57b8be75b5",
+      "plan": "build/opt-after/round89/vice-plans/small/38_far_reu_materialize_flush.vice.yaml",
+      "plan_sha256": "41c6b01858dcfc6786612eec4718987197a1685d29f66ee5f41e3e4642fa8372",
+      "manifest_sha256": "9f40a878919e6e3479cf8c759006e7934879eb9981f28d456f7caaa1b60a9ad3",
+      "final_plan": "build/opt-after/round89/vice-final-rebind/standard/small/38_far_reu_materialize_flush.vice.yaml"
+    },
+    {
+      "prg": "build/small/40_module_metadata.prg",
+      "prg_sha256": "e3e297fe19485254d1fd22ba357869c7011d46ffeda008d36b3bbd386570995e",
+      "plan": "build/opt-after/round89/vice-plans/small/40_module_metadata.vice.yaml",
+      "plan_sha256": "0761410369118b19012a14a77a7becd59d57f697f5a0b586773692609a78023e",
+      "manifest_sha256": "d58f1e7e3c96d0fbe733e9f6f05b7f26dbcb03d0abb01bd27cc107c85fbb4958",
+      "final_plan": "build/opt-after/round89/vice-final-rebind/standard/small/40_module_metadata.vice.yaml"
+    },
+    {
+      "prg": "build/small/41_module_binary.prg",
+      "prg_sha256": "17444a7fd741139ed4ae74e293c8549fb97f4a303d42a50adb0bed84c2dfc2a3",
+      "plan": "build/opt-after/round89/vice-plans/small/41_module_binary.vice.yaml",
+      "plan_sha256": "6857e1b1733f88bde44b5d984bd919772932ce9b56d7b787db9fc108edf91544",
+      "manifest_sha256": "b643be3d5b19d98eb784f4c225c90088377629633620e450479a8f77842cd5ba",
+      "final_plan": "build/opt-after/round89/vice-final-rebind/standard/small/41_module_binary.vice.yaml"
+    },
+    {
+      "prg": "build/small/42_module_ordinals_relocs.prg",
+      "prg_sha256": "19078f26e372548f8c58c19240961b9ae9260010293638ec29043d2df1d7149c",
+      "plan": "build/opt-after/round89/vice-plans/small/42_module_ordinals_relocs.vice.yaml",
+      "plan_sha256": "a12943abfaed07417ad7297fe83bf85cbb552e5585fa4a601fff8ab7b1e66bc1",
+      "manifest_sha256": "c132dfea21c9b69693574f1c4d32447c2f339ed91c5c10b25609a6d4d41022d4",
+      "final_plan": "build/opt-after/round89/vice-final-rebind/standard/small/42_module_ordinals_relocs.vice.yaml"
+    },
+    {
+      "prg": "build/small/43_module_rodata_relocs.prg",
+      "prg_sha256": "cf21a81f56d292e3c60035c160588c3f0ec3401a39aef7c5f24699d828cb3da8",
+      "plan": "build/opt-after/round89/vice-plans/small/43_module_rodata_relocs.vice.yaml",
+      "plan_sha256": "fae916bf05268b545ef4a272d70451ca2b5794ca13cb244cb321fc66dd095acd",
+      "manifest_sha256": "2abf48055e6aad1e64935f9b3aba823965efb8eb269ca406127b370acce84ba4",
+      "final_plan": "build/opt-after/round89/vice-final-rebind/standard/small/43_module_rodata_relocs.vice.yaml"
+    },
+    {
+      "prg": "build/small/44_module_loader_window.prg",
+      "prg_sha256": "bf44e69db6a0b72ace28f2f6aa0f3dd0e21b7455ff13535b6e47180dc16c16d7",
+      "plan": "build/opt-after/round89/vice-plans/small/44_module_loader_window.vice.yaml",
+      "plan_sha256": "47376f17857b867f08bc8a83d1efa2afbc0d9abc0a69bafb28a417865d7a18bd",
+      "manifest_sha256": "315f403c727729cf131d18150ece778f035ea2eedb9c994496c791c6e4ee0cd0",
+      "final_plan": "build/opt-after/round89/vice-final-rebind/standard/small/44_module_loader_window.vice.yaml"
+    },
+    {
+      "prg": "build/small/45_module_relocation_sim.prg",
+      "prg_sha256": "52ded610965816fd6ea36bf1491b312f151e64da688bf6c3052f25b8e6afbe0a",
+      "plan": "build/opt-after/round89/vice-plans/small/45_module_relocation_sim.vice.yaml",
+      "plan_sha256": "1fdc9c68a70a9c502e5969a98c1a5e18f93fd217b68b5146f793bedae01300ac",
+      "manifest_sha256": "ed5d2e53b6d652cad8df04e73b2d9ff04a4b6bc00176c1d2658be2e0682eafdd",
+      "final_plan": "build/opt-after/round89/vice-final-rebind/standard/small/45_module_relocation_sim.vice.yaml"
+    },
+    {
+      "prg": "build/small/46_module_runtime_load_window.prg",
+      "prg_sha256": "cc8097a73803020f5324a9549a031824396faaccee06c7bd31f65dc4471d4b96",
+      "plan": "build/opt-after/round89/vice-plans/small/46_module_runtime_load_window.vice.yaml",
+      "plan_sha256": "e083df7414acb5de1c9eb28fe1c73d6ebd06147f6938893e1cf4e8da95c4f693",
+      "manifest_sha256": "61f0bd9c97eaba49fe39cc5a839e4e0f153fdd372154c1e809dfc3245dc1a01c",
+      "final_plan": "build/opt-after/round89/vice-final-rebind/standard/small/46_module_runtime_load_window.vice.yaml"
+    },
+    {
+      "prg": "build/small/47_module_registry_state.prg",
+      "prg_sha256": "ce171b7431c4da528047c9d9afd61d92b28f10f08f191e93b338abf99afdb00e",
+      "plan": "build/opt-after/round89/vice-plans/small/47_module_registry_state.vice.yaml",
+      "plan_sha256": "72e8cc3ef7c81e575d72e4d2af02c1895c6d6281f12279da3636274fbcba6f02",
+      "manifest_sha256": "aa47ea79ebb3e54d9c3bdd557f4c29bfbd77a7e7062744d79bd8e7ce59d794e0",
+      "final_plan": "build/opt-after/round89/vice-final-rebind/standard/small/47_module_registry_state.vice.yaml"
+    },
+    {
+      "prg": "build/small/48_module_unload_state.prg",
+      "prg_sha256": "39e1bca898f935cd99776c637179f3e31c1c44ac329b0ddaf995c88e61481efe",
+      "plan": "build/opt-after/round89/vice-plans/small/48_module_unload_state.vice.yaml",
+      "plan_sha256": "cf70c992702ed7529cf05f748a1fc9d6d572cfd427362f17d3abedd8e02c55e3",
+      "manifest_sha256": "7865407c84b8f503067814c958bf5a3ee7cc8429ff00a25fdf39cf10551fe9f4",
+      "final_plan": "build/opt-after/round89/vice-final-rebind/standard/small/48_module_unload_state.vice.yaml"
+    },
+    {
+      "prg": "build/small/49_module_dynamic_call.prg",
+      "prg_sha256": "d4e990b7812b501bfff4764015b6ab889ca9ba4fb2c8a7e23dc1bfc10f298384",
+      "plan": "build/opt-after/round89/vice-plans/small/49_module_dynamic_call.vice.yaml",
+      "plan_sha256": "ec517dee627af130bda5d8732bfe01d7fb22282725fa17c32cf16f85ba5fbf88",
+      "manifest_sha256": "3e488c3768546e230279daf89ddeb13a995f8b468407a0c781755f34d0943624",
+      "final_plan": "build/opt-after/round89/vice-final-rebind/standard/small/49_module_dynamic_call.vice.yaml"
+    },
+    {
+      "prg": "build/small/50_module_disk_load.prg",
+      "prg_sha256": "b87e801b3dae1fbb125d39d1c320419a7adb5a789adbc13bf7ac3d6e8633c87c",
+      "plan": "build/opt-after/round89/vice-plans/small/50_module_disk_load.vice.yaml",
+      "plan_sha256": "e44a22533c0c8fef53fe952782cbea83c7eb4efb216f49858d0dcdbd232eb56e",
+      "manifest_sha256": "4fb7def4e7b41e3c06eac9dc0fa9ded97adbbe33acb130f45da11d851e9ace0b",
+      "final_plan": "build/opt-after/round89/vice-final-rebind/standard/small/50_module_disk_load.vice.yaml"
+    },
+    {
+      "prg": "build/small/51_module_disk_load_real.prg",
+      "prg_sha256": "295d1595fe688b2bc93a948d74a6d7a497bd781abc9263bc9bdc9fc38231e039",
+      "plan": "build/opt-after/round89/vice-plans/small/51_module_disk_load_real.vice.yaml",
+      "plan_sha256": "d03af7e066514a97c978d7c59e19fda426286c2ea44783e87050aa2782e7c694",
+      "manifest_sha256": "2a5e1f6f8756627113a3bea6d2444a9b866e2cb554d20b49cb8a3deccaa52a17",
+      "final_plan": "build/opt-after/round89/vice-final-rebind/standard/small/51_module_disk_load_real.vice.yaml"
+    },
+    {
+      "prg": "build/small/52_module_preload_policy.prg",
+      "prg_sha256": "76c51823b9b6c790cca6eea14da74ad04c678ca99c620ac0df7769e5d3750cd4",
+      "plan": "build/opt-after/round89/vice-plans/small/52_module_preload_policy.vice.yaml",
+      "plan_sha256": "2878abd197e22f1ddfc1223b1bfcdf34f5a294fb3c0fe5d7131f7a4ef0e03be0",
+      "manifest_sha256": "02822378ad9f0a2de3c146d30bfeed3e264ff3d90b3c8ae19844d4b15e3bb806",
+      "final_plan": "build/opt-after/round89/vice-final-rebind/standard/small/52_module_preload_policy.vice.yaml"
+    },
+    {
+      "prg": "build/small/53_module_on_demand_policy.prg",
+      "prg_sha256": "d07dc2da55fd348e38d52fae61807e583f4481c14cd5f30c9f2486832f3eb0e0",
+      "plan": "build/opt-after/round89/vice-plans/small/53_module_on_demand_policy.vice.yaml",
+      "plan_sha256": "0799c5edb5c664253c3a67ea16d3c85c791b573471b220b62b2627dd83408f79",
+      "manifest_sha256": "4bc17db62a4b4dc4744b76990d4d156ac5ca760520ac061bd2a83f8db202d10a",
+      "final_plan": "build/opt-after/round89/vice-final-rebind/standard/small/53_module_on_demand_policy.vice.yaml"
+    },
+    {
+      "prg": "build/small/54_module_dependency_metadata.prg",
+      "prg_sha256": "0de094945c3c6420bddae6b00148e749612a55928f26666d930a3c4f09ff5928",
+      "plan": "build/opt-after/round89/vice-plans/small/54_module_dependency_metadata.vice.yaml",
+      "plan_sha256": "72654414436081953fd56481f625247d2a7730a6f7fc84c714e6682a98699440",
+      "manifest_sha256": "446b9632910cfc273b94666f7c6a9e8852237e1f2241aa5b8fac355f60b48ee8",
+      "final_plan": "build/opt-after/round89/vice-final-rebind/standard/small/54_module_dependency_metadata.vice.yaml"
+    },
+    {
+      "prg": "build/small/55_module_registry_plan.prg",
+      "prg_sha256": "6c01a03b536e9667f1d70eccd88187c99d7bafbd996e7e9f00f19f6fdab0a75b",
+      "plan": "build/opt-after/round89/vice-plans/small/55_module_registry_plan.vice.yaml",
+      "plan_sha256": "0c34e1425e0fcd91031965ab9e92b949b6d75e55a87e861b8e12defa65ddc5b5",
+      "manifest_sha256": "cb52b861142a89863bafea1bbf2f21cf108dcb77243706f922e10b2fb1875237",
+      "final_plan": "build/opt-after/round89/vice-final-rebind/standard/small/55_module_registry_plan.vice.yaml"
+    },
+    {
+      "prg": "build/small/56_module_disk_reload_matrix.prg",
+      "prg_sha256": "2c9b3a4a91712711bed105c5208a9234e33858c220c401b6b5edf7d2bc62d7ef",
+      "plan": "build/opt-after/round89/vice-plans/small/56_module_disk_reload_matrix.vice.yaml",
+      "plan_sha256": "336f4d9e60a61f1d1b2335b5942fa4e156efed7f1d45e77abdbe850bd507a521",
+      "manifest_sha256": "5e6307f1be3e7af5cfaf9e1c6b1e24053dba71db7ae2d7b83d4e5cebced8a9b9",
+      "final_plan": "build/opt-after/round89/vice-final-rebind/standard/small/56_module_disk_reload_matrix.vice.yaml"
+    },
+    {
+      "prg": "build/small/57_module_disk_manifest.prg",
+      "prg_sha256": "e8245910184d205111904b6a56af477d382df7e0f75a7dac232d0684ece36ce1",
+      "plan": "build/opt-after/round89/vice-plans/small/57_module_disk_manifest.vice.yaml",
+      "plan_sha256": "ff8e2ba87c1cc0cd0ee8bed0bf15f9e07dafb02e44c3d8f322e83c906ae2eef3",
+      "manifest_sha256": "cac5a618d16f4d825af6fa12862aafcf6d63ab7afdb673a284be030211c9a501",
+      "final_plan": "build/opt-after/round89/vice-final-rebind/standard/small/57_module_disk_manifest.vice.yaml"
+    },
+    {
+      "prg": "build/small/58_module_registry_rows.prg",
+      "prg_sha256": "67238018104455b34d443b9d98e88f4ca0d69e8d9903b220e388857592e1a9a0",
+      "plan": "build/opt-after/round89/vice-plans/small/58_module_registry_rows.vice.yaml",
+      "plan_sha256": "ce736b69d075ef58329d5f294c88a3e8a4903b09c8a54a4adacb33b2dd929690",
+      "manifest_sha256": "760e49633d0a3c850d16b555342ffd946a91d916c84d0e52a5a0024aa19c69c4",
+      "final_plan": "build/opt-after/round89/vice-final-rebind/standard/small/58_module_registry_rows.vice.yaml"
+    },
+    {
+      "prg": "build/small/59_module_dependency_disk_load.prg",
+      "prg_sha256": "2e940d0c8012e10fff51fd9af36c6076cd6b252fddf7d44ceaeb88f481e2db8a",
+      "plan": "build/opt-after/round89/vice-plans/small/59_module_dependency_disk_load.vice.yaml",
+      "plan_sha256": "cc7d5a3feaaf66bc082d724d1a089a5d6620c518141ba38c47ad98cc377208ec",
+      "manifest_sha256": "073e60f80d4d00462c2835d665bc94e04008f8c49690f7d67949a7e0dbfb0bf2",
+      "final_plan": "build/opt-after/round89/vice-final-rebind/standard/small/59_module_dependency_disk_load.vice.yaml"
+    },
+    {
+      "prg": "build/small/60_module_dependency_call.prg",
+      "prg_sha256": "ff318e186d7c93032559a36284249f93a358e90d11baade7180f55ab26e3d9e3",
+      "plan": "build/opt-after/round89/vice-plans/small/60_module_dependency_call.vice.yaml",
+      "plan_sha256": "f22d784014571bcd16b4968134878ee11245f878336d63b6a1d1361bd977234b",
+      "manifest_sha256": "94df81311fc66e7a77d67966cb58a518d692fbe98c91fad7a44cc1e632fd43d3",
+      "final_plan": "build/opt-after/round89/vice-final-rebind/standard/small/60_module_dependency_call.vice.yaml"
+    },
+    {
+      "prg": "build/small/61_module_dependency_unload.prg",
+      "prg_sha256": "54cdef1f7a7b38dd4f1e30a48eb7070b530dc29462d9017c372b329dfee9cddb",
+      "plan": "build/opt-after/round89/vice-plans/small/61_module_dependency_unload.vice.yaml",
+      "plan_sha256": "d62244189f2b928f252f060b6d8605639226987acb8ceaea7ecdcd56d505cdc1",
+      "manifest_sha256": "9271ccaa84329eed5505f16d7d6b935b0d527cd2e7442a48e47693851b4156cc",
+      "final_plan": "build/opt-after/round89/vice-final-rebind/standard/small/61_module_dependency_unload.vice.yaml"
+    },
+    {
+      "prg": "build/small/62_module_typed_dependency_call.prg",
+      "prg_sha256": "790918dd9a34d7d4faf78de67a2c94f1a27d25e6a359960ab2447196f3cffcc5",
+      "plan": "build/opt-after/round89/vice-plans/small/62_module_typed_dependency_call.vice.yaml",
+      "plan_sha256": "aa11a6529152377d652468f7c0861158b92a6521fb5b71f536cd7df153609a54",
+      "manifest_sha256": "fe09ff99d03f0166787060408369b2cb5dfa836d4a1e08ea1972ac9de2195c00",
+      "final_plan": "build/opt-after/round89/vice-final-rebind/standard/small/62_module_typed_dependency_call.vice.yaml"
+    },
+    {
+      "prg": "build/small/63_module_typed_dependency_lifecycle.prg",
+      "prg_sha256": "13f0e7a5ec8a0eb9a44e4cfd3273fb29a65eb69b766ae3f66fe3265ba6923193",
+      "plan": "build/opt-after/round89/vice-plans/small/63_module_typed_dependency_lifecycle.vice.yaml",
+      "plan_sha256": "4ed458b469d61fd0ada8ab39f9626b666334b6bb9e39677ff1ad9eb744b5f5b3",
+      "manifest_sha256": "72192fe040a7385a2433184de972b03b33ee262f9768256d27cea53168b7fe66",
+      "final_plan": "build/opt-after/round89/vice-final-rebind/standard/small/63_module_typed_dependency_lifecycle.vice.yaml"
+    },
+    {
+      "prg": "build/small/64_module_typed_current_binding.prg",
+      "prg_sha256": "8ec629aaf796b9cbfd1f057e81ecd29ca106c426f72b7a0ffb75c244e65a7733",
+      "plan": "build/opt-after/round89/vice-plans/small/64_module_typed_current_binding.vice.yaml",
+      "plan_sha256": "0dddee507404e5b42f2b62dc15952099ce78bb9e7b743872126ea9117c90f447",
+      "manifest_sha256": "f24cdb36958d723ae62ddb21a21126105cdd48fb3bf62556604bac8f73c8d2be",
+      "final_plan": "build/opt-after/round89/vice-final-rebind/standard/small/64_module_typed_current_binding.vice.yaml"
+    },
+    {
+      "prg": "build/small/65_module_state_metadata.prg",
+      "prg_sha256": "c409429161fcc60badfaae7fb4dca20a1e2d13f262a665f2d23b2c1095b70308",
+      "plan": "build/opt-after/round89/vice-plans/small/65_module_state_metadata.vice.yaml",
+      "plan_sha256": "5d1f09943b3955bf08808488278d94103719909d62dd2f651ec2ddcc0a1b13c0",
+      "manifest_sha256": "6044821ed0fd3e8b35bb956bdce0b355bf796c6f1eaf3607c49d548965062300",
+      "final_plan": "build/opt-after/round89/vice-final-rebind/standard/small/65_module_state_metadata.vice.yaml"
+    },
+    {
+      "prg": "build/small/66_module_state_runtime.prg",
+      "prg_sha256": "ef292878a2632628ccd9b594c4af95b0df03846a621e29c6fca4954dd722e819",
+      "plan": "build/opt-after/round89/vice-plans/small/66_module_state_runtime.vice.yaml",
+      "plan_sha256": "c67b182ae34e198118cf05d64957bbb0ba868e570a45d94a4781c874f67a2d99",
+      "manifest_sha256": "bf848898597c06528ba2a5f535e0cb8dab05fdac48851230a3c393053eab4d6d",
+      "final_plan": "build/opt-after/round89/vice-final-rebind/standard/small/66_module_state_runtime.vice.yaml"
+    },
+    {
+      "prg": "build/small/67_module_dependency_state_metadata.prg",
+      "prg_sha256": "d8aa9162a804617960638b68e0bd2e9533714a8995c8f92f07330e94cbce6881",
+      "plan": "build/opt-after/round89/vice-plans/small/67_module_dependency_state_metadata.vice.yaml",
+      "plan_sha256": "926253dccc20e68f76a05e3a5933c3cda6a74d5decdfeed26554ffea356b9091",
+      "manifest_sha256": "3ae88538c9d07cfdce47ddb02239900994f964433a180037168dd3f41f684b77",
+      "final_plan": "build/opt-after/round89/vice-final-rebind/standard/small/67_module_dependency_state_metadata.vice.yaml"
+    },
+    {
+      "prg": "build/small/68_module_dependency_state_runtime.prg",
+      "prg_sha256": "88f2501959a3b6d49313a8e3083de455ddf6cb36da76b43dc97110da1f00dadb",
+      "plan": "build/opt-after/round89/vice-plans/small/68_module_dependency_state_runtime.vice.yaml",
+      "plan_sha256": "c8fff2934ec2a969f12cf8e89b8600e0f99f952517b70fb5f97d1edd95ce63fe",
+      "manifest_sha256": "c4e1f7c90be901197830136281510599056c58041476904ce4a41f86a494781a",
+      "final_plan": "build/opt-after/round89/vice-final-rebind/standard/small/68_module_dependency_state_runtime.vice.yaml"
+    },
+    {
+      "prg": "build/small/69_module_dependency_preload_policy.prg",
+      "prg_sha256": "ecf7f7b255e06df67f72c4da6fc269418c43d8be53f6254559dad79b1700776e",
+      "plan": "build/opt-after/round89/vice-plans/small/69_module_dependency_preload_policy.vice.yaml",
+      "plan_sha256": "8d23834a7dfda1bb4b01fda4ffede1ad06358ea31632208149f275b3a91014cd",
+      "manifest_sha256": "c030f1a8de186633858889fde7d82b4703539871693e514162621f43a1ac39af",
+      "final_plan": "build/opt-after/round89/vice-final-rebind/standard/small/69_module_dependency_preload_policy.vice.yaml"
+    },
+    {
+      "prg": "build/small/70_module_dependency_on_demand_policy.prg",
+      "prg_sha256": "fb5a1ad56c10bc8644bbb7e6c41a98116d7ec3b593c76731662d37eb7bc09aa2",
+      "plan": "build/opt-after/round89/vice-plans/small/70_module_dependency_on_demand_policy.vice.yaml",
+      "plan_sha256": "984db979c9435000597c1c78b173f52ee46d139ae822be0823f3122edb3dfcda",
+      "manifest_sha256": "b15450650d466345bd4ae4a664c0ce3616a38944a468105305e07248fbaaf4ca",
+      "final_plan": "build/opt-after/round89/vice-final-rebind/standard/small/70_module_dependency_on_demand_policy.vice.yaml"
+    },
+    {
+      "prg": "build/small/71_module_dependency_refcount.prg",
+      "prg_sha256": "9b3f544fb385a9d13544f49528e4a46416f3e4157598c914ec569b6edf22b658",
+      "plan": "build/opt-after/round89/vice-plans/small/71_module_dependency_refcount.vice.yaml",
+      "plan_sha256": "f360b7ced2a8f9808336d3d2d481896996b6689d4196f91a95ee177ea610e3d7",
+      "manifest_sha256": "0813ec3077bf11aab1d8313eea7ee2849618e7fb3cebb6e7d04aa337ac5af236",
+      "final_plan": "build/opt-after/round89/vice-final-rebind/standard/small/71_module_dependency_refcount.vice.yaml"
+    },
+    {
+      "prg": "build/small/72_module_dependency_graph_metadata.prg",
+      "prg_sha256": "b33cc99942e4eed7794286f13251d94250763d92755c3bb960f2e42854affc26",
+      "plan": "build/opt-after/round89/vice-plans/small/72_module_dependency_graph_metadata.vice.yaml",
+      "plan_sha256": "6d7008d79fda84d4aaee7a5a9efd2ad3ee82ccc2ed4a00ce458de2c8b805ec8c",
+      "manifest_sha256": "23d1813621b7ead4a4f8ad646b38e4f39e41adec9db33262ae8892965390ca13",
+      "final_plan": "build/opt-after/round89/vice-final-rebind/standard/small/72_module_dependency_graph_metadata.vice.yaml"
+    },
+    {
+      "prg": "build/small/73_module_dependency_graph_load.prg",
+      "prg_sha256": "086eb2d2df43e1d1a9d89768c26f380ce7eb4745593a3bb3a9c2a1f53cea3646",
+      "plan": "build/opt-after/round89/vice-plans/small/73_module_dependency_graph_load.vice.yaml",
+      "plan_sha256": "8781dadc1f9ace0d3c0808dcf32812803dd20aedcd70a612a816e557c52c41c5",
+      "manifest_sha256": "3c7dc47e929a53c22b34aca9217fb32c4429d11de9ec7af5e52f95a932343c15",
+      "final_plan": "build/opt-after/round89/vice-final-rebind/standard/small/73_module_dependency_graph_load.vice.yaml"
+    },
+    {
+      "prg": "build/small/74_module_dependency_graph_on_demand_policy.prg",
+      "prg_sha256": "7c26b46198cd351df54d9c4180b22e876fef445a8ad34b175d74a3b594034663",
+      "plan": "build/opt-after/round89/vice-plans/small/74_module_dependency_graph_on_demand_policy.vice.yaml",
+      "plan_sha256": "27127e832b8ede8a11bc60f0bb7017aec09ccef9a6bfa022551015855e3bfd14",
+      "manifest_sha256": "0d22a9c0b771e48493015b02ee9a0ba9a59e143a6588b27228723c7f0247d6c3",
+      "final_plan": "build/opt-after/round89/vice-final-rebind/standard/small/74_module_dependency_graph_on_demand_policy.vice.yaml"
+    },
+    {
+      "prg": "build/small/75_module_dependency_graph_preload_policy.prg",
+      "prg_sha256": "fa8f75e6262d1af83a5a52600fa5003bb9de6eb71d7ad74d2a9b83ed7263f68a",
+      "plan": "build/opt-after/round89/vice-plans/small/75_module_dependency_graph_preload_policy.vice.yaml",
+      "plan_sha256": "000a839c39f769b85fc0576eae1e322426ec49ac7c5101aa1ee2e228c3e0191c",
+      "manifest_sha256": "582e0bf1cb76bab858972f676413271bb210f4f26fb20d242d69ab0c58623ccc",
+      "final_plan": "build/opt-after/round89/vice-final-rebind/standard/small/75_module_dependency_graph_preload_policy.vice.yaml"
+    },
+    {
+      "prg": "build/small/76_module_typed_dependency_graph_lifecycle.prg",
+      "prg_sha256": "9aec89e7b2cab7e3da4a43fad905b12b189632c334dd71bd2b911bbcae517cb9",
+      "plan": "build/opt-after/round89/vice-plans/small/76_module_typed_dependency_graph_lifecycle.vice.yaml",
+      "plan_sha256": "6a8c34faba868132d923677427d267ed99d13adc82a88fd23a22dd3dc58bfc00",
+      "manifest_sha256": "d5a2e942b177116c4d4e5d73185b223fc59b6e5397d091ed1d83b1245e63e308",
+      "final_plan": "build/opt-after/round89/vice-final-rebind/standard/small/76_module_typed_dependency_graph_lifecycle.vice.yaml"
+    },
+    {
+      "prg": "build/small/77_module_dependency_graph_acquire.prg",
+      "prg_sha256": "6d903f36464a32cf74a133fc4d9c4eee9f5a5a604b1214a79ce0bd367012d033",
+      "plan": "build/opt-after/round89/vice-plans/small/77_module_dependency_graph_acquire.vice.yaml",
+      "plan_sha256": "08daf56a9762b89d90a327ad94744934ced437ba1f82eb237b1b380183db3001",
+      "manifest_sha256": "1a28dbd18476cdab8d4a5c6c1ae99bead2eca38ce2e98b7929b87d89d9b89fe3",
+      "final_plan": "build/opt-after/round89/vice-final-rebind/standard/small/77_module_dependency_graph_acquire.vice.yaml"
+    },
+    {
+      "prg": "build/small/78_module_dependency_graph_release.prg",
+      "prg_sha256": "cb9b88e0c02c8dd3f7fcec0a718bde349d5797ed617f7c5978b5561965ec314f",
+      "plan": "build/opt-after/round89/vice-plans/small/78_module_dependency_graph_release.vice.yaml",
+      "plan_sha256": "3e221c5d3c1aaebdb8dfaecaa1f424c76acc16346072e7f8780db830abacfa5f",
+      "manifest_sha256": "118cc92411ce79d1ff19ddae24e71ce7982bfe6e667928640e68f81ef694769c",
+      "final_plan": "build/opt-after/round89/vice-final-rebind/standard/small/78_module_dependency_graph_release.vice.yaml"
+    },
+    {
+      "prg": "build/small/79_module_typed_dependency_graph_ownership.prg",
+      "prg_sha256": "2de1b21838d7fec1276a76895e0f125fce4dbaf60a96fcfa9727212731c9eb29",
+      "plan": "build/opt-after/round89/vice-plans/small/79_module_typed_dependency_graph_ownership.vice.yaml",
+      "plan_sha256": "3ac2dd0dc4b7167e63936e18439e0b6eb1e1394f26f675db1645b110a0976ba7",
+      "manifest_sha256": "5799ed0eee6be9e4afc44aa71018ab1466224a3cd2a9810a7a2ed08a44757170",
+      "final_plan": "build/opt-after/round89/vice-final-rebind/standard/small/79_module_typed_dependency_graph_ownership.vice.yaml"
+    },
+    {
+      "prg": "build/small/80_module_graph_node_sidecars.prg",
+      "prg_sha256": "9beeda4ce7b329de93d553719533e5bbcbbdcdb92978ddeb82e1cf6cd727f9fb",
+      "plan": "build/opt-after/round89/vice-plans/small/80_module_graph_node_sidecars.vice.yaml",
+      "plan_sha256": "5ae43d046a2f31d4d0808fc9a2e562832e78f35caddfd31b7b69bdcbd73768c4",
+      "manifest_sha256": "86574f07c4d4542a3306f0a9c2429267b93e96caa492dc9db99559af123e720f",
+      "final_plan": "build/opt-after/round89/vice-final-rebind/standard/small/80_module_graph_node_sidecars.vice.yaml"
+    },
+    {
+      "prg": "build/small/81_module_graph_node_call.prg",
+      "prg_sha256": "3bd011a8f909d55bfd7541a01a8c31d2171a62068a4959100b13274c96c43a4b",
+      "plan": "build/opt-after/round89/vice-plans/small/81_module_graph_node_call.vice.yaml",
+      "plan_sha256": "7badfd2e8a1167ddda81c942ae714f20eb54b3aa4abd8c9b733dfc323af84c6e",
+      "manifest_sha256": "256f176bd74f815d64e43a022ad8683d7037c11b09db91c70a70cbc39f1ba186",
+      "final_plan": "build/opt-after/round89/vice-final-rebind/standard/small/81_module_graph_node_call.vice.yaml"
+    },
+    {
+      "prg": "build/small/82_module_typed_graph_node_binding.prg",
+      "prg_sha256": "2843660086fcd14fcd99843baf7125e45f4abaa992963d6666cdd1fb339ac127",
+      "plan": "build/opt-after/round89/vice-plans/small/82_module_typed_graph_node_binding.vice.yaml",
+      "plan_sha256": "816cf11667c9230f9fca16c45171341a464da31d3616ad955940c7d8d5c197c0",
+      "manifest_sha256": "c12edf63b9e84d343eeaeaefe5c8d68190d6e235b98ba3ba7974b0466bf58f57",
+      "final_plan": "build/opt-after/round89/vice-final-rebind/standard/small/82_module_typed_graph_node_binding.vice.yaml"
+    },
+    {
+      "prg": "build/small/83_module_multi_window_metadata.prg",
+      "prg_sha256": "a9d1561bb1e6c20c74227fca8d80b6be4edf388f0f71b5b785fc45f2927512f2",
+      "plan": "build/opt-after/round89/vice-plans/small/83_module_multi_window_metadata.vice.yaml",
+      "plan_sha256": "52339f70b8a7b38ffecfdd5e3f61dde1b0bdd5a874092e7dc1734af827aebe94",
+      "manifest_sha256": "d7433d41316a9ded3aa381898ca046bdc095fb6c0249b6915ba8626f2071409a",
+      "final_plan": "build/opt-after/round89/vice-final-rebind/standard/small/83_module_multi_window_metadata.vice.yaml"
+    },
+    {
+      "prg": "build/small/84_module_multi_window_dispatch.prg",
+      "prg_sha256": "d09e84c463302883af3ce2c13fafa0e36e5cbc9521917ba5cd7b933d2ef8b9f7",
+      "plan": "build/opt-after/round89/vice-plans/small/84_module_multi_window_dispatch.vice.yaml",
+      "plan_sha256": "f111cfc93a58b96b227ed73e04be234c2ef32c0885a6e2812f4c31de492c4993",
+      "manifest_sha256": "04fa1fa0416003d085a21e6100995338c5a15ab24b7db49025b1e8bee5dd6e77",
+      "final_plan": "build/opt-after/round89/vice-final-rebind/standard/small/84_module_multi_window_dispatch.vice.yaml"
+    },
+    {
+      "prg": "build/small/85_module_typed_multi_window_binding.prg",
+      "prg_sha256": "aac7dae82889dfd89269371d996a0d617bb233fb13caf4c3ba56696ac65155c5",
+      "plan": "build/opt-after/round89/vice-plans/small/85_module_typed_multi_window_binding.vice.yaml",
+      "plan_sha256": "fa0f55995d1f0ab972eb2dbb3d3d04ee9d020d34f245d8591cf183df5b3779f7",
+      "manifest_sha256": "470cbf9acbff802feba447487b2c0dc238234a3889ba15ec1d9d71d5c3f70420",
+      "final_plan": "build/opt-after/round89/vice-final-rebind/standard/small/85_module_typed_multi_window_binding.vice.yaml"
+    },
+    {
+      "prg": "build/small/86_module_basic_bank_metadata.prg",
+      "prg_sha256": "537efea96b43001f024aaa08ec7f2b908e40483ad254bca38a4a82bcb8368d5b",
+      "plan": "build/opt-after/round89/vice-plans/small/86_module_basic_bank_metadata.vice.yaml",
+      "plan_sha256": "cf9405af9f89be7d0175c4553d60df4866be53060c5e2fa6acd50d7fc2f2d9e0",
+      "manifest_sha256": "75268e2ee76b71997570cdcfd717d37996025fcf118761cc02f3bed02df216aa",
+      "final_plan": "build/opt-after/round89/vice-final-rebind/standard/small/86_module_basic_bank_metadata.vice.yaml"
+    },
+    {
+      "prg": "build/small/87_module_current_basic_bank.prg",
+      "prg_sha256": "aa7995671665e9ae23e181084c0f3fca5a92f62030b92c869e122fee01393ac3",
+      "plan": "build/opt-after/round89/vice-plans/small/87_module_current_basic_bank.vice.yaml",
+      "plan_sha256": "23a0e5bc0d46ead5ac0b58c8daccca4c9f341c7bf5163de797c64ab20a134f38",
+      "manifest_sha256": "30e40c256af48dd4067025d09280abf90226a3dd4e4214bb4cb9002f2e5f723b",
+      "final_plan": "build/opt-after/round89/vice-final-rebind/standard/small/87_module_current_basic_bank.vice.yaml"
+    },
+    {
+      "prg": "build/small/88_module_typed_basic_bank_window.prg",
+      "prg_sha256": "ab931e54ccbebc7a38bbcec6bfc16b5bfcdbbdfbdef6ea1382822697ae070c58",
+      "plan": "build/opt-after/round89/vice-plans/small/88_module_typed_basic_bank_window.vice.yaml",
+      "plan_sha256": "7b065c4b1919f2af940855518a99af168d05b6646fa1cd604d74fa68c4a22c85",
+      "manifest_sha256": "6678fa28cfdef711a3dbea491ed335d30ab5f8f3111ba7fe6cbc44c2e2ca9352",
+      "final_plan": "build/opt-after/round89/vice-final-rebind/standard/small/88_module_typed_basic_bank_window.vice.yaml"
+    },
+    {
+      "prg": "build/small/89_module_kernal_bank_metadata.prg",
+      "prg_sha256": "e74e300035011111f764c2db1fbcc07ba0c719d6fcd094f6b50c7e9b51c39b01",
+      "plan": "build/opt-after/round89/vice-plans/small/89_module_kernal_bank_metadata.vice.yaml",
+      "plan_sha256": "1ccaa78814eced8fe990e83086d43fd75d8cb4d0cebacaa7f0c5a0089097fd0e",
+      "manifest_sha256": "b2d4a8d11be5994eb344948989550513c8d60ecfb8d651541b0679ec617f1892",
+      "final_plan": "build/opt-after/round89/vice-final-rebind/standard/small/89_module_kernal_bank_metadata.vice.yaml"
+    },
+    {
+      "prg": "build/small/90_module_current_kernal_bank.prg",
+      "prg_sha256": "b2210b227025a1c7155b37acb1395bc60d1f5c53358329d3ad7dd008016a9202",
+      "plan": "build/opt-after/round89/vice-plans/small/90_module_current_kernal_bank.vice.yaml",
+      "plan_sha256": "06d191dc1d7728d062f62ce238d021b36063ffb858adf27f41e3f1e4ffe0d380",
+      "manifest_sha256": "6914d1e418ff0e02e84d3c40e7347194d57d7e2dec4efedb0ad48fa40acfba59",
+      "final_plan": "build/opt-after/round89/vice-final-rebind/standard/small/90_module_current_kernal_bank.vice.yaml"
+    },
+    {
+      "prg": "build/small/91_module_typed_kernal_bank_window.prg",
+      "prg_sha256": "392e1326b5d1384400caf7852a2201548654c28bdba863de6731107c405ebb3c",
+      "plan": "build/opt-after/round89/vice-plans/small/91_module_typed_kernal_bank_window.vice.yaml",
+      "plan_sha256": "0608885f55ae09a5fadac98f9b91553ff47ac519ed6615ea5b8b75914df3c9c5",
+      "manifest_sha256": "ee846f5a6b4664d283ceef4ea00c969e80e5af2c42300e70a59fdac0db7df83e",
+      "final_plan": "build/opt-after/round89/vice-final-rebind/standard/small/91_module_typed_kernal_bank_window.vice.yaml"
+    },
+    {
+      "prg": "build/small/92_module_kernal_bank_hardening.prg",
+      "prg_sha256": "0b417981f81281744e3a70220a0efc3d343ab7a660e2f9fee4980fc784ae9acb",
+      "plan": "build/opt-after/round89/vice-plans/small/92_module_kernal_bank_hardening.vice.yaml",
+      "plan_sha256": "33bb7f1bbb400e04e144b6049f168e8a780864c45a44ccfbdda9629492c73574",
+      "manifest_sha256": "339b9b0b0bd631fc93b5993d1c798cf883e53bf1344cad34578695b7d20903aa",
+      "final_plan": "build/opt-after/round89/vice-final-rebind/standard/small/92_module_kernal_bank_hardening.vice.yaml"
+    },
+    {
+      "prg": "build/small/93_module_kernal_console_trampoline.prg",
+      "prg_sha256": "07d4e938c6a79f3186c1880bffbd444e23afb8fee075e083778b9549b5e0ee3e",
+      "plan": "build/opt-after/round89/vice-plans/small/93_module_kernal_console_trampoline.vice.yaml",
+      "plan_sha256": "7ba953262d38c2742a850e9e9fe50f17d0af70c999a702f03d7a8b363ef76935",
+      "manifest_sha256": "6cfea11910675e9b364d65ea5dd316bc778365654284be8bd2ecd7fd1cff3899",
+      "final_plan": "build/opt-after/round89/vice-final-rebind/standard/small/93_module_kernal_console_trampoline.vice.yaml"
+    },
+    {
+      "prg": "build/small/94_module_dependency_kernal_console_trampoline.prg",
+      "prg_sha256": "ac97f1e721902d48b05f11d6ab6fecb7e52ddcfdfa292ce00ac42a8206bdacd7",
+      "plan": "build/opt-after/round89/vice-plans/small/94_module_dependency_kernal_console_trampoline.vice.yaml",
+      "plan_sha256": "65dc5e02172f81539be75b277b956dec4909095ab85ff11d0ab22ff67eb7cbe7",
+      "manifest_sha256": "2612e2b52e43bc9dcfe94ea463c1d88ecfe71b100c10a8514eacbbacf05e7456",
+      "final_plan": "build/opt-after/round89/vice-final-rebind/standard/small/94_module_dependency_kernal_console_trampoline.vice.yaml"
+    },
+    {
+      "prg": "build/small/95_memory_regions_placement.prg",
+      "prg_sha256": "f5afe597ddf62442b49fc5870de6263abd28363ec80962b69690c7fcb2e76a79",
+      "plan": "build/opt-after/round89/vice-plans/small/95_memory_regions_placement.vice.yaml",
+      "plan_sha256": "45b09185a56fc122261f1cec9602c8f6de83db2b4b62246933e0f47dd115088b",
+      "manifest_sha256": "6d0940cedba4cf974d1c9969d2d56b8c243e8a8ecdf546a6ac73dfd061fedb10",
+      "final_plan": "build/opt-after/round89/vice-final-rebind/standard/small/95_memory_regions_placement.vice.yaml"
+    },
+    {
+      "prg": "build/small/96_memory_regions_dll.prg",
+      "prg_sha256": "0fb379787e5d785c9ab9823ebc3a39452df1a1355a456690fb5764bd3715f49d",
+      "plan": "build/opt-after/round89/vice-plans/small/96_memory_regions_dll.vice.yaml",
+      "plan_sha256": "d24b6746211c0d69f671d3f82e5909d9feabdc6eeef498a4a2e61071d55158e6",
+      "manifest_sha256": "1ef592823d813c86b90b1aa6fb31e7cb9233a50626ac6382ecd5b46262ff45d3",
+      "final_plan": "build/opt-after/round89/vice-final-rebind/standard/small/96_memory_regions_dll.vice.yaml"
+    },
+    {
+      "prg": "build/sampleapps/tictactoe.prg",
+      "prg_sha256": "78d388aafb44d15362aeaa00db38835cc8ddb8f35b2c774a362e44973eccef81",
+      "plan": "build/opt-after/round89/vice-plans/sampleapps/tictactoe.vice.yaml",
+      "plan_sha256": "0a88ed97ddb9b93abaa31cc091255874a5aac384e650813f5ad180383eb1fe5a",
+      "manifest_sha256": "d8e00cdc4c071397a723406b8e6d6aaa50552b9d63a9b3e65281d38eaee55375",
+      "final_plan": "build/opt-after/round89/vice-final-rebind/standard/sampleapps/tictactoe.vice.yaml"
+    },
+    {
+      "prg": "build/sampleapps/tictactoe_idiomatic.prg",
+      "prg_sha256": "94a44cc6b5fb7121806007646b4d927579982fa1c5656b2dd13bb77818fd340e",
+      "plan": "build/opt-after/round89/vice-plans/sampleapps/tictactoe_idiomatic.vice.yaml",
+      "plan_sha256": "38f653072ac76d63136a003560b1bfe18d7975ded6523ec5938ca7be34803d44",
+      "manifest_sha256": "676fa1f70e89e115d8bd90b68dac71ee2d97981bb5fdaf9d1355a316cb1e7262",
+      "final_plan": "build/opt-after/round89/vice-final-rebind/standard/sampleapps/tictactoe_idiomatic.vice.yaml"
+    },
+    {
+      "prg": "build/small/15_array_lookup.prg",
+      "prg_sha256": "1bccf13300699b609060fcad44ef4f594fb6546dbf1050b4fb2486b0f17c199d",
+      "plan": "build/opt-after/round89/vice-plans/small/15_array_lookup.vice.yaml",
+      "plan_sha256": "3041da0932f7c0460bbebfcdbd164d4ef180042517b7cbd5c5a6c7d79b0d9a13",
+      "manifest_sha256": "d725077295593df5fc102fa2cc702aa739bf7771f5b1663524320cbf5e846b4d",
+      "final_plan": "build/opt-after/round89/vice-final-rebind/standard/small/15_array_lookup.vice.yaml"
+    },
+    {
+      "prg": "build/small/39_far_reu_materialize_range.prg",
+      "prg_sha256": "8f4341fe2668a05360f95bce34a74c197902ade2847a03375a1feebc2c01c8ef",
+      "plan": "build/opt-after/round89/vice-plans/small/39_far_reu_materialize_range.vice.yaml",
+      "plan_sha256": "ed8ad6aa1c77fd1c06b222940334a913edbb37bd9ad97b077a04d1304f329339",
+      "manifest_sha256": "cb79dd78e414372e5409928e10b5de9da47214739d1fb2942d5bc16cb92f6b88",
+      "final_plan": "build/opt-after/round89/vice-final-rebind/standard/small/39_far_reu_materialize_range.vice.yaml"
+    },
+    {
+      "prg": "build/small/22_pointer_indexing.prg",
+      "prg_sha256": "80ce0ba0a76c94524838e01b5777263326cf90491f72744b1bb844e782bca717",
+      "plan": "build/opt-after/round89/vice-plans/small/22_pointer_indexing.vice.yaml",
+      "plan_sha256": "072833fdbbcbf59d04349f807e4d0c0caa3b237be4ec32ba50c4ca1e160269c1",
+      "manifest_sha256": "cea3f45ecda33cefc0bd168bc2e2137a378b148617bffe943826eef657c2cad0",
+      "final_plan": "build/opt-after/round89/vice-final-rebind/standard/small/22_pointer_indexing.vice.yaml"
+    }
+  ],
+  "exact_prior_focused": [
+    {
+      "source": "build/opt-after/round51/vice-copy/copy.zp64",
+      "previous_prg": "build/opt-after/round88/vice-prior-rebind/0/copy.prg",
+      "files": {
+        "build/opt-after/round89/vice-prior-rebind/0/copy.prg": "020a4aa54633f5ee6581af90963c3bc0dbbae99d027a526e1c5ef8a27b9abeb2",
+        "build/opt-after/round89/vice-prior-rebind/0/copy.prg.asm": "c5893b0b837c0206419e1bb558a94a2a718889b5508cda85d4771451730d339f",
+        "build/opt-after/round89/vice-prior-rebind/0/copy.prg.labels": "2cc9ce13443453e370dc7cb2acc459cc3ebc091692fde47c7e7a061bb8255f17"
+      },
+      "final_compiler_files": {
+        "build/opt-after/round89/vice-final-rebind/focused/0/copy.prg": "020a4aa54633f5ee6581af90963c3bc0dbbae99d027a526e1c5ef8a27b9abeb2",
+        "build/opt-after/round89/vice-final-rebind/focused/0/copy.prg.asm": "c5893b0b837c0206419e1bb558a94a2a718889b5508cda85d4771451730d339f",
+        "build/opt-after/round89/vice-final-rebind/focused/0/copy.prg.labels": "2cc9ce13443453e370dc7cb2acc459cc3ebc091692fde47c7e7a061bb8255f17"
+      }
+    },
+    {
+      "source": "build/opt-after/round52/vice-wide-typed/wide.zp64",
+      "previous_prg": "build/opt-after/round88/vice-prior-rebind/1/wide.prg",
+      "files": {
+        "build/opt-after/round89/vice-prior-rebind/1/wide.prg": "321998390806a47e72330e8f1c10c67cdd18ba750e89868c3d58e6abea10974c",
+        "build/opt-after/round89/vice-prior-rebind/1/wide.prg.asm": "97824fa754be3fee92f5b0ea833b9159ff674f73952d31f6988ffd4fa76a2cf1",
+        "build/opt-after/round89/vice-prior-rebind/1/wide.prg.labels": "b6482d3411512f0e94eca76812848374735e8316118a0d8474c20b39f26a0838"
+      },
+      "final_compiler_files": {
+        "build/opt-after/round89/vice-final-rebind/focused/1/wide.prg": "321998390806a47e72330e8f1c10c67cdd18ba750e89868c3d58e6abea10974c",
+        "build/opt-after/round89/vice-final-rebind/focused/1/wide.prg.asm": "97824fa754be3fee92f5b0ea833b9159ff674f73952d31f6988ffd4fa76a2cf1",
+        "build/opt-after/round89/vice-final-rebind/focused/1/wide.prg.labels": "b6482d3411512f0e94eca76812848374735e8316118a0d8474c20b39f26a0838"
+      }
+    },
+    {
+      "source": "build/opt-after/round54/vice-page-loop/loop.zp64",
+      "previous_prg": "build/opt-after/round88/vice-prior-rebind/2/loop.prg",
+      "files": {
+        "build/opt-after/round89/vice-prior-rebind/2/loop.prg": "5ed484faf5ddfb679fe2199d2c790f895363d28f33fd5c115dbb162cdd69d250",
+        "build/opt-after/round89/vice-prior-rebind/2/loop.prg.asm": "188ec39c1788e7d31ee581cf1aabe1c29b7efb5405c239c2aedcda82119ae687",
+        "build/opt-after/round89/vice-prior-rebind/2/loop.prg.labels": "fdea2899ad0fbc5674336ee9826c9538dc8a881b5b00afe06267ec27cbe8dcd3"
+      },
+      "final_compiler_files": {
+        "build/opt-after/round89/vice-final-rebind/focused/2/loop.prg": "5ed484faf5ddfb679fe2199d2c790f895363d28f33fd5c115dbb162cdd69d250",
+        "build/opt-after/round89/vice-final-rebind/focused/2/loop.prg.asm": "188ec39c1788e7d31ee581cf1aabe1c29b7efb5405c239c2aedcda82119ae687",
+        "build/opt-after/round89/vice-final-rebind/focused/2/loop.prg.labels": "fdea2899ad0fbc5674336ee9826c9538dc8a881b5b00afe06267ec27cbe8dcd3"
+      }
+    },
+    {
+      "source": "build/opt-after/round53/vice-pairs/pairs.zp64",
+      "previous_prg": "build/opt-after/round88/vice-prior-rebind/3/pairs.prg",
+      "files": {
+        "build/opt-after/round89/vice-prior-rebind/3/pairs.prg": "b014cb64f8c8a5de1b9d39aa81176b3b4b9e7f8502520c99d635cf28a79d89e2",
+        "build/opt-after/round89/vice-prior-rebind/3/pairs.prg.asm": "34128322d7d27cb63a17e6d5d9588054f2f6087724a919087757b93570635fba",
+        "build/opt-after/round89/vice-prior-rebind/3/pairs.prg.labels": "bc4e729d3a558eac48b52071f39d595b281ae0b1ab921b3696d8bb539350f8e4"
+      },
+      "final_compiler_files": {
+        "build/opt-after/round89/vice-final-rebind/focused/3/pairs.prg": "b014cb64f8c8a5de1b9d39aa81176b3b4b9e7f8502520c99d635cf28a79d89e2",
+        "build/opt-after/round89/vice-final-rebind/focused/3/pairs.prg.asm": "34128322d7d27cb63a17e6d5d9588054f2f6087724a919087757b93570635fba",
+        "build/opt-after/round89/vice-final-rebind/focused/3/pairs.prg.labels": "bc4e729d3a558eac48b52071f39d595b281ae0b1ab921b3696d8bb539350f8e4"
+      }
+    },
+    {
+      "source": "build/opt-after/round55/vice-selector/selector.zp64",
+      "previous_prg": "build/opt-after/round88/vice-prior-rebind/4/selector.prg",
+      "files": {
+        "build/opt-after/round89/vice-prior-rebind/4/selector.prg": "b0d575bca76bb90d25892b953d3762397b7671db4c65bc9c1a2a948360e25652",
+        "build/opt-after/round89/vice-prior-rebind/4/selector.prg.asm": "fb71bd4e8da3a4921e1b397898c99e138f8077fc6f4d779d2645370ee8d06feb",
+        "build/opt-after/round89/vice-prior-rebind/4/selector.prg.labels": "d6ad9d25264027c1ee890f81e313d0354f7103a42f750467e955c0f4d1af569c"
+      },
+      "final_compiler_files": {
+        "build/opt-after/round89/vice-final-rebind/focused/4/selector.prg": "b0d575bca76bb90d25892b953d3762397b7671db4c65bc9c1a2a948360e25652",
+        "build/opt-after/round89/vice-final-rebind/focused/4/selector.prg.asm": "fb71bd4e8da3a4921e1b397898c99e138f8077fc6f4d779d2645370ee8d06feb",
+        "build/opt-after/round89/vice-final-rebind/focused/4/selector.prg.labels": "d6ad9d25264027c1ee890f81e313d0354f7103a42f750467e955c0f4d1af569c"
+      }
+    },
+    {
+      "source": "build/opt-after/round57/vice-page-transform/transform.zp64",
+      "previous_prg": "build/opt-after/round88/vice-prior-rebind/5/transform.prg",
+      "files": {
+        "build/opt-after/round89/vice-prior-rebind/5/transform.prg": "f3e25569f5d55a2202df6fa27d1026e98053bf6138c92494a122eccd25b3e2c8",
+        "build/opt-after/round89/vice-prior-rebind/5/transform.prg.asm": "86b22b6d97c91158c75468ce5121419e9055ddcfccb5164944b851fcac37738d",
+        "build/opt-after/round89/vice-prior-rebind/5/transform.prg.labels": "3fa6b3d631231df68a675b29ce3658630259d7f79013c78e18271cd33bd145f5"
+      },
+      "final_compiler_files": {
+        "build/opt-after/round89/vice-final-rebind/focused/5/transform.prg": "f3e25569f5d55a2202df6fa27d1026e98053bf6138c92494a122eccd25b3e2c8",
+        "build/opt-after/round89/vice-final-rebind/focused/5/transform.prg.asm": "86b22b6d97c91158c75468ce5121419e9055ddcfccb5164944b851fcac37738d",
+        "build/opt-after/round89/vice-final-rebind/focused/5/transform.prg.labels": "3fa6b3d631231df68a675b29ce3658630259d7f79013c78e18271cd33bd145f5"
+      }
+    },
+    {
+      "source": "build/opt-after/round56/vice-read-store/transform.zp64",
+      "previous_prg": "build/opt-after/round88/vice-prior-rebind/6/transform.prg",
+      "files": {
+        "build/opt-after/round89/vice-prior-rebind/6/transform.prg": "92ba78101bb3ebe59dbc93ab4ba85bdacd48921d5afd3f90d4724b93f8338930",
+        "build/opt-after/round89/vice-prior-rebind/6/transform.prg.asm": "46b110b2a987163ff20e03cca472348b7a5f12a6f506855618d738b559268235",
+        "build/opt-after/round89/vice-prior-rebind/6/transform.prg.labels": "a6cbf8bb3136ff540c48680cd0ef10fc6bfa06c9daf2c287df30ac9b24b1672a"
+      },
+      "final_compiler_files": {
+        "build/opt-after/round89/vice-final-rebind/focused/6/transform.prg": "92ba78101bb3ebe59dbc93ab4ba85bdacd48921d5afd3f90d4724b93f8338930",
+        "build/opt-after/round89/vice-final-rebind/focused/6/transform.prg.asm": "46b110b2a987163ff20e03cca472348b7a5f12a6f506855618d738b559268235",
+        "build/opt-after/round89/vice-final-rebind/focused/6/transform.prg.labels": "a6cbf8bb3136ff540c48680cd0ef10fc6bfa06c9daf2c287df30ac9b24b1672a"
+      }
+    },
+    {
+      "source": "build/opt-after/round59/vice/selectors.zp64",
+      "previous_prg": "build/opt-after/round88/vice-prior-rebind/7/selectors.prg",
+      "files": {
+        "build/opt-after/round89/vice-prior-rebind/7/selectors.prg": "c55ceda011279aec7e8502874e0fbd631e706ccaa2a2329d6d26114a45b2ba93",
+        "build/opt-after/round89/vice-prior-rebind/7/selectors.prg.asm": "574af54f64328833c436d8c69e59a28a9937b3165c741e39bae6a76e06cba154",
+        "build/opt-after/round89/vice-prior-rebind/7/selectors.prg.labels": "7810e4f79e5add030d7ab254071f2b0de4d3612defb1833c1819f000d8a375cb"
+      },
+      "final_compiler_files": {
+        "build/opt-after/round89/vice-final-rebind/focused/7/selectors.prg": "c55ceda011279aec7e8502874e0fbd631e706ccaa2a2329d6d26114a45b2ba93",
+        "build/opt-after/round89/vice-final-rebind/focused/7/selectors.prg.asm": "574af54f64328833c436d8c69e59a28a9937b3165c741e39bae6a76e06cba154",
+        "build/opt-after/round89/vice-final-rebind/focused/7/selectors.prg.labels": "7810e4f79e5add030d7ab254071f2b0de4d3612defb1833c1819f000d8a375cb"
+      }
+    },
+    {
+      "source": "build/opt-after/round58/vice/transform.zp64",
+      "previous_prg": "build/opt-after/round88/vice-prior-rebind/8/transform.prg",
+      "files": {
+        "build/opt-after/round89/vice-prior-rebind/8/transform.prg": "001ac638a7620156ed3606d5f4283e0d348eeee578045fa6b0eecb8d93c44949",
+        "build/opt-after/round89/vice-prior-rebind/8/transform.prg.asm": "998f2a954f87d6f0b2f65bdd6b8b92e457354f009caef37cc83cc063aa479f03",
+        "build/opt-after/round89/vice-prior-rebind/8/transform.prg.labels": "550ccbfe179376e9874355789a573cca2ab56f94bc05399e06094a220bbbeaa7"
+      },
+      "final_compiler_files": {
+        "build/opt-after/round89/vice-final-rebind/focused/8/transform.prg": "001ac638a7620156ed3606d5f4283e0d348eeee578045fa6b0eecb8d93c44949",
+        "build/opt-after/round89/vice-final-rebind/focused/8/transform.prg.asm": "998f2a954f87d6f0b2f65bdd6b8b92e457354f009caef37cc83cc063aa479f03",
+        "build/opt-after/round89/vice-final-rebind/focused/8/transform.prg.labels": "550ccbfe179376e9874355789a573cca2ab56f94bc05399e06094a220bbbeaa7"
+      }
+    },
+    {
+      "source": "build/opt-after/round68/vice/compare_zero.zp64",
+      "previous_prg": "build/opt-after/round88/vice-prior-rebind/9/compare_zero.prg",
+      "files": {
+        "build/opt-after/round89/vice-prior-rebind/9/compare_zero.prg": "75e2f56812b9d0544bd7c61376b6ed2f53c50d714190a5e76e1743233f641f01",
+        "build/opt-after/round89/vice-prior-rebind/9/compare_zero.prg.asm": "3f8feb97e1a2304f8e73ea5ffd05756887d1a7a07f6ad00aea69cd07a6aca02e",
+        "build/opt-after/round89/vice-prior-rebind/9/compare_zero.prg.labels": "7b61dcdbac97eedb05d2c96fa71b48c0585833a66ddb3bd8a12a155299314bd0"
+      },
+      "final_compiler_files": {
+        "build/opt-after/round89/vice-final-rebind/focused/9/compare_zero.prg": "75e2f56812b9d0544bd7c61376b6ed2f53c50d714190a5e76e1743233f641f01",
+        "build/opt-after/round89/vice-final-rebind/focused/9/compare_zero.prg.asm": "3f8feb97e1a2304f8e73ea5ffd05756887d1a7a07f6ad00aea69cd07a6aca02e",
+        "build/opt-after/round89/vice-final-rebind/focused/9/compare_zero.prg.labels": "7b61dcdbac97eedb05d2c96fa71b48c0585833a66ddb3bd8a12a155299314bd0"
+      }
+    },
+    {
+      "source": "build/opt-after/round69/vice/counted_latch.zp64",
+      "previous_prg": "build/opt-after/round88/vice-prior-rebind/10/counted_latch.prg",
+      "files": {
+        "build/opt-after/round89/vice-prior-rebind/10/counted_latch.prg": "9bc30273206fa354174233a65d64efb9d983bd00f4d60fd60030c30e20276641",
+        "build/opt-after/round89/vice-prior-rebind/10/counted_latch.prg.asm": "7a5717c54161cd2f3377e3d976b926885b12b414e7559f05dc4536ce5df22963",
+        "build/opt-after/round89/vice-prior-rebind/10/counted_latch.prg.labels": "54dc3730086f7ad24fb15589e47e15ee05cd1411a2a389f6816dfa5565b049a9"
+      },
+      "final_compiler_files": {
+        "build/opt-after/round89/vice-final-rebind/focused/10/counted_latch.prg": "9bc30273206fa354174233a65d64efb9d983bd00f4d60fd60030c30e20276641",
+        "build/opt-after/round89/vice-final-rebind/focused/10/counted_latch.prg.asm": "7a5717c54161cd2f3377e3d976b926885b12b414e7559f05dc4536ce5df22963",
+        "build/opt-after/round89/vice-final-rebind/focused/10/counted_latch.prg.labels": "54dc3730086f7ad24fb15589e47e15ee05cd1411a2a389f6816dfa5565b049a9"
+      }
+    },
+    {
+      "source": "build/opt-after/round70/vice/boolean_call_not.zp64",
+      "previous_prg": "build/opt-after/round88/vice-prior-rebind/11/boolean_call_not.prg",
+      "files": {
+        "build/opt-after/round89/vice-prior-rebind/11/boolean_call_not.prg": "7658b8222b62cc9ab9fa670893e3dca6f549d5954980010826c93d260dc66ff0",
+        "build/opt-after/round89/vice-prior-rebind/11/boolean_call_not.prg.asm": "eb952784b0057bdc39cf229699854f2f82485a5cd10aafa0c0de28ce2467ea00",
+        "build/opt-after/round89/vice-prior-rebind/11/boolean_call_not.prg.labels": "9eb40c36b24b6cd2c3cacda97a1c7735e26ed54683970ab16752f362a4118142"
+      },
+      "final_compiler_files": {
+        "build/opt-after/round89/vice-final-rebind/focused/11/boolean_call_not.prg": "7658b8222b62cc9ab9fa670893e3dca6f549d5954980010826c93d260dc66ff0",
+        "build/opt-after/round89/vice-final-rebind/focused/11/boolean_call_not.prg.asm": "eb952784b0057bdc39cf229699854f2f82485a5cd10aafa0c0de28ce2467ea00",
+        "build/opt-after/round89/vice-final-rebind/focused/11/boolean_call_not.prg.labels": "9eb40c36b24b6cd2c3cacda97a1c7735e26ed54683970ab16752f362a4118142"
+      }
+    },
+    {
+      "source": "build/opt-after/round72/vice/terminal_not.zp64",
+      "previous_prg": "build/opt-after/round88/vice-prior-rebind/12/terminal_not.prg",
+      "files": {
+        "build/opt-after/round89/vice-prior-rebind/12/terminal_not.prg": "40eb3b29f9a06338dfe4154af460cb5adec5cd19a4dc39f9369187eae2f70e80",
+        "build/opt-after/round89/vice-prior-rebind/12/terminal_not.prg.asm": "ff886c107c41fc4d7b3a1c8869da81fe47a314225f62fe9b11ff1878a3b7516c",
+        "build/opt-after/round89/vice-prior-rebind/12/terminal_not.prg.labels": "873a527c1ec8454e9c8cd6c0e7756e5e15d4ee0f854dcdb49e5d90fe2831f861"
+      },
+      "final_compiler_files": {
+        "build/opt-after/round89/vice-final-rebind/focused/12/terminal_not.prg": "40eb3b29f9a06338dfe4154af460cb5adec5cd19a4dc39f9369187eae2f70e80",
+        "build/opt-after/round89/vice-final-rebind/focused/12/terminal_not.prg.asm": "ff886c107c41fc4d7b3a1c8869da81fe47a314225f62fe9b11ff1878a3b7516c",
+        "build/opt-after/round89/vice-final-rebind/focused/12/terminal_not.prg.labels": "873a527c1ec8454e9c8cd6c0e7756e5e15d4ee0f854dcdb49e5d90fe2831f861"
+      }
+    },
+    {
+      "source": "build/opt-after/round80/vice/tail_calls.zp64",
+      "previous_prg": "build/opt-after/round88/vice-prior-rebind/14/tail_calls.prg",
+      "files": {
+        "build/opt-after/round89/vice-prior-rebind/14/tail_calls.prg": "9ace98dfdf1915326b903db58f07781f500dcc59dd467a0f5663201e1ee25631",
+        "build/opt-after/round89/vice-prior-rebind/14/tail_calls.prg.asm": "ed90fabcdcd7f7294268e94f58a9f70573644527d5f67ecc3c2f18f42dd55708",
+        "build/opt-after/round89/vice-prior-rebind/14/tail_calls.prg.labels": "7a29c84109715d8e6666774dab055b80dd7433e7754b265fdd61179d882243c9"
+      },
+      "final_compiler_files": {
+        "build/opt-after/round89/vice-final-rebind/focused/13/tail_calls.prg": "9ace98dfdf1915326b903db58f07781f500dcc59dd467a0f5663201e1ee25631",
+        "build/opt-after/round89/vice-final-rebind/focused/13/tail_calls.prg.asm": "ed90fabcdcd7f7294268e94f58a9f70573644527d5f67ecc3c2f18f42dd55708",
+        "build/opt-after/round89/vice-final-rebind/focused/13/tail_calls.prg.labels": "7a29c84109715d8e6666774dab055b80dd7433e7754b265fdd61179d882243c9"
+      }
+    },
+    {
+      "source": "build/opt-after/round80/vice/padded/tail_calls.zp64",
+      "previous_prg": "build/opt-after/round88/vice-prior-rebind/15/tail_calls.prg",
+      "files": {
+        "build/opt-after/round89/vice-prior-rebind/15/tail_calls.prg": "fe01eb0781b2e8df5d55e4c9e9b242c89cc51165d1f5018864d4eec16b712ad5",
+        "build/opt-after/round89/vice-prior-rebind/15/tail_calls.prg.asm": "c911dcda812a15558294de1c40e897ca865105862394e4f1747126f9d80e4564",
+        "build/opt-after/round89/vice-prior-rebind/15/tail_calls.prg.labels": "195d9d2135f24e422f66744ea9c652640672f24423853c552928ebd0f2a65b38"
+      },
+      "final_compiler_files": {
+        "build/opt-after/round89/vice-final-rebind/focused/14/tail_calls.prg": "fe01eb0781b2e8df5d55e4c9e9b242c89cc51165d1f5018864d4eec16b712ad5",
+        "build/opt-after/round89/vice-final-rebind/focused/14/tail_calls.prg.asm": "c911dcda812a15558294de1c40e897ca865105862394e4f1747126f9d80e4564",
+        "build/opt-after/round89/vice-final-rebind/focused/14/tail_calls.prg.labels": "195d9d2135f24e422f66744ea9c652640672f24423853c552928ebd0f2a65b38"
+      }
+    },
+    {
+      "source": "build/opt-after/round64/vice/scratch.zp64",
+      "previous_prg": "build/opt-after/round88/vice-prior-rebind/16/scratch.prg",
+      "files": {
+        "build/opt-after/round89/vice-prior-rebind/16/scratch.prg": "2f764e1e1adafedfdab80d05e37c0297af44cf0b2c32eae9ce198afefa9f27ea",
+        "build/opt-after/round89/vice-prior-rebind/16/scratch.prg.asm": "3be39ba54074ff813ec386022f0949ce0d6aeca4be3969ecf514684367dfba52",
+        "build/opt-after/round89/vice-prior-rebind/16/scratch.prg.labels": "f809481830eda44dd79d1bbf7f5572102bffdb2c5a8097127f7d0bf0647c7e35"
+      },
+      "final_compiler_files": {
+        "build/opt-after/round89/vice-final-rebind/focused/15/scratch.prg": "2f764e1e1adafedfdab80d05e37c0297af44cf0b2c32eae9ce198afefa9f27ea",
+        "build/opt-after/round89/vice-final-rebind/focused/15/scratch.prg.asm": "3be39ba54074ff813ec386022f0949ce0d6aeca4be3969ecf514684367dfba52",
+        "build/opt-after/round89/vice-final-rebind/focused/15/scratch.prg.labels": "f809481830eda44dd79d1bbf7f5572102bffdb2c5a8097127f7d0bf0647c7e35"
+      }
+    },
+    {
+      "source": "build/opt-after/round63/vice/leaf.zp64",
+      "previous_prg": "build/opt-after/round88/vice-prior-rebind/19/leaf.prg",
+      "files": {
+        "build/opt-after/round89/vice-prior-rebind/17/leaf.prg": "9dd8eb2ba5d9c1a6f4f366fd2ce5dc631a6be31dc78814f8d8bbbb738ee6c300",
+        "build/opt-after/round89/vice-prior-rebind/17/leaf.prg.asm": "2124d6278588d06705cee4d443cf7829c2c0f290829dcfd5aa6833a1024dee0b",
+        "build/opt-after/round89/vice-prior-rebind/17/leaf.prg.labels": "d6ce15e240602420351ff966b0c81540427fc739f97035465b67d8af30858950"
+      },
+      "final_compiler_files": {
+        "build/opt-after/round89/vice-final-rebind/focused/16/leaf.prg": "9dd8eb2ba5d9c1a6f4f366fd2ce5dc631a6be31dc78814f8d8bbbb738ee6c300",
+        "build/opt-after/round89/vice-final-rebind/focused/16/leaf.prg.asm": "2124d6278588d06705cee4d443cf7829c2c0f290829dcfd5aa6833a1024dee0b",
+        "build/opt-after/round89/vice-final-rebind/focused/16/leaf.prg.labels": "d6ce15e240602420351ff966b0c81540427fc739f97035465b67d8af30858950"
+      }
+    },
+    {
+      "source": "build/opt-after/round73/vice/word_shift.zp64",
+      "previous_prg": "build/opt-after/round88/vice-prior-rebind/20/word_shift.prg",
+      "files": {
+        "build/opt-after/round89/vice-prior-rebind/18/word_shift.prg": "524afaf8aaa44836e96d4bb334fdb81ad7c0785a534bcf2fe1e2c5fb59e408c1",
+        "build/opt-after/round89/vice-prior-rebind/18/word_shift.prg.asm": "1fd38dd52f00a81c4ce33ee4113764bf9c52631c36d7283d70ff09c91a43ddf7",
+        "build/opt-after/round89/vice-prior-rebind/18/word_shift.prg.labels": "1a1e8d878c78834b13810df95c06393359a8706d174e1167713cc3b93b7a352b"
+      },
+      "final_compiler_files": {
+        "build/opt-after/round89/vice-final-rebind/focused/17/word_shift.prg": "524afaf8aaa44836e96d4bb334fdb81ad7c0785a534bcf2fe1e2c5fb59e408c1",
+        "build/opt-after/round89/vice-final-rebind/focused/17/word_shift.prg.asm": "1fd38dd52f00a81c4ce33ee4113764bf9c52631c36d7283d70ff09c91a43ddf7",
+        "build/opt-after/round89/vice-final-rebind/focused/17/word_shift.prg.labels": "1a1e8d878c78834b13810df95c06393359a8706d174e1167713cc3b93b7a352b"
+      }
+    },
+    {
+      "source": "build/opt-after/round60/vice/literal_io.zp64",
+      "previous_prg": "build/opt-after/round88/vice-prior-rebind/22/literal_io.prg",
+      "files": {
+        "build/opt-after/round89/vice-prior-rebind/20/literal_io.prg": "fed7a8ca70d372c720dfb9080b5832c798c88afff19f650c7150eb330a23a741",
+        "build/opt-after/round89/vice-prior-rebind/20/literal_io.prg.asm": "c8e3c88d34f90cd8b678777d22a2e6f4e60b74acc4355f0fd93577290184482f",
+        "build/opt-after/round89/vice-prior-rebind/20/literal_io.prg.labels": "5a3e260026ec6756069bd2b263c0b5cc98f69c3d2f4d425d5e16701e864b2afd"
+      },
+      "final_compiler_files": {
+        "build/opt-after/round89/vice-final-rebind/focused/18/literal_io.prg": "fed7a8ca70d372c720dfb9080b5832c798c88afff19f650c7150eb330a23a741",
+        "build/opt-after/round89/vice-final-rebind/focused/18/literal_io.prg.asm": "c8e3c88d34f90cd8b678777d22a2e6f4e60b74acc4355f0fd93577290184482f",
+        "build/opt-after/round89/vice-final-rebind/focused/18/literal_io.prg.labels": "5a3e260026ec6756069bd2b263c0b5cc98f69c3d2f4d425d5e16701e864b2afd"
+      }
+    },
+    {
+      "source": "build/opt-after/round66/vice/local_folds.zp64",
+      "previous_prg": "build/opt-after/round88/vice-prior-rebind/23/local_folds.prg",
+      "files": {
+        "build/opt-after/round89/vice-prior-rebind/21/local_folds.prg": "970c1753b27034bcd4ac9f9519a4b1d9a6886c67bea51ab730cb74e52e791ffa",
+        "build/opt-after/round89/vice-prior-rebind/21/local_folds.prg.asm": "9063ed1a2bcc6fcbe92cf8a5b5e081518f8667a76036e5333e266f8be18f389e",
+        "build/opt-after/round89/vice-prior-rebind/21/local_folds.prg.labels": "2ad9ef394db1be457b48a4c4044885a8e51881a3228e6ba70895cbe29881f092"
+      },
+      "final_compiler_files": {
+        "build/opt-after/round89/vice-final-rebind/focused/19/local_folds.prg": "970c1753b27034bcd4ac9f9519a4b1d9a6886c67bea51ab730cb74e52e791ffa",
+        "build/opt-after/round89/vice-final-rebind/focused/19/local_folds.prg.asm": "9063ed1a2bcc6fcbe92cf8a5b5e081518f8667a76036e5333e266f8be18f389e",
+        "build/opt-after/round89/vice-final-rebind/focused/19/local_folds.prg.labels": "2ad9ef394db1be457b48a4c4044885a8e51881a3228e6ba70895cbe29881f092"
+      }
+    },
+    {
+      "source": "build/opt-after/round65/vice/masked.zp64",
+      "previous_prg": "build/opt-after/round88/vice-prior-rebind/24/masked.prg",
+      "files": {
+        "build/opt-after/round89/vice-prior-rebind/22/masked.prg": "1ff083013cdd2fff43f37b64dcc607e283a293889da4965f2ac6492c932fa8a0",
+        "build/opt-after/round89/vice-prior-rebind/22/masked.prg.asm": "166f1e8049882819c21f44affeb0c66823c69d4347592be0d522576d13a01d15",
+        "build/opt-after/round89/vice-prior-rebind/22/masked.prg.labels": "4a472908a17bbe48a86a2e1d170455cb900b0c4f4f412142c2a5196e67f535eb"
+      },
+      "final_compiler_files": {
+        "build/opt-after/round89/vice-final-rebind/focused/20/masked.prg": "1ff083013cdd2fff43f37b64dcc607e283a293889da4965f2ac6492c932fa8a0",
+        "build/opt-after/round89/vice-final-rebind/focused/20/masked.prg.asm": "166f1e8049882819c21f44affeb0c66823c69d4347592be0d522576d13a01d15",
+        "build/opt-after/round89/vice-final-rebind/focused/20/masked.prg.labels": "4a472908a17bbe48a86a2e1d170455cb900b0c4f4f412142c2a5196e67f535eb"
+      }
+    },
+    {
+      "source": "build/opt-after/round75/vice/word_rotate.zp64",
+      "previous_prg": "build/opt-after/round88/vice-prior-rebind/26/word_rotate.prg",
+      "files": {
+        "build/opt-after/round89/vice-prior-rebind/24/word_rotate.prg": "5b1c19caac2e847f182d7a41ca3a46c29c2f12e8c9782e477930f09e236693a2",
+        "build/opt-after/round89/vice-prior-rebind/24/word_rotate.prg.asm": "8b7421865faa63875a5c335194aeeeaec682cd7226da91caff90791faa32d361",
+        "build/opt-after/round89/vice-prior-rebind/24/word_rotate.prg.labels": "176389fff0b133c82bed17996a4b1ca1cc1e2e94812c9d9468e40b9b1d0bff37"
+      },
+      "final_compiler_files": {
+        "build/opt-after/round89/vice-final-rebind/focused/21/word_rotate.prg": "5b1c19caac2e847f182d7a41ca3a46c29c2f12e8c9782e477930f09e236693a2",
+        "build/opt-after/round89/vice-final-rebind/focused/21/word_rotate.prg.asm": "8b7421865faa63875a5c335194aeeeaec682cd7226da91caff90791faa32d361",
+        "build/opt-after/round89/vice-final-rebind/focused/21/word_rotate.prg.labels": "176389fff0b133c82bed17996a4b1ca1cc1e2e94812c9d9468e40b9b1d0bff37"
+      }
+    },
+    {
+      "source": "build/opt-after/round76/vice/single_call_leaf.zp64",
+      "previous_prg": "build/opt-after/round88/vice-prior-rebind/27/single_call_leaf.prg",
+      "files": {
+        "build/opt-after/round89/vice-prior-rebind/25/single_call_leaf.prg": "5b1c19caac2e847f182d7a41ca3a46c29c2f12e8c9782e477930f09e236693a2",
+        "build/opt-after/round89/vice-prior-rebind/25/single_call_leaf.prg.asm": "8b7421865faa63875a5c335194aeeeaec682cd7226da91caff90791faa32d361",
+        "build/opt-after/round89/vice-prior-rebind/25/single_call_leaf.prg.labels": "176389fff0b133c82bed17996a4b1ca1cc1e2e94812c9d9468e40b9b1d0bff37"
+      },
+      "final_compiler_files": {
+        "build/opt-after/round89/vice-final-rebind/focused/22/single_call_leaf.prg": "5b1c19caac2e847f182d7a41ca3a46c29c2f12e8c9782e477930f09e236693a2",
+        "build/opt-after/round89/vice-final-rebind/focused/22/single_call_leaf.prg.asm": "8b7421865faa63875a5c335194aeeeaec682cd7226da91caff90791faa32d361",
+        "build/opt-after/round89/vice-final-rebind/focused/22/single_call_leaf.prg.labels": "176389fff0b133c82bed17996a4b1ca1cc1e2e94812c9d9468e40b9b1d0bff37"
+      }
+    },
+    {
+      "source": "build/opt-after/round77/vice/word_y_bridge.zp64",
+      "previous_prg": "build/opt-after/round88/vice-prior-rebind/28/word_y_bridge.prg",
+      "files": {
+        "build/opt-after/round89/vice-prior-rebind/26/word_y_bridge.prg": "5b1c19caac2e847f182d7a41ca3a46c29c2f12e8c9782e477930f09e236693a2",
+        "build/opt-after/round89/vice-prior-rebind/26/word_y_bridge.prg.asm": "8b7421865faa63875a5c335194aeeeaec682cd7226da91caff90791faa32d361",
+        "build/opt-after/round89/vice-prior-rebind/26/word_y_bridge.prg.labels": "176389fff0b133c82bed17996a4b1ca1cc1e2e94812c9d9468e40b9b1d0bff37"
+      },
+      "final_compiler_files": {
+        "build/opt-after/round89/vice-final-rebind/focused/23/word_y_bridge.prg": "5b1c19caac2e847f182d7a41ca3a46c29c2f12e8c9782e477930f09e236693a2",
+        "build/opt-after/round89/vice-final-rebind/focused/23/word_y_bridge.prg.asm": "8b7421865faa63875a5c335194aeeeaec682cd7226da91caff90791faa32d361",
+        "build/opt-after/round89/vice-final-rebind/focused/23/word_y_bridge.prg.labels": "176389fff0b133c82bed17996a4b1ca1cc1e2e94812c9d9468e40b9b1d0bff37"
+      }
+    },
+    {
+      "source": "build/opt-after/round78/vice/short_saves.zp64",
+      "previous_prg": "build/opt-after/round88/vice-prior-rebind/29/short_saves.prg",
+      "files": {
+        "build/opt-after/round89/vice-prior-rebind/27/short_saves.prg": "5b1c19caac2e847f182d7a41ca3a46c29c2f12e8c9782e477930f09e236693a2",
+        "build/opt-after/round89/vice-prior-rebind/27/short_saves.prg.asm": "8b7421865faa63875a5c335194aeeeaec682cd7226da91caff90791faa32d361",
+        "build/opt-after/round89/vice-prior-rebind/27/short_saves.prg.labels": "176389fff0b133c82bed17996a4b1ca1cc1e2e94812c9d9468e40b9b1d0bff37"
+      },
+      "final_compiler_files": {
+        "build/opt-after/round89/vice-final-rebind/focused/24/short_saves.prg": "5b1c19caac2e847f182d7a41ca3a46c29c2f12e8c9782e477930f09e236693a2",
+        "build/opt-after/round89/vice-final-rebind/focused/24/short_saves.prg.asm": "8b7421865faa63875a5c335194aeeeaec682cd7226da91caff90791faa32d361",
+        "build/opt-after/round89/vice-final-rebind/focused/24/short_saves.prg.labels": "176389fff0b133c82bed17996a4b1ca1cc1e2e94812c9d9468e40b9b1d0bff37"
+      }
+    },
+    {
+      "source": "build/opt-after/round81/vice/late_values.zp64",
+      "previous_prg": "build/opt-after/round88/vice-prior-rebind/31/late_values.prg",
+      "files": {
+        "build/opt-after/round89/vice-prior-rebind/29/late_values.prg": "23d911f57257836ac807b3e3d0109bde2ee63f9d9df8786396b3cace53b111a6",
+        "build/opt-after/round89/vice-prior-rebind/29/late_values.prg.asm": "f60d1139541d499c52be3afb35294dde6d3022fe8bf6f391d58ff5a6bab369c4",
+        "build/opt-after/round89/vice-prior-rebind/29/late_values.prg.labels": "66c8b51b32510e9424adf084788bc26cbbfbc336862c2087584dcaed38109927"
+      },
+      "final_compiler_files": {
+        "build/opt-after/round89/vice-final-rebind/focused/25/late_values.prg": "23d911f57257836ac807b3e3d0109bde2ee63f9d9df8786396b3cace53b111a6",
+        "build/opt-after/round89/vice-final-rebind/focused/25/late_values.prg.asm": "f60d1139541d499c52be3afb35294dde6d3022fe8bf6f391d58ff5a6bab369c4",
+        "build/opt-after/round89/vice-final-rebind/focused/25/late_values.prg.labels": "66c8b51b32510e9424adf084788bc26cbbfbc336862c2087584dcaed38109927"
+      }
+    },
+    {
+      "source": "build/opt-after/round82/vice/fixed_word_load.zp64",
+      "previous_prg": "build/opt-after/round88/vice-prior-rebind/32/fixed_word_load.prg",
+      "files": {
+        "build/opt-after/round89/vice-prior-rebind/30/fixed_word_load.prg": "ddcb2d51c40297c4afe9552d73c2e6dfb7e4a9b0788c30cb6080d4d22af89185",
+        "build/opt-after/round89/vice-prior-rebind/30/fixed_word_load.prg.asm": "2096454f2a04160bcc7be2a32aef5a940d9fc267f9f376acff000774871ad670",
+        "build/opt-after/round89/vice-prior-rebind/30/fixed_word_load.prg.labels": "99e20afc7cc8c884939675695dd683471e884ea152b96bded97a5fc0e1a2d2fc"
+      },
+      "final_compiler_files": {
+        "build/opt-after/round89/vice-final-rebind/focused/26/fixed_word_load.prg": "ddcb2d51c40297c4afe9552d73c2e6dfb7e4a9b0788c30cb6080d4d22af89185",
+        "build/opt-after/round89/vice-final-rebind/focused/26/fixed_word_load.prg.asm": "2096454f2a04160bcc7be2a32aef5a940d9fc267f9f376acff000774871ad670",
+        "build/opt-after/round89/vice-final-rebind/focused/26/fixed_word_load.prg.labels": "99e20afc7cc8c884939675695dd683471e884ea152b96bded97a5fc0e1a2d2fc"
+      }
+    },
+    {
+      "source": "build/opt-after/round83/vice/dead_high.zp64",
+      "previous_prg": "build/opt-after/round88/vice-prior-rebind/33/dead_high.prg",
+      "files": {
+        "build/opt-after/round89/vice-prior-rebind/31/dead_high.prg": "ddcb2d51c40297c4afe9552d73c2e6dfb7e4a9b0788c30cb6080d4d22af89185",
+        "build/opt-after/round89/vice-prior-rebind/31/dead_high.prg.asm": "2096454f2a04160bcc7be2a32aef5a940d9fc267f9f376acff000774871ad670",
+        "build/opt-after/round89/vice-prior-rebind/31/dead_high.prg.labels": "99e20afc7cc8c884939675695dd683471e884ea152b96bded97a5fc0e1a2d2fc"
+      },
+      "final_compiler_files": {
+        "build/opt-after/round89/vice-final-rebind/focused/27/dead_high.prg": "ddcb2d51c40297c4afe9552d73c2e6dfb7e4a9b0788c30cb6080d4d22af89185",
+        "build/opt-after/round89/vice-final-rebind/focused/27/dead_high.prg.asm": "2096454f2a04160bcc7be2a32aef5a940d9fc267f9f376acff000774871ad670",
+        "build/opt-after/round89/vice-final-rebind/focused/27/dead_high.prg.labels": "99e20afc7cc8c884939675695dd683471e884ea152b96bded97a5fc0e1a2d2fc"
+      }
+    },
+    {
+      "source": "build/opt-after/round84/vice/dead_scratch.zp64",
+      "previous_prg": "build/opt-after/round88/vice-prior-rebind/34/dead_scratch.prg",
+      "files": {
+        "build/opt-after/round89/vice-prior-rebind/32/dead_scratch.prg": "ddcb2d51c40297c4afe9552d73c2e6dfb7e4a9b0788c30cb6080d4d22af89185",
+        "build/opt-after/round89/vice-prior-rebind/32/dead_scratch.prg.asm": "2096454f2a04160bcc7be2a32aef5a940d9fc267f9f376acff000774871ad670",
+        "build/opt-after/round89/vice-prior-rebind/32/dead_scratch.prg.labels": "99e20afc7cc8c884939675695dd683471e884ea152b96bded97a5fc0e1a2d2fc"
+      },
+      "final_compiler_files": {
+        "build/opt-after/round89/vice-final-rebind/focused/28/dead_scratch.prg": "ddcb2d51c40297c4afe9552d73c2e6dfb7e4a9b0788c30cb6080d4d22af89185",
+        "build/opt-after/round89/vice-final-rebind/focused/28/dead_scratch.prg.asm": "2096454f2a04160bcc7be2a32aef5a940d9fc267f9f376acff000774871ad670",
+        "build/opt-after/round89/vice-final-rebind/focused/28/dead_scratch.prg.labels": "99e20afc7cc8c884939675695dd683471e884ea152b96bded97a5fc0e1a2d2fc"
+      }
+    },
+    {
+      "source": "build/opt-after/round85/vice/byte_multiply.zp64",
+      "previous_prg": "build/opt-after/round88/vice-prior-rebind/35/byte_multiply.prg",
+      "files": {
+        "build/opt-after/round89/vice-prior-rebind/33/byte_multiply.prg": "79c5c82ce4133c1cffccac71f1f6ffc9267d75cb3a0b2d57e15d23b58fa3b48e",
+        "build/opt-after/round89/vice-prior-rebind/33/byte_multiply.prg.asm": "4928ef6d78c54f563754f6b0f0fe07710a14e785fa807c6bfabd351e48e1300a",
+        "build/opt-after/round89/vice-prior-rebind/33/byte_multiply.prg.labels": "ae99b324783e37f7f7abf4153724ebf3586e32f09d3ff1e68f7a969f9824df9b"
+      },
+      "final_compiler_files": {
+        "build/opt-after/round89/vice-final-rebind/focused/29/byte_multiply.prg": "79c5c82ce4133c1cffccac71f1f6ffc9267d75cb3a0b2d57e15d23b58fa3b48e",
+        "build/opt-after/round89/vice-final-rebind/focused/29/byte_multiply.prg.asm": "4928ef6d78c54f563754f6b0f0fe07710a14e785fa807c6bfabd351e48e1300a",
+        "build/opt-after/round89/vice-final-rebind/focused/29/byte_multiply.prg.labels": "ae99b324783e37f7f7abf4153724ebf3586e32f09d3ff1e68f7a969f9824df9b"
+      }
+    },
+    {
+      "source": "build/opt-after/round86/vice/register_multiply.zp64",
+      "previous_prg": "build/opt-after/round88/vice-prior-rebind/36/register_multiply.prg",
+      "files": {
+        "build/opt-after/round89/vice-prior-rebind/34/register_multiply.prg": "79c5c82ce4133c1cffccac71f1f6ffc9267d75cb3a0b2d57e15d23b58fa3b48e",
+        "build/opt-after/round89/vice-prior-rebind/34/register_multiply.prg.asm": "4928ef6d78c54f563754f6b0f0fe07710a14e785fa807c6bfabd351e48e1300a",
+        "build/opt-after/round89/vice-prior-rebind/34/register_multiply.prg.labels": "ae99b324783e37f7f7abf4153724ebf3586e32f09d3ff1e68f7a969f9824df9b"
+      },
+      "final_compiler_files": {
+        "build/opt-after/round89/vice-final-rebind/focused/30/register_multiply.prg": "79c5c82ce4133c1cffccac71f1f6ffc9267d75cb3a0b2d57e15d23b58fa3b48e",
+        "build/opt-after/round89/vice-final-rebind/focused/30/register_multiply.prg.asm": "4928ef6d78c54f563754f6b0f0fe07710a14e785fa807c6bfabd351e48e1300a",
+        "build/opt-after/round89/vice-final-rebind/focused/30/register_multiply.prg.labels": "ae99b324783e37f7f7abf4153724ebf3586e32f09d3ff1e68f7a969f9824df9b"
+      }
+    },
+    {
+      "source": "build/opt-after/round87/vice/word_multiply.zp64",
+      "previous_prg": "build/opt-after/round88/vice-prior-rebind/37/word_multiply.prg",
+      "files": {
+        "build/opt-after/round89/vice-prior-rebind/35/word_multiply.prg": "6a98c5e724f27c5e01dd50b8ab4438365eca04641ff7f3eb68eee8460fc5ccac",
+        "build/opt-after/round89/vice-prior-rebind/35/word_multiply.prg.asm": "e4d35005f8ae06ff07de09f791d5160fcb83bc4b3b85807279c11877ceea70ab",
+        "build/opt-after/round89/vice-prior-rebind/35/word_multiply.prg.labels": "913392e2e4cfa3e565a1bd17d5afbc79e3031c84d48e19c7983fbe287e0245b1"
+      },
+      "final_compiler_files": {
+        "build/opt-after/round89/vice-final-rebind/focused/31/word_multiply.prg": "6a98c5e724f27c5e01dd50b8ab4438365eca04641ff7f3eb68eee8460fc5ccac",
+        "build/opt-after/round89/vice-final-rebind/focused/31/word_multiply.prg.asm": "e4d35005f8ae06ff07de09f791d5160fcb83bc4b3b85807279c11877ceea70ab",
+        "build/opt-after/round89/vice-final-rebind/focused/31/word_multiply.prg.labels": "913392e2e4cfa3e565a1bd17d5afbc79e3031c84d48e19c7983fbe287e0245b1"
+      }
+    }
+  ],
+  "refreshed_prior_focused": [
+    {
+      "source": "build/opt-after/round67/vice/counted_copy.zp64",
+      "previous_prg": "build/opt-after/round88/vice-prior-rebind/13/counted_copy.prg",
+      "files": {
+        "build/opt-after/round89/vice-prior-rebind/13/counted_copy.prg": "2c7f74382975016ad0f2172ccc9fe49f49c718277a83b850cf86f2d75f506dd2",
+        "build/opt-after/round89/vice-prior-rebind/13/counted_copy.prg.asm": "31fe18b4e77a90b95956e29398fd2b93eb6ddf8fd14f15f54d71b3a5688cd436",
+        "build/opt-after/round89/vice-prior-rebind/13/counted_copy.prg.labels": "376e125da3e07c71c7ef5f27d87e077e3a3ea382a4d4a9cc8538a8f2c7efedf4",
+        "build/opt-after/round89/vice-prior-rebind/13/counted_copy.vice.yaml": "f33208794da4ccac03c651090344a37002130eb95e9a8a3b68c6a30bf40be5d5",
+        "build/opt-after/round89/vice-prior-rebind/13/counted_copy.vice.log": "2abb8a4ee122d3ccec2ae4122c679ad1a2ce4b9049d149284a8f191ee3c1178f",
+        "/Users/karlprosserpp/dev/c64projects/zig64/logs/vice_auto_20261110_223148/manifest.json": "e24a0a2176fe0769208a38cc6e0a1c1bfe2e105e8f78aedefc46094ce0613d03"
+      },
+      "executed_prg": "build/opt-after/round89/vice-prior-rebind/13/counted_copy.prg",
+      "steps": 5,
+      "manifest": "/Users/karlprosserpp/dev/c64projects/zig64/logs/vice_auto_20261110_223148/manifest.json",
+      "relocated_assertions": [
+        {
+          "labels": [
+            "copyAndCheck_dest",
+            "copyAndCheck_dest_bytes"
+          ],
+          "old": [
+            2418,
+            2433
+          ],
+          "new": [
+            2417,
+            2432
+          ]
+        }
+      ],
+      "final_compiler_files": {
+        "build/opt-after/round89/vice-final-rebind/focused/32/counted_copy.prg": "2c7f74382975016ad0f2172ccc9fe49f49c718277a83b850cf86f2d75f506dd2",
+        "build/opt-after/round89/vice-final-rebind/focused/32/counted_copy.prg.asm": "31fe18b4e77a90b95956e29398fd2b93eb6ddf8fd14f15f54d71b3a5688cd436",
+        "build/opt-after/round89/vice-final-rebind/focused/32/counted_copy.prg.labels": "376e125da3e07c71c7ef5f27d87e077e3a3ea382a4d4a9cc8538a8f2c7efedf4"
+      }
+    },
+    {
+      "source": "build/opt-after/round74/vice/word_arithmetic.zp64",
+      "previous_prg": "build/opt-after/round88/vice-prior-rebind/21/word_arithmetic.prg",
+      "files": {
+        "build/opt-after/round89/vice-prior-rebind/19/word_arithmetic.prg": "5103132fc5a1d1ea78b2fe9fd659ace3a3d1adb09b94187b08c2feefb7e43605",
+        "build/opt-after/round89/vice-prior-rebind/19/word_arithmetic.prg.asm": "c1ef8b8287809898d117ed7bb43cbd16e0cda1abfedd2021a4252f9beabe583d",
+        "build/opt-after/round89/vice-prior-rebind/19/word_arithmetic.prg.labels": "ab9fab9f096feb0ba991dbf1390b70a944174b51461d1bd686a0e0f9ba31d787",
+        "build/opt-after/round89/vice-prior-rebind/19/word_arithmetic.vice.yaml": "623e24bf5d80b8eecaf3724f00db58b80665c537ec002acd6ab087beaaab7c94",
+        "build/opt-after/round89/vice-prior-rebind/19/word_arithmetic.vice.log": "ec21a29645a5cc94970e339d2bc36cda65c4043e0cb0b0b5fa950958e96ceac6",
+        "/Users/karlprosserpp/dev/c64projects/zig64/logs/vice_auto_20261110_223149/manifest.json": "46aa4246d3d583c856dde2ab8192bbddbaf4fea6cfe949d78b3f2109ade08f44"
+      },
+      "executed_prg": "build/opt-after/round89/vice-prior-rebind/19/word_arithmetic.prg",
+      "steps": 6,
+      "manifest": "/Users/karlprosserpp/dev/c64projects/zig64/logs/vice_auto_20261110_223149/manifest.json",
+      "relocated_assertions": [
+        {
+          "labels": [
+            "main_complete"
+          ],
+          "old": [
+            2286,
+            2286
+          ],
+          "new": [
+            2284,
+            2284
+          ]
+        },
+        {
+          "labels": [
+            "main_sum"
+          ],
+          "old": [
+            2280,
+            2281
+          ],
+          "new": [
+            2278,
+            2279
+          ]
+        },
+        {
+          "labels": [
+            "main_difference"
+          ],
+          "old": [
+            2282,
+            2283
+          ],
+          "new": [
+            2280,
+            2281
+          ]
+        },
+        {
+          "labels": [
+            "main_byte_sum"
+          ],
+          "old": [
+            2284,
+            2285
+          ],
+          "new": [
+            2282,
+            2283
+          ]
+        }
+      ],
+      "final_compiler_files": {
+        "build/opt-after/round89/vice-final-rebind/focused/33/word_arithmetic.prg": "5103132fc5a1d1ea78b2fe9fd659ace3a3d1adb09b94187b08c2feefb7e43605",
+        "build/opt-after/round89/vice-final-rebind/focused/33/word_arithmetic.prg.asm": "c1ef8b8287809898d117ed7bb43cbd16e0cda1abfedd2021a4252f9beabe583d",
+        "build/opt-after/round89/vice-final-rebind/focused/33/word_arithmetic.prg.labels": "ab9fab9f096feb0ba991dbf1390b70a944174b51461d1bd686a0e0f9ba31d787"
+      }
+    },
+    {
+      "source": "build/opt-after/round71/vice/masked_high.zp64",
+      "previous_prg": "build/opt-after/round88/vice-prior-rebind/25/masked_high.prg",
+      "files": {
+        "build/opt-after/round89/vice-prior-rebind/23/masked_high.prg": "b52d78a1b835f95e4d133ab7e59d7b0bb9a869cb93d58ed3bd6b3e80699b2a82",
+        "build/opt-after/round89/vice-prior-rebind/23/masked_high.prg.asm": "8c95b6cbe34cbbeac302cf18c2594b14eb9af71881d342748062d6c3507d3292",
+        "build/opt-after/round89/vice-prior-rebind/23/masked_high.prg.labels": "b077c207a55f89a7a314d17081b80d20896e975a64b8637f27895563633fb1a4",
+        "build/opt-after/round89/vice-prior-rebind/23/masked_high.vice.yaml": "d3cfc9b77c4d1818d94e8ba910fce0e63f15caf1b7c29d27d64e90c8be7fe745",
+        "build/opt-after/round89/vice-prior-rebind/23/masked_high.vice.log": "ae628104f651d84827e395b72e18d636d15258bc5d046a4334707145ad6ec8ad",
+        "/Users/karlprosserpp/dev/c64projects/zig64/logs/vice_auto_20261110_223151/manifest.json": "733931090c84b30d793a52903643269d505bc318ef8d25b9da554dd3fd3fba98"
+      },
+      "executed_prg": "build/opt-after/round89/vice-prior-rebind/23/masked_high.prg",
+      "steps": 8,
+      "manifest": "/Users/karlprosserpp/dev/c64projects/zig64/logs/vice_auto_20261110_223151/manifest.json",
+      "relocated_assertions": [],
+      "final_compiler_files": {
+        "build/opt-after/round89/vice-final-rebind/focused/34/masked_high.prg": "b52d78a1b835f95e4d133ab7e59d7b0bb9a869cb93d58ed3bd6b3e80699b2a82",
+        "build/opt-after/round89/vice-final-rebind/focused/34/masked_high.prg.asm": "8c95b6cbe34cbbeac302cf18c2594b14eb9af71881d342748062d6c3507d3292",
+        "build/opt-after/round89/vice-final-rebind/focused/34/masked_high.prg.labels": "b077c207a55f89a7a314d17081b80d20896e975a64b8637f27895563633fb1a4"
+      }
+    },
+    {
+      "source": "build/opt-after/round79/vice/word_store.zp64",
+      "previous_prg": "build/opt-after/round88/vice-prior-rebind/30/word_store.prg",
+      "files": {
+        "build/opt-after/round89/vice-prior-rebind/28/word_store.prg": "d5a0888d679dc856715b162a054f006465f6c32fbada576ca7ef2b41d60daf7b",
+        "build/opt-after/round89/vice-prior-rebind/28/word_store.prg.asm": "ce3082f96945d922754607f3cde51e46e022d662f1cabb77d5516dc89f9f832b",
+        "build/opt-after/round89/vice-prior-rebind/28/word_store.prg.labels": "81f9547394441d5ec9dc989b1dd8d967b5fec55426c6a6dfe1cc91ed65b4c893",
+        "build/opt-after/round89/vice-prior-rebind/28/word_store.vice.yaml": "c491ee972bb5dcd500e1d69548a41218149f1b03aa14a6353d3734644dc4f3e9",
+        "build/opt-after/round89/vice-prior-rebind/28/word_store.vice.log": "a1cafda42112ed39945dadc04341a3552a6cc18436a5d001ee57087f716d300c",
+        "/Users/karlprosserpp/dev/c64projects/zig64/logs/vice_auto_20261110_223153/manifest.json": "b9d6e2ce0afbd025cfec7097baa3528f99ba12cbb0a82643af46edab8eb05294"
+      },
+      "executed_prg": "build/opt-after/round89/vice-prior-rebind/28/word_store.prg",
+      "steps": 5,
+      "manifest": "/Users/karlprosserpp/dev/c64projects/zig64/logs/vice_auto_20261110_223153/manifest.json",
+      "relocated_assertions": [],
+      "final_compiler_files": {
+        "build/opt-after/round89/vice-final-rebind/focused/35/word_store.prg": "d5a0888d679dc856715b162a054f006465f6c32fbada576ca7ef2b41d60daf7b",
+        "build/opt-after/round89/vice-final-rebind/focused/35/word_store.prg.asm": "ce3082f96945d922754607f3cde51e46e022d662f1cabb77d5516dc89f9f832b",
+        "build/opt-after/round89/vice-final-rebind/focused/35/word_store.prg.labels": "81f9547394441d5ec9dc989b1dd8d967b5fec55426c6a6dfe1cc91ed65b4c893"
+      }
+    },
+    {
+      "source": "build/opt-after/round61/vice/affine.zp64",
+      "previous_prg": "build/opt-after/round88/vice-prior-rebind/17/affine.prg",
+      "files": {
+        "build/opt-after/round89/vice-prior-rebind/36/affine.prg": "a0588e2ce969f74352f3d68cb2df54159c96158827c45b8af83affcbc38956e3",
+        "build/opt-after/round89/vice-prior-rebind/36/affine.prg.asm": "e9fb4b515e751e549a1aac0bc66e30887f53d864f5be65e741f31f5ccdbad8df",
+        "build/opt-after/round89/vice-prior-rebind/36/affine.prg.labels": "a89c064edebb5967684c32cf6b4a227f0140de27f5a5d36d6797f9341add0865",
+        "build/opt-after/round89/vice-prior-rebind/36/affine.vice.yaml": "7e21718f01904a9fa9da6a6c2c00f28b126483ebcde7b29a48433cd79fc96e65",
+        "build/opt-after/round89/vice-prior-rebind/36/affine.vice.log": "049a57f632f855443f57ea5abea988c3bc0ba9393a1e70142e7435b55f66b410",
+        "/Users/karlprosserpp/dev/c64projects/zig64/logs/vice_auto_20261110_223155/manifest.json": "31b721d450955881d5b5f30fa914ec5f4696f6f8da0f5e7e615d736b46b3185e"
+      },
+      "executed_prg": "build/opt-after/round89/vice-prior-rebind/36/affine.prg",
+      "steps": 8,
+      "manifest": "/Users/karlprosserpp/dev/c64projects/zig64/logs/vice_auto_20261110_223155/manifest.json",
+      "relocated_assertions": [],
+      "final_compiler_files": {
+        "build/opt-after/round89/vice-final-rebind/focused/36/affine.prg": "a0588e2ce969f74352f3d68cb2df54159c96158827c45b8af83affcbc38956e3",
+        "build/opt-after/round89/vice-final-rebind/focused/36/affine.prg.asm": "e9fb4b515e751e549a1aac0bc66e30887f53d864f5be65e741f31f5ccdbad8df",
+        "build/opt-after/round89/vice-final-rebind/focused/36/affine.prg.labels": "a89c064edebb5967684c32cf6b4a227f0140de27f5a5d36d6797f9341add0865"
+      }
+    },
+    {
+      "source": "build/opt-after/round62/vice/grouped.zp64",
+      "previous_prg": "build/opt-after/round88/vice-prior-rebind/18/grouped-zero.prg",
+      "files": {
+        "build/opt-after/round89/vice-prior-rebind/37/grouped-zero.prg": "7e66c837e52d786b19e5c7016c7e18df7e25076cf9605ada883f4d797802e7e7",
+        "build/opt-after/round89/vice-prior-rebind/37/grouped-zero.prg.asm": "2539bd3fc4041136e02955d3d1a15c7c2cb596500e07420f9fce1defdfe9c3f6",
+        "build/opt-after/round89/vice-prior-rebind/37/grouped-zero.prg.labels": "62ddcb88dad3f6e239a72c5e0455f4f497029b4ba9d2f9cf2ccd9980ab1531ad",
+        "build/opt-after/round89/vice-prior-rebind/37/grouped-zero.vice.yaml": "738527685a53b3e546365c31cc8ea4bc31721f9ba735f4f5a326c5843c83492b",
+        "build/opt-after/round89/vice-prior-rebind/37/grouped-zero.vice.log": "90a4a1f280c119747ff3b3cdbf84100784964b943b295e92d1020f2477bdec04",
+        "/Users/karlprosserpp/dev/c64projects/zig64/logs/vice_auto_20261110_223156/manifest.json": "a6d09a9cac3625e23315e2982bd42f973434f1a9e2dd559bca503e5841e65304"
+      },
+      "executed_prg": "build/opt-after/round89/vice-prior-rebind/37/grouped-zero.prg",
+      "steps": 10,
+      "manifest": "/Users/karlprosserpp/dev/c64projects/zig64/logs/vice_auto_20261110_223156/manifest.json",
+      "relocated_assertions": [],
+      "final_compiler_files": {
+        "build/opt-after/round89/vice-final-rebind/focused/37/grouped-zero.prg": "7e66c837e52d786b19e5c7016c7e18df7e25076cf9605ada883f4d797802e7e7",
+        "build/opt-after/round89/vice-final-rebind/focused/37/grouped-zero.prg.asm": "2539bd3fc4041136e02955d3d1a15c7c2cb596500e07420f9fce1defdfe9c3f6",
+        "build/opt-after/round89/vice-final-rebind/focused/37/grouped-zero.prg.labels": "62ddcb88dad3f6e239a72c5e0455f4f497029b4ba9d2f9cf2ccd9980ab1531ad"
+      }
+    },
+    {
+      "source": "build/opt-after/round88/vice/affine_register.zp64",
+      "previous_prg": "build/opt-after/round88/vice/affine_register.prg",
+      "files": {
+        "build/opt-after/round89/vice-prior-rebind/38/affine_register.prg": "0eecd2709bc0a389312dc4c26b8bed15167f4a535d174013fbc6c352569313ff",
+        "build/opt-after/round89/vice-prior-rebind/38/affine_register.prg.asm": "7e6e7754bf1fe3dbc2eec28426e01412ea228112eb62473abc37698ba8618323",
+        "build/opt-after/round89/vice-prior-rebind/38/affine_register.prg.labels": "66382e5a8cc5ec3cba3efb49a6ab93b7cbeca912d13df3abef7a3b5c03ccbc03",
+        "build/opt-after/round89/vice-prior-rebind/38/affine_register.vice.yaml": "1f95eb4c8023573fd6aabd13069ce289b22dc9eb199fd3693f7b2c1fbbde4c31",
+        "build/opt-after/round89/vice-prior-rebind/38/affine_register.vice.log": "7c3508a6b7c6c5cdf5197ac630f500f67237036e29a5c5b1e12406bbc0799b9e",
+        "/Users/karlprosserpp/dev/c64projects/zig64/logs/vice_auto_20261110_223157/manifest.json": "8ede5ce55b55f1542c95521ddfc39fa663623b36c1aba83431e32debd14aa61d"
+      },
+      "executed_prg": "build/opt-after/round89/vice-prior-rebind/38/affine_register.prg",
+      "steps": 14,
+      "manifest": "/Users/karlprosserpp/dev/c64projects/zig64/logs/vice_auto_20261110_223157/manifest.json",
+      "relocated_assertions": [],
+      "final_compiler_files": {
+        "build/opt-after/round89/vice-final-rebind/focused/38/affine_register.prg": "0eecd2709bc0a389312dc4c26b8bed15167f4a535d174013fbc6c352569313ff",
+        "build/opt-after/round89/vice-final-rebind/focused/38/affine_register.prg.asm": "7e6e7754bf1fe3dbc2eec28426e01412ea228112eb62473abc37698ba8618323",
+        "build/opt-after/round89/vice-final-rebind/focused/38/affine_register.prg.labels": "66382e5a8cc5ec3cba3efb49a6ab93b7cbeca912d13df3abef7a3b5c03ccbc03"
+      }
+    }
+  ],
+  "executed_preview_compiler_sha256": "3dcbd72344c9288ac84e454b3ca9b408aa8f62f2b22a5ef65bea00d36927232c"
+}

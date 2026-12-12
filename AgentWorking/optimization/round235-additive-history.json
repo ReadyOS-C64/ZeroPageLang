@@ -1,0 +1,848 @@
+{
+  "tests/fixtures/emu/lang/pass/optimization_reference/closed_affine_recurrence_scalars.zp64": {
+    "before": {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/closed_affine_recurrence_scalars.zp64",
+      "artifact": "build/opt-after/round234/production/corpus-artifacts/tests_fixtures_emu_lang_pass_optimization_reference_closed_affine_recurrence_scalars_zp64.prg",
+      "source_sha256": "33b02c16c5d7fc18e01ec993634488087b65dfbe3254ac7f83bdbda1e045a098",
+      "prg_sha256": "3b71724f6c4fc6baef5930f45c95bd8a64bf93733655bb7a769927272c199f96",
+      "input_sha256": "46721e6cfc56f1e08ab4c21c71a508eaa8804eb9528b400f26b291fd8854b245",
+      "prg_bytes": 1298,
+      "cycles": 90962,
+      "instructions": 28709,
+      "intercepted_calls": 10
+    },
+    "after": {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/closed_affine_recurrence_scalars.zp64",
+      "artifact": "build/opt-after/round235/production/corpus-artifacts/tests_fixtures_emu_lang_pass_optimization_reference_closed_affine_recurrence_scalars_zp64.prg",
+      "source_sha256": "33b02c16c5d7fc18e01ec993634488087b65dfbe3254ac7f83bdbda1e045a098",
+      "prg_sha256": "3b71724f6c4fc6baef5930f45c95bd8a64bf93733655bb7a769927272c199f96",
+      "input_sha256": "46721e6cfc56f1e08ab4c21c71a508eaa8804eb9528b400f26b291fd8854b245",
+      "prg_bytes": 1298,
+      "cycles": 90962,
+      "instructions": 28709,
+      "intercepted_calls": 10
+    }
+  },
+  "tests/fixtures/emu/lang/pass/optimization_reference/closed_affine_recurrence_stack.zp64": {
+    "before": {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/closed_affine_recurrence_stack.zp64",
+      "artifact": "build/opt-after/round234/production/corpus-artifacts/tests_fixtures_emu_lang_pass_optimization_reference_closed_affine_recurrence_stack_zp64.prg",
+      "source_sha256": "2f8ccaf1bd20c392fe3fbb63c99d225d9b6f0ca3eaba8e7044552a01e9553348",
+      "prg_sha256": "ff6e6e36e597cf600416ec0c3915b3303bc03b628372c9756ca51cefbf606348",
+      "input_sha256": "06d966277c0c470952b575c0641c47e88d141dcc31c3072a7c25a6a00832002f",
+      "prg_bytes": 1410,
+      "cycles": 141010,
+      "instructions": 45100,
+      "intercepted_calls": 10
+    },
+    "after": {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/closed_affine_recurrence_stack.zp64",
+      "artifact": "build/opt-after/round235/production/corpus-artifacts/tests_fixtures_emu_lang_pass_optimization_reference_closed_affine_recurrence_stack_zp64.prg",
+      "source_sha256": "2f8ccaf1bd20c392fe3fbb63c99d225d9b6f0ca3eaba8e7044552a01e9553348",
+      "prg_sha256": "ff6e6e36e597cf600416ec0c3915b3303bc03b628372c9756ca51cefbf606348",
+      "input_sha256": "06d966277c0c470952b575c0641c47e88d141dcc31c3072a7c25a6a00832002f",
+      "prg_bytes": 1410,
+      "cycles": 141010,
+      "instructions": 45100,
+      "intercepted_calls": 10
+    }
+  },
+  "tests/fixtures/emu/lang/pass/optimization_reference/closed_affine_recurrence_static.zp64": {
+    "before": {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/closed_affine_recurrence_static.zp64",
+      "artifact": "build/opt-after/round234/production/corpus-artifacts/tests_fixtures_emu_lang_pass_optimization_reference_closed_affine_recurrence_static_zp64.prg",
+      "source_sha256": "b124b01146ca8fe7ba3cd14e20e3f1bbab8f4ffe648e0eacedcfc353da52bfb1",
+      "prg_sha256": "37444b2a9956c4e21f03233ca0c42a1547dea0241ac701f7b300461d4a0cf271",
+      "input_sha256": "021d46a649f16ec86a90be12132fe065b95b1f1b239739875e150fb786b65e06",
+      "prg_bytes": 944,
+      "cycles": 2781,
+      "instructions": 870,
+      "intercepted_calls": 10
+    },
+    "after": {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/closed_affine_recurrence_static.zp64",
+      "artifact": "build/opt-after/round235/production/corpus-artifacts/tests_fixtures_emu_lang_pass_optimization_reference_closed_affine_recurrence_static_zp64.prg",
+      "source_sha256": "b124b01146ca8fe7ba3cd14e20e3f1bbab8f4ffe648e0eacedcfc353da52bfb1",
+      "prg_sha256": "37444b2a9956c4e21f03233ca0c42a1547dea0241ac701f7b300461d4a0cf271",
+      "input_sha256": "021d46a649f16ec86a90be12132fe065b95b1f1b239739875e150fb786b65e06",
+      "prg_bytes": 944,
+      "cycles": 2781,
+      "instructions": 870,
+      "intercepted_calls": 10
+    }
+  },
+  "tests/fixtures/emu/lang/pass/optimization_reference/closed_linear_recurrence_stack.zp64": {
+    "before": {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/closed_linear_recurrence_stack.zp64",
+      "artifact": "build/opt-after/round234/production/corpus-artifacts/tests_fixtures_emu_lang_pass_optimization_reference_closed_linear_recurrence_stack_zp64.prg",
+      "source_sha256": "9854986006cf7531d91ced5bef55e5e2773785068860ea30ff98350209e5a6e9",
+      "prg_sha256": "85c8a2e2e933e0adaabfa6224c559b2ff82e15b3d28b466bfbedb9d19fd351ab",
+      "input_sha256": "a2f4039fdda1dff8febf83bc764d535d153b5f1713a371eedf1abebd8681579f",
+      "prg_bytes": 1987,
+      "cycles": 173442,
+      "instructions": 55356,
+      "intercepted_calls": 17
+    },
+    "after": {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/closed_linear_recurrence_stack.zp64",
+      "artifact": "build/opt-after/round235/production/corpus-artifacts/tests_fixtures_emu_lang_pass_optimization_reference_closed_linear_recurrence_stack_zp64.prg",
+      "source_sha256": "9854986006cf7531d91ced5bef55e5e2773785068860ea30ff98350209e5a6e9",
+      "prg_sha256": "85c8a2e2e933e0adaabfa6224c559b2ff82e15b3d28b466bfbedb9d19fd351ab",
+      "input_sha256": "a2f4039fdda1dff8febf83bc764d535d153b5f1713a371eedf1abebd8681579f",
+      "prg_bytes": 1987,
+      "cycles": 173442,
+      "instructions": 55356,
+      "intercepted_calls": 17
+    }
+  },
+  "tests/fixtures/emu/lang/pass/optimization_reference/closed_linear_recurrence_static.zp64": {
+    "before": {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/closed_linear_recurrence_static.zp64",
+      "artifact": "build/opt-after/round234/production/corpus-artifacts/tests_fixtures_emu_lang_pass_optimization_reference_closed_linear_recurrence_static_zp64.prg",
+      "source_sha256": "f1c17017188519bf301dc04a891413fdb0e3e0ca44717f5220a139d4719e6ac5",
+      "prg_sha256": "158555328f8bf33fa96bc1e9da02cdce6d11f240475e15e18da9c6d81959b397",
+      "input_sha256": "91794cb030ca4783cff9c29ec5a0d4a85a41dc6da9527eca73c835e3dbab9d1f",
+      "prg_bytes": 1515,
+      "cycles": 6303,
+      "instructions": 1918,
+      "intercepted_calls": 17
+    },
+    "after": {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/closed_linear_recurrence_static.zp64",
+      "artifact": "build/opt-after/round235/production/corpus-artifacts/tests_fixtures_emu_lang_pass_optimization_reference_closed_linear_recurrence_static_zp64.prg",
+      "source_sha256": "f1c17017188519bf301dc04a891413fdb0e3e0ca44717f5220a139d4719e6ac5",
+      "prg_sha256": "158555328f8bf33fa96bc1e9da02cdce6d11f240475e15e18da9c6d81959b397",
+      "input_sha256": "91794cb030ca4783cff9c29ec5a0d4a85a41dc6da9527eca73c835e3dbab9d1f",
+      "prg_bytes": 1515,
+      "cycles": 6303,
+      "instructions": 1918,
+      "intercepted_calls": 17
+    }
+  },
+  "tests/fixtures/emu/lang/pass/optimization_reference/mixed_induction.zp64": {
+    "before": {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/mixed_induction.zp64",
+      "artifact": "build/opt-after/round234/production/corpus-artifacts/tests_fixtures_emu_lang_pass_optimization_reference_mixed_induction_zp64.prg",
+      "source_sha256": "d0589f507b87ed154b210f44f9c3313014ea64754fee2a2faf8bda9bb11b4de4",
+      "prg_sha256": "17dabf7bf453848814e0f7b9c00796ef0eed06ed1284c74e1523c9ee6ab95ba7",
+      "input_sha256": "374f9ecd3c72c310e470a2b4c8cbb7d988bed54e3bb9223a24efc83721f33641",
+      "prg_bytes": 271,
+      "cycles": 31848,
+      "instructions": 9911,
+      "intercepted_calls": 4
+    },
+    "after": {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/mixed_induction.zp64",
+      "artifact": "build/opt-after/round235/production/corpus-artifacts/tests_fixtures_emu_lang_pass_optimization_reference_mixed_induction_zp64.prg",
+      "source_sha256": "d0589f507b87ed154b210f44f9c3313014ea64754fee2a2faf8bda9bb11b4de4",
+      "prg_sha256": "1ca66fe126a0514439c68d5ada54fb28168280872af89828cf63e688b014caa0",
+      "input_sha256": "374f9ecd3c72c310e470a2b4c8cbb7d988bed54e3bb9223a24efc83721f33641",
+      "prg_bytes": 271,
+      "cycles": 29308,
+      "instructions": 8895,
+      "intercepted_calls": 4
+    }
+  },
+  "tests/fixtures/emu/lang/pass/optimization_reference/readonly_inline_word_parameters.zp64": {
+    "before": {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/readonly_inline_word_parameters.zp64",
+      "artifact": "build/opt-after/round234/production/corpus-artifacts/tests_fixtures_emu_lang_pass_optimization_reference_readonly_inline_word_parameters_zp64.prg",
+      "source_sha256": "be73154278818d42e9477f7abaee61c0548cb00aad672c2ea61adcbe5e5ec969",
+      "prg_sha256": "cbdba71a8543911dc212cb2935d6b2cc49c332cb57d87e06db4219aaea16f5de",
+      "input_sha256": "e63ce38b3db1558048439b2dcdd6023af1bec5adf3afdb289f20cf05a2f352f2",
+      "prg_bytes": 290,
+      "cycles": 70572,
+      "instructions": 22190,
+      "intercepted_calls": 9,
+      "hardware_stack_peak": 3,
+      "software_stack_written": 0,
+      "software_stack_capacity": 0
+    },
+    "after": {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/readonly_inline_word_parameters.zp64",
+      "artifact": "build/opt-after/round235/production/corpus-artifacts/tests_fixtures_emu_lang_pass_optimization_reference_readonly_inline_word_parameters_zp64.prg",
+      "source_sha256": "be73154278818d42e9477f7abaee61c0548cb00aad672c2ea61adcbe5e5ec969",
+      "prg_sha256": "cbdba71a8543911dc212cb2935d6b2cc49c332cb57d87e06db4219aaea16f5de",
+      "input_sha256": "e63ce38b3db1558048439b2dcdd6023af1bec5adf3afdb289f20cf05a2f352f2",
+      "prg_bytes": 290,
+      "cycles": 70572,
+      "instructions": 22190,
+      "intercepted_calls": 9,
+      "hardware_stack_peak": 3,
+      "software_stack_written": 0,
+      "software_stack_capacity": 0
+    }
+  },
+  "tests/fixtures/emu/lang/pass/optimization_reference/selected_byte_loop_stack.zp64": {
+    "before": {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/selected_byte_loop_stack.zp64",
+      "artifact": "build/opt-after/round234/production/corpus-artifacts/tests_fixtures_emu_lang_pass_optimization_reference_selected_byte_loop_stack_zp64.prg",
+      "source_sha256": "0ab0477ad748c7e312033daedcaa43f07584036fcc90e7c335e15a0ad52ce35d",
+      "prg_sha256": "87b97b7f26be78301dccace9502e6f88239e79a15abdbeca5b457448aed8d83c",
+      "input_sha256": "81ee6cacc731f66647bacf11b8757ffc47aa02d42de6607324d0fe7b821cd7be",
+      "prg_bytes": 2197,
+      "cycles": 100112,
+      "instructions": 30837,
+      "intercepted_calls": 16
+    },
+    "after": {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/selected_byte_loop_stack.zp64",
+      "artifact": "build/opt-after/round235/production/corpus-artifacts/tests_fixtures_emu_lang_pass_optimization_reference_selected_byte_loop_stack_zp64.prg",
+      "source_sha256": "0ab0477ad748c7e312033daedcaa43f07584036fcc90e7c335e15a0ad52ce35d",
+      "prg_sha256": "a950624ff58bfc71d3a76ef0c05067f81f1edd81b3442c7ea7d970361c517660",
+      "input_sha256": "81ee6cacc731f66647bacf11b8757ffc47aa02d42de6607324d0fe7b821cd7be",
+      "prg_bytes": 2197,
+      "cycles": 91962,
+      "instructions": 27577,
+      "intercepted_calls": 16
+    }
+  },
+  "tests/fixtures/emu/lang/pass/optimization_reference/selected_byte_loop_static.zp64": {
+    "before": {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/selected_byte_loop_static.zp64",
+      "artifact": "build/opt-after/round234/production/corpus-artifacts/tests_fixtures_emu_lang_pass_optimization_reference_selected_byte_loop_static_zp64.prg",
+      "source_sha256": "d43579cb0a4edb82dbf1044a8a8a7acb526e395d7e224de1a8084082dee9aab1",
+      "prg_sha256": "831900ec3ea372b152cf05d5caedc291563afaefe5cce4f5f4596c94f8dbf103",
+      "input_sha256": "9cd0d9c3c7c0779b2fca50ab1f63ba60e4c707f4e9b1b16586585bb195f57854",
+      "prg_bytes": 2141,
+      "cycles": 65741,
+      "instructions": 21315,
+      "intercepted_calls": 16
+    },
+    "after": {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/selected_byte_loop_static.zp64",
+      "artifact": "build/opt-after/round235/production/corpus-artifacts/tests_fixtures_emu_lang_pass_optimization_reference_selected_byte_loop_static_zp64.prg",
+      "source_sha256": "d43579cb0a4edb82dbf1044a8a8a7acb526e395d7e224de1a8084082dee9aab1",
+      "prg_sha256": "831900ec3ea372b152cf05d5caedc291563afaefe5cce4f5f4596c94f8dbf103",
+      "input_sha256": "9cd0d9c3c7c0779b2fca50ab1f63ba60e4c707f4e9b1b16586585bb195f57854",
+      "prg_bytes": 2141,
+      "cycles": 65741,
+      "instructions": 21315,
+      "intercepted_calls": 16
+    }
+  },
+  "tests/fixtures/emu/lang/pass/optimization_reference/stack_literal_allocation.zp64": {
+    "before": {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/stack_literal_allocation.zp64",
+      "artifact": "build/opt-after/round234/production/corpus-artifacts/tests_fixtures_emu_lang_pass_optimization_reference_stack_literal_allocation_zp64.prg",
+      "source_sha256": "9fa46b16375e242492e91deb35d1ab0839f360176e265914dad3500e0699f8db",
+      "prg_sha256": "21687672291afff0ee4156600be152126a6cfa3dea3d0814205b55ceaf06854f",
+      "input_sha256": "5881ae57cb6074b5aa0994c6a4ed9595a6bac156df5286e5c7d18e76488cba22",
+      "prg_bytes": 900,
+      "cycles": 2107,
+      "instructions": 702,
+      "intercepted_calls": 9
+    },
+    "after": {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/stack_literal_allocation.zp64",
+      "artifact": "build/opt-after/round235/production/corpus-artifacts/tests_fixtures_emu_lang_pass_optimization_reference_stack_literal_allocation_zp64.prg",
+      "source_sha256": "9fa46b16375e242492e91deb35d1ab0839f360176e265914dad3500e0699f8db",
+      "prg_sha256": "21687672291afff0ee4156600be152126a6cfa3dea3d0814205b55ceaf06854f",
+      "input_sha256": "5881ae57cb6074b5aa0994c6a4ed9595a6bac156df5286e5c7d18e76488cba22",
+      "prg_bytes": 900,
+      "cycles": 2107,
+      "instructions": 702,
+      "intercepted_calls": 9
+    }
+  },
+  "tests/fixtures/emu/lang/pass/optimization_reference/stack_literal_expressions.zp64": {
+    "before": {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/stack_literal_expressions.zp64",
+      "artifact": "build/opt-after/round234/production/corpus-artifacts/tests_fixtures_emu_lang_pass_optimization_reference_stack_literal_expressions_zp64.prg",
+      "source_sha256": "e9e87b0eca9dd7aafbe58b1e77968994a9eea3e6cf8c101aaade6d0fca5ca8cd",
+      "prg_sha256": "67bec14273863ffcf15d0b8afc7ab617debb230197e78c1681383465fb6d838e",
+      "input_sha256": "4bfe6550971cb49895dba1b984f5294eb92e95985ca4acc5ecaeff392c6043aa",
+      "prg_bytes": 1415,
+      "cycles": 2679,
+      "instructions": 886,
+      "intercepted_calls": 15
+    },
+    "after": {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/stack_literal_expressions.zp64",
+      "artifact": "build/opt-after/round235/production/corpus-artifacts/tests_fixtures_emu_lang_pass_optimization_reference_stack_literal_expressions_zp64.prg",
+      "source_sha256": "e9e87b0eca9dd7aafbe58b1e77968994a9eea3e6cf8c101aaade6d0fca5ca8cd",
+      "prg_sha256": "67bec14273863ffcf15d0b8afc7ab617debb230197e78c1681383465fb6d838e",
+      "input_sha256": "4bfe6550971cb49895dba1b984f5294eb92e95985ca4acc5ecaeff392c6043aa",
+      "prg_bytes": 1415,
+      "cycles": 2679,
+      "instructions": 886,
+      "intercepted_calls": 15
+    }
+  },
+  "tests/fixtures/emu/lang/pass/optimization_reference/stack_reverse_literal.zp64": {
+    "before": {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/stack_reverse_literal.zp64",
+      "artifact": "build/opt-after/round234/production/corpus-artifacts/tests_fixtures_emu_lang_pass_optimization_reference_stack_reverse_literal_zp64.prg",
+      "source_sha256": "fe304ec82aada43e95e96b7dfbb4ee9fe52584bc269eec541a40b6487106ada0",
+      "prg_sha256": "b21600bbdd310f17ab4ab3ae538ef8884994011b912965165afe2d0cf5f76077",
+      "input_sha256": "6e4b8f4a94e3c032902133164707245b196f61ac6dda0bfb37aa37e00f9235cf",
+      "prg_bytes": 1491,
+      "cycles": 3333,
+      "instructions": 1128,
+      "intercepted_calls": 17
+    },
+    "after": {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/stack_reverse_literal.zp64",
+      "artifact": "build/opt-after/round235/production/corpus-artifacts/tests_fixtures_emu_lang_pass_optimization_reference_stack_reverse_literal_zp64.prg",
+      "source_sha256": "fe304ec82aada43e95e96b7dfbb4ee9fe52584bc269eec541a40b6487106ada0",
+      "prg_sha256": "b21600bbdd310f17ab4ab3ae538ef8884994011b912965165afe2d0cf5f76077",
+      "input_sha256": "6e4b8f4a94e3c032902133164707245b196f61ac6dda0bfb37aa37e00f9235cf",
+      "prg_bytes": 1491,
+      "cycles": 3333,
+      "instructions": 1128,
+      "intercepted_calls": 17
+    }
+  },
+  "tests/fixtures/emu/lang/pass/optimization_reference/widened_byte_bias_stack.zp64": {
+    "before": {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/widened_byte_bias_stack.zp64",
+      "artifact": "build/opt-after/round234/production/corpus-artifacts/tests_fixtures_emu_lang_pass_optimization_reference_widened_byte_bias_stack_zp64.prg",
+      "source_sha256": "2f2de5de90ee352a82b22a9b2d45ccc6b8d34a0697243561cac3b205760d9a86",
+      "prg_sha256": "73ca63a524aae8279d8e94e22978ef92274e93d96bd32893868eddd8a1c09aea",
+      "input_sha256": "3e63f260ee03f4ed435950264928d06f5fb075ed154467894393eb46293f9590",
+      "prg_bytes": 675,
+      "cycles": 1158,
+      "instructions": 409,
+      "intercepted_calls": 16
+    },
+    "after": {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/widened_byte_bias_stack.zp64",
+      "artifact": "build/opt-after/round235/production/corpus-artifacts/tests_fixtures_emu_lang_pass_optimization_reference_widened_byte_bias_stack_zp64.prg",
+      "source_sha256": "2f2de5de90ee352a82b22a9b2d45ccc6b8d34a0697243561cac3b205760d9a86",
+      "prg_sha256": "73ca63a524aae8279d8e94e22978ef92274e93d96bd32893868eddd8a1c09aea",
+      "input_sha256": "3e63f260ee03f4ed435950264928d06f5fb075ed154467894393eb46293f9590",
+      "prg_bytes": 675,
+      "cycles": 1158,
+      "instructions": 409,
+      "intercepted_calls": 16
+    }
+  },
+  "tests/fixtures/emu/lang/pass/optimization_reference/widened_byte_bias_static.zp64": {
+    "before": {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/widened_byte_bias_static.zp64",
+      "artifact": "build/opt-after/round234/production/corpus-artifacts/tests_fixtures_emu_lang_pass_optimization_reference_widened_byte_bias_static_zp64.prg",
+      "source_sha256": "53b80a646e0f3e55e666966d785aea0a4f4f3a7e09a0f54dcb998d2397ed5e29",
+      "prg_sha256": "ab9dec93504fe04371facfbb7ba4e7c08b8583cbac0d08b32185e2a73b2cb9dd",
+      "input_sha256": "4752eb14e0da6d12c1b580a793fd117a2ec67b3f21d239413e706f59dfb5fe8d",
+      "prg_bytes": 522,
+      "cycles": 923,
+      "instructions": 312,
+      "intercepted_calls": 16
+    },
+    "after": {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/widened_byte_bias_static.zp64",
+      "artifact": "build/opt-after/round235/production/corpus-artifacts/tests_fixtures_emu_lang_pass_optimization_reference_widened_byte_bias_static_zp64.prg",
+      "source_sha256": "53b80a646e0f3e55e666966d785aea0a4f4f3a7e09a0f54dcb998d2397ed5e29",
+      "prg_sha256": "ab9dec93504fe04371facfbb7ba4e7c08b8583cbac0d08b32185e2a73b2cb9dd",
+      "input_sha256": "4752eb14e0da6d12c1b580a793fd117a2ec67b3f21d239413e706f59dfb5fe8d",
+      "prg_bytes": 522,
+      "cycles": 923,
+      "instructions": 312,
+      "intercepted_calls": 16
+    }
+  },
+  "tests/fixtures/emu/lang/pass/optimization_reference/word_low_zero.zp64": {
+    "before": {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/word_low_zero.zp64",
+      "artifact": "build/opt-after/round234/production/corpus-artifacts/tests_fixtures_emu_lang_pass_optimization_reference_word_low_zero_zp64.prg",
+      "source_sha256": "6a6e9fdf6dfeea141ee132de4fea2436ec3ca52609a2cdc9cbce80276f77a439",
+      "prg_sha256": "98065adfe38ede4f57a001183c68aca8bd8da74266cf2614aabaf24d96391825",
+      "input_sha256": "a62b74443351126f2aa1dc8d9840d172951dd370d1bf81978e8fcbc71e1a71a0",
+      "prg_bytes": 1085,
+      "cycles": 2640,
+      "instructions": 861,
+      "intercepted_calls": 12
+    },
+    "after": {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/word_low_zero.zp64",
+      "artifact": "build/opt-after/round235/production/corpus-artifacts/tests_fixtures_emu_lang_pass_optimization_reference_word_low_zero_zp64.prg",
+      "source_sha256": "6a6e9fdf6dfeea141ee132de4fea2436ec3ca52609a2cdc9cbce80276f77a439",
+      "prg_sha256": "98065adfe38ede4f57a001183c68aca8bd8da74266cf2614aabaf24d96391825",
+      "input_sha256": "a62b74443351126f2aa1dc8d9840d172951dd370d1bf81978e8fcbc71e1a71a0",
+      "prg_bytes": 1085,
+      "cycles": 2640,
+      "instructions": 861,
+      "intercepted_calls": 12
+    }
+  },
+  "tests/fixtures/emu/lang/pass/parity/abi/stack_absolute_alu.zp64": {
+    "before": {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/stack_absolute_alu.zp64",
+      "artifact": "build/opt-after/round234/production/corpus-artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_absolute_alu_zp64.prg",
+      "source_sha256": "885b0b9c44e02ceeec2deb8165c251daaad3816461795f2bac2e7dd2d47393b3",
+      "prg_sha256": "25a37849511e9b4e042af764b8e82680b5918abc9f7c58097f4c641aae8ea9c4",
+      "input_sha256": "431942c412c185a0dabb56e62b748b13fe5ff06487f0fd6b705df4463e8cf616",
+      "prg_bytes": 842,
+      "cycles": 1189,
+      "instructions": 404,
+      "intercepted_calls": 15
+    },
+    "after": {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/stack_absolute_alu.zp64",
+      "artifact": "build/opt-after/round235/production/corpus-artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_absolute_alu_zp64.prg",
+      "source_sha256": "885b0b9c44e02ceeec2deb8165c251daaad3816461795f2bac2e7dd2d47393b3",
+      "prg_sha256": "25a37849511e9b4e042af764b8e82680b5918abc9f7c58097f4c641aae8ea9c4",
+      "input_sha256": "431942c412c185a0dabb56e62b748b13fe5ff06487f0fd6b705df4463e8cf616",
+      "prg_bytes": 842,
+      "cycles": 1189,
+      "instructions": 404,
+      "intercepted_calls": 15
+    }
+  },
+  "tests/fixtures/emu/lang/pass/parity/abi/stack_byte_direct_math.zp64": {
+    "before": {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/stack_byte_direct_math.zp64",
+      "artifact": "build/opt-after/round234/production/corpus-artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_byte_direct_math_zp64.prg",
+      "source_sha256": "3dc9f756cb78204da0d58e9af1da7e35c1400258ebc0655990b015f74e33d1b9",
+      "prg_sha256": "5d44570b7d39686d401c2353ded84c2d0b286ba633db89a7fa957159b4cc0871",
+      "input_sha256": "28979c8537f7b199944ebb34438f03b125679a3d76471e5a3beb83bd799acd83",
+      "prg_bytes": 312,
+      "cycles": 412,
+      "instructions": 135,
+      "intercepted_calls": 8
+    },
+    "after": {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/stack_byte_direct_math.zp64",
+      "artifact": "build/opt-after/round235/production/corpus-artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_byte_direct_math_zp64.prg",
+      "source_sha256": "3dc9f756cb78204da0d58e9af1da7e35c1400258ebc0655990b015f74e33d1b9",
+      "prg_sha256": "5d44570b7d39686d401c2353ded84c2d0b286ba633db89a7fa957159b4cc0871",
+      "input_sha256": "28979c8537f7b199944ebb34438f03b125679a3d76471e5a3beb83bd799acd83",
+      "prg_bytes": 312,
+      "cycles": 412,
+      "instructions": 135,
+      "intercepted_calls": 8
+    }
+  },
+  "tests/fixtures/emu/lang/pass/parity/abi/stack_compact_word_exact_page_fit.zp64": {
+    "before": {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/stack_compact_word_exact_page_fit.zp64",
+      "artifact": "build/opt-after/round234/production/corpus-artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_compact_word_exact_page_fit_zp64.prg",
+      "source_sha256": "6ae96103e59cce3533f289e9bebc47fc74d93348362bcf32fe02e1b8e321df46",
+      "prg_sha256": "a5fe21d49b3c6bb73b143e25428755ed2f6421d3a6b616542ee67096a96e06cb",
+      "input_sha256": "f9bd17a022ecf8a11b35a24c491d2e9df7fbac78b398500bcbe0e1e99a2ceb31",
+      "prg_bytes": 85,
+      "cycles": 94,
+      "instructions": 33,
+      "intercepted_calls": 1
+    },
+    "after": {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/stack_compact_word_exact_page_fit.zp64",
+      "artifact": "build/opt-after/round235/production/corpus-artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_compact_word_exact_page_fit_zp64.prg",
+      "source_sha256": "6ae96103e59cce3533f289e9bebc47fc74d93348362bcf32fe02e1b8e321df46",
+      "prg_sha256": "a5fe21d49b3c6bb73b143e25428755ed2f6421d3a6b616542ee67096a96e06cb",
+      "input_sha256": "f9bd17a022ecf8a11b35a24c491d2e9df7fbac78b398500bcbe0e1e99a2ceb31",
+      "prg_bytes": 85,
+      "cycles": 94,
+      "instructions": 33,
+      "intercepted_calls": 1
+    }
+  },
+  "tests/fixtures/emu/lang/pass/parity/abi/stack_direct_word_compare.zp64": {
+    "before": {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/stack_direct_word_compare.zp64",
+      "artifact": "build/opt-after/round234/production/corpus-artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_direct_word_compare_zp64.prg",
+      "source_sha256": "8ce782099e363cc28d7fe128f63b3519da5f8bf1b70c2be81229409fd087bf18",
+      "prg_sha256": "c70eecb38516853836194c6efa014caad1954315ccfdad16eb31117beb0eee93",
+      "input_sha256": "41e68d55a1908c8d37788c7be4f6da6633f9afcb42920e8c6c86c19ddcc03683",
+      "prg_bytes": 749,
+      "cycles": 22450,
+      "instructions": 8159,
+      "intercepted_calls": 8
+    },
+    "after": {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/stack_direct_word_compare.zp64",
+      "artifact": "build/opt-after/round235/production/corpus-artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_direct_word_compare_zp64.prg",
+      "source_sha256": "8ce782099e363cc28d7fe128f63b3519da5f8bf1b70c2be81229409fd087bf18",
+      "prg_sha256": "c70eecb38516853836194c6efa014caad1954315ccfdad16eb31117beb0eee93",
+      "input_sha256": "41e68d55a1908c8d37788c7be4f6da6633f9afcb42920e8c6c86c19ddcc03683",
+      "prg_bytes": 749,
+      "cycles": 22450,
+      "instructions": 8159,
+      "intercepted_calls": 8
+    }
+  },
+  "tests/fixtures/emu/lang/pass/parity/abi/stack_direct_word_compare_exact.zp64": {
+    "before": {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/stack_direct_word_compare_exact.zp64",
+      "artifact": "build/opt-after/round234/production/corpus-artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_direct_word_compare_exact_zp64.prg",
+      "source_sha256": "e71e0c0a2d471b30f3e0da1266788ce29ce3e846b521be488b8d8cf99a7ab47b",
+      "prg_sha256": "b74719c3557cee7822957c38591b69c9317f30ec1c19dc63a50de88bcd409f15",
+      "input_sha256": "2cb9d0cd8bca5c5a588f8975176c2b4252039c7bfb4d54cdeb3d68689420097e",
+      "prg_bytes": 209,
+      "cycles": 272,
+      "instructions": 90,
+      "intercepted_calls": 4
+    },
+    "after": {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/stack_direct_word_compare_exact.zp64",
+      "artifact": "build/opt-after/round235/production/corpus-artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_direct_word_compare_exact_zp64.prg",
+      "source_sha256": "e71e0c0a2d471b30f3e0da1266788ce29ce3e846b521be488b8d8cf99a7ab47b",
+      "prg_sha256": "b74719c3557cee7822957c38591b69c9317f30ec1c19dc63a50de88bcd409f15",
+      "input_sha256": "2cb9d0cd8bca5c5a588f8975176c2b4252039c7bfb4d54cdeb3d68689420097e",
+      "prg_bytes": 209,
+      "cycles": 272,
+      "instructions": 90,
+      "intercepted_calls": 4
+    }
+  },
+  "tests/fixtures/emu/lang/pass/parity/abi/stack_expression_call_order.zp64": {
+    "before": {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/stack_expression_call_order.zp64",
+      "artifact": "build/opt-after/round234/production/corpus-artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_expression_call_order_zp64.prg",
+      "source_sha256": "9cb8e8c2e8c4ca319e03716c33d3d32bfdd65193f803f5c6e4be45ad70b98e12",
+      "prg_sha256": "f7dbf3ded87809436421f8ead224c2cd8f23239e8f0760a13869fd36474d3446",
+      "input_sha256": "546860ccb3c1389a96db18c39157b551428aec681a732ebf9ed1a6078244422d",
+      "prg_bytes": 456,
+      "cycles": 757,
+      "instructions": 239,
+      "intercepted_calls": 4
+    },
+    "after": {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/stack_expression_call_order.zp64",
+      "artifact": "build/opt-after/round235/production/corpus-artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_expression_call_order_zp64.prg",
+      "source_sha256": "9cb8e8c2e8c4ca319e03716c33d3d32bfdd65193f803f5c6e4be45ad70b98e12",
+      "prg_sha256": "f7dbf3ded87809436421f8ead224c2cd8f23239e8f0760a13869fd36474d3446",
+      "input_sha256": "546860ccb3c1389a96db18c39157b551428aec681a732ebf9ed1a6078244422d",
+      "prg_bytes": 456,
+      "cycles": 757,
+      "instructions": 239,
+      "intercepted_calls": 4
+    }
+  },
+  "tests/fixtures/emu/lang/pass/parity/abi/stack_expression_values.zp64": {
+    "before": {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/stack_expression_values.zp64",
+      "artifact": "build/opt-after/round234/production/corpus-artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_expression_values_zp64.prg",
+      "source_sha256": "b365fa3733d6adedc40d428f34d0f045249de3a05f9db828943badcce837fb23",
+      "prg_sha256": "74befa1590afc511249fc75d59053af21701d5482ac856e03d839e67645fe889",
+      "input_sha256": "ca4cbeae0880d2d45957da142e9d49a7d17ec95b08aac3f26fafa550e5702abb",
+      "prg_bytes": 1405,
+      "cycles": 1958,
+      "instructions": 682,
+      "intercepted_calls": 15
+    },
+    "after": {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/stack_expression_values.zp64",
+      "artifact": "build/opt-after/round235/production/corpus-artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_expression_values_zp64.prg",
+      "source_sha256": "b365fa3733d6adedc40d428f34d0f045249de3a05f9db828943badcce837fb23",
+      "prg_sha256": "74befa1590afc511249fc75d59053af21701d5482ac856e03d839e67645fe889",
+      "input_sha256": "ca4cbeae0880d2d45957da142e9d49a7d17ec95b08aac3f26fafa550e5702abb",
+      "prg_bytes": 1405,
+      "cycles": 1958,
+      "instructions": 682,
+      "intercepted_calls": 15
+    }
+  },
+  "tests/fixtures/emu/lang/pass/parity/abi/stack_known_base_bridges.zp64": {
+    "before": {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/stack_known_base_bridges.zp64",
+      "artifact": "build/opt-after/round234/production/corpus-artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_known_base_bridges_zp64.prg",
+      "source_sha256": "3bdf03d3c4c59bf503f20ca7b6a55f71671b9d47bfc775e7b338242dc3133e9f",
+      "prg_sha256": "d58cde6fbe10981661f8da117e776abb520212d96816c2873d15648e5179dd35",
+      "input_sha256": "6ccb0d298c9768e621fb314c751d9d7a2c9249032cc7906886771dff2d61553f",
+      "prg_bytes": 592,
+      "cycles": 4224,
+      "instructions": 1368,
+      "intercepted_calls": 5
+    },
+    "after": {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/stack_known_base_bridges.zp64",
+      "artifact": "build/opt-after/round235/production/corpus-artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_known_base_bridges_zp64.prg",
+      "source_sha256": "3bdf03d3c4c59bf503f20ca7b6a55f71671b9d47bfc775e7b338242dc3133e9f",
+      "prg_sha256": "49cd916406f0535ea7203281416fbd97287a2d151f10a71165bc180a2fb38a04",
+      "input_sha256": "6ccb0d298c9768e621fb314c751d9d7a2c9249032cc7906886771dff2d61553f",
+      "prg_bytes": 594,
+      "cycles": 3956,
+      "instructions": 1264,
+      "intercepted_calls": 5
+    }
+  },
+  "tests/fixtures/emu/lang/pass/parity/abi/stack_known_base_parameters.zp64": {
+    "before": {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/stack_known_base_parameters.zp64",
+      "artifact": "build/opt-after/round234/production/corpus-artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_known_base_parameters_zp64.prg",
+      "source_sha256": "4aaf17d81e020de0548092cbe3f2f5bc54f4c9369e343e558da80d8e0b0bf1f5",
+      "prg_sha256": "4ad5ad52058178362cc949c2c80ef1e572d4385ad33b42fb92510e23ddcb4da4",
+      "input_sha256": "27d9b3f1e905509a58d19d7e4c435d3b33b4dfb6f553bfca7da4dd7796f70db8",
+      "prg_bytes": 380,
+      "cycles": 744,
+      "instructions": 242,
+      "intercepted_calls": 4
+    },
+    "after": {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/stack_known_base_parameters.zp64",
+      "artifact": "build/opt-after/round235/production/corpus-artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_known_base_parameters_zp64.prg",
+      "source_sha256": "4aaf17d81e020de0548092cbe3f2f5bc54f4c9369e343e558da80d8e0b0bf1f5",
+      "prg_sha256": "4ad5ad52058178362cc949c2c80ef1e572d4385ad33b42fb92510e23ddcb4da4",
+      "input_sha256": "27d9b3f1e905509a58d19d7e4c435d3b33b4dfb6f553bfca7da4dd7796f70db8",
+      "prg_bytes": 380,
+      "cycles": 744,
+      "instructions": 242,
+      "intercepted_calls": 4
+    }
+  },
+  "tests/fixtures/emu/lang/pass/parity/abi/stack_known_frame_bodies.zp64": {
+    "before": {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/stack_known_frame_bodies.zp64",
+      "artifact": "build/opt-after/round234/production/corpus-artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_known_frame_bodies_zp64.prg",
+      "source_sha256": "fe13c668b7ef3c26af442afec831ffcb8e7da9dad890aaba8760b54e2292821f",
+      "prg_sha256": "9c42dc1f3a5e8049f518cc96b39c77ab8fef49687ff309c27ddfe73a597580f5",
+      "input_sha256": "d983703e581aace442c3e172c3d3d8e920be60a1a5cd97f04de958f30e4b5e94",
+      "prg_bytes": 1345,
+      "cycles": 9640,
+      "instructions": 3068,
+      "intercepted_calls": 7
+    },
+    "after": {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/stack_known_frame_bodies.zp64",
+      "artifact": "build/opt-after/round235/production/corpus-artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_known_frame_bodies_zp64.prg",
+      "source_sha256": "fe13c668b7ef3c26af442afec831ffcb8e7da9dad890aaba8760b54e2292821f",
+      "prg_sha256": "9c42dc1f3a5e8049f518cc96b39c77ab8fef49687ff309c27ddfe73a597580f5",
+      "input_sha256": "d983703e581aace442c3e172c3d3d8e920be60a1a5cd97f04de958f30e4b5e94",
+      "prg_bytes": 1345,
+      "cycles": 9640,
+      "instructions": 3068,
+      "intercepted_calls": 7
+    }
+  },
+  "tests/fixtures/emu/lang/pass/parity/abi/stack_long_conditions.zp64": {
+    "before": {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/stack_long_conditions.zp64",
+      "artifact": "build/opt-after/round234/production/corpus-artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_long_conditions_zp64.prg",
+      "source_sha256": "77bf46b8c7d4baf7ba31b5539c5c88bf4900f483dc1b8f9b83fda41b1a42cbaa",
+      "prg_sha256": "2f65c9ae725dffb33daafb93b1ce5de6374e666979574fc4aa5a9c639c82b590",
+      "input_sha256": "2fe055027a6cb2c141ecec4895971f4924c369646e71ceb1b5eee21c44ddf8f3",
+      "prg_bytes": 1552,
+      "cycles": 264901,
+      "instructions": 93363,
+      "intercepted_calls": 7
+    },
+    "after": {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/stack_long_conditions.zp64",
+      "artifact": "build/opt-after/round235/production/corpus-artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_long_conditions_zp64.prg",
+      "source_sha256": "77bf46b8c7d4baf7ba31b5539c5c88bf4900f483dc1b8f9b83fda41b1a42cbaa",
+      "prg_sha256": "2f65c9ae725dffb33daafb93b1ce5de6374e666979574fc4aa5a9c639c82b590",
+      "input_sha256": "2fe055027a6cb2c141ecec4895971f4924c369646e71ceb1b5eee21c44ddf8f3",
+      "prg_bytes": 1552,
+      "cycles": 264901,
+      "instructions": 93363,
+      "intercepted_calls": 7
+    }
+  },
+  "tests/fixtures/emu/lang/pass/parity/abi/stack_math_scratch_widths.zp64": {
+    "before": {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/stack_math_scratch_widths.zp64",
+      "artifact": "build/opt-after/round234/production/corpus-artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_math_scratch_widths_zp64.prg",
+      "source_sha256": "38ef376ac4dc2612c80eaccb3ec648663bfe9afd72e8a80cf8f315706430db8e",
+      "prg_sha256": "6a8afb7f882beebf4755445ca06ef1e9cbf2faf04338f0199d8798e98f3be966",
+      "input_sha256": "99200a55ea76d298be16d0e6d456a0ea1f868ad24786a633e4b011acd1c78982",
+      "prg_bytes": 614,
+      "cycles": 827,
+      "instructions": 291,
+      "intercepted_calls": 12
+    },
+    "after": {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/stack_math_scratch_widths.zp64",
+      "artifact": "build/opt-after/round235/production/corpus-artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_math_scratch_widths_zp64.prg",
+      "source_sha256": "38ef376ac4dc2612c80eaccb3ec648663bfe9afd72e8a80cf8f315706430db8e",
+      "prg_sha256": "6a8afb7f882beebf4755445ca06ef1e9cbf2faf04338f0199d8798e98f3be966",
+      "input_sha256": "99200a55ea76d298be16d0e6d456a0ea1f868ad24786a633e4b011acd1c78982",
+      "prg_bytes": 614,
+      "cycles": 827,
+      "instructions": 291,
+      "intercepted_calls": 12
+    }
+  },
+  "tests/fixtures/emu/lang/pass/parity/abi/stack_mixed_width_compare.zp64": {
+    "before": {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/stack_mixed_width_compare.zp64",
+      "artifact": "build/opt-after/round234/production/corpus-artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_mixed_width_compare_zp64.prg",
+      "source_sha256": "acd866ebcc54fb799ae5892bc3fd047ebfb638634db17fb8d842616e7a9fa7c9",
+      "prg_sha256": "5dbcedd93615ef2dbd3e790bb16816bd1e7f7271ae483e3b86291e2870f1f616",
+      "input_sha256": "8feaf237783eca2cc91b87ca2812ce37bc75a47ded3aae2daff1cc947c201be0",
+      "prg_bytes": 3021,
+      "cycles": 64236,
+      "instructions": 21104,
+      "intercepted_calls": 31
+    },
+    "after": {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/stack_mixed_width_compare.zp64",
+      "artifact": "build/opt-after/round235/production/corpus-artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_mixed_width_compare_zp64.prg",
+      "source_sha256": "acd866ebcc54fb799ae5892bc3fd047ebfb638634db17fb8d842616e7a9fa7c9",
+      "prg_sha256": "5dbcedd93615ef2dbd3e790bb16816bd1e7f7271ae483e3b86291e2870f1f616",
+      "input_sha256": "8feaf237783eca2cc91b87ca2812ce37bc75a47ded3aae2daff1cc947c201be0",
+      "prg_bytes": 3021,
+      "cycles": 64236,
+      "instructions": 21104,
+      "intercepted_calls": 31
+    }
+  },
+  "tests/fixtures/emu/lang/pass/parity/abi/stack_return_contexts.zp64": {
+    "before": {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/stack_return_contexts.zp64",
+      "artifact": "build/opt-after/round234/production/corpus-artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_return_contexts_zp64.prg",
+      "source_sha256": "f85e39575158b0745d6851e4d9976502cd8ed221f0d7f0af48f85c0b21f28f97",
+      "prg_sha256": "66677b93f3afec88c29626744f0943687e6004a7841dbdb5eecf33010e3788ce",
+      "input_sha256": "d162a8ddf7afc4f72d81181f981e968d5bdacc90ebf0e5b9ea9176c5a21402d9",
+      "prg_bytes": 581,
+      "cycles": 769,
+      "instructions": 253,
+      "intercepted_calls": 7
+    },
+    "after": {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/stack_return_contexts.zp64",
+      "artifact": "build/opt-after/round235/production/corpus-artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_return_contexts_zp64.prg",
+      "source_sha256": "f85e39575158b0745d6851e4d9976502cd8ed221f0d7f0af48f85c0b21f28f97",
+      "prg_sha256": "66677b93f3afec88c29626744f0943687e6004a7841dbdb5eecf33010e3788ce",
+      "input_sha256": "d162a8ddf7afc4f72d81181f981e968d5bdacc90ebf0e5b9ea9176c5a21402d9",
+      "prg_bytes": 581,
+      "cycles": 769,
+      "instructions": 253,
+      "intercepted_calls": 7
+    }
+  },
+  "tests/fixtures/emu/lang/pass/parity/abi/stack_return_forwarding.zp64": {
+    "before": {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/stack_return_forwarding.zp64",
+      "artifact": "build/opt-after/round234/production/corpus-artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_return_forwarding_zp64.prg",
+      "source_sha256": "8831a0cb0ef2e312730b3d1c72c42962a29ed67d33a74f6d3e74145407b82708",
+      "prg_sha256": "76878586b938c96362b3ba98822c19cdae2f4b25620d99f998a15e6c5a64ecda",
+      "input_sha256": "0fbe3d43448605382ad166c99b0b334cd6293078ab8fe5f0a2ee815ae4921799",
+      "prg_bytes": 776,
+      "cycles": 975,
+      "instructions": 342,
+      "intercepted_calls": 13
+    },
+    "after": {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/stack_return_forwarding.zp64",
+      "artifact": "build/opt-after/round235/production/corpus-artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_return_forwarding_zp64.prg",
+      "source_sha256": "8831a0cb0ef2e312730b3d1c72c42962a29ed67d33a74f6d3e74145407b82708",
+      "prg_sha256": "76878586b938c96362b3ba98822c19cdae2f4b25620d99f998a15e6c5a64ecda",
+      "input_sha256": "0fbe3d43448605382ad166c99b0b334cd6293078ab8fe5f0a2ee815ae4921799",
+      "prg_bytes": 776,
+      "cycles": 975,
+      "instructions": 342,
+      "intercepted_calls": 13
+    }
+  },
+  "tests/fixtures/emu/lang/pass/parity/abi/stack_word_literal_scratch_exact.zp64": {
+    "before": {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/stack_word_literal_scratch_exact.zp64",
+      "artifact": "build/opt-after/round234/production/corpus-artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_word_literal_scratch_exact_zp64.prg",
+      "source_sha256": "f49464ab5e7f539c3fdc23c928b2c6cb6a99b3e20c45bfb5d9d88f1410ae0e29",
+      "prg_sha256": "e322b9d57c9b2e392c5ed963d74510ba8f70eb2a10f33a0134a4bd6422d2b892",
+      "input_sha256": "73da55015361a5b98901966e4cb5f0a447dca2833c0b39792fbf3fd7d95ef04d",
+      "prg_bytes": 177,
+      "cycles": 220,
+      "instructions": 82,
+      "intercepted_calls": 3
+    },
+    "after": {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/stack_word_literal_scratch_exact.zp64",
+      "artifact": "build/opt-after/round235/production/corpus-artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_word_literal_scratch_exact_zp64.prg",
+      "source_sha256": "f49464ab5e7f539c3fdc23c928b2c6cb6a99b3e20c45bfb5d9d88f1410ae0e29",
+      "prg_sha256": "e322b9d57c9b2e392c5ed963d74510ba8f70eb2a10f33a0134a4bd6422d2b892",
+      "input_sha256": "73da55015361a5b98901966e4cb5f0a447dca2833c0b39792fbf3fd7d95ef04d",
+      "prg_bytes": 177,
+      "cycles": 220,
+      "instructions": 82,
+      "intercepted_calls": 3
+    }
+  },
+  "tests/fixtures/emu/lang/pass/parity/abi/stack_word_page_math.zp64": {
+    "before": {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/stack_word_page_math.zp64",
+      "artifact": "build/opt-after/round234/production/corpus-artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_word_page_math_zp64.prg",
+      "source_sha256": "25f761b1306377b66ecdf1e32c8dca849048013412dae7e270bf7c4dd1d08a5a",
+      "prg_sha256": "3d165c68b2bb4cfc5e0eb440659111adb1c779d8767b45f785ffe3b6486ee5e0",
+      "input_sha256": "d44f534e6d07afc18ebbaed1ecc1b0ce8c9c1d8be9a6bc347479abac74e9c424",
+      "prg_bytes": 335,
+      "cycles": 414,
+      "instructions": 148,
+      "intercepted_calls": 8
+    },
+    "after": {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/stack_word_page_math.zp64",
+      "artifact": "build/opt-after/round235/production/corpus-artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_word_page_math_zp64.prg",
+      "source_sha256": "25f761b1306377b66ecdf1e32c8dca849048013412dae7e270bf7c4dd1d08a5a",
+      "prg_sha256": "3d165c68b2bb4cfc5e0eb440659111adb1c779d8767b45f785ffe3b6486ee5e0",
+      "input_sha256": "d44f534e6d07afc18ebbaed1ecc1b0ce8c9c1d8be9a6bc347479abac74e9c424",
+      "prg_bytes": 335,
+      "cycles": 414,
+      "instructions": 148,
+      "intercepted_calls": 8
+    }
+  },
+  "tests/fixtures/emu/lang/pass/parity/abi/stack_word_types.zp64": {
+    "before": {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/stack_word_types.zp64",
+      "artifact": "build/opt-after/round234/production/corpus-artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_word_types_zp64.prg",
+      "source_sha256": "7c044ecf9e7d421a1aef5469b04f49735ac326a96edb2ca7c74fab6007c71c86",
+      "prg_sha256": "65e30316cafef2c94d8bad7ed0f8e103cdac04be18956afc6d3816c73ac3fcc4",
+      "input_sha256": "e7a9bca4430e916f9b9d7b1fe0f231c6243cc8e778ab064627a2c7e4c94df9f1",
+      "prg_bytes": 1836,
+      "cycles": 23318,
+      "instructions": 8465,
+      "intercepted_calls": 23
+    },
+    "after": {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/stack_word_types.zp64",
+      "artifact": "build/opt-after/round235/production/corpus-artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_word_types_zp64.prg",
+      "source_sha256": "7c044ecf9e7d421a1aef5469b04f49735ac326a96edb2ca7c74fab6007c71c86",
+      "prg_sha256": "65e30316cafef2c94d8bad7ed0f8e103cdac04be18956afc6d3816c73ac3fcc4",
+      "input_sha256": "e7a9bca4430e916f9b9d7b1fe0f231c6243cc8e778ab064627a2c7e4c94df9f1",
+      "prg_bytes": 1836,
+      "cycles": 23318,
+      "instructions": 8465,
+      "intercepted_calls": 23
+    }
+  },
+  "tests/fixtures/emu/lang/pass/parity/abi/stack_word_y_result.zp64": {
+    "before": {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/stack_word_y_result.zp64",
+      "artifact": "build/opt-after/round234/production/corpus-artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_word_y_result_zp64.prg",
+      "source_sha256": "d60d64529a3fa52f2d2b0d7144b3e0486e6143233ac8bb4a0bf6553c14e81623",
+      "prg_sha256": "59e7ebcb73df5889f3b7d1ad42c1a726a0cd0a5b465dbdec026c2704f175de0b",
+      "input_sha256": "3bbe29e6be5d8dcf2dc205772390a3117c3e5680e98abb849daf7eb118c74635",
+      "prg_bytes": 927,
+      "cycles": 1549,
+      "instructions": 534,
+      "intercepted_calls": 12
+    },
+    "after": {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/stack_word_y_result.zp64",
+      "artifact": "build/opt-after/round235/production/corpus-artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_word_y_result_zp64.prg",
+      "source_sha256": "d60d64529a3fa52f2d2b0d7144b3e0486e6143233ac8bb4a0bf6553c14e81623",
+      "prg_sha256": "59e7ebcb73df5889f3b7d1ad42c1a726a0cd0a5b465dbdec026c2704f175de0b",
+      "input_sha256": "3bbe29e6be5d8dcf2dc205772390a3117c3e5680e98abb849daf7eb118c74635",
+      "prg_bytes": 927,
+      "cycles": 1549,
+      "instructions": 534,
+      "intercepted_calls": 12
+    }
+  },
+  "tests/fixtures/emu/lang/pass/parity/control/byte_bound_induction.zp64": {
+    "before": {
+      "source": "tests/fixtures/emu/lang/pass/parity/control/byte_bound_induction.zp64",
+      "artifact": "build/opt-after/round234/production/corpus-artifacts/tests_fixtures_emu_lang_pass_parity_control_byte_bound_induction_zp64.prg",
+      "source_sha256": "e168a3eb073a33898145af53e14e9ac64e4272909368d28f99e85f699c54c58e",
+      "prg_sha256": "6dc6cdfbb69117e05f1f2731a6d73ad2f7b865b2a7c01313a60c4f8782b640fd",
+      "input_sha256": "a918d629943e3963f5f8420b7314ff29c4524cbe2f6c724056020bf71bbe8e46",
+      "prg_bytes": 350,
+      "cycles": 28248,
+      "instructions": 8537,
+      "intercepted_calls": 12
+    },
+    "after": {
+      "source": "tests/fixtures/emu/lang/pass/parity/control/byte_bound_induction.zp64",
+      "artifact": "build/opt-after/round235/production/corpus-artifacts/tests_fixtures_emu_lang_pass_parity_control_byte_bound_induction_zp64.prg",
+      "source_sha256": "e168a3eb073a33898145af53e14e9ac64e4272909368d28f99e85f699c54c58e",
+      "prg_sha256": "6dc6cdfbb69117e05f1f2731a6d73ad2f7b865b2a7c01313a60c4f8782b640fd",
+      "input_sha256": "a918d629943e3963f5f8420b7314ff29c4524cbe2f6c724056020bf71bbe8e46",
+      "prg_bytes": 350,
+      "cycles": 28248,
+      "instructions": 8537,
+      "intercepted_calls": 12
+    }
+  }
+}

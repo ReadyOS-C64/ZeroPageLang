@@ -6,7 +6,7 @@ const machine = @import("instruction.zig");
 
 pub const Stats = struct { removed: usize = 0, loads_removed: usize = 0, carry_removed: usize = 0, identities_removed: usize = 0, transfers_removed: usize = 0, bytes_saved: usize = 0 };
 pub const Result = struct { assembly: []u8, stats: Stats };
-const Node = struct { text: []const u8, scope: usize, boundary: bool = false, instruction: ?machine.Instruction = null, label: bool = false };
+const Node = struct { text: []const u8, scope: usize, boundary: bool = false, instruction: ?machine.Instruction = null, label: bool = false, source_reads: u16 = 0 };
 const Target = struct { index: usize, scope: usize, unique: bool = true };
 const Key = struct { index: usize, mask: u16 };
 const Status = enum { visiting, dead };
@@ -153,7 +153,7 @@ fn advance(nodes: []const Node, targets: std.StringHashMap(Target), removed: []c
     if (key.mask == 0) return .dead;
     if (key.index >= nodes.len) return .live;
     const node = nodes[key.index];
-    if (node.boundary or node.scope == 0) return .live;
+    if (node.boundary or node.scope == 0 or node.source_reads & key.mask != 0) return .live;
     if (removed[key.index] or node.text.len == 0 or node.text[0] == ';' or node.label)
         return .{ .children = .{ .values = .{ .{ .index = key.index + 1, .mask = key.mask }, undefined }, .count = 1 } };
     const instruction = node.instruction orelse return .live;
@@ -184,6 +184,7 @@ const Proof = struct {
     stack: std.ArrayList(Frame) = .empty,
     allow_literal_index: bool = false,
     dead_at_return: u16 = 0,
+    allow_unread_cycles: bool = false,
 
     fn init(allocator: std.mem.Allocator) Proof {
         return .{ .allocator = allocator, .memo = .init(allocator) };
@@ -200,7 +201,10 @@ const Proof = struct {
             const frame = &self.stack.items[self.stack.items.len - 1];
             if (!frame.entered) {
                 if (self.memo.get(frame.key)) |status| {
-                    if (status == .visiting) return false;
+                    // An opt-in liveness query can close a backedge without
+                    // a read: all other exits/consumers are still traversed.
+                    // Legacy value-removal queries retain their old rule.
+                    if (status == .visiting and !self.allow_unread_cycles) return false;
                     _ = self.stack.pop();
                     continue;
                 }
@@ -232,6 +236,154 @@ const Proof = struct {
         return true;
     }
 };
+
+fn identifier(text: []const u8) bool {
+    if (text.len == 0 or !(std.ascii.isAlphabetic(text[0]) or text[0] == '_')) return false;
+    for (text) |c| if (!std.ascii.isAlphanumeric(c) and c != '_') return false;
+    return true;
+}
+
+/// null closes a proof at an unknown/malformed source event. A known note has
+/// no dynamic register consumer; actual control edges remain real instructions.
+/// Read-only recognition for control rewrites that preserve every source CPU
+/// value but must still reject unknown future physical-observer annotations.
+pub fn sourceNoteKnown(text: []const u8) bool {
+    return sourceReads(text) != null;
+}
+
+fn sourceReads(text: []const u8) ?u16 {
+    var fields = std.mem.tokenizeAny(u8, text, " \t");
+    if (!std.mem.eql(u8, fields.next() orelse return 0, ";")) return null;
+    const tag = fields.next() orelse return 0;
+    if (!std.mem.startsWith(u8, tag, "zeropage_")) return 0;
+    if (std.mem.eql(u8, tag, "zeropage_stack_compare_width")) {
+        // R227's typed comparison description is not a value publication.
+        // Validate its complete existing schema; future/extended notes stay
+        // barriers. Actual LDA/CMP/branch consumers remain real instructions.
+        var seen: u4 = 0;
+        var lhs: u8 = 0;
+        var rhs: u8 = 0;
+        while (fields.next()) |field| {
+            const equal = std.mem.indexOfScalar(u8, field, '=') orelse return null;
+            const key = field[0..equal];
+            const value = field[equal + 1 ..];
+            const bit: u4 = if (std.mem.eql(u8, key, "owner")) 1 else if (std.mem.eql(u8, key, "lhs")) 2 else if (std.mem.eql(u8, key, "rhs")) 4 else if (std.mem.eql(u8, key, "high")) 8 else return null;
+            if (seen & bit != 0) return null;
+            seen |= bit;
+            switch (bit) {
+                1 => if (!identifier(value)) return null,
+                2 => lhs = std.fmt.parseInt(u8, value, 10) catch return null,
+                4 => rhs = std.fmt.parseInt(u8, value, 10) catch return null,
+                8 => if (!std.mem.eql(u8, value, "implicit_zero")) return null,
+                else => unreachable,
+            }
+        }
+        return if (seen == 15 and ((lhs == 1 and rhs == 2) or (lhs == 2 and rhs == 1))) 0 else null;
+    }
+    if (std.mem.eql(u8, tag, "zeropage_elided_static_allocation")) return if (fields.next() == null) 0 else null;
+    if (std.mem.eql(u8, tag, "zeropage_elided_static_local")) {
+        // Existing allocation-result description, never a source value
+        // publication or optimizer permission. Keep its exact scalar schema;
+        // actual instructions/ownership still supply every consumer fact.
+        var seen: u4 = 0;
+        var owner: []const u8 = "";
+        var binding: []const u8 = "";
+        var label: []const u8 = "";
+        while (fields.next()) |field| {
+            const eq = std.mem.indexOfScalar(u8, field, '=') orelse return null;
+            const key = field[0..eq];
+            const value = field[eq + 1 ..];
+            const bit: u4 = if (std.mem.eql(u8, key, "owner")) 1 else if (std.mem.eql(u8, key, "binding")) 2 else if (std.mem.eql(u8, key, "label")) 4 else if (std.mem.eql(u8, key, "width")) 8 else return null;
+            if (seen & bit != 0) return null;
+            seen |= bit;
+            switch (bit) {
+                1 => {
+                    if (!identifier(value)) return null;
+                    owner = value;
+                },
+                2 => {
+                    if (!identifier(value)) return null;
+                    binding = value;
+                },
+                4 => {
+                    if (!identifier(value)) return null;
+                    label = value;
+                },
+                8 => if (!std.mem.eql(u8, value, "1") and !std.mem.eql(u8, value, "2")) return null,
+                else => unreachable,
+            }
+        }
+        if (seen != 15 or label.len != owner.len + 1 + binding.len or !std.mem.startsWith(u8, label, owner) or label[owner.len] != '_' or !std.mem.eql(u8, label[owner.len + 1 ..], binding)) return null;
+        return 0;
+    }
+    const names: []const []const u8 = if (std.mem.eql(u8, tag, "zeropage_private_local_store"))
+        &.{ "owner", "binding", "label", "byte", "register" }
+    else if (std.mem.eql(u8, tag, "zeropage_private_parameter_store"))
+        &.{ "caller", "owner", "binding", "label", "byte", "register" }
+    else if (std.mem.eql(u8, tag, "zeropage_private_arena_store"))
+        &.{ "owner", "binding", "offset", "width", "fp", "byte", "register" }
+    else {
+        // These are producer/placement/selection notes, not source-value
+        // assignment events. The complete typed native protocol observes only
+        // the three store-marker forms above, plus actual calls/control edges.
+        for ([_][]const u8{
+            "zeropage_inline_begin",  "zeropage_inline_end",            "zeropage_word_low_zero",
+            "zeropage_value_cleanup", "zeropage_loop_begin",            "zeropage_loop_end",
+            "zeropage_loop_capture",  "zeropage_scalar_call_selection", "zeropage_pointer_read",
+            "zeropage_loop_range",    "zeropage_switch_result",         "zeropage_loop_pointer_read",
+            "zeropage_stack_literal", "zeropage_loop_invariant",        "zeropage_pointer_reuse",
+            "zeropage_liveness",      "zeropage_stride_selection",      "zeropage_byte_bound",
+        }) |note| if (std.mem.eql(u8, tag, note)) return 0;
+        return null;
+    };
+    var seen: u16 = 0;
+    var read: u16 = 0;
+    var carry_source = false;
+    var byte: u32 = 0;
+    var width: u32 = 2;
+    while (fields.next()) |field| {
+        const eq = std.mem.indexOfScalar(u8, field, '=') orelse return null;
+        const key = field[0..eq];
+        const value = field[eq + 1 ..];
+        var found = false;
+        for (names, 0..) |name, i| if (std.mem.eql(u8, key, name)) {
+            const bit = @as(u16, 1) << @as(u4, @intCast(i));
+            if (seen & bit != 0 or value.len == 0) return null;
+            seen |= bit;
+            found = true;
+            if (std.mem.eql(u8, key, "register")) {
+                read = if (std.mem.eql(u8, value, "a")) machine.a else if (std.mem.eql(u8, value, "x")) machine.x else if (std.mem.eql(u8, value, "y")) machine.y else if (std.mem.eql(u8, value, "c")) machine.c else return null;
+                carry_source = std.mem.eql(u8, value, "c");
+            } else if (std.mem.eql(u8, key, "byte") or std.mem.eql(u8, key, "offset") or
+                std.mem.eql(u8, key, "width") or std.mem.eql(u8, key, "fp"))
+            {
+                const number = std.fmt.parseInt(u32, value, 10) catch return null;
+                if (number > 65535) return null;
+                if (std.mem.eql(u8, key, "byte")) byte = number;
+                if (std.mem.eql(u8, key, "width")) width = number;
+            } else if (!identifier(value)) return null;
+            break;
+        };
+        if (!found) return null;
+    }
+    const required = (@as(u16, 1) << @as(u4, @intCast(names.len))) - 1;
+    return if (seen == required and width >= 1 and width <= 2 and byte < width and (!carry_source or (std.mem.eql(u8, tag, "zeropage_private_parameter_store") and width == 2 and byte == 1))) read else null;
+}
+
+test "loop stack reservation distinguishes declarative width notes from unknown source consumers" {
+    try std.testing.expectEqual(@as(?u16, 0), sourceReads("; zeropage_stack_compare_width owner=run lhs=2 rhs=1 high=implicit_zero"));
+    try std.testing.expectEqual(@as(?u16, 0), sourceReads("; zeropage_stack_compare_width rhs=2 high=implicit_zero owner=run lhs=1"));
+    for ([_][]const u8{
+        "; zeropage_stack_compare_width owner=run lhs=2 rhs=1",
+        "; zeropage_stack_compare_width owner=run lhs=2 rhs=1 high=sign_extend",
+        "; zeropage_stack_compare_width owner=run lhs=2 rhs=1 high=implicit_zero register=a",
+        "; zeropage_stack_compare_width owner=run lhs=2 rhs=1 high=implicit_zero lhs=2",
+        "; zeropage_stack_compare_width owner=run lhs=1 rhs=1 high=implicit_zero",
+        "; zeropage_stack_compare_width owner=run lhs=256 rhs=1 high=implicit_zero",
+        "; zeropage_stack_compare_width owner=9 lhs=2 rhs=1 high=implicit_zero",
+        "; zeropage_future_stack_reader register=a",
+    }) |note| try std.testing.expect(sourceReads(note) == null);
+}
 
 // Owns the unchanged R30 parser's arrays/map; node text and map keys borrow
 // the assembly buffer. Both rewrite and the read-only query share this parser.
@@ -317,6 +469,17 @@ pub const OutputQuery = struct {
         return query;
     }
 
+    /// Source-value events are consumers even when their physical stores were
+    /// virtualized. Existing callers retain the original machine-only query.
+    pub fn initWithSourceConsumers(allocator: std.mem.Allocator, assembly: []const u8) !OutputQuery {
+        const query = try initWithLiteralIndex(allocator, assembly);
+        for (query.analysis.nodes.items) |*node| {
+            if (node.text.len == 0 or node.text[0] != ';') continue;
+            if (sourceReads(node.text)) |mask| node.source_reads = mask else node.boundary = true;
+        }
+        return query;
+    }
+
     pub fn deinit(self: *OutputQuery) void {
         self.proof.deinit();
         self.analysis.allocator.free(self.removed);
@@ -331,10 +494,20 @@ pub const OutputQuery = struct {
         self.removed[raw_line] = true;
     }
 
+    pub fn restoreLine(self: *OutputQuery, raw_line: usize) void {
+        self.removed[raw_line] = false;
+    }
+
     /// The caller checks the function's ABI and excludes any native observer
     /// of the specified caller-clobbered register on return.
     pub fn setDeadAtReturn(self: *OutputQuery, mask: u16) void {
         self.proof.dead_at_return = mask;
+    }
+
+    /// Coinductive liveness only: cycles with no read need not reach a kill.
+    /// All reachable reads, unknown boundaries and live returns still reject.
+    pub fn allowUnreadCycles(self: *OutputQuery) void {
+        self.proof.allow_unread_cycles = true;
     }
 
     pub fn deadAfterLine(self: *OutputQuery, raw_line: usize, mask: u16) !bool {
@@ -356,6 +529,43 @@ pub const OutputQuery = struct {
         return self.proof.dead(nodes, self.analysis.targets, self.removed, .{ .index = raw_line + 1, .mask = mask }, kill_line);
     }
 };
+
+/// Delete only pure register copies, each against the currently retained
+/// program. Reverse order exposes dead producers without speculatively removing
+/// a later reader and then restoring it. Every proof clears its memo cache.
+pub fn rewriteSourceTransfers(a: std.mem.Allocator, assembly: []const u8) !Result {
+    if (std.mem.indexOf(u8, assembly, "; inline asm") != null)
+        return .{ .assembly = try a.dupe(u8, assembly), .stats = .{} };
+    var query = try OutputQuery.initWithSourceConsumers(a, assembly);
+    defer query.deinit();
+    const nodes = query.analysis.nodes.items;
+    var stats: Stats = .{};
+    var index = nodes.len;
+    while (index != 0) {
+        index -= 1;
+        const node = nodes[index];
+        if (node.scope == 0 or node.boundary) continue;
+        const inst = node.instruction orelse continue;
+        if (inst.operand != .none) continue;
+        switch (inst.op) {
+            .tax, .tay, .txa, .tya => {},
+            else => continue,
+        }
+        if (!try query.deadAfterLine(index, inst.effects().writes)) continue;
+        query.markRemoved(index);
+        stats.removed += 1;
+        stats.transfers_removed += 1;
+        stats.bytes_saved += 1;
+    }
+    var output: std.Io.Writer.Allocating = .init(a);
+    errdefer output.deinit();
+    for (query.analysis.raw_lines.items, query.removed, 0..) |raw, drop, i| {
+        if (drop) continue;
+        try output.writer.writeAll(raw);
+        if (i + 1 < nodes.len) try output.writer.writeByte('\n');
+    }
+    return .{ .assembly = try output.toOwnedSlice(), .stats = stats };
+}
 
 /// Borrow complete assembly; return an owned copy with proved-dead literal
 /// loads, carry setup and numeric logical identities removed. Identity A is
@@ -388,6 +598,99 @@ pub fn rewriteLate(a: std.mem.Allocator, program: ast.Program, assembly: []const
     }
     a.free(result.assembly);
     return null;
+}
+
+/// Final source-aware pure-value cleanup. Read-free cycles need not reach a
+/// kill, but every reachable read, source publication, call, return and unknown
+/// boundary still participates. Retain the legacy conservative query defaults.
+pub fn rewriteUnreadCycles(a: std.mem.Allocator, program: ast.Program, assembly: []const u8) !?[]u8 {
+    const options = program.zeropage_options;
+    if (program.zeropage_module != null or options.modules != null or options.memory.placements.len != 0 or
+        std.mem.indexOf(u8, assembly, "; inline asm") != null) return null;
+    var graph = try layout.parseForSize(a, assembly);
+    defer graph.deinit(a);
+    if (!graph.complete) return null;
+    const permitted = if (options.stack != null)
+        try image.permitsPrivateStackRewriteWithOverflowTrap(a, graph, program)
+    else
+        try image.permitsPrivateStackRewrite(a, graph, program);
+    if (!permitted) return null;
+    const result = try rewriteProvedSourceRegion(a, graph);
+    if (result.stats.removed != 0) return result.assembly;
+    a.free(result.assembly);
+    return null;
+}
+
+/// The caller independently proves all actual regional entries, address
+/// origins and observers. Source publications, unknown notes, real calls and
+/// all raw return outputs remain live. Share the existing pure candidates and
+/// reverse-order source-aware unread-cycle proof with the whole-image pass.
+pub fn rewriteProvedSourceRegion(a: std.mem.Allocator, graph: layout.Analysis) !Result {
+    if (!graph.complete) return error.UnprovenRegion;
+    const assembly = try std.mem.join(a, "\n", graph.raw.items);
+    defer a.free(assembly);
+    if (std.mem.indexOf(u8, assembly, "; inline asm") != null) return error.UnprovenRegion;
+    var query = try OutputQuery.initWithSourceConsumers(a, assembly);
+    defer query.deinit();
+    query.allowUnreadCycles();
+    var stats: Stats = .{};
+    var raw = query.analysis.nodes.items.len;
+    while (raw != 0) {
+        raw -= 1;
+        const inst = candidate(query.analysis.nodes.items[raw], true) orelse continue;
+        // Its own backedge write disappears too. All earlier accepted removals
+        // remain visible, so no proof depends on a disappearing overwrite.
+        query.markRemoved(raw);
+        if (!try query.deadAfterLine(raw, outputMask(inst))) {
+            query.restoreLine(raw);
+            continue;
+        }
+        stats.removed += 1;
+        if (inst.op == .sec or inst.op == .clc) {
+            stats.carry_removed += 1;
+            stats.bytes_saved += 1;
+        } else if (identity(inst)) {
+            stats.identities_removed += 1;
+            stats.bytes_saved += 2;
+        } else if (registerTransfer(inst.op)) {
+            stats.transfers_removed += 1;
+            stats.bytes_saved += 1;
+        } else {
+            stats.loads_removed += 1;
+            stats.bytes_saved += 2;
+        }
+    }
+    var out: std.Io.Writer.Allocating = .init(a);
+    errdefer out.deinit();
+    for (query.analysis.raw_lines.items, query.removed, 0..) |line, removed, index| {
+        if (removed) continue;
+        try out.writer.writeAll(line);
+        if (index + 1 < query.removed.len) try out.writer.writeByte('\n');
+    }
+    return .{ .assembly = try out.toOwnedSlice(), .stats = stats };
+}
+
+test "proved source region drops dead pure values but preserves source events flags and returns" {
+    const a = std.testing.allocator;
+    const prefix = "; zeropage_section_begin owner=function:f kind=code\nf:\n";
+    const suffix = "; zeropage_section_end owner=function:f kind=code\n";
+    for ([_][]const u8{
+        "    lda #0\n    sec\n    jmp next\nnext:\n    lda #1\n    rts\n",
+        "    lda #0\n; zeropage_private_local_store owner=f binding=value label=f_value byte=0 register=a\n    lda #1\n    rts\n",
+        "    lda #0\n; zeropage_future_observer\n    lda #1\n    rts\n",
+        "    lda #0\n    rts\n",
+    }, 0..) |body, i| {
+        const text = try std.mem.concat(a, u8, &.{ prefix, body, suffix });
+        defer a.free(text);
+        var graph = try layout.parseForSize(a, text);
+        defer graph.deinit(a);
+        const result = try rewriteProvedSourceRegion(a, graph);
+        defer a.free(result.assembly);
+        try std.testing.expectEqual(@as(usize, if (i == 0) 1 else 0), result.stats.removed);
+        try std.testing.expect(std.mem.indexOf(u8, result.assembly, "    lda #1\n    rts") != null or i == 3);
+        if (i == 0) try std.testing.expect(std.mem.indexOf(u8, result.assembly, "    sec\n") != null);
+    }
+    try std.testing.expectError(error.UnprovenRegion, rewriteProvedSourceRegion(a, .{}));
 }
 
 fn rewriteForPhase(allocator: std.mem.Allocator, assembly: []const u8, late: bool) !Result {
@@ -452,6 +755,58 @@ fn expectRewrite(input: []const u8, expected: []const u8, count: usize) !void {
 const late_test_header = "* = $2000\n; zeropage_section_begin owner=function:main kind=code\nmain:\n";
 const late_test_end = "    rts\n; zeropage_section_end owner=function:main kind=code\n";
 const late_test_packet = "    ldx #$c1\n    lda #$99\n    adc #1\n    ora #0\n    sta $c110,y\n    ldx #7\n";
+
+const cycle_test_body = "loop:\n    ldx #0\n    lda $c100\n    beq done\n    dec $c100\n    jmp loop\ndone:\n    ldx #7\n    lda #0\n";
+fn expectCycleRewrite(body: []const u8, expected: ?[]const u8) !void {
+    const a = std.testing.allocator;
+    const parsed = try @import("../../parser.zig").parseSource(a, "export fn main() void {}");
+    defer parsed.deinit(a);
+    const input = try std.mem.concat(a, u8, &.{ late_test_header, body, late_test_end });
+    defer a.free(input);
+    const result = try rewriteUnreadCycles(a, parsed.program, input);
+    defer if (result) |text| a.free(text);
+    if (expected) |text| {
+        const want = try std.mem.concat(a, u8, &.{ late_test_header, text, late_test_end });
+        defer a.free(want);
+        try std.testing.expectEqualStrings(want, result orelse return error.ExpectedUnreadCycleRewrite);
+    } else try std.testing.expect(result == null);
+}
+test "unread-cycle cleanup removes a load whose own backedge write is gone" {
+    try expectCycleRewrite(cycle_test_body, "loop:\n    lda $c100\n    beq done\n    dec $c100\n    jmp loop\ndone:\n    ldx #7\n    lda #0\n");
+}
+test "unread-cycle cleanup keeps actual register flags and exit consumers" {
+    for ([_][2][]const u8{
+        .{ "    lda $c100\n", "    stx $c001\n    lda $c100\n" },
+        .{ "    lda $c100\n", "    bne done\n    lda $c100\n" },
+        .{ "    ldx #7\n", "" },
+        .{ "    dec $c100\n", "    dex\n    dec $c100\n" },
+    }) |edit| {
+        const text = try std.mem.replaceOwned(u8, std.testing.allocator, cycle_test_body, edit[0], edit[1]);
+        defer std.testing.allocator.free(text);
+        try expectCycleRewrite(text, null);
+    }
+}
+test "unread-cycle cleanup observes source events and unknown notes before kills" {
+    for ([_][]const u8{
+        "    ; zeropage_private_local_store owner=main binding=value label=main_value byte=0 register=x\n",
+        "    ; zeropage_unrecognized value=x\n",
+        "    php\n    pla\n",
+        "    lda $c100,x\n",
+    }) |consumer| {
+        const replacement = try std.mem.concat(std.testing.allocator, u8, &.{ consumer, "    lda $c100\n" });
+        defer std.testing.allocator.free(replacement);
+        const text = try std.mem.replaceOwned(u8, std.testing.allocator, cycle_test_body, "    lda $c100\n", replacement);
+        defer std.testing.allocator.free(text);
+        try expectCycleRewrite(text, null);
+    }
+}
+test "unread-cycle cleanup proves the entire retained removal set" {
+    try expectCycleRewrite("loop:\n    ldx #0\n    ldx #1\n    lda $c100\n    beq done\n    dec $c100\n    jmp loop\ndone:\n    ldx #7\n    lda #0\n", "loop:\n    lda $c100\n    beq done\n    dec $c100\n    jmp loop\ndone:\n    ldx #7\n    lda #0\n");
+    try expectCycleRewrite("loop:\n    ldx #0\n    ldx #1\n    lda $c100\n    beq done\n    dec $c100\n    jmp loop\ndone:\n    stx $c001\n    lda #0\n", "loop:\n    ldx #1\n    lda $c100\n    beq done\n    dec $c100\n    jmp loop\ndone:\n    stx $c001\n    lda #0\n");
+}
+test "unread-cycle cleanup retains CLV zero-trip behavior and all source labels" {
+    try expectCycleRewrite("    bvs done\nloop:\n    ldx #0\n    lda $c100\n    beq done\n    dec $c100\n    clv\n    jmp loop\ndone:\n    ldx #7\n    lda #0\n", "    bvs done\nloop:\n    lda $c100\n    beq done\n    dec $c100\n    clv\n    jmp loop\ndone:\n    ldx #7\n    lda #0\n");
+}
 
 test "late CFG removes dead values across a literal indexed store" {
     const a = std.testing.allocator;
@@ -676,4 +1031,156 @@ fn allocationFailure(allocator: std.mem.Allocator) !void {
 }
 test "CFG proof releases partial graph DFS memo and output on allocation failures" {
     try std.testing.checkAllAllocationFailures(std.testing.allocator, allocationFailure, .{});
+}
+
+fn expectSourceTransfers(body: []const u8, wanted: []const u8, count: usize) !void {
+    const a = std.testing.allocator;
+    const prefix = "* = $2000\n; zeropage_section_begin owner=function:f kind=code\nf:\n";
+    const suffix = "    rts\n; zeropage_section_end owner=function:f kind=code\n";
+    const input = try std.mem.concat(a, u8, &.{ prefix, body, suffix });
+    defer a.free(input);
+    const expected = try std.mem.concat(a, u8, &.{ prefix, wanted, suffix });
+    defer a.free(expected);
+    const result = try rewriteSourceTransfers(a, input);
+    defer a.free(result.assembly);
+    try std.testing.expectEqualStrings(expected, result.assembly);
+    try std.testing.expectEqual(count, result.stats.transfers_removed);
+    try std.testing.expectEqual(count, result.stats.bytes_saved);
+}
+
+test "source-aware CFG deletes all four dead copies and retains memory operations" {
+    for ([_]struct { copy: []const u8, kill: []const u8 }{
+        .{ .copy = "tax", .kill = "ldx #4" }, .{ .copy = "tay", .kill = "ldy #4" },
+        .{ .copy = "txa", .kill = "lda #4" }, .{ .copy = "tya", .kill = "lda #4" },
+    }) |pair| {
+        const a = std.testing.allocator;
+        const body = try std.fmt.allocPrint(a, "    {s}\n    {s}\n    sta $c110\n", .{ pair.copy, pair.kill });
+        defer a.free(body);
+        const expected = try std.fmt.allocPrint(a, "    {s}\n    sta $c110\n", .{pair.kill});
+        defer a.free(expected);
+        try expectSourceTransfers(body, expected, 1);
+    }
+    try expectSourceTransfers("    lda #7\n    sta $c110\n    ldx #0\n", "    lda #7\n    sta $c110\n    ldx #0\n", 0);
+}
+
+test "source-aware CFG observes all virtual scalar parameter and arena register forms" {
+    for ([_][]const u8{
+        "; zeropage_private_local_store owner=f binding=v label=f_v byte=0 register=a",
+        "; zeropage_private_parameter_store caller=g owner=f binding=v label=f_v byte=0 register=a",
+        "; zeropage_private_arena_store owner=f binding=v offset=2 width=2 fp=51200 byte=1 register=a",
+    }) |marker| {
+        const a = std.testing.allocator;
+        const input = try std.fmt.allocPrint(a, "    txa\n    {s}\n    tya\n", .{marker});
+        defer a.free(input);
+        try expectSourceTransfers(input, input, 0);
+    }
+    const mark_x = "    ; zeropage_private_local_store owner=f binding=v label=f_v byte=0 register=x\n";
+    try expectSourceTransfers("    tax\n" ++ mark_x ++ "    ldx #0\n", "    tax\n" ++ mark_x ++ "    ldx #0\n", 0);
+    const mark_y = "    ; zeropage_private_local_store owner=f binding=v label=f_v byte=0 register=y\n";
+    try expectSourceTransfers("    tay\n" ++ mark_y ++ "    ldy #0\n", "    tay\n" ++ mark_y ++ "    ldy #0\n", 0);
+    // A virtual X event does not consume the unrelated A/NZ result of TXA.
+    try expectSourceTransfers("    txa\n" ++ mark_x ++ "    tya\n", mark_x ++ "    tya\n", 1);
+}
+
+test "source-aware CFG closes proofs at malformed and unknown event markers" {
+    for ([_][]const u8{
+        "; zeropage_private_future_store register=a",
+        "; zeropage_private_local_store register=a",
+        "; zeropage_private_local_store owner=f binding=v label=f_v byte=0 register=q",
+        "; zeropage_private_local_store owner=f binding=v label=f_v byte=0 register=a register=x",
+        "; zeropage_private_local_store owner=f binding=v label=f_v byte=2 register=a",
+        "; zeropage_private_local_store owner=f binding=v label=f_v byte=0 register=a extra=1",
+        "; zeropage_private_arena_store owner=f binding=v offset=2 width=1 fp=51200 byte=1 register=a",
+        "; zeropage_future_annotation",
+        "; zeropage_recurrence_values_unavailable owner=f state=f_state counter=f_i reason=private_closed_recurrence",
+        "; zeropage_recurrence_values_available owner=f state=f_state counter=f_i width=2 source=actual_ram",
+    }) |marker| {
+        const a = std.testing.allocator;
+        const input = try std.fmt.allocPrint(a, "    txa\n    {s}\n    tya\n", .{marker});
+        defer a.free(input);
+        try expectSourceTransfers(input, input, 0);
+    }
+}
+
+test "source-aware CFG notes have no fabricated register consumption" {
+    const notes = "; zeropage_inline_begin function=f\n; zeropage_word_low_zero immediate=33024 op=add\n";
+    try expectSourceTransfers("    txa\n" ++ notes ++ "    tya\n", notes ++ "    tya\n", 1);
+}
+
+test "source-aware CFG never restores a reader after deleting its producer" {
+    const counterexample = "    tax\n    txa\n    sta $c110\n    ldx #0\n";
+    try expectSourceTransfers(counterexample, counterexample, 0);
+    try expectSourceTransfers("    tax\n    txa\n    lda #0\n    ldx #0\n", "    lda #0\n    ldx #0\n", 2);
+}
+
+test "source-aware CFG checks reads before kills and retains raw return flags" {
+    for ([_][]const u8{
+        "    txa\n",                      "    tax\n    inx\n",               "    txa\n    cmp #0\n    lda #0\n",
+        "    txa\n    php\n    lda #0\n", "    tax\n    jsr f\n    ldx #0\n", "    tsx\n    ldx #0\n",
+        "    txs\n    ldx #0\n",
+    }) |body| try expectSourceTransfers(body, body, 0);
+}
+
+test "source-aware CFG traverses joins and keeps one-path source consumers" {
+    const both_kill = "    txa\n    bcc other\n    lda #1\n    jmp done\nother:\n    lda #2\ndone:\n";
+    try expectSourceTransfers(both_kill, both_kill[8..], 1);
+    const observed = "    txa\n    bcc other\n    lda #1\n    jmp done\nother:\n    ; zeropage_private_local_store owner=f binding=v label=f_v byte=0 register=a\n    lda #2\ndone:\n";
+    try expectSourceTransfers(observed, observed, 0);
+    const loop = "    txa\nloop:\n    lda #0\n    cmp #1\n    bne loop\n";
+    try expectSourceTransfers(loop, loop[8..], 1);
+}
+
+test "source-aware CFG query is opt in and retains the legacy query meaning" {
+    const a = std.testing.allocator;
+    const input = "    txa\n; zeropage_private_local_store owner=f binding=v label=f_v byte=0 register=a\n    tya\n    rts\n";
+    var legacy = try OutputQuery.initWithLiteralIndex(a, input);
+    defer legacy.deinit();
+    var source = try OutputQuery.initWithSourceConsumers(a, input);
+    defer source.deinit();
+    try std.testing.expect(try legacy.deadAfterLine(0, machine.a | machine.nz));
+    try std.testing.expect(!try source.deadAfterLine(0, machine.a | machine.nz));
+}
+
+test "source-aware CFG closes at RAM parameter publications without RAM liveness proof" {
+    const a = std.testing.allocator;
+    const text = "* = $2000\n; zeropage_section_begin owner=function:f kind=code\nf:\n    lda #7\n    ; zeropage_private_parameter_store caller=f owner=g binding=x label=g_x byte=0 memory=f_word\n    lda #3\n    rts\n; zeropage_section_end owner=function:f kind=code\n";
+    var query = try OutputQuery.initWithSourceConsumers(a, text);
+    defer query.deinit();
+    try std.testing.expect(!try query.deadAfterLine(3, machine.a | machine.nz));
+}
+
+test "source-aware CFG consumes actual carry only for a complete word parameter high byte" {
+    const a = std.testing.allocator;
+    const head = "* = $2000\n; zeropage_section_begin owner=function:f kind=code\nf:\n    clc\n";
+    const tail = "    sec\n    rts\n; zeropage_section_end owner=function:f kind=code\n";
+    const full = head ++ "; zeropage_private_parameter_store caller=f owner=g binding=x label=g_x byte=1 register=c\n" ++ tail;
+    var query = try OutputQuery.initWithSourceConsumers(a, full);
+    defer query.deinit();
+    try std.testing.expectEqual(machine.c, query.analysis.nodes.items[4].source_reads);
+    try std.testing.expect(!query.analysis.nodes.items[4].boundary);
+    try std.testing.expect(!try query.deadAfterLine(3, machine.c));
+    for ([_][]const u8{ "; zeropage_private_parameter_store caller=f owner=g binding=x label=g_x byte=0 register=c\n", "; zeropage_private_local_store owner=f binding=x label=f_x byte=1 register=c\n" }) |marker| {
+        const text = try std.mem.concat(a, u8, &.{ head, marker, tail });
+        defer a.free(text);
+        var invalid = try OutputQuery.initWithSourceConsumers(a, text);
+        defer invalid.deinit();
+        try std.testing.expect(invalid.analysis.nodes.items[4].boundary);
+    }
+}
+
+test "source-aware CFG accepts exact scalar elision allocation schema without granting value facts" {
+    try std.testing.expectEqual(@as(?u16, 0), sourceReads("; zeropage_elided_static_allocation"));
+    try std.testing.expect(!sourceNoteKnown("; zeropage_elided_static_allocation register=a"));
+    try std.testing.expectEqual(@as(?u16, 0), sourceReads("; zeropage_elided_static_local owner=main binding=aa label=main_aa width=2"));
+    try std.testing.expectEqual(@as(?u16, 0), sourceReads("; zeropage_elided_static_local width=1 label=mod_f_x binding=x owner=mod_f"));
+    for ([_][]const u8{
+        "; zeropage_elided_static_local owner=main binding=aa label=main_aa",
+        "; zeropage_elided_static_local owner=main binding=aa label=other_aa width=2",
+        "; zeropage_elided_static_local owner=main binding=aa label=main_aa width=3",
+        "; zeropage_elided_static_local owner=main binding=aa label=main_aa width=2 register=A",
+        "; zeropage_elided_static_local owner=main binding=aa label=main_aa width=2 width=2",
+        "; zeropage_elided_static_local owner=main binding=aa label=main_aa width=02",
+        "; zeropage_elided_static_local owner=main binding=aa label=main_aa+1 width=2",
+        "; zeropage_elided_static_parameter owner=main binding=aa label=main_aa width=2",
+    }) |note| try std.testing.expect(!sourceNoteKnown(note));
 }

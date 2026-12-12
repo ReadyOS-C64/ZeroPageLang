@@ -1,0 +1,18 @@
+"""Full original application fallbacks and independent native fault sensitivity."""
+import json,os,subprocess,sys
+from pathlib import Path
+sys.path.insert(0,'scripts');from run_call_calibration import sha
+from call_calibration_measure import labels
+w=Path('build/opt-after/round233');out=w/'adverse';out.mkdir(exist_ok=True);source=Path('sampleapps/tictactoe/tictactoe_idiomatic.zp64');raw=source.read_text();rows=[]
+variants=[('public','fn pixelOffset(', 'export fn pixelOffset('),('word-selector','pixelOffset(base: u16, pixel: u8)','pixelOffset(base: u16, pixel: u16)'),('zero-add','offset = offset + 2;', 'offset = offset + 0;'),('high-add','offset = offset + 2;', 'offset = offset + 256;'),('last-not-max','pixel == 2 or pixel == 5 or pixel == 8','pixel == 2 or pixel == 5 or pixel == 6'),('hardware-observer','    lda @color','    lda $0100'),('code-observer','export fn main() void {','export fn main() void {\n const observe:*volatile u8=@ptrFromInt(0x081c);_=observe.*;')]
+for name,old,new in variants:
+ assert old in raw,(name,old);folder=out/name;folder.mkdir(exist_ok=True);src=folder/'control.zp64';src.write_text(raw.replace(old,new));artifacts=[]
+ for phase in('before','after'):
+  image=folder/(phase+'.prg');q=subprocess.run([str(w/('zp64c-'+phase)),'compile',str(src),'-o',str(image)],capture_output=True,text=True,env=dict(os.environ,ZEROPAGE_64TASS=str(Path('../zeropage-tooling/bin/64tass').resolve())));Path(str(image)+'.log').write_text(q.stdout+q.stderr);q.check_returncode();artifacts.append(image)
+ assert artifacts[0].read_bytes()==artifacts[1].read_bytes(),name
+ assert '; zeropage_selector_word_add 'not in Path(str(artifacts[1])+'.asm').read_text();rows.append(dict(name=name,source=str(src),before=str(artifacts[0]),after=str(artifacts[1]),prg_bytes=artifacts[1].stat().st_size,exact=True));print(name,'exact old/current fallback',flush=True)
+image=w/'applications/tictactoe_idiomatic-after.prg';before=w/'applications/tictactoe_idiomatic-before.prg';lab=labels(Path(str(image)+'.labels'));table=next(v for n,v in lab.items()if n.startswith('zeropage_selector_add_')and n.endswith('_table'));base=int.from_bytes(image.read_bytes()[:2],'little');at=lambda addr:addr-base+2;rawimage=image.read_bytes();table_offset=at(table);code=at(lab['pixelOffset']);guard=rawimage.index(bytes([0xc9,9,0xb0]),code,table_offset);faults=[('table-value',table_offset+1,2),('guard-bound',guard+1,8),('restore-high',guard+2,0x90)];rejects=[]
+for name,index,value in faults:
+ changed=bytearray(rawimage);changed[index]=value;bad=out/(name+'.prg');bad.write_bytes(changed);q=subprocess.run([str(w/'native'),str(before),str(bad),str(w/'native-idiomatic.plan'),str(out/(name+'.csv'))],capture_output=True,text=True);log=out/(name+'.log');log.write_text(q.stdout+q.stderr);assert q.returncode==5,name;rejects.append(dict(name=name,image=str(bad),byte_address=index-2+base,return_code=q.returncode));print(name,'native fault rejected',flush=True)
+files=[Path(__file__),source,image,before,w/'native',w/'native.cpp',w/'native-idiomatic.plan',*[p for p in out.rglob('*')if p.is_file()]]
+(w/'adverse-proof.json').write_text(json.dumps(dict(status='green',source_controls=rows,native_faults=rejects,method='Seven full original application source variants exercise conservative fallbacks with exact saved/current ordinary CLI PRGs. These are additional QA, never substituted for original full app benchmarks. Three current native counterfactual corruption images must fail the actual isolated original-image ABI/oracle harness; no production source or binary mutation. Unit tests separately check eight native packet/frame/entry/address/namespace corruptions and nine structural source/observer controls.',sha256={str(p):sha(p)for p in files}),indent=2)+'\n')

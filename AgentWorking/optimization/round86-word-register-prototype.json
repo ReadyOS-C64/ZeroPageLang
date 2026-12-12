@@ -1,0 +1,87 @@
+{
+  "status": "prototype",
+  "compiler_sha256": "3612ec79b3ec06be11e009cdda70a307b661755f1bd0c064de7ac3488f43946f",
+  "scope": "Exact assembled word helper with two sentinel byte phases. It retains the original low left bit in right scratch, reconstructs final carry and clears both operands. Production size, layout and observer guards are pending.",
+  "evidence": {
+    "build/opt-after/round86/word-register-prototype/replay.py": "5a3ffe5ee3ed2aa947f65497e11ad6b6ea231280c01ae409aa28b73d0d418857",
+    "build/opt-after/round86/word-register-prototype/replay.json": "b16667d425a4eb75226096c62b5627adddb86c575439d8a34912d6f08979c115",
+    "build/opt-after/round86/word-register-prototype/native.cpp": "71562fb600eeff98fa089b72aac6f4d76fd870d047cbe297b43bd44a426b3740",
+    "build/opt-after/round86/word-register-prototype/native": "2ea0d1be096a4c8b4b5bfbb72f43e273bb3076cc5e78d17e3cfde9788013d9c5"
+  },
+  "rows": [
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/unit_lowering/optimization_general_multiply.zp64",
+      "size": [
+        3664,
+        3694
+      ],
+      "cycles": [
+        97758,
+        83210
+      ],
+      "native": {
+        "pairs": 655360,
+        "decimal_pairs": 327680,
+        "byte_gain": [
+          283,
+          315
+        ],
+        "word_gain": [
+          73,
+          133
+        ]
+      },
+      "files": {
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round86/word-register-prototype/0/before.prg": "361ffaa865bcd32f0f5b45489a1d32fc1af1de94ac0af9d4a63b579149813507",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round86/word-register-prototype/0/after.prg": "f54ecb2a01550d97d414b42dc5c5a6689672bf199afacddf777f044de2405b0a",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round86/word-register-prototype/0/before.prg.asm": "653db32c8307ccfcbe0a52440dac8f138a7c2e159feb7893019c023e9ab4a9b8",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round86/word-register-prototype/0/after.prg.asm": "13ca5d4edac42a6bb4baa92095e1111a1ec0e2c1ad3ce842c588090b01caa0c1",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round86/word-register-prototype/0/before.prg.labels": "f99516ba2e6f9ca6961407ff56231a270f11e8e2e4e322c4015efb99e55082b6",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round86/word-register-prototype/0/after.prg.labels": "759e63d9fc256ab6a9e38a31ee0ab88591fda7e155d85691383cded2aaba017e",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round86/word-register-prototype/0/native.txt": "1473a2ba41506b0fdd4c7580e317069e9f90ac12c6b0ee677cc5b9f1d1df4ed3"
+      }
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/unit_lowering/optimization_constant_multiply_word.zp64",
+      "size": [
+        1299,
+        1329
+      ],
+      "cycles": [
+        69512,
+        45416
+      ],
+      "native": null,
+      "files": {
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round86/word-register-prototype/1/before.prg": "edbaaf68ebadbed326a17c19d214682b825f820719e9b59afa850457310617ed",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round86/word-register-prototype/1/after.prg": "a7a0b1d2180100d98fd6c48cacf36145d945ba8a37d6551245126023af27454d",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round86/word-register-prototype/1/before.prg.asm": "ef264b1f80cd39ba80005ef437745df4c132f88c4a7ec278602605162e31d0ea",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round86/word-register-prototype/1/after.prg.asm": "e6b69982ac7391430477e6071e5e78bd49ee2a6ff5de387af323ef8da627cdc4",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round86/word-register-prototype/1/before.prg.labels": "105a79a0b6926d948cfbb32156f5b63c0780fd17be168b353781b4dd62684658",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round86/word-register-prototype/1/after.prg.labels": "38574b9c662a6f14908b11140c493c475c05a5216cb198f67bedec8c6caaa367",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round86/word-register-prototype/1/native.txt": "400ddc567cef1d33df9a7a3e86f5f13ba7986f18e53cdc2ef1b1a4d5b9bb10a4"
+      }
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/scalars/multiplication.zp64",
+      "size": [
+        1447,
+        1477
+      ],
+      "cycles": [
+        12371,
+        7132
+      ],
+      "native": null,
+      "files": {
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round86/word-register-prototype/2/before.prg": "a0cf0c8ce545b55c85fca6f6453bf8b4b39c2dd59ae799f124c81c811f6678cb",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round86/word-register-prototype/2/after.prg": "f5c17f296d44a6181615efe7b0fd007672c261faeb72b8b388b4b0908e6cc9ad",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round86/word-register-prototype/2/before.prg.asm": "2598a41014dca2483e97c6c8c869b60499696148ba3c48283a983b8a21bd959f",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round86/word-register-prototype/2/after.prg.asm": "4c1a214e381a48d5a22f6f5a1ad21289dc35ff282d9e9551193c010a5a2441ad",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round86/word-register-prototype/2/before.prg.labels": "33ab28f05f45914265b1155a92e95e66ed0170d4b8b9297bb9a42ebde8aca109",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round86/word-register-prototype/2/after.prg.labels": "61f1410e615b2c31b384d380029e8114a38546196eb724a9b7cb91c7d92b000e",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round86/word-register-prototype/2/native.txt": "222c300390d21024fdb8ffa0776a7af16574298106525c48879bfcd1ba0f36ae"
+      }
+    }
+  ]
+}

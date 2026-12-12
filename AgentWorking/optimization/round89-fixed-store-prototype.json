@@ -1,0 +1,129 @@
+{
+  "scope": "Hand-assembled fixed word stores. Output oracle and low indexed effective/dummy address algebra.",
+  "baseline_compiler_sha256": "e45489050c8e3ebacc155f2b90bb8d7268ea1e5ae47f60af870699457f5e6734",
+  "low_address_pairs": 65280,
+  "rows": [
+    {
+      "profile": "default",
+      "cases": 262,
+      "edits": [
+        {
+          "address": 49424,
+          "reused_y": false
+        },
+        {
+          "address": 49426,
+          "reused_y": false
+        },
+        {
+          "address": 49428,
+          "reused_y": true
+        },
+        {
+          "address": 49430,
+          "reused_y": true
+        },
+        {
+          "address": 49432,
+          "reused_y": false
+        },
+        {
+          "address": 49434,
+          "reused_y": false
+        }
+      ],
+      "prg_bytes": [
+        374,
+        364
+      ],
+      "cycles": [
+        147244,
+        143052
+      ],
+      "files": {
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round89/calibration/artifacts/odd_constant_multiply/workload.prg": "512a47203f69c1611f8781f6cd8358d77f6acc5a9f8df4c0d9bb40047e399b5e",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round89/fixed-store-prototype/default/workload.prg": "7826026c2a7803bbd221adee7db7ba20fc4921cef55795f8c2a1a6d1fdfaa963",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round89/fixed-store-prototype/default/workload.prg.asm": "99966c69af9a61ff33804d058066f5596828718d3b4abb66f0114e04e3519045",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round89/fixed-store-prototype/default/workload.prg.labels": "6911913295a3ddbff4c6e64277eb1c5c2b6b25deef2c7ccb9c8562a6950b1a9a",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round89/fixed-store-prototype/default/workload.prg.zpmap.json": "fa6613fe3c2199948d1d72dc4b399387f9d1f6e3439a77fadc0ba69226911f68",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round89/fixed-store-prototype/default/native.txt": "efe57700aec9861becc6326cde52f71f51827aa83f64df878dfcba39b23be088",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round89/fixed-store-prototype/default/native.log": "f145c5cd932cacac72fdd376e238c170d9717c2e11a2c7f32b126b9c9ce0915d",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round89/calibration/artifacts/odd_constant_multiply/workload.prg.labels": "4ee680a830ea339802bf1128d0b89af4097d507edbfeb3018be227f5832bb3e0",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round89/calibration/artifacts/odd_constant_multiply/workload.prg.zpmap.json": "87f6e48b567c4e22849529b24b073287194520970d08174f15116bb2de7b85fa"
+      },
+      "native": {
+        "pairs": 131072,
+        "bus_accesses": 3538944,
+        "gain": [
+          16,
+          16
+        ]
+      }
+    },
+    {
+      "profile": "managed",
+      "cases": 262,
+      "edits": [
+        {
+          "address": 49424,
+          "reused_y": false
+        },
+        {
+          "address": 49426,
+          "reused_y": true
+        },
+        {
+          "address": 49428,
+          "reused_y": true
+        },
+        {
+          "address": 49430,
+          "reused_y": true
+        },
+        {
+          "address": 49432,
+          "reused_y": false
+        },
+        {
+          "address": 49434,
+          "reused_y": false
+        }
+      ],
+      "prg_bytes": [
+        414,
+        402
+      ],
+      "cycles": [
+        137288,
+        132572
+      ],
+      "files": {
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round89/managed-calibration/r89/workload.prg": "20024e27225c892ab14b98d51d2e5b7546c86ebfa02bd9838eeaeafe5b01d34f",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round89/fixed-store-prototype/managed/workload.prg": "8e01e35ef4151ca2b20fcbe28419f0c2a6471f594a66d867e66826ce26d7fd43",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round89/fixed-store-prototype/managed/workload.prg.asm": "cb68142439cb486dece5ea463114393954943296e7025042b42ad4d99f3b9f4d",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round89/fixed-store-prototype/managed/workload.prg.labels": "e55ef5d2c0a1ecce2b7b1baafd62055bdb404f91c8a2b33a0059c3d7850ec05f",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round89/fixed-store-prototype/managed/workload.prg.zpmap.json": "81e56483ea615f435e86ac4fe75ca5c9ff4e964a0ef27901a5c35da29938448f",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round89/fixed-store-prototype/managed/native.txt": "3edc0b1eb45578cd59f462c507bb312f4a8913a071852502a4253c969a9586c3",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round89/fixed-store-prototype/managed/native.log": "25f0b8bee901151d850a53dba356c61a5256fce2f8ce7e1a6130070a3b92cb92",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round89/managed-calibration/r89/workload.prg.labels": "2b23f2d23c0d216adb5cf87dcfcab62da959add2cdafae2f5e93b1e65b640b96",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round89/managed-calibration/r89/workload.prg.zpmap.json": "17826f7e44dc18242bb02bca8929718e108ba714b0328d7f64aa8abd772775ec"
+      },
+      "native": {
+        "pairs": 131072,
+        "bus_accesses": 3538944,
+        "gain": [
+          18,
+          18
+        ]
+      }
+    }
+  ],
+  "evidence": {
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round89/fixed-store-prototype/replay.py": "d232330a6b2a20e44e3f334bd58fb068906b77ecbde4130225cbb2f8e6cc4e66",
+    "/opt/homebrew/Cellar/tass64/1.60.3243/bin/64tass": "dec9a69ac468394f015a7ec7cd528f0a04aaa79b540df619170852c3fd5b6360",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round89/fixed-store-prototype/native.cpp": "755afa44c6dcc03d8499d2f1ccff7767c79fc9ff551a505f119275290767bbb4",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round89/fixed-store-prototype/native": "9e54f80f042f982b7f8ada988e5035b2bc1f32f810b0681bf958a91da92971cd",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round89/fixed-store-prototype/native.py": "8d534dda01f11906982b651a4b10ee8a1368e16b45d1fc51291a2f128ce3bcfd"
+  },
+  "native_scope": "Full SYS entry through RTS, all word inputs in both decimal modes. Registers, flags, stack and RAM match, including all read/write events in $c000-$cfff."
+}

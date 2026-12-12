@@ -1,0 +1,61 @@
+{
+  "status": "accepted-safety-prerequisite",
+  "compiler_sha256": "4078433861fd0ceb29e63fe131f824fced1c6ab8144267aba598e5a9cfb0097a",
+  "prior_compiler_sha256": "399fbe175432d40e8c9c2c317eaef2fa3d623560688060f6571307153fe7af1c",
+  "units": 637,
+  "host": {
+    "language_pass": 173,
+    "compile_fail": 546,
+    "runtime_fail": 7,
+    "smoke": 109
+  },
+  "other": {
+    "section_fixtures": 74,
+    "demos": 96,
+    "report_tests": 8
+  },
+  "measurement": {
+    "common": 288,
+    "smaller": 0,
+    "larger": 18,
+    "prg_delta": 1109,
+    "faster": 2,
+    "slower": 16
+  },
+  "scope": "Accepted conservative safety repair and measured fallback costs; no broad local promotion or general pointer/index proof. No R32 VICE; R30 remains latest stock-ROM/BASIC checkpoint.",
+  "sha256": {
+    "build/opt-after/round32/zp64c": "4078433861fd0ceb29e63fe131f824fced1c6ab8144267aba598e5a9cfb0097a",
+    "build/opt-after/round32/unit.log": "ea6be44e4edfc62b9a9a06994b1c8f64e7ca9397aa74764773e70e36400185ad",
+    "build/opt-after/round32/build.log": "e0c8fa87e1a76b1d9a1b6288ec3f5406f38e80900c2bf6e78eb88529bb20c089",
+    "build/opt-after/round32/targeted.log": "7cb42cfecc5d11d54c6ecf56e9e6bca17427fcf531ba2d28cf7587e5a2796eb2",
+    "build/opt-after/round32/host.log": "aba65c22093db8bb23230dd3f50e474212bb8bfe80f880f3751b91deb4268e83",
+    "build/opt-after/round32/sections-e2e-report.log": "c698ae49e8404485d8f8e953633e7849c90b210dd84de4357579b1551f9e2707",
+    "AgentWorking/optimization/round32-before.jsonl": "9dc1303e35b609407339698f2271175011af8bd1099068c4d1cbe95494af0d4d",
+    "AgentWorking/optimization/round32-after.jsonl": "eb71c1c5a1bc8b6054c81083c3e31d9b92af99b6706b24648f9aab3c01b9e34b",
+    "AgentWorking/optimization/round32-comparison.md": "4a8c9ba41a74b5cf092d326af08c36429d64573f1b66a1fd2af692413b311f88",
+    "AgentWorking/optimization/round32-labels.json": "855a5bef98bc6352fa40afa59bf7466dd41522fe15f18874a20310e3a7abbae4",
+    "AgentWorking/optimization/round3-before-to-round32.md": "26b325b4c6ac70873aca53501b324719f5d7bd58c5b780a51110407407f96605",
+    "src/codegen/tass64/zero_page_scalars.zig": "024e1a71d296d2fe2c405e48ce15c48102a55ac1d289dd7bfab451be234f827d",
+    "src/codegen/tass64/zero_page_parameter_map.zig": "0287be0695736bdc834729a17b44cc684269838c38c0f0719024317290b8371c",
+    "src/codegen/tass64/layout_observer_backend_tests.zig": "894da380c8ddf6b5db5a067e0bde2f46ce676ed28a96b5b60ba8dfe5c4a8d8d9",
+    "src/codegen/tass64.zig": "4672005d0d3b07e9af5d308f7b20b1f8cc28f08797632fff5b121017cdd48153",
+    "src/parser.zig": "e769b4a8ad2a6630356e61a1ce3379746262ebac42e77d02d9a5e40dc83ca25a",
+    "AgentWorking/optimization/round32-native-layout.json": "19b6e3fe74765c8c7d157a4b9704ab09a51080d14314d39d96e6ea369dc683df",
+    "AgentWorking/optimization/round32-native-layout-provenance.json": "43877c695371d2ffaa8192e53f9deac6f922736a8f39943bebc869dc8342dc2f",
+    "AgentWorking/optimization/round32-layout-stage-proof.json": "5fc9e02074bbc4099252d190d7c98ea6362cf597e0b23bdf72e264fc949a5ea4",
+    "AgentWorking/optimization/round32-layout-stage-provenance.json": "91d3dcfc4b19cde63752313c4f5dbfba0caac3dd8112e5ac5a2e5b59cd1b070c",
+    "AgentWorking/optimization/round32-layout-trace-build-provenance.json": "713c5c37abc44b8e9a28feb2d84d6b34bf5e9920de5f03afb4e5a5911cc5366a",
+    "AgentWorking/optimization/round32-native-SUMMARY.md": "8c9d24c86ef5a6c06911d4ad0926df6555e075b96f7efc3c86ac5d4c32a6cc95",
+    "AgentWorking/optimization/round32-layout-cost-profiles.json": "875444d1be81c247631c15018b0a60025a7628f0e19241259b94a851d4842b02",
+    "AgentWorking/optimization/round32-source-freeze.json": "d34d4bbc2526143cc34752b5879b906519298e9e920c55248acbae75ecf795bf"
+  },
+  "targeted_qa": {
+    "source_pairs": 42,
+    "stage_phase_programs": 84,
+    "phase_calls": 2460,
+    "normal_entry_runs": 78,
+    "lifecycle_component_executions": 312,
+    "map_replays": 78,
+    "scope": "Independent per-image result/SP/source/canary checks, raw call AXYP recorded; exact AXYP/SP lifecycle and same-image scalar/scratch fallback. Not before/after equivalence for old unsafe physical layouts. Four rejection mocks separate."
+  }
+}

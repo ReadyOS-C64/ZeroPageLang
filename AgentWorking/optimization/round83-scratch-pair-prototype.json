@@ -1,0 +1,227 @@
+{
+  "status": "prototype",
+  "compiler_sha256": "4947f98c25d1e4d3b9a51e8ce8e716fad380c253daed909d0df5d51d1545fe60",
+  "scope": "Exact assembled prototype tracks each physical pointer byte and multiply scratch high byte until the next overwrite. It reruns liveness with literal LDX absolute,Y effects. Production source, aliases and layout guards are pending.",
+  "evidence": {
+    "build/opt-after/round83/scratch-pair-prototype/replay.py": "e1255442c8b0bf6a51763b7ce63c00e2b5b060ce0eabc4d25eb4f32c12c3aeae",
+    "build/opt-after/round83/scratch-pair-prototype/replay.json": "db71f9bb71e9c2b0ce5cefb81f30b0a63cb4ceab40941ccd3109334549776cc1",
+    "build/opt-after/round83/scratch-pair-prototype/late_cfg_probe": "41ff4a4da1f1a9551e07a324a75b0040285a8c691828feb19fba2b2103119d3c",
+    "build/opt-after/round83/scratch-pair-prototype/cfg_dead_values.zig": "1db02ae5e5dce92ba4970da221210bb080031a6d8ddd211c521730f1c3f0a0ce",
+    "build/opt-after/round83/scratch-pair-prototype/instruction.zig": "c31edc4f8f10384c1fd46479572d67277f21c939d064b2a8e6899e85171cad2d",
+    "build/opt-after/round80/late_cfg_probe.zig": "6dfb7234c3a5a5fddea725762aca583f448763c620e2c7797eab1d055cc7fa53",
+    "build/opt-after/round82/native": "af23ee503ce8e770b56306a65d492d0297f405efc790b206b60ae614cb76bc38"
+  },
+  "rows": [
+    {
+      "profile": "default",
+      "workload": "odd_constant_multiply",
+      "sites": [
+        [
+          46,
+          "zeropage_ptr_tmp"
+        ],
+        [
+          47,
+          "zeropage_ptr_tmp+1"
+        ],
+        [
+          164,
+          "zeropage_mul_lhs+1"
+        ],
+        [
+          174,
+          "zeropage_mul_lhs+1"
+        ]
+      ],
+      "prg_bytes": [
+        388,
+        374
+      ],
+      "calibration": {
+        "cases": 262,
+        "prg_bytes": [
+          388,
+          374
+        ],
+        "cycles": [
+          151960,
+          147244
+        ]
+      },
+      "native": {
+        "pairs": 131072,
+        "decimal_pairs": 65536,
+        "bus_transfers": 3538944,
+        "cycles_saved_per_call": 18,
+        "output_dummy_read": false,
+        "input_dummy_read": false
+      },
+      "files": {
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round83/calibration/artifacts/odd_constant_multiply/workload.prg": "12dc21b636012ad2963630cb89ae181571e166b9bfe0d69ef13f6c3823380781",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round83/scratch-pair-prototype/default/workload.prg": "512a47203f69c1611f8781f6cd8358d77f6acc5a9f8df4c0d9bb40047e399b5e",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round83/scratch-pair-prototype/default/workload.prg.asm": "87ec280b82f9d70c3ca5b4efbbe45ff74bd3bc186c299740d08790df19a40df9",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round83/scratch-pair-prototype/default/workload.prg.labels": "4ee680a830ea339802bf1128d0b89af4097d507edbfeb3018be227f5832bb3e0",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round83/scratch-pair-prototype/default/staged.asm": "1bae59cf6348fa6a7b3031ac7bbdb7c6c68651222387142c1062c767d9ac588a"
+      }
+    },
+    {
+      "profile": "managed",
+      "workload": "odd_constant_multiply",
+      "sites": [
+        [
+          51,
+          "zeropage_ptr_tmp"
+        ],
+        [
+          52,
+          "zeropage_ptr_tmp+1"
+        ],
+        [
+          157,
+          "zeropage_mul_lhs+1"
+        ],
+        [
+          167,
+          "zeropage_mul_lhs+1"
+        ]
+      ],
+      "prg_bytes": [
+        426,
+        414
+      ],
+      "calibration": {
+        "cases": 262,
+        "prg_bytes": [
+          426,
+          414
+        ],
+        "cycles": [
+          141480,
+          137288
+        ]
+      },
+      "native": {
+        "pairs": 131072,
+        "decimal_pairs": 65536,
+        "bus_transfers": 3538944,
+        "cycles_saved_per_call": 16,
+        "output_dummy_read": false,
+        "input_dummy_read": false
+      },
+      "files": {
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round83/managed-calibration/r83/workload.prg": "de8c23c3b8eee0bbc703c29d3b0a600d0f5f7886c11773cdb0245302e7152887",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round83/scratch-pair-prototype/managed/workload.prg": "20024e27225c892ab14b98d51d2e5b7546c86ebfa02bd9838eeaeafe5b01d34f",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round83/scratch-pair-prototype/managed/workload.prg.asm": "d3f8e7309e4fac8a266103f7100431126de43641b2627c41cdb5da1fca2365ab",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round83/scratch-pair-prototype/managed/workload.prg.labels": "2b23f2d23c0d216adb5cf87dcfcab62da959add2cdafae2f5e93b1e65b640b96",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round83/scratch-pair-prototype/managed/staged.asm": "3815b4120691be78dcacfc5ae08a599d3d03994c062b09ef9164230e383fbdb6"
+      }
+    },
+    {
+      "profile": "managed-cross-page",
+      "workload": "odd_constant_multiply",
+      "sites": [
+        [
+          64,
+          "zeropage_ptr_tmp"
+        ],
+        [
+          65,
+          "zeropage_ptr_tmp+1"
+        ],
+        [
+          171,
+          "zeropage_mul_lhs+1"
+        ],
+        [
+          181,
+          "zeropage_mul_lhs+1"
+        ]
+      ],
+      "prg_bytes": [
+        455,
+        443
+      ],
+      "calibration": null,
+      "native": {
+        "pairs": 131072,
+        "decimal_pairs": 65536,
+        "bus_transfers": 3670016,
+        "cycles_saved_per_call": 16,
+        "output_dummy_read": true,
+        "input_dummy_read": true
+      },
+      "files": {
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round83/vice/dead_high.prg": "9f65cd1b23845027be88910c066e547a6bf58fa753d3a6c81e3ba0db3fc895fb",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round83/scratch-pair-prototype/managed-cross-page/workload.prg": "ddcb2d51c40297c4afe9552d73c2e6dfb7e4a9b0788c30cb6080d4d22af89185",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round83/scratch-pair-prototype/managed-cross-page/workload.prg.asm": "2096454f2a04160bcc7be2a32aef5a940d9fc267f9f376acff000774871ad670",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round83/scratch-pair-prototype/managed-cross-page/workload.prg.labels": "99e20afc7cc8c884939675695dd683471e884ea152b96bded97a5fc0e1a2d2fc",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round83/scratch-pair-prototype/managed-cross-page/staged.asm": "8e7ca800c3321da75a0797e9bc4db19fee01a054a3341ca23b205fb3e99a23b7"
+      }
+    },
+    {
+      "profile": "reduction",
+      "workload": "bounded_reduction",
+      "sites": [
+        [
+          299,
+          "zeropage_ptr_tmp"
+        ],
+        [
+          300,
+          "zeropage_ptr_tmp+1"
+        ]
+      ],
+      "prg_bytes": [
+        664,
+        656
+      ],
+      "calibration": {
+        "cases": 33,
+        "prg_bytes": [
+          664,
+          656
+        ],
+        "cycles": [
+          141054,
+          140724
+        ]
+      },
+      "native": null,
+      "files": {
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round83/calibration/artifacts/bounded_reduction/workload.prg": "3d799b4bc463b1b56749923479e7d185ee6c9d4a6b4cfdd94ad525b7b9869bfe",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round83/scratch-pair-prototype/reduction/workload.prg": "ca1f58324acb2935fdd677dcdc9f29e201267c12901220633c48a56067463062",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round83/scratch-pair-prototype/reduction/workload.prg.asm": "d6859f08ee43262c7c340bfb1ce29d74180785db3bb52621ecbcfebee169b2cf",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round83/scratch-pair-prototype/reduction/workload.prg.labels": "86ce6e175fe88bc601b43c6623c533d270b97447bf67e23a559a00c9a9534c28",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round83/scratch-pair-prototype/reduction/staged.asm": "c65defa5dece84cb61bf05b4a32fa6da210ac067af0c50ccd5148e9a3ec3f05d"
+      }
+    },
+    {
+      "profile": "copy",
+      "workload": "page_cross_copy",
+      "sites": [],
+      "prg_bytes": [
+        509,
+        509
+      ],
+      "calibration": {
+        "cases": 18,
+        "prg_bytes": [
+          509,
+          509
+        ],
+        "cycles": [
+          48989,
+          48989
+        ]
+      },
+      "native": null,
+      "files": {
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round83/calibration/artifacts/page_cross_copy/workload.prg": "6c4feef818335a79eee94869c40de1e3f10d16a24a1df91b2c03a49a82ebb17c",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round83/scratch-pair-prototype/copy/workload.prg": "6c4feef818335a79eee94869c40de1e3f10d16a24a1df91b2c03a49a82ebb17c",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round83/scratch-pair-prototype/copy/workload.prg.asm": "3709e939a917d4d199af8ef534a5e8267debc7a0111c01e3f53ffdf79ae77ebb",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round83/scratch-pair-prototype/copy/workload.prg.labels": "b60fcf51fb1192be56350f330e464058c7658c6b9927d2088d556f8207fff1da",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round83/scratch-pair-prototype/copy/staged.asm": "3709e939a917d4d199af8ef534a5e8267debc7a0111c01e3f53ffdf79ae77ebb"
+      }
+    }
+  ]
+}

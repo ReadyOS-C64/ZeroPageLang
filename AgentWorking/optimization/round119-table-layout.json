@@ -1,0 +1,432 @@
+{
+  "status": "verified_prototype_layout",
+  "compiler_sha256": "885e8bb8acde9a66bd1428ec47140f0f7d42101faca5813d675ec49b21a885a9",
+  "rows": [
+    {
+      "image": "build/opt-after/round118/core/tests_fixtures_emu_lang_pass_integration_tictactoe_core_zp64.prg",
+      "sha256": "99f6fd1d2f02b34a18cecea185ca1ed6a2476df729310f79d72ac8245feb9fce",
+      "labels_sha256": "c4850cdf78156832fafaa89da48d614876b90e34080d642c9bdd28a94b1482fd",
+      "boards": {
+        "main_game_board_cells": {
+          "base": 3446,
+          "accesses": [
+            3446,
+            3447,
+            3448,
+            3449,
+            3450,
+            3451,
+            3452,
+            3453,
+            3454
+          ]
+        },
+        "findWinningMove_trial_cells": {
+          "base": 5003,
+          "accesses": [
+            5003,
+            5004,
+            5005,
+            5006,
+            5007,
+            5008,
+            5009,
+            5010,
+            5011
+          ]
+        }
+      },
+      "index_slots": [
+        3933,
+        3934,
+        3935
+      ],
+      "result_slots": [
+        3936,
+        3937,
+        3938
+      ],
+      "table_accesses": [
+        5563,
+        5564,
+        5565,
+        5566,
+        5567,
+        5568,
+        5569,
+        5570,
+        5571,
+        5572,
+        5573,
+        5574,
+        5575,
+        5576,
+        5577,
+        5578,
+        5579,
+        5580,
+        5581,
+        5582,
+        5583,
+        5584,
+        5585,
+        5586
+      ]
+    },
+    {
+      "image": "build/opt-after/round119/table-load-prototype/tests_fixtures_emu_lang_pass_integration_tictactoe_core_zp64.prg",
+      "sha256": "7800e8a1c8025152a3cc01d530a925ba8ae5227c659b9b6449b36c16b8b4c4ad",
+      "labels_sha256": "b07468ffcc7b6a4409e71de632755b7251bbe1a72c18f99f3e7cc4b55994db88",
+      "boards": {
+        "main_game_board_cells": {
+          "base": 3446,
+          "accesses": [
+            3446,
+            3447,
+            3448,
+            3449,
+            3450,
+            3451,
+            3452,
+            3453,
+            3454
+          ]
+        },
+        "findWinningMove_trial_cells": {
+          "base": 4988,
+          "accesses": [
+            4988,
+            4989,
+            4990,
+            4991,
+            4992,
+            4993,
+            4994,
+            4995,
+            4996
+          ]
+        }
+      },
+      "index_slots": [
+        3918,
+        3919,
+        3920
+      ],
+      "result_slots": [
+        3921,
+        3922,
+        3923
+      ],
+      "table_accesses": [
+        5548,
+        5549,
+        5550,
+        5551,
+        5552,
+        5553,
+        5554,
+        5555,
+        5556,
+        5557,
+        5558,
+        5559,
+        5560,
+        5561,
+        5562,
+        5563,
+        5564,
+        5565,
+        5566,
+        5567,
+        5568,
+        5569,
+        5570,
+        5571
+      ]
+    },
+    {
+      "image": "build/opt-after/round118/core/tests_fixtures_emu_lang_pass_optimization_reference_scalars_tictactoe_core_zp64.prg",
+      "sha256": "9afeee6b4262dabba5cd7bef61a3e339ad998070dfe26b2c748af4d5856d3810",
+      "labels_sha256": "1bdee2a98ad4839e12618dc2ec080e8f0c0f36eea60b6bd312803a096fc3c9ee",
+      "boards": {
+        "main_game_board_cells": {
+          "base": 3297,
+          "accesses": [
+            3297,
+            3298,
+            3299,
+            3300,
+            3301,
+            3302,
+            3303,
+            3304,
+            3305
+          ]
+        },
+        "findWinningMove_trial_cells": {
+          "base": 4694,
+          "accesses": [
+            4694,
+            4695,
+            4696,
+            4697,
+            4698,
+            4699,
+            4700,
+            4701,
+            4702
+          ]
+        }
+      },
+      "index_slots": [
+        3765,
+        3766,
+        3767
+      ],
+      "result_slots": [
+        3768,
+        3769,
+        3770
+      ],
+      "table_accesses": [
+        5183,
+        5184,
+        5185,
+        5186,
+        5187,
+        5188,
+        5189,
+        5190,
+        5191,
+        5192,
+        5193,
+        5194,
+        5195,
+        5196,
+        5197,
+        5198,
+        5199,
+        5200,
+        5201,
+        5202,
+        5203,
+        5204,
+        5205,
+        5206
+      ]
+    },
+    {
+      "image": "build/opt-after/round119/table-load-prototype/tests_fixtures_emu_lang_pass_optimization_reference_scalars_tictactoe_core_zp64.prg",
+      "sha256": "9a073c276e55ae875e8adac8c32adbdd8de41d16aa90f40eee6e7ff2ea7cca06",
+      "labels_sha256": "0484d12da2160d15b4583473b9aad56d24de7203693ada3c495057b51ddc96f2",
+      "boards": {
+        "main_game_board_cells": {
+          "base": 3297,
+          "accesses": [
+            3297,
+            3298,
+            3299,
+            3300,
+            3301,
+            3302,
+            3303,
+            3304,
+            3305
+          ]
+        },
+        "findWinningMove_trial_cells": {
+          "base": 4679,
+          "accesses": [
+            4679,
+            4680,
+            4681,
+            4682,
+            4683,
+            4684,
+            4685,
+            4686,
+            4687
+          ]
+        }
+      },
+      "index_slots": [
+        3750,
+        3751,
+        3752
+      ],
+      "result_slots": [
+        3753,
+        3754,
+        3755
+      ],
+      "table_accesses": [
+        5168,
+        5169,
+        5170,
+        5171,
+        5172,
+        5173,
+        5174,
+        5175,
+        5176,
+        5177,
+        5178,
+        5179,
+        5180,
+        5181,
+        5182,
+        5183,
+        5184,
+        5185,
+        5186,
+        5187,
+        5188,
+        5189,
+        5190,
+        5191
+      ]
+    },
+    {
+      "image": "build/opt-after/round118/core/tests_fixtures_emu_lang_pass_optimization_reference_zero_page_tictactoe_core_zp64.prg",
+      "sha256": "0c2f8dccc212258434d2be970ca5f6d39eceebbb12430b1f928546ab938d7aa6",
+      "labels_sha256": "38ace95c8c7312a8dd821e24d313695aea7d4ab126b7ed3ee80fbadbb915c889",
+      "boards": {
+        "main_game_board_cells": {
+          "base": 3455,
+          "accesses": [
+            3455,
+            3456,
+            3457,
+            3458,
+            3459,
+            3460,
+            3461,
+            3462,
+            3463
+          ]
+        },
+        "findWinningMove_trial_cells": {
+          "base": 4992,
+          "accesses": [
+            4992,
+            4993,
+            4994,
+            4995,
+            4996,
+            4997,
+            4998,
+            4999,
+            5000
+          ]
+        }
+      },
+      "index_slots": [
+        3940,
+        3941,
+        3942
+      ],
+      "result_slots": [
+        3943,
+        3944,
+        3945
+      ],
+      "table_accesses": [
+        5548,
+        5549,
+        5550,
+        5551,
+        5552,
+        5553,
+        5554,
+        5555,
+        5556,
+        5557,
+        5558,
+        5559,
+        5560,
+        5561,
+        5562,
+        5563,
+        5564,
+        5565,
+        5566,
+        5567,
+        5568,
+        5569,
+        5570,
+        5571
+      ]
+    },
+    {
+      "image": "build/opt-after/round119/table-load-prototype/tests_fixtures_emu_lang_pass_optimization_reference_zero_page_tictactoe_core_zp64.prg",
+      "sha256": "c476e6f60ec6ab26a35ef6436812148651104d0142ddb7cb3c037c74308e8b11",
+      "labels_sha256": "617974ab8d2d6e7dd01179cc8e348f77896060e79d49384d7bf7a9d3fd49347f",
+      "boards": {
+        "main_game_board_cells": {
+          "base": 3455,
+          "accesses": [
+            3455,
+            3456,
+            3457,
+            3458,
+            3459,
+            3460,
+            3461,
+            3462,
+            3463
+          ]
+        },
+        "findWinningMove_trial_cells": {
+          "base": 4977,
+          "accesses": [
+            4977,
+            4978,
+            4979,
+            4980,
+            4981,
+            4982,
+            4983,
+            4984,
+            4985
+          ]
+        }
+      },
+      "index_slots": [
+        3925,
+        3926,
+        3927
+      ],
+      "result_slots": [
+        3928,
+        3929,
+        3930
+      ],
+      "table_accesses": [
+        5533,
+        5534,
+        5535,
+        5536,
+        5537,
+        5538,
+        5539,
+        5540,
+        5541,
+        5542,
+        5543,
+        5544,
+        5545,
+        5546,
+        5547,
+        5548,
+        5549,
+        5550,
+        5551,
+        5552,
+        5553,
+        5554,
+        5555,
+        5556
+      ]
+    }
+  ]
+}

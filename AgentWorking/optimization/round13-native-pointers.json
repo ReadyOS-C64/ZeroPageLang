@@ -1,0 +1,100 @@
+{
+  "format": "zeropage-pointer-equivalence-v1",
+  "status": "success",
+  "cases": 6656,
+  "functions": {
+    "fields": {
+      "cases": 256,
+      "before_cycles": 45830,
+      "after_cycles": 27910,
+      "before_instructions": 13824,
+      "after_instructions": 8704,
+      "slower_cases": 0
+    },
+    "words": {
+      "cases": 256,
+      "before_cycles": 62251,
+      "after_cycles": 44331,
+      "before_instructions": 19200,
+      "after_instructions": 14080,
+      "slower_cases": 0
+    },
+    "indexes": {
+      "cases": 4096,
+      "before_cycles": 832064,
+      "after_cycles": 545344,
+      "before_instructions": 262144,
+      "after_instructions": 180224,
+      "slower_cases": 0
+    },
+    "redirect": {
+      "cases": 256,
+      "before_cycles": 36352,
+      "after_cycles": 27392,
+      "before_instructions": 10496,
+      "after_instructions": 7936,
+      "slower_cases": 0
+    },
+    "acrossBranch": {
+      "cases": 512,
+      "before_cycles": 74497,
+      "after_cycles": 56577,
+      "before_instructions": 22016,
+      "after_instructions": 16896,
+      "slower_cases": 0
+    },
+    "acrossCall": {
+      "cases": 256,
+      "before_cycles": 46593,
+      "after_cycles": 37633,
+      "before_instructions": 13056,
+      "after_instructions": 10496,
+      "slower_cases": 0
+    },
+    "acrossVolatile": {
+      "cases": 256,
+      "before_cycles": 48385,
+      "after_cycles": 30465,
+      "before_instructions": 14592,
+      "after_instructions": 9472,
+      "slower_cases": 0
+    },
+    "aliasWrite": {
+      "cases": 256,
+      "before_cycles": 36352,
+      "after_cycles": 27392,
+      "before_instructions": 10752,
+      "after_instructions": 8192,
+      "slower_cases": 0
+    },
+    "aliasWord": {
+      "cases": 256,
+      "before_cycles": 45568,
+      "after_cycles": 36608,
+      "before_instructions": 13312,
+      "after_instructions": 10752,
+      "slower_cases": 0
+    },
+    "acrossAsm": {
+      "cases": 256,
+      "before_cycles": 34304,
+      "after_cycles": 25344,
+      "before_instructions": 10496,
+      "after_instructions": 7936,
+      "slower_cases": 0
+    }
+  },
+  "prg_sha256": {
+    "build/opt-baseline/round13/targeted/tests_fixtures_emu_lang_pass_parity_unit_lowering_optimization_pointer_base_reuse_zp64.prg": "4955c4c312c05873d3b1b3eec1f26f20c0dff1638f9475a04b5ba9f85dd658e9",
+    "build/emu/tests_fixtures_emu_lang_pass_parity_unit_lowering_optimization_pointer_base_reuse_zp64.prg": "6fc7670f894a8b7061e160997df8ad6bb10b0efbf1e849147e39221eb399922c",
+    "build/opt-baseline/round13/targeted/tests_fixtures_emu_lang_pass_parity_unit_lowering_optimization_pointer_alias_barriers_zp64.prg": "1e2f4ff0795ca18210065ef2e8d3492282df8c3948fb333a318e6e3bd753e403",
+    "build/emu/tests_fixtures_emu_lang_pass_parity_unit_lowering_optimization_pointer_alias_barriers_zp64.prg": "0efde450a1049edf642dc2ba35068539d2c1642bb16e0820d41cadf777a3f2d4"
+  },
+  "checks": [
+    "host expected word results",
+    "A/X/Y/P/SP",
+    "record memory effects",
+    "final pointer scratch"
+  ],
+  "cycle_scope": "Peddle CPU cycles excluding the final top-level RTS"
+}

@@ -1,0 +1,564 @@
+{
+  "status": "green",
+  "compiler_sha256": "a14f6756ff823dac2063a35cfe95e6034b1e0d1a21cbc4ca82cf596bde75c7ba",
+  "summary": {
+    "sites": 18,
+    "pairs": 4718592,
+    "decimal_pairs": 2359296,
+    "paired_bus_transfers": 18874368
+  },
+  "profiles": [
+    {
+      "profile": "resident",
+      "observed": {
+        "sites": 6,
+        "pairs": 1572864,
+        "decimal_pairs": 786432,
+        "paired_bus_transfers": 6291456,
+        "cycles_per_site": [
+          8,
+          8,
+          8,
+          8,
+          10,
+          8
+        ]
+      },
+      "sites": [
+        {
+          "i": 0,
+          "port": 49424,
+          "old_steps": 13,
+          "new_steps": 10,
+          "refs": [
+            [
+              "benchmark_value",
+              0
+            ],
+            [
+              "benchmark_value",
+              1
+            ],
+            [
+              "zeropage_ptr_value",
+              1
+            ]
+          ],
+          "dummy_read": 49425
+        },
+        {
+          "i": 1,
+          "port": 49426,
+          "old_steps": 13,
+          "new_steps": 10,
+          "refs": [
+            [
+              "benchmark_value",
+              0
+            ],
+            [
+              "benchmark_value",
+              1
+            ],
+            [
+              "zeropage_ptr_value",
+              1
+            ]
+          ],
+          "dummy_read": 49427
+        },
+        {
+          "i": 2,
+          "port": 49428,
+          "old_steps": 13,
+          "new_steps": 10,
+          "refs": [
+            [
+              "benchmark_value",
+              0
+            ],
+            [
+              "zeropage_math_tmp",
+              1
+            ],
+            [
+              "benchmark_value",
+              1
+            ],
+            [
+              "zeropage_ptr_value",
+              1
+            ]
+          ],
+          "dummy_read": 49429
+        },
+        {
+          "i": 3,
+          "port": 49430,
+          "old_steps": 13,
+          "new_steps": 10,
+          "refs": [
+            [
+              "benchmark_value",
+              0
+            ],
+            [
+              "zeropage_math_tmp",
+              1
+            ],
+            [
+              "benchmark_value",
+              1
+            ],
+            [
+              "zeropage_ptr_value",
+              1
+            ]
+          ],
+          "dummy_read": 49431
+        },
+        {
+          "i": 4,
+          "port": 49432,
+          "old_steps": 13,
+          "new_steps": 9,
+          "refs": [
+            [
+              "zeropage_ptr_value",
+              1
+            ]
+          ],
+          "dummy_read": 49433
+        },
+        {
+          "i": 5,
+          "port": 49434,
+          "old_steps": 17,
+          "new_steps": 15,
+          "refs": [
+            [
+              "zeropage_math_tmp",
+              0
+            ],
+            [
+              "zeropage_math_tmp",
+              1
+            ],
+            [
+              "zeropage_ptr_value",
+              0
+            ],
+            [
+              "zeropage_ptr_value",
+              1
+            ],
+            [
+              "zeropage_ptr_tmp",
+              0
+            ],
+            [
+              "zeropage_ptr_tmp",
+              1
+            ]
+          ],
+          "dummy_read": 49435
+        }
+      ],
+      "files": {
+        "build/opt-after/round78/calibration/artifacts/odd_constant_multiply/workload.prg": "40a419dda49dbf24138e6a0e22f3450d4b8fb19243cd9e19563089d434fb9f80",
+        "build/opt-after/round78/calibration/artifacts/odd_constant_multiply/workload.prg.asm": "7816cb576209c42e7e021a58dcfa0452a2ca4b494015d91f5cc34392d16b1a55",
+        "build/opt-after/round78/calibration/artifacts/odd_constant_multiply/workload.prg.labels": "c03b4f138f1fdf7797541892851efbd3baae9bc72ec8c926c8f6a8671286c68d",
+        "build/opt-after/round78/calibration/artifacts/odd_constant_multiply/workload.prg.zpmap.json": "9fcc88a84032d9995f2b51020524f007378dc790c21f8819753a5fc4483eed31",
+        "build/opt-after/round79/calibration/artifacts/odd_constant_multiply/workload.prg": "43229a4d0b792c2429a84d04e7f5ca630f83009b15766955c1a307946559c15b",
+        "build/opt-after/round79/calibration/artifacts/odd_constant_multiply/workload.prg.asm": "f322deaf371e7b5c2c69a887d07c7be78d0e68b65b058fe7e798e9b4f37289bf",
+        "build/opt-after/round79/calibration/artifacts/odd_constant_multiply/workload.prg.labels": "e687c10ce51146ffce496563aabc7cb95408cb240138e41d795be14588a8a1f2",
+        "build/opt-after/round79/calibration/artifacts/odd_constant_multiply/workload.prg.zpmap.json": "4a55f7635bc395066d3081d9b537eeab2dc0970c83ec024f2edd799c6c2e9d9f",
+        "build/opt-after/round79/native-windows/resident-0-labeled.prg": "40a419dda49dbf24138e6a0e22f3450d4b8fb19243cd9e19563089d434fb9f80",
+        "build/opt-after/round79/native-windows/resident-1-labeled.prg": "43229a4d0b792c2429a84d04e7f5ca630f83009b15766955c1a307946559c15b",
+        "build/opt-after/round79/native-windows/resident-sites.txt": "fc248b9774bb74c63b95efdb7a6c0da84336c959fa4b84642ae47c2e1e9c4923"
+      }
+    },
+    {
+      "profile": "managed",
+      "observed": {
+        "sites": 6,
+        "pairs": 1572864,
+        "decimal_pairs": 786432,
+        "paired_bus_transfers": 6291456,
+        "cycles_per_site": [
+          7,
+          7,
+          7,
+          7,
+          9,
+          6
+        ]
+      },
+      "sites": [
+        {
+          "i": 0,
+          "port": 49424,
+          "old_steps": 13,
+          "new_steps": 10,
+          "refs": [
+            [
+              "benchmark_value",
+              0
+            ],
+            [
+              "benchmark_value",
+              1
+            ],
+            [
+              "zeropage_ptr_value",
+              1
+            ]
+          ],
+          "dummy_read": 49425
+        },
+        {
+          "i": 1,
+          "port": 49426,
+          "old_steps": 13,
+          "new_steps": 10,
+          "refs": [
+            [
+              "benchmark_value",
+              0
+            ],
+            [
+              "zeropage_math_tmp",
+              1
+            ],
+            [
+              "benchmark_value",
+              1
+            ],
+            [
+              "zeropage_ptr_value",
+              1
+            ]
+          ],
+          "dummy_read": 49427
+        },
+        {
+          "i": 2,
+          "port": 49428,
+          "old_steps": 13,
+          "new_steps": 10,
+          "refs": [
+            [
+              "benchmark_value",
+              0
+            ],
+            [
+              "zeropage_math_tmp",
+              1
+            ],
+            [
+              "benchmark_value",
+              1
+            ],
+            [
+              "zeropage_ptr_value",
+              1
+            ]
+          ],
+          "dummy_read": 49429
+        },
+        {
+          "i": 3,
+          "port": 49430,
+          "old_steps": 13,
+          "new_steps": 10,
+          "refs": [
+            [
+              "benchmark_value",
+              0
+            ],
+            [
+              "zeropage_math_tmp",
+              1
+            ],
+            [
+              "benchmark_value",
+              1
+            ],
+            [
+              "zeropage_ptr_value",
+              1
+            ]
+          ],
+          "dummy_read": 49431
+        },
+        {
+          "i": 4,
+          "port": 49432,
+          "old_steps": 13,
+          "new_steps": 9,
+          "refs": [
+            [
+              "zeropage_ptr_value",
+              1
+            ]
+          ],
+          "dummy_read": 49433
+        },
+        {
+          "i": 5,
+          "port": 49434,
+          "old_steps": 17,
+          "new_steps": 15,
+          "refs": [
+            [
+              "zeropage_math_tmp",
+              0
+            ],
+            [
+              "zeropage_math_tmp",
+              1
+            ],
+            [
+              "zeropage_ptr_value",
+              0
+            ],
+            [
+              "zeropage_ptr_value",
+              1
+            ],
+            [
+              "zeropage_ptr_tmp",
+              0
+            ],
+            [
+              "zeropage_ptr_tmp",
+              1
+            ]
+          ],
+          "dummy_read": 49435
+        }
+      ],
+      "files": {
+        "build/opt-after/round79/managed-calibration/r78/workload.prg": "68154bf89b76df4360b3f612338e77d3a94b3488d8fa1aa2f3e3ebee33934799",
+        "build/opt-after/round79/managed-calibration/r78/workload.prg.asm": "080c5f2db27a0046608262a30035963eef5934e10d0fb8c7123d5d43904a1454",
+        "build/opt-after/round79/managed-calibration/r78/workload.prg.labels": "33ff71607dc595b37d0538f93eba2fc51aaf179bf8fce2712e14108b015ff5b1",
+        "build/opt-after/round79/managed-calibration/r78/workload.prg.zpmap.json": "b13222de9b1b6f2c002523880d42e7ea7d02c0adc206251f419350b51f32bf1e",
+        "build/opt-after/round79/managed-calibration/r79/workload.prg": "9768059c186f6b25bfe19d1dcf1bcfab93f35ca72ff03d76bf977b043116096f",
+        "build/opt-after/round79/managed-calibration/r79/workload.prg.asm": "30c2e29e93141ba920461c3790c0ace5c8ecf56f5591aa2267f9da1a1524fb8c",
+        "build/opt-after/round79/managed-calibration/r79/workload.prg.labels": "3eea60ee8391c5336d3a72d23b9f72a95f955f110042989346f0b77b07352054",
+        "build/opt-after/round79/managed-calibration/r79/workload.prg.zpmap.json": "af8df081014c4850d58b751950e8878a50c9a171f1b44cb2c3ad144624f3f6f1",
+        "build/opt-after/round79/native-windows/managed-0-labeled.prg": "68154bf89b76df4360b3f612338e77d3a94b3488d8fa1aa2f3e3ebee33934799",
+        "build/opt-after/round79/native-windows/managed-1-labeled.prg": "9768059c186f6b25bfe19d1dcf1bcfab93f35ca72ff03d76bf977b043116096f",
+        "build/opt-after/round79/native-windows/managed-sites.txt": "a97fdc7461442d884fcc326a556ee7912a0ba88ebbfd59e4e54e35f2192d74f9"
+      }
+    },
+    {
+      "profile": "host_cross_page",
+      "observed": {
+        "sites": 3,
+        "pairs": 786432,
+        "decimal_pairs": 393216,
+        "paired_bus_transfers": 3145728,
+        "cycles_per_site": [
+          8,
+          10,
+          8
+        ]
+      },
+      "sites": [
+        {
+          "i": 0,
+          "port": 49663,
+          "old_steps": 13,
+          "new_steps": 10,
+          "refs": [
+            [
+              "times7_value",
+              0
+            ],
+            [
+              "zeropage_math_tmp",
+              1
+            ],
+            [
+              "times7_value",
+              1
+            ],
+            [
+              "zeropage_ptr_value",
+              1
+            ]
+          ],
+          "dummy_read": 49408
+        },
+        {
+          "i": 1,
+          "port": 49432,
+          "old_steps": 13,
+          "new_steps": 9,
+          "refs": [
+            [
+              "zeropage_ptr_value",
+              1
+            ]
+          ],
+          "dummy_read": 49433
+        },
+        {
+          "i": 2,
+          "port": 49434,
+          "old_steps": 17,
+          "new_steps": 15,
+          "refs": [
+            [
+              "zeropage_math_tmp",
+              0
+            ],
+            [
+              "zeropage_math_tmp",
+              1
+            ],
+            [
+              "zeropage_ptr_value",
+              0
+            ],
+            [
+              "zeropage_ptr_value",
+              1
+            ],
+            [
+              "zeropage_ptr_tmp",
+              0
+            ],
+            [
+              "zeropage_ptr_tmp",
+              1
+            ]
+          ],
+          "dummy_read": 49435
+        }
+      ],
+      "files": {
+        "build/opt-after/round79/crossing/baseline.prg": "1d5ba0943c0bcf8524367d9d2702fdd7d6a3656a9d217c23818c20f54b2efb42",
+        "build/opt-after/round79/crossing/baseline.prg.asm": "b3e324eb9ed4a637c4a6bcb6874832467f9d23e6fea66997bbe633d209006734",
+        "build/opt-after/round79/crossing/baseline.prg.labels": "dd0980fdc098d4258290d029a0a862c5e060db09a2539ce24dbf9d7373832937",
+        "build/opt-after/round79/crossing/baseline.prg.zpmap.json": "bea49c8061e607d3870a9d4961ecc2ed12cf5aa3aebe8d4653c2072ede50aa99",
+        "build/opt-after/round79/crossing/current.prg": "3eec6d3274aeda96faa978a5ae698545d00df44ecc0cecba4103b0fac0d97aa0",
+        "build/opt-after/round79/crossing/current.prg.asm": "500fc1b8918ccb0ff373fccb881f4711d602089e0854c0cdae1f5fc4a44b6dde",
+        "build/opt-after/round79/crossing/current.prg.labels": "924f70a27668e73534baa1028c35776189040b3774d78e2b3af6c9ef87fdd3c6",
+        "build/opt-after/round79/crossing/current.prg.zpmap.json": "d5d42c54e15c2e4c1cf314bb93d6c1feb21bfa0611b8059ad59c6f529feb5f45",
+        "build/opt-after/round79/native-windows/host_cross_page-0-labeled.prg": "1d5ba0943c0bcf8524367d9d2702fdd7d6a3656a9d217c23818c20f54b2efb42",
+        "build/opt-after/round79/native-windows/host_cross_page-1-labeled.prg": "3eec6d3274aeda96faa978a5ae698545d00df44ecc0cecba4103b0fac0d97aa0",
+        "build/opt-after/round79/native-windows/host_cross_page-sites.txt": "11a8ae6f4606cf43da1341651f1f7dca2e8cfee094c91ae0afca2ae1179a3af7"
+      }
+    },
+    {
+      "profile": "vice_cross_page",
+      "observed": {
+        "sites": 3,
+        "pairs": 786432,
+        "decimal_pairs": 393216,
+        "paired_bus_transfers": 3145728,
+        "cycles_per_site": [
+          7,
+          9,
+          6
+        ]
+      },
+      "sites": [
+        {
+          "i": 0,
+          "port": 49663,
+          "old_steps": 13,
+          "new_steps": 10,
+          "refs": [
+            [
+              "times7_value",
+              0
+            ],
+            [
+              "zeropage_math_tmp",
+              1
+            ],
+            [
+              "times7_value",
+              1
+            ],
+            [
+              "zeropage_ptr_value",
+              1
+            ]
+          ],
+          "dummy_read": 49408
+        },
+        {
+          "i": 1,
+          "port": 49432,
+          "old_steps": 13,
+          "new_steps": 9,
+          "refs": [
+            [
+              "zeropage_ptr_value",
+              1
+            ]
+          ],
+          "dummy_read": 49433
+        },
+        {
+          "i": 2,
+          "port": 49434,
+          "old_steps": 17,
+          "new_steps": 15,
+          "refs": [
+            [
+              "zeropage_math_tmp",
+              0
+            ],
+            [
+              "zeropage_math_tmp",
+              1
+            ],
+            [
+              "zeropage_ptr_value",
+              0
+            ],
+            [
+              "zeropage_ptr_value",
+              1
+            ],
+            [
+              "zeropage_ptr_tmp",
+              0
+            ],
+            [
+              "zeropage_ptr_tmp",
+              1
+            ]
+          ],
+          "dummy_read": 49435
+        }
+      ],
+      "files": {
+        "build/opt-after/round79/vice/baseline.prg": "8135ea715d9324e8bdc03c38d0440e2d61ef9ad770c4fcce7f1f22e1914e0cb6",
+        "build/opt-after/round79/vice/baseline.prg.asm": "c010e7d20f2d8bdc8bbd7cc91017f0ce065f0b9f845d33a00dec5a6f3dbf799e",
+        "build/opt-after/round79/vice/baseline.prg.labels": "f1e97b3d9a3d997e6ce89ace6c1ddef78545137bcffe822d425ff16ae22ad3b1",
+        "build/opt-after/round79/vice/baseline.prg.zpmap.json": "32a8da272bd1e0ea0c411a784ea5cbd78a5936f3ed6f22cc08cb02faa660864f",
+        "build/opt-after/round79/vice/word_store.prg": "b02feab29ff9aba02e7c83016d775310d7ebdb225c2e2b5b21a367cc1ef6e98b",
+        "build/opt-after/round79/vice/word_store.prg.asm": "c9121f5298651c616c2c19ae89749bdede10f2d3b9640f056abdb55126cbdd05",
+        "build/opt-after/round79/vice/word_store.prg.labels": "6c419db1ea338fb6dfac5be3242c95ae0f2a79f03b632ad95280a4621e63ab03",
+        "build/opt-after/round79/vice/word_store.prg.zpmap.json": "cab44d440f1f7fdc05bff89eab27d2d49ae7ec486f7ab2c3c4934eec5570d07c",
+        "build/opt-after/round79/native-windows/vice_cross_page-0-labeled.prg": "8135ea715d9324e8bdc03c38d0440e2d61ef9ad770c4fcce7f1f22e1914e0cb6",
+        "build/opt-after/round79/native-windows/vice_cross_page-1-labeled.prg": "b02feab29ff9aba02e7c83016d775310d7ebdb225c2e2b5b21a367cc1ef6e98b",
+        "build/opt-after/round79/native-windows/vice_cross_page-sites.txt": "45000fae89aea588269d1e17d218bef0de6e3618d626b9292f2382fb5fe9d700"
+      }
+    }
+  ],
+  "scope": "Exact before/after execution with both carry and decimal values. Ordered indexed destination reads and writes, including a real cross-page dummy read, and final CPU and ordinary scratch are identical.",
+  "evidence": {
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round79/verify_actual.py": "fad5eab45310bc3961482426b26ba3023c03876d136e6220d0b912e271a26c0f",
+    "build/opt-after/round79/native.cpp": "82b595070c8fea331dce7457e28449f0b214e7b39a253eb86f055bed18b8be36",
+    "build/opt-after/round79/native": "4f3ed3375b6543d93d68b22e31c2a09941fa21726e77d941411dff9a19cd91b8",
+    "build/opt-after/round78/profile_word_store.py": "a1527d78ded68276626f9422c3dfc7b3541d21c012103d6784c0d7512db56eb4",
+    "third_party/peddle/zeropage_peddle.cpp": "16b4a3ad99251311611c6dadfa4516efc73a0ab28b5c2ecb83f0ca0784bd60e2"
+  }
+}

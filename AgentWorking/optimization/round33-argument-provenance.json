@@ -1,0 +1,2414 @@
+{
+  "format": "zeropage-r33-integrated-argument-QA-provenance-v1",
+  "status": "success",
+  "compilers": {
+    "before": {
+      "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/zp64c-before",
+      "sha256": "4078433861fd0ceb29e63fe131f824fced1c6ab8144267aba598e5a9cfb0097a"
+    },
+    "after": {
+      "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/zp64c-after",
+      "sha256": "b75db3fb15cdd854c2b0d22735edf01020656a1efd5a432113213a1e2c677a95"
+    }
+  },
+  "production_source_freeze": {
+    "path": "/Users/karlprosserpp/dev/c64projects/zig64/AgentWorking/optimization/round33-source-freeze.json",
+    "sha256": "52a0bca63130b77d722d33ebb121940047bd694204cd088d902082e176f43dbe"
+  },
+  "private_original_after_matches_all_frozen_production_files": 74,
+  "guard_sha256": "024e1a71d296d2fe2c405e48ce15c48102a55ac1d289dd7bfab451be234f827d",
+  "source_manifest": {
+    "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/source-manifest.json",
+    "sha256": "a5ddf0bdb51b605e7dc673af0d5ce74e31a3de66e76edbdc09e34e5936edf2fe"
+  },
+  "sources": [
+    {
+      "name": "corpus_0",
+      "family": "corpus",
+      "source": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/examples/small/22_pointer_indexing.zp64",
+        "sha256": "59b7654494407427244596f60b17f81e939b61d44972978c3e0dc2f2dbb62c0e"
+      },
+      "artifacts": {
+        "before": {
+          "": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/before/corpus_0.prg",
+            "sha256": "2bc003378a9418af99d4edbf284babf49a623ea31b1580c78dbf29e219d6993d"
+          },
+          ".asm": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/before/corpus_0.prg.asm",
+            "sha256": "5d2518ffc5719cf271c81094e73a292fceb4f2b70ec236c3997dac2aa0ba0564"
+          },
+          ".labels": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/before/corpus_0.prg.labels",
+            "sha256": "14e4ef5ff59595442f93d181f61cf9909918659f0e111962a5afc7389a4c4feb"
+          },
+          ".zpmap.json": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/before/corpus_0.prg.zpmap.json",
+            "sha256": "c877c522d84efe6849f2ead0c48d9866d4ce81d0ef33c301038ee574feef4abc"
+          }
+        },
+        "after": {
+          "": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/after/corpus_0.prg",
+            "sha256": "be5f983cd0e1fea247df0da4496bf4ead5db52cf804d346be5ea00437c678dfa"
+          },
+          ".asm": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/after/corpus_0.prg.asm",
+            "sha256": "21a7c78334cd3e3de85e601d089cb4e46d5331211e94871752bd97120e90fec5"
+          },
+          ".labels": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/after/corpus_0.prg.labels",
+            "sha256": "ce31e77b9be9f698715103f346a6a15354dcf928cae5275106a24872dc927984"
+          },
+          ".zpmap.json": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/after/corpus_0.prg.zpmap.json",
+            "sha256": "d7edcbf37fa1bb9762389e509d6f458b6a60d59b65753b50c2848917bc85aca5"
+          }
+        }
+      }
+    },
+    {
+      "name": "corpus_1",
+      "family": "corpus",
+      "source": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/examples/small/33_reu_copy_smoke.zp64",
+        "sha256": "79fc07a846d0ded9f1b314a2bf44b2ba415a70be45dd67d6b74e3987350f4b2c"
+      },
+      "artifacts": {
+        "before": {
+          "": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/before/corpus_1.prg",
+            "sha256": "4b416f16b68c19e3294c83e03d103bb8776cc1e168b8f387fb81e46ad8e300ae"
+          },
+          ".asm": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/before/corpus_1.prg.asm",
+            "sha256": "57356e65a10c1478a6bf59c81657c215eda27d4456aac7e93196d7465800a716"
+          },
+          ".labels": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/before/corpus_1.prg.labels",
+            "sha256": "9f4466c7340d702a3a49684192575423da6d1c7763556fe68edfbb4baf5723c8"
+          },
+          ".zpmap.json": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/before/corpus_1.prg.zpmap.json",
+            "sha256": "188738d8de52fe7815ed8da3cd978a3337226efc2a33a0192fba061ae037fb27"
+          }
+        },
+        "after": {
+          "": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/after/corpus_1.prg",
+            "sha256": "80ec8c49e44172259d5d1d3457ed5d2724ecae423c66ac622f3e2bf8fd809a69"
+          },
+          ".asm": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/after/corpus_1.prg.asm",
+            "sha256": "5cbc1765bf1ec8aa879472b520592ab2db375fd2ff3271e59741c9d84aad00db"
+          },
+          ".labels": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/after/corpus_1.prg.labels",
+            "sha256": "2815babe4338e5c8f4020424ebe858a810f5cc3258cd1b3d625234188b815b35"
+          },
+          ".zpmap.json": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/after/corpus_1.prg.zpmap.json",
+            "sha256": "98626ed1b4081e7bb2b1c417be713d031c1f35fb627885bf5e6b613159d199aa"
+          }
+        }
+      }
+    },
+    {
+      "name": "corpus_2",
+      "family": "corpus",
+      "source": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/examples/small/36_far_reu_arena.zp64",
+        "sha256": "2ab8ddbb0fbb8cc64674225b7d3ee1ded0bd9b3b3e25af7f778a80ea078336bd"
+      },
+      "artifacts": {
+        "before": {
+          "": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/before/corpus_2.prg",
+            "sha256": "0d62897f88f1ddf4995434233ae44a378229b988101c56e82a9119fe79fc9a41"
+          },
+          ".asm": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/before/corpus_2.prg.asm",
+            "sha256": "4976253955bc3e9eb2db9aa7c2f4883341f9864fd77c8ca44446573073105cec"
+          },
+          ".labels": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/before/corpus_2.prg.labels",
+            "sha256": "0c968460f3fbb4a7a5dbc6ac41a1fb4807d2a81501ec9eaedb82b5ddb65b98ae"
+          },
+          ".zpmap.json": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/before/corpus_2.prg.zpmap.json",
+            "sha256": "854ac8ea0e5dd8682779d694e9991f1b11184d90de5522ec7a9dcda0a7edc587"
+          }
+        },
+        "after": {
+          "": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/after/corpus_2.prg",
+            "sha256": "63a76b79b5ff7a433185edc9ee0369b9b04d10961f83523cb86379179893fbde"
+          },
+          ".asm": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/after/corpus_2.prg.asm",
+            "sha256": "8ce953e49f93088f78c25a58da6aff9dc0ed34873010ffba76c9c1c2cdfa218f"
+          },
+          ".labels": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/after/corpus_2.prg.labels",
+            "sha256": "921418cf56b514ed21c1bccd1d0e82ab2669b670b84f10bb7dab3d07b1fd9e85"
+          },
+          ".zpmap.json": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/after/corpus_2.prg.zpmap.json",
+            "sha256": "a32d4ba93040d43d36ab091a2f6ec7e5d264e62a4029d9ddd5f0b8d232606788"
+          }
+        }
+      }
+    },
+    {
+      "name": "corpus_3",
+      "family": "corpus",
+      "source": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/tests/fixtures/emu/lang/pass/optimization_reference/oscar64_active_index_chain.zp64",
+        "sha256": "8dd06452b4abd35c274bfcac1c2035dea7c05ebc29aac16e06ca833f5ba6570f"
+      },
+      "artifacts": {
+        "before": {
+          "": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/before/corpus_3.prg",
+            "sha256": "48d594dc996af4b1d760bea34fb3c8b19fccb0fc9e07fe3a5a14657e7a7026be"
+          },
+          ".asm": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/before/corpus_3.prg.asm",
+            "sha256": "4f8c61c43b92883369c1d7e8994d185060a62491383abfcd54fa2691a9c6100d"
+          },
+          ".labels": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/before/corpus_3.prg.labels",
+            "sha256": "8905166578718d98940fc8f80da9da26a4307e87d59c0e2420b69721ed4b9790"
+          },
+          ".zpmap.json": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/before/corpus_3.prg.zpmap.json",
+            "sha256": "aaeb65d8c4c41ea827f2ff45ced4450e7286067dd5a084eec667398318d8caef"
+          }
+        },
+        "after": {
+          "": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/after/corpus_3.prg",
+            "sha256": "7248845fb72534d086aa128869922b0295b2a8caaf2b550c3ac657d9f6fa36df"
+          },
+          ".asm": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/after/corpus_3.prg.asm",
+            "sha256": "522ff58724965c6433a2f3979fdd349e6efce040f565514308ed75c5e9f96099"
+          },
+          ".labels": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/after/corpus_3.prg.labels",
+            "sha256": "53f2fd31964371c9c057ec6c78abf14a16cbb3ffdeb5e4c98ee3453385b94f20"
+          },
+          ".zpmap.json": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/after/corpus_3.prg.zpmap.json",
+            "sha256": "00c86e10d4cf2782d45d7671f0c6f5b7750c9a0da8bb3f4fcdceaa93b0b62f88"
+          }
+        }
+      }
+    },
+    {
+      "name": "corpus_4",
+      "family": "corpus",
+      "source": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/tests/fixtures/emu/lang/pass/optimization_reference/oscar64_page_cross_copy.zp64",
+        "sha256": "fb860e4dc808c3e2e5ac856b4b98831a22b481de33e4213b0435294418af9c44"
+      },
+      "artifacts": {
+        "before": {
+          "": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/before/corpus_4.prg",
+            "sha256": "1ced357adf575708c661a810d7c214f2b6c5796ed055915982bcd286aa047b29"
+          },
+          ".asm": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/before/corpus_4.prg.asm",
+            "sha256": "48514cd637ae7fd6fa2c316e3449289c19613139dae14e67725b99354d5c5484"
+          },
+          ".labels": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/before/corpus_4.prg.labels",
+            "sha256": "85206014d7b331bc75bc8845241cbb7a4bed1c7c5714b9dc3302d27c89713af6"
+          },
+          ".zpmap.json": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/before/corpus_4.prg.zpmap.json",
+            "sha256": "db411515b1e74eb65eb008c6a55bc4d429b15e23da85333d3547d5bc1173be9b"
+          }
+        },
+        "after": {
+          "": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/after/corpus_4.prg",
+            "sha256": "359d135bddf230ae9ed0038626725e15f4ba0422637752ffdd961a7f2c7a7c96"
+          },
+          ".asm": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/after/corpus_4.prg.asm",
+            "sha256": "27b8b40f24fbf9d9d65b90b7a5cf27f15bf48b4e03cb0c899ab4624652c73672"
+          },
+          ".labels": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/after/corpus_4.prg.labels",
+            "sha256": "0e0c2ff998c45e8a5b9a86b0421954692da4d27234c96fdc9a22f2cf445bd2a9"
+          },
+          ".zpmap.json": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/after/corpus_4.prg.zpmap.json",
+            "sha256": "83b0bedeb8773ab90d161caf7ce727ba7f9f199e5537bace7ac333a14745efc6"
+          }
+        }
+      }
+    },
+    {
+      "name": "corpus_5",
+      "family": "corpus",
+      "source": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/tests/fixtures/emu/lang/pass/optimization_reference/oscar64_wide_index_rebase.zp64",
+        "sha256": "7c04b6d03b854c488fa48e46fe7190623248811d4ef411bdabe117cf31c3209a"
+      },
+      "artifacts": {
+        "before": {
+          "": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/before/corpus_5.prg",
+            "sha256": "1df83af2cba0e71eb39d00995eb96d288a7412f30eff7bad15daa9ab7a472588"
+          },
+          ".asm": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/before/corpus_5.prg.asm",
+            "sha256": "98527c7eebeed4a66168206c2a65263527c88ba92b739dfc68ecd0cfc6e47c70"
+          },
+          ".labels": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/before/corpus_5.prg.labels",
+            "sha256": "730c7952f922ff6e4b54cccf37f4235cef7d630055f39a770b3599bb96e786f6"
+          },
+          ".zpmap.json": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/before/corpus_5.prg.zpmap.json",
+            "sha256": "c1151a28f596b1515ebbd47529f642c3c16d01d09db1d53742e07a5eff99164f"
+          }
+        },
+        "after": {
+          "": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/after/corpus_5.prg",
+            "sha256": "940cd13eac0cff15c37e358447f37c98628a7deaeaa6e0157432554d307519ad"
+          },
+          ".asm": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/after/corpus_5.prg.asm",
+            "sha256": "078bd0998228b9132c552cd465a3d0e6280600fc836af0e9447c35a4ee19e1dd"
+          },
+          ".labels": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/after/corpus_5.prg.labels",
+            "sha256": "039811364942b030aa24a848d3b4f1417dd38d94109bbbd75a8cf88edd4cd5ba"
+          },
+          ".zpmap.json": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/after/corpus_5.prg.zpmap.json",
+            "sha256": "4cb3542141d9e9725b7ce8a819b821d40d2eec025aeb3146489638587d9117a5"
+          }
+        }
+      }
+    },
+    {
+      "name": "corpus_6",
+      "family": "corpus",
+      "source": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/tests/fixtures/emu/lang/pass/optimization_reference/scalars_oscar64_active_index_chain.zp64",
+        "sha256": "2139cabbe452a9b9e410d0cdc5a2e75192328c9d1c0319e0a221e484795afb6e"
+      },
+      "artifacts": {
+        "before": {
+          "": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/before/corpus_6.prg",
+            "sha256": "56e02753826abc4b4927b91bc7fd3233bb041de1487b0e7f1e29f75186632f4c"
+          },
+          ".asm": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/before/corpus_6.prg.asm",
+            "sha256": "f092d2de5200b5e2b382f2273feb5220ebbf007d829fdda298313b260dc3b199"
+          },
+          ".labels": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/before/corpus_6.prg.labels",
+            "sha256": "b90a7386899fd50c574a8ae939a1b8fea236c0633e559a421d101594c243db13"
+          },
+          ".zpmap.json": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/before/corpus_6.prg.zpmap.json",
+            "sha256": "df99ab83be947173925f0f35ec8cb3e549fdf22be419d968ea1ace19bca4fa45"
+          }
+        },
+        "after": {
+          "": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/after/corpus_6.prg",
+            "sha256": "49e43b37a63de6c4b9b0a9ef0d6972b64e2d4a9dfbd830929573612d08134578"
+          },
+          ".asm": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/after/corpus_6.prg.asm",
+            "sha256": "81fdec2471bde3f75e603ba23e7f05e4f51c7d4c21e4a1da193366690272752f"
+          },
+          ".labels": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/after/corpus_6.prg.labels",
+            "sha256": "c9087d69af33fd968b8dfcfc9396561490251ae9e9f12486aa0c1ad3cb618456"
+          },
+          ".zpmap.json": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/after/corpus_6.prg.zpmap.json",
+            "sha256": "ff6f7725fce2d43f4033e7dc891875dd30da49059dcd91d593753eb9e11d8e12"
+          }
+        }
+      }
+    },
+    {
+      "name": "corpus_7",
+      "family": "corpus",
+      "source": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/tests/fixtures/emu/lang/pass/optimization_reference/scalars_oscar64_page_cross_copy.zp64",
+        "sha256": "78af5e670cedd8f07c93c5911270f98e1a1f38f70708d0dc164312ef8c17ac75"
+      },
+      "artifacts": {
+        "before": {
+          "": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/before/corpus_7.prg",
+            "sha256": "3404b967fad0d8b3497c7047917d9b8b9abe6da5c9f1e0e829ec62bcd26ac74c"
+          },
+          ".asm": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/before/corpus_7.prg.asm",
+            "sha256": "73c052a01865db6f2369a0480e504d49090531def02a30092c2e85eb4b582188"
+          },
+          ".labels": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/before/corpus_7.prg.labels",
+            "sha256": "2585eac4c74b8370b9f292c32f152dfabf976ac777eba89e2b550eb2c9cd440c"
+          },
+          ".zpmap.json": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/before/corpus_7.prg.zpmap.json",
+            "sha256": "6c1483f1e754291b2acc9798882fa5355a5d8d5ee49a3ed99137445b9b922fab"
+          }
+        },
+        "after": {
+          "": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/after/corpus_7.prg",
+            "sha256": "6c7d38f34c7c5e0a7c235ea20eea281e15f32d4880165a6b9e892b86ce47a518"
+          },
+          ".asm": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/after/corpus_7.prg.asm",
+            "sha256": "826ebad2372ec2827c3056b09d8b9ccaff0dda5d2c985a1f77fb22aa7ecb81dd"
+          },
+          ".labels": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/after/corpus_7.prg.labels",
+            "sha256": "f290cd55177d0c783d417f56bd90c329299afa7f83e00869cc4304b4ebb145ad"
+          },
+          ".zpmap.json": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/after/corpus_7.prg.zpmap.json",
+            "sha256": "93d68fe94faf8f86c1a7905a6d1462a0810b8b28ba9702607602c16915e1d37f"
+          }
+        }
+      }
+    },
+    {
+      "name": "corpus_8",
+      "family": "corpus",
+      "source": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/tests/fixtures/emu/lang/pass/optimization_reference/scalars_oscar64_wide_index_rebase.zp64",
+        "sha256": "cddd9364caf4b176e5aba6d86fadebb66bc034ed2d1a83ec9af3b0ed6f805d4c"
+      },
+      "artifacts": {
+        "before": {
+          "": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/before/corpus_8.prg",
+            "sha256": "747748ac318e30058f926998c42abe1dc0ab72acb81ad5af89a609cbd46112fa"
+          },
+          ".asm": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/before/corpus_8.prg.asm",
+            "sha256": "05843f34cbc1dbcc0ced7c9ecd6fe67d00bb1b070e0b84589a7621faf20ecf49"
+          },
+          ".labels": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/before/corpus_8.prg.labels",
+            "sha256": "49e49fffa2b40512c20c98aaafadd8665bdfb3b3329e8212143e8aba5b6ddd21"
+          },
+          ".zpmap.json": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/before/corpus_8.prg.zpmap.json",
+            "sha256": "c34dea4972b23c0ec51f51a3d63194120974f62042b3578d12d1e80e2bc6c6be"
+          }
+        },
+        "after": {
+          "": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/after/corpus_8.prg",
+            "sha256": "976612c47a974c0a6df6fcbbfc04f00131129bd0fb063e0aac74eca8033958b4"
+          },
+          ".asm": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/after/corpus_8.prg.asm",
+            "sha256": "d9bb0b1a23c1da7c1c5b860ba2478f45c89b592ad1ebfd13433b15b4a8231049"
+          },
+          ".labels": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/after/corpus_8.prg.labels",
+            "sha256": "ee2e66d994eb0d24f5ab7af06bac6510692b4b7170b7ce58f382c814715af59f"
+          },
+          ".zpmap.json": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/after/corpus_8.prg.zpmap.json",
+            "sha256": "a7be9ee170e578fffd7c85b51fd3e696ff33d47a676a541c4313973b8453751c"
+          }
+        }
+      }
+    },
+    {
+      "name": "corpus_9",
+      "family": "corpus",
+      "source": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/tests/fixtures/emu/lang/pass/optimization_reference/zero_page_oscar64_active_index_chain.zp64",
+        "sha256": "61691188867b0f8a8061776d9545eb14da3cb125f862bcfc1d8ebbfbcde2f6eb"
+      },
+      "artifacts": {
+        "before": {
+          "": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/before/corpus_9.prg",
+            "sha256": "56e02753826abc4b4927b91bc7fd3233bb041de1487b0e7f1e29f75186632f4c"
+          },
+          ".asm": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/before/corpus_9.prg.asm",
+            "sha256": "9a8342ddffa7816f6c8cbe5d0435719181c648e03d3262852fa5b7eca3a378f8"
+          },
+          ".labels": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/before/corpus_9.prg.labels",
+            "sha256": "b90a7386899fd50c574a8ae939a1b8fea236c0633e559a421d101594c243db13"
+          },
+          ".zpmap.json": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/before/corpus_9.prg.zpmap.json",
+            "sha256": "4fc530a2c9ea8fe3d908884b31fa40efa5159c84cfffef6a2917503f5ac8c50e"
+          }
+        },
+        "after": {
+          "": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/after/corpus_9.prg",
+            "sha256": "49e43b37a63de6c4b9b0a9ef0d6972b64e2d4a9dfbd830929573612d08134578"
+          },
+          ".asm": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/after/corpus_9.prg.asm",
+            "sha256": "94403d98bd5bcdc4365ce87546d48c1ab7935ecee4f76c77ede0498b37d7dbbc"
+          },
+          ".labels": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/after/corpus_9.prg.labels",
+            "sha256": "c9087d69af33fd968b8dfcfc9396561490251ae9e9f12486aa0c1ad3cb618456"
+          },
+          ".zpmap.json": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/after/corpus_9.prg.zpmap.json",
+            "sha256": "cc0ca571579bf6251241b357ffa8f38e550850a8881ad3a5e1ee273ecfc851d3"
+          }
+        }
+      }
+    },
+    {
+      "name": "corpus_10",
+      "family": "corpus",
+      "source": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/tests/fixtures/emu/lang/pass/optimization_reference/zero_page_oscar64_page_cross_copy.zp64",
+        "sha256": "ef0c4993aae4b815919c1cfab5e3db582dfeb9bd572a68a35ce122aed7b78767"
+      },
+      "artifacts": {
+        "before": {
+          "": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/before/corpus_10.prg",
+            "sha256": "3404b967fad0d8b3497c7047917d9b8b9abe6da5c9f1e0e829ec62bcd26ac74c"
+          },
+          ".asm": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/before/corpus_10.prg.asm",
+            "sha256": "814b250cfa3c33a61d7be80e826714141c36b5df82722d4c95e3a91859cd7da1"
+          },
+          ".labels": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/before/corpus_10.prg.labels",
+            "sha256": "2585eac4c74b8370b9f292c32f152dfabf976ac777eba89e2b550eb2c9cd440c"
+          },
+          ".zpmap.json": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/before/corpus_10.prg.zpmap.json",
+            "sha256": "41f1c9d5310676ad54992e8e6052a3c1a984bfbccd099502ff6a0839f8e07959"
+          }
+        },
+        "after": {
+          "": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/after/corpus_10.prg",
+            "sha256": "6c7d38f34c7c5e0a7c235ea20eea281e15f32d4880165a6b9e892b86ce47a518"
+          },
+          ".asm": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/after/corpus_10.prg.asm",
+            "sha256": "abecba406e41b4e3cad382e18e765b437fd34ed438b1b776956e514a1052186e"
+          },
+          ".labels": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/after/corpus_10.prg.labels",
+            "sha256": "f290cd55177d0c783d417f56bd90c329299afa7f83e00869cc4304b4ebb145ad"
+          },
+          ".zpmap.json": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/after/corpus_10.prg.zpmap.json",
+            "sha256": "dfc2f92aaf28bd7796049b1300c90a46f33acabb65a108e4cea830148d3b6b1d"
+          }
+        }
+      }
+    },
+    {
+      "name": "corpus_11",
+      "family": "corpus",
+      "source": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/tests/fixtures/emu/lang/pass/optimization_reference/zero_page_oscar64_wide_index_rebase.zp64",
+        "sha256": "d026da9199219c9b694eabdb373d4c0ddaf6064bf2c9560a15deacd64db4b24c"
+      },
+      "artifacts": {
+        "before": {
+          "": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/before/corpus_11.prg",
+            "sha256": "747748ac318e30058f926998c42abe1dc0ab72acb81ad5af89a609cbd46112fa"
+          },
+          ".asm": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/before/corpus_11.prg.asm",
+            "sha256": "d65baf3ffcd2258138750fdb7956b1a4d14031868e2c914ec93208756e6e4fd6"
+          },
+          ".labels": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/before/corpus_11.prg.labels",
+            "sha256": "49e49fffa2b40512c20c98aaafadd8665bdfb3b3329e8212143e8aba5b6ddd21"
+          },
+          ".zpmap.json": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/before/corpus_11.prg.zpmap.json",
+            "sha256": "9b074a5be3f91fafaa478fac5963c580c9e03e014c994dbe9cfaeea1a5ab2cea"
+          }
+        },
+        "after": {
+          "": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/after/corpus_11.prg",
+            "sha256": "976612c47a974c0a6df6fcbbfc04f00131129bd0fb063e0aac74eca8033958b4"
+          },
+          ".asm": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/after/corpus_11.prg.asm",
+            "sha256": "4947583e0ab62d1d36c2bc84e7399ed873695bc6a9eacb9f33f502dad03f7165"
+          },
+          ".labels": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/after/corpus_11.prg.labels",
+            "sha256": "ee2e66d994eb0d24f5ab7af06bac6510692b4b7170b7ce58f382c814715af59f"
+          },
+          ".zpmap.json": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/after/corpus_11.prg.zpmap.json",
+            "sha256": "1b85549c0792c0e662c9e4910a919413eba3fb4e8ad4c28d13d0e83e2d80064f"
+          }
+        }
+      }
+    },
+    {
+      "name": "corpus_12",
+      "family": "corpus",
+      "source": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/tests/fixtures/emu/lang/pass/parity/abi/far_reu_arena.zp64",
+        "sha256": "b52d9a66da78dd98f3207486ca221ae6c78c2f39b945c17b916e3839b02af05e"
+      },
+      "artifacts": {
+        "before": {
+          "": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/before/corpus_12.prg",
+            "sha256": "3d1e48023aa94a90e9a0a58f88c475b08b4311799713586c5ad7196fab2e5fa6"
+          },
+          ".asm": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/before/corpus_12.prg.asm",
+            "sha256": "e75085514d0fd55abb541b66beafb51be23fd0b8795911e538abd3c70b6bdf81"
+          },
+          ".labels": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/before/corpus_12.prg.labels",
+            "sha256": "b575863ca1f8cc22a1bd6301556e2499ce61615af12cf3bd714cc2948339b8d1"
+          },
+          ".zpmap.json": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/before/corpus_12.prg.zpmap.json",
+            "sha256": "62d071c5d1b670d60fb89f1eb18e7a6c11d87cb60d28092f95147cda7c106cdb"
+          }
+        },
+        "after": {
+          "": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/after/corpus_12.prg",
+            "sha256": "df538ced0ca5994e392fa25acbf3d232dcdabb186ad29c9144655eaf60f62803"
+          },
+          ".asm": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/after/corpus_12.prg.asm",
+            "sha256": "15f837cb640e7fbfc3c0acded70cc7179689f7b5c9e11078368780a088a712ca"
+          },
+          ".labels": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/after/corpus_12.prg.labels",
+            "sha256": "c5107ac8617de0586a7a1103e4d77c39cabf2d28ac518b297b5bd2b217b9d1a4"
+          },
+          ".zpmap.json": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/after/corpus_12.prg.zpmap.json",
+            "sha256": "630d640a7f93cace834cc66245b100f8961ab4121218579bef7a50a900603ccc"
+          }
+        }
+      }
+    },
+    {
+      "name": "corpus_13",
+      "family": "corpus",
+      "source": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/tests/fixtures/emu/lang/pass/parity/abi/raw_reu_runtime.zp64",
+        "sha256": "ee777bbaf73614d092af9ecbdebdc7105bf40d3fce414ac7d0c48faaeb9c43a6"
+      },
+      "artifacts": {
+        "before": {
+          "": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/before/corpus_13.prg",
+            "sha256": "3d975089134b02647e46eb1a2863b39f4e3c75baead564522fe341bfdef1303f"
+          },
+          ".asm": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/before/corpus_13.prg.asm",
+            "sha256": "8ef2fd523bf81bee8ad634ab95a849c85af455e7ebeacc12de2aee078aad00fe"
+          },
+          ".labels": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/before/corpus_13.prg.labels",
+            "sha256": "b0b0274b5fe0336ab2f385c2b7e11dffbd941d65b14bbecaf6f00eca2f055b56"
+          },
+          ".zpmap.json": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/before/corpus_13.prg.zpmap.json",
+            "sha256": "9e1faded259158df59005d021a06c91a5650c49a628372dda95908b6fc69e8f7"
+          }
+        },
+        "after": {
+          "": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/after/corpus_13.prg",
+            "sha256": "c1bb16921d917294b5840ac650050c75f59ec9ea10e6cbbf400783ae86ff38ba"
+          },
+          ".asm": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/after/corpus_13.prg.asm",
+            "sha256": "bd86bf02c9b3f9bb851c142134b47c31f3f72a0a5cfd4b9842c352936be0fce2"
+          },
+          ".labels": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/after/corpus_13.prg.labels",
+            "sha256": "a4c813d8b63a0beef5a904d14c17e3d46c8cbe010976d7660b6ab41399c0b48d"
+          },
+          ".zpmap.json": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/after/corpus_13.prg.zpmap.json",
+            "sha256": "297df3c3f2ebcf1af9a71663bfe94a1f8740a0473b6cb073c1a4292cc005b87a"
+          }
+        }
+      }
+    },
+    {
+      "name": "corpus_14",
+      "family": "corpus",
+      "source": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/tests/fixtures/emu/lang/pass/parity/pointers/many_item_pointers.zp64",
+        "sha256": "4f6bb6f418ac81bd0b3997b9a834aada606a3b3c5cacbfc3eaee208f7b17fd7f"
+      },
+      "artifacts": {
+        "before": {
+          "": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/before/corpus_14.prg",
+            "sha256": "68c2d2cf3bb365ba143c6353ef438624d41af193070c927eefb5ba50b32a0994"
+          },
+          ".asm": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/before/corpus_14.prg.asm",
+            "sha256": "da61b47800d40a0c09546784616604201a1e6b5f6f182bdfcf7095133f5eb756"
+          },
+          ".labels": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/before/corpus_14.prg.labels",
+            "sha256": "603b7edfc711d5a606e130578c111b73a1c381f48c128cb3143e8a98ace614ad"
+          },
+          ".zpmap.json": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/before/corpus_14.prg.zpmap.json",
+            "sha256": "e0666206246e0c3049db8d3e54862434c3297ef4cc0fb5de9e9e795df07ffaf7"
+          }
+        },
+        "after": {
+          "": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/after/corpus_14.prg",
+            "sha256": "0f63e6f07bf2e11e06f356ebc98cda75f9b18b5e67f6774a64af2100f9183b5e"
+          },
+          ".asm": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/after/corpus_14.prg.asm",
+            "sha256": "2d994537fe8dbc7ae7ea0bd4962208b918673ad4be64ac82e59b87239669bea1"
+          },
+          ".labels": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/after/corpus_14.prg.labels",
+            "sha256": "97f5c62e7fda9c208467296a2517a2d333e7364deb576154124376db3289e759"
+          },
+          ".zpmap.json": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/after/corpus_14.prg.zpmap.json",
+            "sha256": "138173aada19db8440499b8c99390837874a50f73b2c3990fd7101b22429a3c7"
+          }
+        }
+      }
+    },
+    {
+      "name": "corpus_15",
+      "family": "corpus",
+      "source": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/tests/fixtures/emu/lang/pass/parity/pointers/scalar_pointer_edges.zp64",
+        "sha256": "f9ae5175151949ea745f860789f159d3d6723a001066191ae5b60110739483bf"
+      },
+      "artifacts": {
+        "before": {
+          "": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/before/corpus_15.prg",
+            "sha256": "d8c8bd0c202481f6ed89673249251cb0fe40c03031599c910b27685fb4ead5cb"
+          },
+          ".asm": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/before/corpus_15.prg.asm",
+            "sha256": "e4e4c9df9777242c4fc1b5b3994bd247c238f6ad22ed1bdda2e9462d061a50d1"
+          },
+          ".labels": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/before/corpus_15.prg.labels",
+            "sha256": "b198afc9c266c1f556eb0b2e595711492c3602579d41631adf3f57f5c4ee8a26"
+          },
+          ".zpmap.json": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/before/corpus_15.prg.zpmap.json",
+            "sha256": "43c33a5d3d4c22396d50b8541450e28a7076ea1a999523d3ae85eef8014a8a53"
+          }
+        },
+        "after": {
+          "": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/after/corpus_15.prg",
+            "sha256": "1da099738281e6c3b5af9cbcb61c9bc9c45e3b0a9e2cc4c553f8f107cd63900f"
+          },
+          ".asm": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/after/corpus_15.prg.asm",
+            "sha256": "ae1fb0b0710a26a168dd250d32a9201b13e5f8bc15e11bfeb2f0684f849bc14f"
+          },
+          ".labels": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/after/corpus_15.prg.labels",
+            "sha256": "5e73948e6cbeba76d264239de27246896d10831455d480def2d3d8ed769e3f85"
+          },
+          ".zpmap.json": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/after/corpus_15.prg.zpmap.json",
+            "sha256": "608081ed3eeba61b44586de301b618dea925764f30d34b666b2f8d56a378f81d"
+          }
+        }
+      }
+    },
+    {
+      "name": "corpus_16",
+      "family": "corpus",
+      "source": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/tests/fixtures/emu/lang/pass/parity/pointers/struct_pointers.zp64",
+        "sha256": "3942951ec0a55d7d5c9d67cc63306fd3464b6277c1043209aca367c4d41e5d96"
+      },
+      "artifacts": {
+        "before": {
+          "": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/before/corpus_16.prg",
+            "sha256": "95f2e66486ed922c527e88d0566ab6d85338972ba86d70a969b2fdef0ce1defb"
+          },
+          ".asm": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/before/corpus_16.prg.asm",
+            "sha256": "bcd05c4f276d5a3211a20275f8aa88e1ade090a253b029cd9f2f9fcb1d0b8f1d"
+          },
+          ".labels": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/before/corpus_16.prg.labels",
+            "sha256": "f710f38c89406ef03abfcc32840234b2c8d6bcd40993bf7ec765935188937d49"
+          },
+          ".zpmap.json": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/before/corpus_16.prg.zpmap.json",
+            "sha256": "918c683c0566d94232ec3a1ec958db4315364d660a599fe45fefe26ad4afda9b"
+          }
+        },
+        "after": {
+          "": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/after/corpus_16.prg",
+            "sha256": "a9461e406a85ba0b8148f914e0ff76434f4da865f4e32e6f80fe210fcb5abfa2"
+          },
+          ".asm": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/after/corpus_16.prg.asm",
+            "sha256": "946c3683ce82adf57a1ea00cf16847c2a5c76580dceb49f838946187ce0f6544"
+          },
+          ".labels": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/after/corpus_16.prg.labels",
+            "sha256": "0fcb2f30b1a16d18325492659c71c4db17a0ec96e446d71b6548340ce19448c5"
+          },
+          ".zpmap.json": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/after/corpus_16.prg.zpmap.json",
+            "sha256": "6490d9a4175aea392dcb277ad48400be9bdc849b568e471df95ffbf7c34b9538"
+          }
+        }
+      }
+    },
+    {
+      "name": "corpus_17",
+      "family": "corpus",
+      "source": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/tests/fixtures/emu/lang/pass/parity/pointers/volatile_mmio.zp64",
+        "sha256": "6fae8ec1ceadc30b1a60369481267513c9f6b51ed36bcbf647ea3393fe269c16"
+      },
+      "artifacts": {
+        "before": {
+          "": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/before/corpus_17.prg",
+            "sha256": "57747b0b6d7e5666d41bc7f9f58afec0471e62bb7b6645fb2c71447031535144"
+          },
+          ".asm": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/before/corpus_17.prg.asm",
+            "sha256": "5fd9fb8688d60af85fa1dd9fc9e90f5076751add049ef36a117ff6b702ae0407"
+          },
+          ".labels": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/before/corpus_17.prg.labels",
+            "sha256": "5ab9c4fd40f169b3fa75fc0f7b014b29d8b686bc3c5742b38d3146d87acdc53f"
+          },
+          ".zpmap.json": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/before/corpus_17.prg.zpmap.json",
+            "sha256": "72b2695afd4ec6d2c116aeed42a9f11136c9e0fc9893fa39c074fcf0bd1a04ab"
+          }
+        },
+        "after": {
+          "": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/after/corpus_17.prg",
+            "sha256": "b87a9354381482676affe0a74269832e3e472f41890847622c27ab5884e6f69d"
+          },
+          ".asm": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/after/corpus_17.prg.asm",
+            "sha256": "bbf239068e741d7f9e7dfd671c092c0b16d3bea5ad9c71b5efb7424a99601930"
+          },
+          ".labels": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/after/corpus_17.prg.labels",
+            "sha256": "19a5f10d9108f638f98c059f6fbea3d87814963040de39eaa11f6fa5361b17cb"
+          },
+          ".zpmap.json": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/after/corpus_17.prg.zpmap.json",
+            "sha256": "3866c06ad9a582bc50d2c1f8d8248d21ebe3fe84ced1dda40d786091e6216dce"
+          }
+        }
+      }
+    },
+    {
+      "name": "corpus_18",
+      "family": "corpus",
+      "source": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/tests/fixtures/emu/lang/pass/parity/scalars/as_casts.zp64",
+        "sha256": "3ed2945b1248f459e4c1c0307355e6de7c322b3a30d0c0ed7cfd60198dbf3e3b"
+      },
+      "artifacts": {
+        "before": {
+          "": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/before/corpus_18.prg",
+            "sha256": "78d09b54d4cf8c593f93834e68c0db5660e8884b0863d912bd7efb69e8b56b5f"
+          },
+          ".asm": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/before/corpus_18.prg.asm",
+            "sha256": "8bce584f9c8676492638cf5cee44ba320e60ca34c243165d04168800a411df04"
+          },
+          ".labels": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/before/corpus_18.prg.labels",
+            "sha256": "ad826bc40da3fcd9a94e972bf14b0b72279cbda5f65d304a9a20c185c78b05ba"
+          },
+          ".zpmap.json": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/before/corpus_18.prg.zpmap.json",
+            "sha256": "76e67fd0f58b2ba676ec083e41c322a622c665d6a21ae9d8c21c861896693196"
+          }
+        },
+        "after": {
+          "": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/after/corpus_18.prg",
+            "sha256": "ac4565410839ba90f33f7801ba2eceba802dfee67a5ef7b9f5d7e797e26a2983"
+          },
+          ".asm": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/after/corpus_18.prg.asm",
+            "sha256": "075f79efe0ce82bb080d832621aef1447b387d94b9edc79f0905d3294ad53cdc"
+          },
+          ".labels": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/after/corpus_18.prg.labels",
+            "sha256": "ad826bc40da3fcd9a94e972bf14b0b72279cbda5f65d304a9a20c185c78b05ba"
+          },
+          ".zpmap.json": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/after/corpus_18.prg.zpmap.json",
+            "sha256": "5525e38bdcb78c8555da0cb4ee6df043f129abfee52e0647db03a63dc0e33f8e"
+          }
+        }
+      }
+    },
+    {
+      "name": "separate_observer_off",
+      "family": "control",
+      "source": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/sources/separate_observer_off.zp64",
+        "sha256": "8f262d54b130baf2e9817bdc5344cdae250a78a536dc337fdaf72cda19f7f88c"
+      },
+      "artifacts": {
+        "before": {
+          "": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/before/separate_observer_off.prg",
+            "sha256": "717a42ff532b34785036a093b8b7a3eefe22e791e7d321a20c7ba8ed6cfab842"
+          },
+          ".asm": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/before/separate_observer_off.prg.asm",
+            "sha256": "6104bb81bf0f652022b823ebb4d6f0511129169adadb2008615fa818bb40b52f"
+          },
+          ".labels": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/before/separate_observer_off.prg.labels",
+            "sha256": "a79b095d1cd964adbfd8f7fa5ae7ff7d5500da5722552d82762cb3d375edf80b"
+          },
+          ".zpmap.json": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/before/separate_observer_off.prg.zpmap.json",
+            "sha256": "52456dbd5c44c2f760f70cd7eb7aa1659687815e217912a7f7a78bd62b184d21"
+          }
+        },
+        "after": {
+          "": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/after/separate_observer_off.prg",
+            "sha256": "ebc0c014be237b531a163fa7280f1a94ce0782e53317b59ba4af15af2d13a913"
+          },
+          ".asm": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/after/separate_observer_off.prg.asm",
+            "sha256": "98cd9ea9f949a2e2465f435181c654b3832712c747d87bcb39956476159fb785"
+          },
+          ".labels": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/after/separate_observer_off.prg.labels",
+            "sha256": "ef0ea3b460131bc36ee4df257dcb75cef49a531f06f6cbb21965d138ea824f43"
+          },
+          ".zpmap.json": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/after/separate_observer_off.prg.zpmap.json",
+            "sha256": "24eb8de516cf68fba3059903d95ecfc3011343cbabeb7780cc3c10f149dab4a0"
+          }
+        }
+      }
+    },
+    {
+      "name": "separate_observer_scalars",
+      "family": "control",
+      "source": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/sources/separate_observer_scalars.zp64",
+        "sha256": "ef9ee8a5942361edf5870ae63d0d90bf59ac4aaa4bf60ff6ae68e1d24be9cf67"
+      },
+      "artifacts": {
+        "before": {
+          "": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/before/separate_observer_scalars.prg",
+            "sha256": "96335fa4dc9b1995c8d0a51cf2a345e62d2df734ab5ec8b26adf92bcc40395c7"
+          },
+          ".asm": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/before/separate_observer_scalars.prg.asm",
+            "sha256": "7d5069f8559264f11e8a9ff1a6b7e3f5c0d58d273c089fb2251137fb75690be6"
+          },
+          ".labels": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/before/separate_observer_scalars.prg.labels",
+            "sha256": "6ac475f6657978f7e9c1f22a530a6059c15485244e4e1b140be2d397c6cfda68"
+          },
+          ".zpmap.json": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/before/separate_observer_scalars.prg.zpmap.json",
+            "sha256": "2575d42b323481345731746f767a4030983e3ecddb5408140896783a1028ab39"
+          }
+        },
+        "after": {
+          "": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/after/separate_observer_scalars.prg",
+            "sha256": "67f653f4904ff688b004eaee4b9dc2d44fd6e2cb99020e47436532d9e835ad1b"
+          },
+          ".asm": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/after/separate_observer_scalars.prg.asm",
+            "sha256": "76c5a3c4d92e623d9b8e35dd96ec3b78bb0d1a14353e6dbabeeebac0932d5162"
+          },
+          ".labels": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/after/separate_observer_scalars.prg.labels",
+            "sha256": "e4776c1850f230a9e00b080acc0c4b3efda1201d97038d8531d12150b090e534"
+          },
+          ".zpmap.json": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/after/separate_observer_scalars.prg.zpmap.json",
+            "sha256": "15563be18f3212e2558d248d2d69a1570e0eb8d66543c7303dc69b4e5dad48b5"
+          }
+        }
+      }
+    },
+    {
+      "name": "computed_address_only_off",
+      "family": "control",
+      "source": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/sources/computed_address_only_off.zp64",
+        "sha256": "ecd467691be46c72b88f0218ab8706418562233aa6da2392610b137f108b4524"
+      },
+      "artifacts": {
+        "before": {
+          "": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/before/computed_address_only_off.prg",
+            "sha256": "ef0b7add07ee3210cab1f4049a22892af06752264f076fb1ed630d5e5a1b99c8"
+          },
+          ".asm": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/before/computed_address_only_off.prg.asm",
+            "sha256": "b022a037028461deeebc1d2a532776a079d7819d4e0b501fe18cdd14455b1358"
+          },
+          ".labels": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/before/computed_address_only_off.prg.labels",
+            "sha256": "3f0eb2ff7fdf60e4a3d9cf667b390bbe3324a44bd66f028fc1dd5c7d64dbd28a"
+          },
+          ".zpmap.json": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/before/computed_address_only_off.prg.zpmap.json",
+            "sha256": "21f9dc96abefd3988106e61aac45a8c4664826b9b5248bd8b962984569deed5a"
+          }
+        },
+        "after": {
+          "": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/after/computed_address_only_off.prg",
+            "sha256": "1bbb6bde874b03dff98d7827d3840c950ce08a012fbab4729d05da24998a72a5"
+          },
+          ".asm": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/after/computed_address_only_off.prg.asm",
+            "sha256": "08276c87c806458128c463ee7b5a2dc1c14644afcbf818bd0ab891ac2153742d"
+          },
+          ".labels": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/after/computed_address_only_off.prg.labels",
+            "sha256": "6ff61090fef5d36e57512a53bec56285f7bf76244f4a40f0b79ab3da2d624803"
+          },
+          ".zpmap.json": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/after/computed_address_only_off.prg.zpmap.json",
+            "sha256": "6091b95879c65226ebde6756c5cd87efef57078381e0f8cafcbdd14deddb01e6"
+          }
+        }
+      }
+    },
+    {
+      "name": "computed_address_only_scalars",
+      "family": "control",
+      "source": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/sources/computed_address_only_scalars.zp64",
+        "sha256": "ea0fe8da31fe06f0b80566b34046938c826e21436438e9cc5e299e8d5489a5b7"
+      },
+      "artifacts": {
+        "before": {
+          "": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/before/computed_address_only_scalars.prg",
+            "sha256": "aa34e9c0dfd1b2f226f378199c1dd882b81a7dd5425b491da85ab273b42e13bd"
+          },
+          ".asm": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/before/computed_address_only_scalars.prg.asm",
+            "sha256": "68a200c48375f5ab956a7fda093c4628feabfcfc6a54fa030dc41be1373057c9"
+          },
+          ".labels": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/before/computed_address_only_scalars.prg.labels",
+            "sha256": "864b132b75cdda540d795cef206e146f26c7d70b7505f8e669ca0f57619eb9a0"
+          },
+          ".zpmap.json": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/before/computed_address_only_scalars.prg.zpmap.json",
+            "sha256": "d68a0f3869d8ba84e4becba8374f9c2ea2238be0a3ec301a79f015a658a171f8"
+          }
+        },
+        "after": {
+          "": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/after/computed_address_only_scalars.prg",
+            "sha256": "1bbb6bde874b03dff98d7827d3840c950ce08a012fbab4729d05da24998a72a5"
+          },
+          ".asm": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/after/computed_address_only_scalars.prg.asm",
+            "sha256": "e155661835954aea67651016927026874880682c846ff72720b209cce25bc788"
+          },
+          ".labels": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/after/computed_address_only_scalars.prg.labels",
+            "sha256": "6ff61090fef5d36e57512a53bec56285f7bf76244f4a40f0b79ab3da2d624803"
+          },
+          ".zpmap.json": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/after/computed_address_only_scalars.prg.zpmap.json",
+            "sha256": "216fbe941eea6f7b4ca7759237354e213b859f1bda2fae023195a15026e0777d"
+          }
+        }
+      }
+    },
+    {
+      "name": "later_pointer_read_off",
+      "family": "control",
+      "source": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/sources/later_pointer_read_off.zp64",
+        "sha256": "7ee0a7f128cf21f159040ad2e2ed80bc123bbef3ac86c9444b79e0cb61e65d4c"
+      },
+      "artifacts": {
+        "before": {
+          "": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/before/later_pointer_read_off.prg",
+            "sha256": "c6a93b9058287f3ff9849953c2d9d0538a0cf6645c6ef64fc2df13148ffb5e84"
+          },
+          ".asm": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/before/later_pointer_read_off.prg.asm",
+            "sha256": "93f9df600314a85deff1b3efddc0eccd3c803ed7a47893ad7ab862a343e47314"
+          },
+          ".labels": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/before/later_pointer_read_off.prg.labels",
+            "sha256": "6ad3ed5c72acacbf722b0251b0ab2679e4511a31d63f4cb053774485797b26c2"
+          },
+          ".zpmap.json": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/before/later_pointer_read_off.prg.zpmap.json",
+            "sha256": "7932a0876203d1edc216f3232261675fde878f5fa573bf843273dbbb60a6f1b7"
+          }
+        },
+        "after": {
+          "": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/after/later_pointer_read_off.prg",
+            "sha256": "c6a93b9058287f3ff9849953c2d9d0538a0cf6645c6ef64fc2df13148ffb5e84"
+          },
+          ".asm": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/after/later_pointer_read_off.prg.asm",
+            "sha256": "93f9df600314a85deff1b3efddc0eccd3c803ed7a47893ad7ab862a343e47314"
+          },
+          ".labels": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/after/later_pointer_read_off.prg.labels",
+            "sha256": "6ad3ed5c72acacbf722b0251b0ab2679e4511a31d63f4cb053774485797b26c2"
+          },
+          ".zpmap.json": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/after/later_pointer_read_off.prg.zpmap.json",
+            "sha256": "e37a893ba843e920c8688f5558d8c479d02bdbde287be7df087454166123ab85"
+          }
+        }
+      }
+    },
+    {
+      "name": "later_pointer_read_scalars",
+      "family": "control",
+      "source": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/sources/later_pointer_read_scalars.zp64",
+        "sha256": "2d895d0bad4c4649ae38e963e4817ab2f73a6b6a32615173644cc84bf78f5803"
+      },
+      "artifacts": {
+        "before": {
+          "": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/before/later_pointer_read_scalars.prg",
+            "sha256": "dc2f0f53cb14312ca99e44e8e5e9aecf6ab8c9fde205a462b4099da2f6b28105"
+          },
+          ".asm": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/before/later_pointer_read_scalars.prg.asm",
+            "sha256": "ad29fd7bb36eead230e806ce32368e71949b547c69c001f522daa25c99d158d5"
+          },
+          ".labels": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/before/later_pointer_read_scalars.prg.labels",
+            "sha256": "fd53d0aa0ca61c20372f1c0fabfa399278ad7b853c79f64b84df5be70a634c3d"
+          },
+          ".zpmap.json": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/before/later_pointer_read_scalars.prg.zpmap.json",
+            "sha256": "18a807e80a867898a79346822369e532e790f68379577e52ca5b0925db494dbf"
+          }
+        },
+        "after": {
+          "": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/after/later_pointer_read_scalars.prg",
+            "sha256": "dc2f0f53cb14312ca99e44e8e5e9aecf6ab8c9fde205a462b4099da2f6b28105"
+          },
+          ".asm": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/after/later_pointer_read_scalars.prg.asm",
+            "sha256": "ad29fd7bb36eead230e806ce32368e71949b547c69c001f522daa25c99d158d5"
+          },
+          ".labels": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/after/later_pointer_read_scalars.prg.labels",
+            "sha256": "fd53d0aa0ca61c20372f1c0fabfa399278ad7b853c79f64b84df5be70a634c3d"
+          },
+          ".zpmap.json": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/after/later_pointer_read_scalars.prg.zpmap.json",
+            "sha256": "a2e822f5bb2cd8d8217f33d4aa33ef04adc322b271a6d7ca8724d5703c75dd50"
+          }
+        }
+      }
+    },
+    {
+      "name": "first_volatile_read_off",
+      "family": "control",
+      "source": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/sources/first_volatile_read_off.zp64",
+        "sha256": "ee10ca9edc131fef324b2367cb336c5878b6dff61bf81c26d5c96a3126a42b62"
+      },
+      "artifacts": {
+        "before": {
+          "": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/before/first_volatile_read_off.prg",
+            "sha256": "8133393566d9428872b5e866f0693f6c2f7d5c87c40e007ac0cb5dc6e2a82a5f"
+          },
+          ".asm": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/before/first_volatile_read_off.prg.asm",
+            "sha256": "159968610a3de9f9be301ce6ddac0bca989f7997d908475573837b02435d4d05"
+          },
+          ".labels": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/before/first_volatile_read_off.prg.labels",
+            "sha256": "53ea0c324edc42ff636be73cd921af1453a58fbd19ea88b4e34341ac7303d4b9"
+          },
+          ".zpmap.json": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/before/first_volatile_read_off.prg.zpmap.json",
+            "sha256": "3318adf575a1a3129269c0586b4fc0a5f9871b11a15bae7bde57e9f363337d23"
+          }
+        },
+        "after": {
+          "": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/after/first_volatile_read_off.prg",
+            "sha256": "845c62983b20728e03f4e9d0f17d8e23b99c7c9f6a8857009baee61b3bc209eb"
+          },
+          ".asm": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/after/first_volatile_read_off.prg.asm",
+            "sha256": "13cc4d48edb406397a9a687b70492c51bdb95991cd9d8563ff50e39d0bd2153a"
+          },
+          ".labels": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/after/first_volatile_read_off.prg.labels",
+            "sha256": "a542ddd354b99000ae61d6ee08310c8a89249d8de32a315482b6b784222ec2d3"
+          },
+          ".zpmap.json": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/after/first_volatile_read_off.prg.zpmap.json",
+            "sha256": "13e08e93487a1591b793b47be156963df64212047f33d06733bfac8552e740f5"
+          }
+        }
+      }
+    },
+    {
+      "name": "first_volatile_read_scalars",
+      "family": "control",
+      "source": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/sources/first_volatile_read_scalars.zp64",
+        "sha256": "2adb855e8bb91d16f2b01ca0fc2fba12f8010d708e6fac660a45c38032ab11ac"
+      },
+      "artifacts": {
+        "before": {
+          "": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/before/first_volatile_read_scalars.prg",
+            "sha256": "0c0f7435fbc77673affabba72f7dcb7130b5352700b888ba270f2ea79185a149"
+          },
+          ".asm": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/before/first_volatile_read_scalars.prg.asm",
+            "sha256": "3b97aed2fb0852f56ad347079ad83182a23eb02be33d4f58906dd7bfbcf5dde5"
+          },
+          ".labels": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/before/first_volatile_read_scalars.prg.labels",
+            "sha256": "7e9a7626f1ecf0ec53b202aff812ea62b507dc4d48de69a1bc56ff1170ad4009"
+          },
+          ".zpmap.json": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/before/first_volatile_read_scalars.prg.zpmap.json",
+            "sha256": "1993dd1e295f80f13553021b3d01f9af5f7f049061bb17d6b5419a5724f0100d"
+          }
+        },
+        "after": {
+          "": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/after/first_volatile_read_scalars.prg",
+            "sha256": "bf55fd997bf7ef47fb6940f19c48337d21811c92396e4f119e62a8bc0adcf4c7"
+          },
+          ".asm": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/after/first_volatile_read_scalars.prg.asm",
+            "sha256": "263145b3a77a215b69ca219365c3f58ac91461d8ffbd47af808d096c2800bab0"
+          },
+          ".labels": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/after/first_volatile_read_scalars.prg.labels",
+            "sha256": "9bd3126766cd1df7ee3d23409c6faca41f8de94059bcb2a6b3095fe5d3eaf861"
+          },
+          ".zpmap.json": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/after/first_volatile_read_scalars.prg.zpmap.json",
+            "sha256": "818656f8c4d597b39598bd5b7dc1f9b0c0ea27f05b2380cadb9ec6a51364b5b7"
+          }
+        }
+      }
+    },
+    {
+      "name": "later_volatile_read_off",
+      "family": "control",
+      "source": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/sources/later_volatile_read_off.zp64",
+        "sha256": "2864c2cf7658694e3287c3ced3d56e4d579b047b7ede1831402ee69708a47803"
+      },
+      "artifacts": {
+        "before": {
+          "": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/before/later_volatile_read_off.prg",
+            "sha256": "5f1dadf5e5533de33a609401d572a7349f1b02c98a6d9e888c2110af6b6e616e"
+          },
+          ".asm": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/before/later_volatile_read_off.prg.asm",
+            "sha256": "446636562fda570d1fd0b5db79b6c8928a788de6eb2990a73365ec09d309a36c"
+          },
+          ".labels": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/before/later_volatile_read_off.prg.labels",
+            "sha256": "3d33efcb3a47ac04b226f15d74cf4330ae5298289143fe47c8bddd8ae6c0617e"
+          },
+          ".zpmap.json": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/before/later_volatile_read_off.prg.zpmap.json",
+            "sha256": "91b7744d01a2496178919dea821507a1cd476e5f49a150848c65dd8335d7b604"
+          }
+        },
+        "after": {
+          "": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/after/later_volatile_read_off.prg",
+            "sha256": "5f1dadf5e5533de33a609401d572a7349f1b02c98a6d9e888c2110af6b6e616e"
+          },
+          ".asm": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/after/later_volatile_read_off.prg.asm",
+            "sha256": "446636562fda570d1fd0b5db79b6c8928a788de6eb2990a73365ec09d309a36c"
+          },
+          ".labels": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/after/later_volatile_read_off.prg.labels",
+            "sha256": "3d33efcb3a47ac04b226f15d74cf4330ae5298289143fe47c8bddd8ae6c0617e"
+          },
+          ".zpmap.json": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/after/later_volatile_read_off.prg.zpmap.json",
+            "sha256": "a12c3eacedf4c32f6318c305d21f168c18e9889abf408be6d1784f9315bfcffe"
+          }
+        }
+      }
+    },
+    {
+      "name": "later_volatile_read_scalars",
+      "family": "control",
+      "source": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/sources/later_volatile_read_scalars.zp64",
+        "sha256": "6bbd55d3bc9eae4ee50c0be214dffcbd61224d448f99d34d0360faeea71f0a8f"
+      },
+      "artifacts": {
+        "before": {
+          "": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/before/later_volatile_read_scalars.prg",
+            "sha256": "c2b0433725d7562cfb9ac77eaede7c3a16ef6d3c12c5a504a287befd92545ab3"
+          },
+          ".asm": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/before/later_volatile_read_scalars.prg.asm",
+            "sha256": "b4c3cbd7b6378ace848dd8bfe2eb91dc02e1281531876604d7b71d70410e25c0"
+          },
+          ".labels": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/before/later_volatile_read_scalars.prg.labels",
+            "sha256": "5ab3e0c761501e5d3f04cdd9deb7773e627681749bc2aaeaaae789d921362079"
+          },
+          ".zpmap.json": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/before/later_volatile_read_scalars.prg.zpmap.json",
+            "sha256": "baf48b3a64262252358b248c1a462b9160656172607f01e55e63556d6961d9e9"
+          }
+        },
+        "after": {
+          "": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/after/later_volatile_read_scalars.prg",
+            "sha256": "c2b0433725d7562cfb9ac77eaede7c3a16ef6d3c12c5a504a287befd92545ab3"
+          },
+          ".asm": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/after/later_volatile_read_scalars.prg.asm",
+            "sha256": "b4c3cbd7b6378ace848dd8bfe2eb91dc02e1281531876604d7b71d70410e25c0"
+          },
+          ".labels": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/after/later_volatile_read_scalars.prg.labels",
+            "sha256": "5ab3e0c761501e5d3f04cdd9deb7773e627681749bc2aaeaaae789d921362079"
+          },
+          ".zpmap.json": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/after/later_volatile_read_scalars.prg.zpmap.json",
+            "sha256": "810502f1e773bc4d54853521902b83abe392263f57b20a0368b09d83141415e0"
+          }
+        }
+      }
+    },
+    {
+      "name": "direct_formal_escape_off",
+      "family": "control",
+      "source": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/sources/direct_formal_escape_off.zp64",
+        "sha256": "15d6d8583563fd57f335b0fb8fe24ce92c7ebeb022d987e9d0dc4924c43e8a88"
+      },
+      "artifacts": {
+        "before": {
+          "": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/before/direct_formal_escape_off.prg",
+            "sha256": "de5f32e8938a28537dc53c2fe481ccf4fbafc5998a73f47d99f6d1e250a775e7"
+          },
+          ".asm": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/before/direct_formal_escape_off.prg.asm",
+            "sha256": "ee9a14d23f13c631c1b4850f295fd5565fc45fb81f1ce39dcbf83891f7268779"
+          },
+          ".labels": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/before/direct_formal_escape_off.prg.labels",
+            "sha256": "4b31443371cbac8ae0fa9727cb070f50a4d3c24164cf03f0ddc726de04389004"
+          },
+          ".zpmap.json": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/before/direct_formal_escape_off.prg.zpmap.json",
+            "sha256": "e9cb0a29209569a721e6b316ce90cfd392b9e6514cb495d5eee04689a6ca52d8"
+          }
+        },
+        "after": {
+          "": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/after/direct_formal_escape_off.prg",
+            "sha256": "de5f32e8938a28537dc53c2fe481ccf4fbafc5998a73f47d99f6d1e250a775e7"
+          },
+          ".asm": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/after/direct_formal_escape_off.prg.asm",
+            "sha256": "ee9a14d23f13c631c1b4850f295fd5565fc45fb81f1ce39dcbf83891f7268779"
+          },
+          ".labels": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/after/direct_formal_escape_off.prg.labels",
+            "sha256": "4b31443371cbac8ae0fa9727cb070f50a4d3c24164cf03f0ddc726de04389004"
+          },
+          ".zpmap.json": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/after/direct_formal_escape_off.prg.zpmap.json",
+            "sha256": "26c3ae49c36dff926766dc921d40271f8213a24a1a5e1b694960aaeac7bed404"
+          }
+        }
+      }
+    },
+    {
+      "name": "direct_formal_escape_scalars",
+      "family": "control",
+      "source": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/sources/direct_formal_escape_scalars.zp64",
+        "sha256": "8b6654c00439062b7fc05ed2a3303105e4bfa3401950a5eadfb471640119aef9"
+      },
+      "artifacts": {
+        "before": {
+          "": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/before/direct_formal_escape_scalars.prg",
+            "sha256": "b61c89083e4f2593dd7df5c0bd99f80e3f52b14d4251d991aa4512cc6a27bb49"
+          },
+          ".asm": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/before/direct_formal_escape_scalars.prg.asm",
+            "sha256": "170cde922bcb155d0a2a96a7a1f6d3c006341efa93fcd1fa2a492fa96b4cd010"
+          },
+          ".labels": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/before/direct_formal_escape_scalars.prg.labels",
+            "sha256": "49d47124cb77520e8b00fcea7b367a9e18cab249281be90ae01f8fa6ffc0383e"
+          },
+          ".zpmap.json": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/before/direct_formal_escape_scalars.prg.zpmap.json",
+            "sha256": "3bd5f5fd500097aee32ff4154504de8973e9231539cdcd8d410fae9b0bf0472f"
+          }
+        },
+        "after": {
+          "": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/after/direct_formal_escape_scalars.prg",
+            "sha256": "b61c89083e4f2593dd7df5c0bd99f80e3f52b14d4251d991aa4512cc6a27bb49"
+          },
+          ".asm": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/after/direct_formal_escape_scalars.prg.asm",
+            "sha256": "170cde922bcb155d0a2a96a7a1f6d3c006341efa93fcd1fa2a492fa96b4cd010"
+          },
+          ".labels": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/after/direct_formal_escape_scalars.prg.labels",
+            "sha256": "49d47124cb77520e8b00fcea7b367a9e18cab249281be90ae01f8fa6ffc0383e"
+          },
+          ".zpmap.json": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/after/direct_formal_escape_scalars.prg.zpmap.json",
+            "sha256": "41987ca3bdb1f8e8ac9ba497238fb4e252bb2ad01e84280db6380b792d82a547"
+          }
+        }
+      }
+    },
+    {
+      "name": "later_call_off",
+      "family": "control",
+      "source": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/sources/later_call_off.zp64",
+        "sha256": "a9a69c9eb78de3d87bb975a1205cec4ab3968773b4f3714aa7615580695c0892"
+      },
+      "artifacts": {
+        "before": {
+          "": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/before/later_call_off.prg",
+            "sha256": "06b741764072423b8c8e447a20429fa3c570fde8e9a2f0be5d75eac206bd9c4a"
+          },
+          ".asm": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/before/later_call_off.prg.asm",
+            "sha256": "652a0fd56402059fc5a5b4601d467c649db239f8112bf89e0b60b4abcb59c6ba"
+          },
+          ".labels": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/before/later_call_off.prg.labels",
+            "sha256": "38bf9ec1b7d72480a245f9270906ee5b840946a4cd56224dfaf1e9cb74a644b0"
+          },
+          ".zpmap.json": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/before/later_call_off.prg.zpmap.json",
+            "sha256": "f67b0e8c68094c98903c8083c8ecbc7a449f772399372881f64edabe3abfdaa6"
+          }
+        },
+        "after": {
+          "": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/after/later_call_off.prg",
+            "sha256": "06b741764072423b8c8e447a20429fa3c570fde8e9a2f0be5d75eac206bd9c4a"
+          },
+          ".asm": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/after/later_call_off.prg.asm",
+            "sha256": "652a0fd56402059fc5a5b4601d467c649db239f8112bf89e0b60b4abcb59c6ba"
+          },
+          ".labels": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/after/later_call_off.prg.labels",
+            "sha256": "38bf9ec1b7d72480a245f9270906ee5b840946a4cd56224dfaf1e9cb74a644b0"
+          },
+          ".zpmap.json": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/after/later_call_off.prg.zpmap.json",
+            "sha256": "9b2f67bd0965c92c3290bd6cf3f2de2bd7ae9dca4c3ee97443ddb9b6d0918f2b"
+          }
+        }
+      }
+    },
+    {
+      "name": "later_call_scalars",
+      "family": "control",
+      "source": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/sources/later_call_scalars.zp64",
+        "sha256": "abd410f7164dbb0b4154254e41c6e72f307c26119320706e9bd1b6a43e89c730"
+      },
+      "artifacts": {
+        "before": {
+          "": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/before/later_call_scalars.prg",
+            "sha256": "71673532e0c123e45fc54be658b7874088800ce6ae877fecc2930474942b8f39"
+          },
+          ".asm": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/before/later_call_scalars.prg.asm",
+            "sha256": "61c2c530a4f25a67783819fc1f66b49c2129748130813df8864d498c799e3e9e"
+          },
+          ".labels": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/before/later_call_scalars.prg.labels",
+            "sha256": "89cd820bcbe59c51a5c80cc9548af77e2cdaba8c5413c02d35bbbabf9a752db8"
+          },
+          ".zpmap.json": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/before/later_call_scalars.prg.zpmap.json",
+            "sha256": "185aea2c80babc0cfcb15c8539ab8b952362f56aa73dc41374665694d3cedff9"
+          }
+        },
+        "after": {
+          "": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/after/later_call_scalars.prg",
+            "sha256": "71673532e0c123e45fc54be658b7874088800ce6ae877fecc2930474942b8f39"
+          },
+          ".asm": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/after/later_call_scalars.prg.asm",
+            "sha256": "61c2c530a4f25a67783819fc1f66b49c2129748130813df8864d498c799e3e9e"
+          },
+          ".labels": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/after/later_call_scalars.prg.labels",
+            "sha256": "89cd820bcbe59c51a5c80cc9548af77e2cdaba8c5413c02d35bbbabf9a752db8"
+          },
+          ".zpmap.json": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/after/later_call_scalars.prg.zpmap.json",
+            "sha256": "beb56192d6dc548890a4586f916eb927e03cb9ff38f7cd9202016d26d11a6ceb"
+          }
+        }
+      }
+    },
+    {
+      "name": "neighbor_off",
+      "family": "neighbor",
+      "source": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/zp-layout-qa-agent/sources/neighbor_off.zp64",
+        "sha256": "41a2dc7ce3f975cf757542ad2c315ccfb92f1b2fe41fa51db2ea9bd6e16522bc"
+      },
+      "artifacts": {
+        "before": {
+          "": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/before/neighbor_off.prg",
+            "sha256": "1a7f638f816e55e75ece50b2d4c750620e114586c1d3dfacecd3617e625b9f26"
+          },
+          ".asm": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/before/neighbor_off.prg.asm",
+            "sha256": "f8470fded91baf5070f255817cb04b1dd878d4bede268f366ba4ee4049bf7097"
+          },
+          ".labels": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/before/neighbor_off.prg.labels",
+            "sha256": "c4d24e2a43b9956152ad06e3f2bb01bff1cabb2811c589cf4868923bc9912766"
+          },
+          ".zpmap.json": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/before/neighbor_off.prg.zpmap.json",
+            "sha256": "6fd88c99d76d00405da775cc2053d2c735c4365bbdc24aeebecdade57486b1be"
+          }
+        },
+        "after": {
+          "": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/after/neighbor_off.prg",
+            "sha256": "1a7f638f816e55e75ece50b2d4c750620e114586c1d3dfacecd3617e625b9f26"
+          },
+          ".asm": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/after/neighbor_off.prg.asm",
+            "sha256": "f8470fded91baf5070f255817cb04b1dd878d4bede268f366ba4ee4049bf7097"
+          },
+          ".labels": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/after/neighbor_off.prg.labels",
+            "sha256": "c4d24e2a43b9956152ad06e3f2bb01bff1cabb2811c589cf4868923bc9912766"
+          },
+          ".zpmap.json": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/after/neighbor_off.prg.zpmap.json",
+            "sha256": "1bfdd09c08c695f134e91b3b3c31c6d733d629485fc3ebfbe3625891ac437999"
+          }
+        }
+      }
+    },
+    {
+      "name": "neighbor_scratch",
+      "family": "neighbor",
+      "source": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/zp-layout-qa-agent/sources/neighbor_scratch.zp64",
+        "sha256": "ac4db040c107060e9ffff32a4ca83509a28bfca3a7a4862da5c1ffe34e632386"
+      },
+      "artifacts": {
+        "before": {
+          "": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/before/neighbor_scratch.prg",
+            "sha256": "c5bfa7f700eec27c847cf35ed225a5ee4e0306b408d51d4e54bbebe48e756eea"
+          },
+          ".asm": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/before/neighbor_scratch.prg.asm",
+            "sha256": "feac2c05c4414f3d48965f89f88b0bc42fc86556a1e4b3ae6fb1efaa519b0d89"
+          },
+          ".labels": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/before/neighbor_scratch.prg.labels",
+            "sha256": "d5ba4e8b54f10eebeb7e797f92df42f3ccfafa41b78ea235c9ebeeea9463afff"
+          },
+          ".zpmap.json": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/before/neighbor_scratch.prg.zpmap.json",
+            "sha256": "456912387c0d7fc2079083231b7d56fc97d43439fabb324860edbf54d1030533"
+          }
+        },
+        "after": {
+          "": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/after/neighbor_scratch.prg",
+            "sha256": "c5bfa7f700eec27c847cf35ed225a5ee4e0306b408d51d4e54bbebe48e756eea"
+          },
+          ".asm": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/after/neighbor_scratch.prg.asm",
+            "sha256": "feac2c05c4414f3d48965f89f88b0bc42fc86556a1e4b3ae6fb1efaa519b0d89"
+          },
+          ".labels": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/after/neighbor_scratch.prg.labels",
+            "sha256": "d5ba4e8b54f10eebeb7e797f92df42f3ccfafa41b78ea235c9ebeeea9463afff"
+          },
+          ".zpmap.json": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/after/neighbor_scratch.prg.zpmap.json",
+            "sha256": "5c7624dbf6fd9458f474e4b0fec239a09831c2e44f78d4c1112e1878ed95b693"
+          }
+        }
+      }
+    },
+    {
+      "name": "neighbor_scalars",
+      "family": "neighbor",
+      "source": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/zp-layout-qa-agent/sources/neighbor_scalars.zp64",
+        "sha256": "a4c22199dfa0635f8285a8989e81602b9651d3663e9f5c07d270a7d50796a187"
+      },
+      "artifacts": {
+        "before": {
+          "": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/before/neighbor_scalars.prg",
+            "sha256": "c5bfa7f700eec27c847cf35ed225a5ee4e0306b408d51d4e54bbebe48e756eea"
+          },
+          ".asm": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/before/neighbor_scalars.prg.asm",
+            "sha256": "fc0e11d5891b227564ce80484e02ad501a85b2e7a3a52ce20a8242386c8be6ed"
+          },
+          ".labels": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/before/neighbor_scalars.prg.labels",
+            "sha256": "d5ba4e8b54f10eebeb7e797f92df42f3ccfafa41b78ea235c9ebeeea9463afff"
+          },
+          ".zpmap.json": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/before/neighbor_scalars.prg.zpmap.json",
+            "sha256": "4ab8e61be3e36f7a0917bce2b0d85aca86567fe364ce224a80c98970377b1525"
+          }
+        },
+        "after": {
+          "": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/after/neighbor_scalars.prg",
+            "sha256": "c5bfa7f700eec27c847cf35ed225a5ee4e0306b408d51d4e54bbebe48e756eea"
+          },
+          ".asm": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/after/neighbor_scalars.prg.asm",
+            "sha256": "fc0e11d5891b227564ce80484e02ad501a85b2e7a3a52ce20a8242386c8be6ed"
+          },
+          ".labels": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/after/neighbor_scalars.prg.labels",
+            "sha256": "d5ba4e8b54f10eebeb7e797f92df42f3ccfafa41b78ea235c9ebeeea9463afff"
+          },
+          ".zpmap.json": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/after/neighbor_scalars.prg.zpmap.json",
+            "sha256": "68792c70d605b0ca22f4282b42826786a42a8418faecba5bae81e113cabcb678"
+          }
+        }
+      }
+    },
+    {
+      "name": "core_default_core_control",
+      "family": "core",
+      "source": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/tests/fixtures/emu/lang/pass/integration/tictactoe_core.zp64",
+        "sha256": "62b07a915cd303569bf1ca7bc8c61e03807a88f841913375acf03e346847e318"
+      },
+      "artifacts": {
+        "before": {
+          "": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/before/core_default_core_control.prg",
+            "sha256": "adbcde607ecbd3147414fb930d532904cc25de3f1844c7cfbede594e262da282"
+          },
+          ".asm": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/before/core_default_core_control.prg.asm",
+            "sha256": "520b083bc76aeba6eec663229a04489a0cbfdce0fde8472618b242608f8192ed"
+          },
+          ".labels": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/before/core_default_core_control.prg.labels",
+            "sha256": "4161ea417179d4a80a61978f959afd7d7ba722d753b675e87ed991142f23c449"
+          },
+          ".zpmap.json": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/before/core_default_core_control.prg.zpmap.json",
+            "sha256": "da8231c80c84f206751f252abcdb5713df85e64bda64d2852a792aa7f4e7858f"
+          }
+        },
+        "after": {
+          "": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/after/core_default_core_control.prg",
+            "sha256": "adbcde607ecbd3147414fb930d532904cc25de3f1844c7cfbede594e262da282"
+          },
+          ".asm": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/after/core_default_core_control.prg.asm",
+            "sha256": "520b083bc76aeba6eec663229a04489a0cbfdce0fde8472618b242608f8192ed"
+          },
+          ".labels": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/after/core_default_core_control.prg.labels",
+            "sha256": "4161ea417179d4a80a61978f959afd7d7ba722d753b675e87ed991142f23c449"
+          },
+          ".zpmap.json": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/after/core_default_core_control.prg.zpmap.json",
+            "sha256": "c8f8771436b34a9d78f819472620b4439d40be3b05ac5411fdb56e4df147a430"
+          }
+        }
+      }
+    },
+    {
+      "name": "core_scalars_core_control",
+      "family": "core",
+      "source": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/tests/fixtures/emu/lang/pass/optimization_reference/scalars_tictactoe_core.zp64",
+        "sha256": "07e553047d323ad0a520176bd173501b5e561aa3d2e2957c855990db6e47e4b6"
+      },
+      "artifacts": {
+        "before": {
+          "": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/before/core_scalars_core_control.prg",
+            "sha256": "2e82c9ebfcf6faf9eee9aa04aefda3a1a5492ceb48a253ce71860706917bd40a"
+          },
+          ".asm": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/before/core_scalars_core_control.prg.asm",
+            "sha256": "62a9b4eaadfdceb6a39816adb35c192867eee4ad1331a1e5d4f90e953a32ffe6"
+          },
+          ".labels": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/before/core_scalars_core_control.prg.labels",
+            "sha256": "db7d96d22b39b03d68a792e7d7129f0ab36df38274e2debef1cecb6390ef608e"
+          },
+          ".zpmap.json": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/before/core_scalars_core_control.prg.zpmap.json",
+            "sha256": "7e9aaea5edb67e894b961e9674d499ee9e36928c7c9f17c46019082bd854e511"
+          }
+        },
+        "after": {
+          "": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/after/core_scalars_core_control.prg",
+            "sha256": "2e82c9ebfcf6faf9eee9aa04aefda3a1a5492ceb48a253ce71860706917bd40a"
+          },
+          ".asm": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/after/core_scalars_core_control.prg.asm",
+            "sha256": "62a9b4eaadfdceb6a39816adb35c192867eee4ad1331a1e5d4f90e953a32ffe6"
+          },
+          ".labels": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/after/core_scalars_core_control.prg.labels",
+            "sha256": "db7d96d22b39b03d68a792e7d7129f0ab36df38274e2debef1cecb6390ef608e"
+          },
+          ".zpmap.json": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/after/core_scalars_core_control.prg.zpmap.json",
+            "sha256": "ad8eceba8bacff5935bcecbce68a78c3ddd95bc53924a3eb9a24174517e23d43"
+          }
+        }
+      }
+    },
+    {
+      "name": "core_scratch_core_control",
+      "family": "core",
+      "source": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/tests/fixtures/emu/lang/pass/optimization_reference/zero_page_tictactoe_core.zp64",
+        "sha256": "5bbe4e6ffddd58392a32600a72c34c6af3aaba575539857cfc10ac543f27403c"
+      },
+      "artifacts": {
+        "before": {
+          "": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/before/core_scratch_core_control.prg",
+            "sha256": "e29e9e7710d2c17e7673983c57947d2ff79c95fcdc2fc20dabf45f02b0165c19"
+          },
+          ".asm": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/before/core_scratch_core_control.prg.asm",
+            "sha256": "e57c5207b0349c35f41beeef46859a5c28851ff5a629131388b5d3168a149c82"
+          },
+          ".labels": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/before/core_scratch_core_control.prg.labels",
+            "sha256": "fa47824e94f5601bf0eba9f48191a1da8bd0eb252102091084bbc075ebeca0b6"
+          },
+          ".zpmap.json": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/before/core_scratch_core_control.prg.zpmap.json",
+            "sha256": "40d967208d30d13701735ea4a756c5bf8857f2d7cacde8b888ec04a2f8350692"
+          }
+        },
+        "after": {
+          "": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/after/core_scratch_core_control.prg",
+            "sha256": "e29e9e7710d2c17e7673983c57947d2ff79c95fcdc2fc20dabf45f02b0165c19"
+          },
+          ".asm": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/after/core_scratch_core_control.prg.asm",
+            "sha256": "e57c5207b0349c35f41beeef46859a5c28851ff5a629131388b5d3168a149c82"
+          },
+          ".labels": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/after/core_scratch_core_control.prg.labels",
+            "sha256": "fa47824e94f5601bf0eba9f48191a1da8bd0eb252102091084bbc075ebeca0b6"
+          },
+          ".zpmap.json": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/after/core_scratch_core_control.prg.zpmap.json",
+            "sha256": "9ebb99c77448e34be06a07332976995d06ac12586efe2c70651812cc24104271"
+          }
+        }
+      }
+    }
+  ],
+  "proofs": [
+    {
+      "path": "/Users/karlprosserpp/dev/c64projects/zig64/AgentWorking/optimization/round33-argument-stages.json",
+      "sha256": "add9265a6e3aab47b180cfb39ddb4f2849660bce0a17575bf62a9148600348eb"
+    },
+    {
+      "path": "/Users/karlprosserpp/dev/c64projects/zig64/AgentWorking/optimization/round33-argument-entries.json",
+      "sha256": "ddd587b765a13d53de6ed3800a1ff59ed3a03e461c5d487dcaa3399f67488384"
+    },
+    {
+      "path": "/Users/karlprosserpp/dev/c64projects/zig64/AgentWorking/optimization/round33-argument-maps.json",
+      "sha256": "67f83d1c819726ea1ce7ba2f4a289d25d161dbfa7cdc6c123ca136ed681eddfb"
+    },
+    {
+      "path": "/Users/karlprosserpp/dev/c64projects/zig64/AgentWorking/optimization/round33-argument-checker-mocks.json",
+      "sha256": "36ce0a949ee464482e6fb93a2b6e52382318fb0d05e316bdf8fe59077d0cc77a"
+    },
+    {
+      "path": "/Users/karlprosserpp/dev/c64projects/zig64/AgentWorking/optimization/round33-argument-stage-manifest.json",
+      "sha256": "ed0cbb3ca26031be9c9799372f3188e8841060b8774cff432b9681e8abff6d32"
+    },
+    {
+      "path": "/Users/karlprosserpp/dev/c64projects/zig64/AgentWorking/optimization/round33-argument-before-build.json",
+      "sha256": "3bcc55e2cd236a6b7ee91ac8bb9c6886ee820274a59624be0a85d660b39583a4"
+    },
+    {
+      "path": "/Users/karlprosserpp/dev/c64projects/zig64/AgentWorking/optimization/round33-argument-after-build.json",
+      "sha256": "7d5e66dde215d5e7238b0f177c3e78500e2db8b1ed450165b6015e46df69289b"
+    }
+  ],
+  "drivers_and_tools": [
+    {
+      "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/prepare-sources.py",
+      "sha256": "3a3eb72b19a8e283a448c35f10ac7e1abe17e24c9983f4b916d05e6468f91e46"
+    },
+    {
+      "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/prepare-trace.py",
+      "sha256": "cfd66061360ac7991a0665a62d068452798772ae1e33fb583236340c8be7b2f8"
+    },
+    {
+      "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/run-traces.py",
+      "sha256": "90693e7823fad79140f6ed687fa9036ab5c561d44cfb72611c409ebf30bc9dfc"
+    },
+    {
+      "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/verify-stages.py",
+      "sha256": "0b988d5f27dc7db6af166061416c3627d1cab0ec67de120e437e5799f5c3939c"
+    },
+    {
+      "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/verify-entries.py",
+      "sha256": "5b73fd33b34c64ae2b6f032765aae057340e3ae98e45a40657677ef238486bfb"
+    },
+    {
+      "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/verify-maps.py",
+      "sha256": "87df250bafe97f6f8e6904f4b3ed0df2e0020c71ace5f98c88c0a37daae109ad"
+    },
+    {
+      "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/verify-mocks.py",
+      "sha256": "8d719c89e272e0d252db1aeeb318ae2552425202ec1d8299accaa0cfa7fd6e00"
+    },
+    {
+      "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/freeze-proof.py",
+      "sha256": "58bbbeed368f959fa8c65f5c55e1218d05f0bd1463ed19d274298512a8f74f3a"
+    },
+    {
+      "path": "/Users/karlprosserpp/dev/c64projects/zig64/scripts/verify_x_value_forwarding.py",
+      "sha256": "9797729b55d89081645033c922a746b0d55bf23e05898ac0bfd05afd77fd4bd0"
+    },
+    {
+      "path": "/Users/karlprosserpp/dev/c64projects/zig64/scripts/verify_dead_call_writes.py",
+      "sha256": "afd92e7a62d993a0636becb153249c204ffdaa6df8933c817d64dd112a9a86bd"
+    },
+    {
+      "path": "/Users/karlprosserpp/dev/c64projects/zig64/scripts/verify_pointer_reuse.py",
+      "sha256": "22b0e9a841ea70d6831923b81879786157e627f6250ff7da38610e2d43960c18"
+    },
+    {
+      "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/native_helpers.py",
+      "sha256": "498d99f9ce865b2c6f6de34dc40b91500944d6c14f1855108b45a1a1dc362619"
+    },
+    {
+      "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round13/peddle-profile.dylib",
+      "sha256": "a16fc2bf1029caf7c2e4e8c75902e930780d722ff30029a4c170a6e1960ffe49"
+    }
+  ],
+  "worker_native_proof": {
+    "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-implementation-agent/native-proof.json",
+    "sha256": "a47283f48ba78f4c598e7071dd586dfedc9f3b9cc99a357a6a2cffc5f9f7ca5b"
+  },
+  "worker_frozen_provenance": {
+    "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-implementation-agent/frozen-provenance.json",
+    "sha256": "4e306d1e1d19775e8081ea1e18d882d53a98b36205dae5fb0018dc9b647368db"
+  },
+  "actual_corpus_worker_bindings": [
+    {
+      "name": "corpus_0",
+      "worker_native_input": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-implementation-agent/cases/0/raw.asm",
+        "sha256": "73626ea953e24c8eb685421d9fb1441ca3d27aaf76fac74d7003d45e279b2f2c"
+      },
+      "actual_retained": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/traces/runs/after/corpus_0/retained.asm",
+        "sha256": "73626ea953e24c8eb685421d9fb1441ca3d27aaf76fac74d7003d45e279b2f2c"
+      },
+      "worker_post_ARG": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-implementation-agent/cases/0/after-production.asm",
+        "sha256": "a8c48547247a1b5b316b76553b2ef80a7803ce44e4cda82ab76e6451894ebff5"
+      },
+      "actual_post_ARG": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/traces/runs/after/corpus_0/post-arg.asm",
+        "sha256": "a8c48547247a1b5b316b76553b2ef80a7803ce44e4cda82ab76e6451894ebff5"
+      },
+      "frozen_corpus_PRG": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/emu/examples_small_22_pointer_indexing_zp64.prg",
+        "sha256": "be5f983cd0e1fea247df0da4496bf4ead5db52cf804d346be5ea00437c678dfa"
+      },
+      "complete_identities": true
+    },
+    {
+      "name": "corpus_1",
+      "worker_native_input": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-implementation-agent/cases/1/raw.asm",
+        "sha256": "73770287e3eeb43ee31a2a30894828d0826438c1aa3b63789b41fe6917f7fda6"
+      },
+      "actual_retained": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/traces/runs/after/corpus_1/retained.asm",
+        "sha256": "73770287e3eeb43ee31a2a30894828d0826438c1aa3b63789b41fe6917f7fda6"
+      },
+      "worker_post_ARG": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-implementation-agent/cases/1/after-production.asm",
+        "sha256": "0ed83d3dd1125525d44f6e48bfce1b1e3e4159a447c548b1f92b77b3a11fc9d0"
+      },
+      "actual_post_ARG": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/traces/runs/after/corpus_1/post-arg.asm",
+        "sha256": "0ed83d3dd1125525d44f6e48bfce1b1e3e4159a447c548b1f92b77b3a11fc9d0"
+      },
+      "frozen_corpus_PRG": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/emu/examples_small_33_reu_copy_smoke_zp64.prg",
+        "sha256": "80ec8c49e44172259d5d1d3457ed5d2724ecae423c66ac622f3e2bf8fd809a69"
+      },
+      "complete_identities": true
+    },
+    {
+      "name": "corpus_2",
+      "worker_native_input": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-implementation-agent/cases/2/raw.asm",
+        "sha256": "4f23e0d6b313c83da4479ec6609d58075be7559755d12e03bcc792f9079dd2ea"
+      },
+      "actual_retained": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/traces/runs/after/corpus_2/retained.asm",
+        "sha256": "4f23e0d6b313c83da4479ec6609d58075be7559755d12e03bcc792f9079dd2ea"
+      },
+      "worker_post_ARG": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-implementation-agent/cases/2/after-production.asm",
+        "sha256": "de130970b3833a007753bbef6a4e1d1fce06d475c44c512800e0547b31b4bc6a"
+      },
+      "actual_post_ARG": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/traces/runs/after/corpus_2/post-arg.asm",
+        "sha256": "de130970b3833a007753bbef6a4e1d1fce06d475c44c512800e0547b31b4bc6a"
+      },
+      "frozen_corpus_PRG": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/emu/examples_small_36_far_reu_arena_zp64.prg",
+        "sha256": "63a76b79b5ff7a433185edc9ee0369b9b04d10961f83523cb86379179893fbde"
+      },
+      "complete_identities": true
+    },
+    {
+      "name": "corpus_3",
+      "worker_native_input": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-implementation-agent/cases/3/raw.asm",
+        "sha256": "8d93b335a60ddc12df14de2980b66eaf3d81f212e9cfdb285c0716096d6c587d"
+      },
+      "actual_retained": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/traces/runs/after/corpus_3/retained.asm",
+        "sha256": "8d93b335a60ddc12df14de2980b66eaf3d81f212e9cfdb285c0716096d6c587d"
+      },
+      "worker_post_ARG": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-implementation-agent/cases/3/after-production.asm",
+        "sha256": "47ec475c344fe4e3c26bda1aeed51e5c1069e550503b6e18b76e603d91ee745e"
+      },
+      "actual_post_ARG": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/traces/runs/after/corpus_3/post-arg.asm",
+        "sha256": "47ec475c344fe4e3c26bda1aeed51e5c1069e550503b6e18b76e603d91ee745e"
+      },
+      "frozen_corpus_PRG": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/emu/tests_fixtures_emu_lang_pass_optimization_reference_oscar64_active_index_chain_zp64.prg",
+        "sha256": "7248845fb72534d086aa128869922b0295b2a8caaf2b550c3ac657d9f6fa36df"
+      },
+      "complete_identities": true
+    },
+    {
+      "name": "corpus_4",
+      "worker_native_input": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-implementation-agent/cases/4/raw.asm",
+        "sha256": "3fd8cf1be869863abf970317802fbb7454bf97b365dc22e0ebd5bfa1a6805825"
+      },
+      "actual_retained": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/traces/runs/after/corpus_4/retained.asm",
+        "sha256": "3fd8cf1be869863abf970317802fbb7454bf97b365dc22e0ebd5bfa1a6805825"
+      },
+      "worker_post_ARG": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-implementation-agent/cases/4/after-production.asm",
+        "sha256": "eccd9af062295f2f37842ea3419ef9af08a19ae109f1e7d915390bff569f41ad"
+      },
+      "actual_post_ARG": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/traces/runs/after/corpus_4/post-arg.asm",
+        "sha256": "eccd9af062295f2f37842ea3419ef9af08a19ae109f1e7d915390bff569f41ad"
+      },
+      "frozen_corpus_PRG": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/emu/tests_fixtures_emu_lang_pass_optimization_reference_oscar64_page_cross_copy_zp64.prg",
+        "sha256": "359d135bddf230ae9ed0038626725e15f4ba0422637752ffdd961a7f2c7a7c96"
+      },
+      "complete_identities": true
+    },
+    {
+      "name": "corpus_5",
+      "worker_native_input": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-implementation-agent/cases/5/raw.asm",
+        "sha256": "55caeadb4130fd8cf6343c2661940f4acd5748347c580f9bce281f3ce95966c1"
+      },
+      "actual_retained": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/traces/runs/after/corpus_5/retained.asm",
+        "sha256": "55caeadb4130fd8cf6343c2661940f4acd5748347c580f9bce281f3ce95966c1"
+      },
+      "worker_post_ARG": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-implementation-agent/cases/5/after-production.asm",
+        "sha256": "00a86780af2691d48fed0eaeda08a7faddde01b31e34f4a41e11592e510efe2d"
+      },
+      "actual_post_ARG": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/traces/runs/after/corpus_5/post-arg.asm",
+        "sha256": "00a86780af2691d48fed0eaeda08a7faddde01b31e34f4a41e11592e510efe2d"
+      },
+      "frozen_corpus_PRG": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/emu/tests_fixtures_emu_lang_pass_optimization_reference_oscar64_wide_index_rebase_zp64.prg",
+        "sha256": "940cd13eac0cff15c37e358447f37c98628a7deaeaa6e0157432554d307519ad"
+      },
+      "complete_identities": true
+    },
+    {
+      "name": "corpus_6",
+      "worker_native_input": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-implementation-agent/cases/6/raw.asm",
+        "sha256": "8d93b335a60ddc12df14de2980b66eaf3d81f212e9cfdb285c0716096d6c587d"
+      },
+      "actual_retained": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/traces/runs/after/corpus_6/retained.asm",
+        "sha256": "8d93b335a60ddc12df14de2980b66eaf3d81f212e9cfdb285c0716096d6c587d"
+      },
+      "worker_post_ARG": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-implementation-agent/cases/6/after-production.asm",
+        "sha256": "47ec475c344fe4e3c26bda1aeed51e5c1069e550503b6e18b76e603d91ee745e"
+      },
+      "actual_post_ARG": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/traces/runs/after/corpus_6/post-arg.asm",
+        "sha256": "47ec475c344fe4e3c26bda1aeed51e5c1069e550503b6e18b76e603d91ee745e"
+      },
+      "frozen_corpus_PRG": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/emu/tests_fixtures_emu_lang_pass_optimization_reference_scalars_oscar64_active_index_chain_zp64.prg",
+        "sha256": "49e43b37a63de6c4b9b0a9ef0d6972b64e2d4a9dfbd830929573612d08134578"
+      },
+      "complete_identities": true
+    },
+    {
+      "name": "corpus_7",
+      "worker_native_input": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-implementation-agent/cases/7/raw.asm",
+        "sha256": "3fd8cf1be869863abf970317802fbb7454bf97b365dc22e0ebd5bfa1a6805825"
+      },
+      "actual_retained": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/traces/runs/after/corpus_7/retained.asm",
+        "sha256": "3fd8cf1be869863abf970317802fbb7454bf97b365dc22e0ebd5bfa1a6805825"
+      },
+      "worker_post_ARG": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-implementation-agent/cases/7/after-production.asm",
+        "sha256": "eccd9af062295f2f37842ea3419ef9af08a19ae109f1e7d915390bff569f41ad"
+      },
+      "actual_post_ARG": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/traces/runs/after/corpus_7/post-arg.asm",
+        "sha256": "eccd9af062295f2f37842ea3419ef9af08a19ae109f1e7d915390bff569f41ad"
+      },
+      "frozen_corpus_PRG": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/emu/tests_fixtures_emu_lang_pass_optimization_reference_scalars_oscar64_page_cross_copy_zp64.prg",
+        "sha256": "6c7d38f34c7c5e0a7c235ea20eea281e15f32d4880165a6b9e892b86ce47a518"
+      },
+      "complete_identities": true
+    },
+    {
+      "name": "corpus_8",
+      "worker_native_input": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-implementation-agent/cases/8/raw.asm",
+        "sha256": "55caeadb4130fd8cf6343c2661940f4acd5748347c580f9bce281f3ce95966c1"
+      },
+      "actual_retained": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/traces/runs/after/corpus_8/retained.asm",
+        "sha256": "55caeadb4130fd8cf6343c2661940f4acd5748347c580f9bce281f3ce95966c1"
+      },
+      "worker_post_ARG": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-implementation-agent/cases/8/after-production.asm",
+        "sha256": "00a86780af2691d48fed0eaeda08a7faddde01b31e34f4a41e11592e510efe2d"
+      },
+      "actual_post_ARG": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/traces/runs/after/corpus_8/post-arg.asm",
+        "sha256": "00a86780af2691d48fed0eaeda08a7faddde01b31e34f4a41e11592e510efe2d"
+      },
+      "frozen_corpus_PRG": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/emu/tests_fixtures_emu_lang_pass_optimization_reference_scalars_oscar64_wide_index_rebase_zp64.prg",
+        "sha256": "976612c47a974c0a6df6fcbbfc04f00131129bd0fb063e0aac74eca8033958b4"
+      },
+      "complete_identities": true
+    },
+    {
+      "name": "corpus_9",
+      "worker_native_input": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-implementation-agent/cases/9/raw.asm",
+        "sha256": "8d93b335a60ddc12df14de2980b66eaf3d81f212e9cfdb285c0716096d6c587d"
+      },
+      "actual_retained": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/traces/runs/after/corpus_9/retained.asm",
+        "sha256": "8d93b335a60ddc12df14de2980b66eaf3d81f212e9cfdb285c0716096d6c587d"
+      },
+      "worker_post_ARG": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-implementation-agent/cases/9/after-production.asm",
+        "sha256": "47ec475c344fe4e3c26bda1aeed51e5c1069e550503b6e18b76e603d91ee745e"
+      },
+      "actual_post_ARG": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/traces/runs/after/corpus_9/post-arg.asm",
+        "sha256": "47ec475c344fe4e3c26bda1aeed51e5c1069e550503b6e18b76e603d91ee745e"
+      },
+      "frozen_corpus_PRG": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/emu/tests_fixtures_emu_lang_pass_optimization_reference_zero_page_oscar64_active_index_chain_zp64.prg",
+        "sha256": "49e43b37a63de6c4b9b0a9ef0d6972b64e2d4a9dfbd830929573612d08134578"
+      },
+      "complete_identities": true
+    },
+    {
+      "name": "corpus_10",
+      "worker_native_input": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-implementation-agent/cases/10/raw.asm",
+        "sha256": "3fd8cf1be869863abf970317802fbb7454bf97b365dc22e0ebd5bfa1a6805825"
+      },
+      "actual_retained": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/traces/runs/after/corpus_10/retained.asm",
+        "sha256": "3fd8cf1be869863abf970317802fbb7454bf97b365dc22e0ebd5bfa1a6805825"
+      },
+      "worker_post_ARG": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-implementation-agent/cases/10/after-production.asm",
+        "sha256": "eccd9af062295f2f37842ea3419ef9af08a19ae109f1e7d915390bff569f41ad"
+      },
+      "actual_post_ARG": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/traces/runs/after/corpus_10/post-arg.asm",
+        "sha256": "eccd9af062295f2f37842ea3419ef9af08a19ae109f1e7d915390bff569f41ad"
+      },
+      "frozen_corpus_PRG": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/emu/tests_fixtures_emu_lang_pass_optimization_reference_zero_page_oscar64_page_cross_copy_zp64.prg",
+        "sha256": "6c7d38f34c7c5e0a7c235ea20eea281e15f32d4880165a6b9e892b86ce47a518"
+      },
+      "complete_identities": true
+    },
+    {
+      "name": "corpus_11",
+      "worker_native_input": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-implementation-agent/cases/11/raw.asm",
+        "sha256": "55caeadb4130fd8cf6343c2661940f4acd5748347c580f9bce281f3ce95966c1"
+      },
+      "actual_retained": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/traces/runs/after/corpus_11/retained.asm",
+        "sha256": "55caeadb4130fd8cf6343c2661940f4acd5748347c580f9bce281f3ce95966c1"
+      },
+      "worker_post_ARG": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-implementation-agent/cases/11/after-production.asm",
+        "sha256": "00a86780af2691d48fed0eaeda08a7faddde01b31e34f4a41e11592e510efe2d"
+      },
+      "actual_post_ARG": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/traces/runs/after/corpus_11/post-arg.asm",
+        "sha256": "00a86780af2691d48fed0eaeda08a7faddde01b31e34f4a41e11592e510efe2d"
+      },
+      "frozen_corpus_PRG": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/emu/tests_fixtures_emu_lang_pass_optimization_reference_zero_page_oscar64_wide_index_rebase_zp64.prg",
+        "sha256": "976612c47a974c0a6df6fcbbfc04f00131129bd0fb063e0aac74eca8033958b4"
+      },
+      "complete_identities": true
+    },
+    {
+      "name": "corpus_12",
+      "worker_native_input": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-implementation-agent/cases/12/raw.asm",
+        "sha256": "f21162405c4253d698292a22a1d1ff28aeccff433340c1d69bc1254301aabc2a"
+      },
+      "actual_retained": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/traces/runs/after/corpus_12/retained.asm",
+        "sha256": "f21162405c4253d698292a22a1d1ff28aeccff433340c1d69bc1254301aabc2a"
+      },
+      "worker_post_ARG": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-implementation-agent/cases/12/after-production.asm",
+        "sha256": "f19415d1a7433234c0b92ef52bd0545c210a95e0ea84effda256dccce97e1d28"
+      },
+      "actual_post_ARG": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/traces/runs/after/corpus_12/post-arg.asm",
+        "sha256": "f19415d1a7433234c0b92ef52bd0545c210a95e0ea84effda256dccce97e1d28"
+      },
+      "frozen_corpus_PRG": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/emu/tests_fixtures_emu_lang_pass_parity_abi_far_reu_arena_zp64.prg",
+        "sha256": "df538ced0ca5994e392fa25acbf3d232dcdabb186ad29c9144655eaf60f62803"
+      },
+      "complete_identities": true
+    },
+    {
+      "name": "corpus_13",
+      "worker_native_input": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-implementation-agent/cases/13/raw.asm",
+        "sha256": "40e7ace10c8cff9127fae23525eaa3781710a42c88f418b9c62b2e330606a414"
+      },
+      "actual_retained": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/traces/runs/after/corpus_13/retained.asm",
+        "sha256": "40e7ace10c8cff9127fae23525eaa3781710a42c88f418b9c62b2e330606a414"
+      },
+      "worker_post_ARG": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-implementation-agent/cases/13/after-production.asm",
+        "sha256": "010f8e641fa256eb12d59d99ccdc0f67880c11526fbc03a2989aadf883106048"
+      },
+      "actual_post_ARG": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/traces/runs/after/corpus_13/post-arg.asm",
+        "sha256": "010f8e641fa256eb12d59d99ccdc0f67880c11526fbc03a2989aadf883106048"
+      },
+      "frozen_corpus_PRG": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/emu/tests_fixtures_emu_lang_pass_parity_abi_raw_reu_runtime_zp64.prg",
+        "sha256": "c1bb16921d917294b5840ac650050c75f59ec9ea10e6cbbf400783ae86ff38ba"
+      },
+      "complete_identities": true
+    },
+    {
+      "name": "corpus_14",
+      "worker_native_input": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-implementation-agent/cases/14/raw.asm",
+        "sha256": "9cea4a28dd7204f8e9700537f395a2367d73244d39998b673d74e9f1b3bfcd7b"
+      },
+      "actual_retained": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/traces/runs/after/corpus_14/retained.asm",
+        "sha256": "9cea4a28dd7204f8e9700537f395a2367d73244d39998b673d74e9f1b3bfcd7b"
+      },
+      "worker_post_ARG": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-implementation-agent/cases/14/after-production.asm",
+        "sha256": "0be5bbf59a6069b036473a4be4a8dbec152915c540af8ab47737e69b4ef8861c"
+      },
+      "actual_post_ARG": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/traces/runs/after/corpus_14/post-arg.asm",
+        "sha256": "0be5bbf59a6069b036473a4be4a8dbec152915c540af8ab47737e69b4ef8861c"
+      },
+      "frozen_corpus_PRG": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/emu/tests_fixtures_emu_lang_pass_parity_pointers_many_item_pointers_zp64.prg",
+        "sha256": "0f63e6f07bf2e11e06f356ebc98cda75f9b18b5e67f6774a64af2100f9183b5e"
+      },
+      "complete_identities": true
+    },
+    {
+      "name": "corpus_15",
+      "worker_native_input": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-implementation-agent/cases/15/raw.asm",
+        "sha256": "5e162dd895481e125102f916c1319653d255c67d878e022af1bea096d201a7e2"
+      },
+      "actual_retained": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/traces/runs/after/corpus_15/retained.asm",
+        "sha256": "5e162dd895481e125102f916c1319653d255c67d878e022af1bea096d201a7e2"
+      },
+      "worker_post_ARG": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-implementation-agent/cases/15/after-production.asm",
+        "sha256": "2a0006ec697a6159db53744add6a842900caafe43dd24fe4c93e8becb2a30729"
+      },
+      "actual_post_ARG": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/traces/runs/after/corpus_15/post-arg.asm",
+        "sha256": "2a0006ec697a6159db53744add6a842900caafe43dd24fe4c93e8becb2a30729"
+      },
+      "frozen_corpus_PRG": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/emu/tests_fixtures_emu_lang_pass_parity_pointers_scalar_pointer_edges_zp64.prg",
+        "sha256": "1da099738281e6c3b5af9cbcb61c9bc9c45e3b0a9e2cc4c553f8f107cd63900f"
+      },
+      "complete_identities": true
+    },
+    {
+      "name": "corpus_16",
+      "worker_native_input": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-implementation-agent/cases/16/raw.asm",
+        "sha256": "e49586e5c14f0693cc590b7121423d690896badcb44e319172d818e84741f13f"
+      },
+      "actual_retained": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/traces/runs/after/corpus_16/retained.asm",
+        "sha256": "e49586e5c14f0693cc590b7121423d690896badcb44e319172d818e84741f13f"
+      },
+      "worker_post_ARG": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-implementation-agent/cases/16/after-production.asm",
+        "sha256": "6ee60a3a544be35d11489ec034c89ec7cc03927a513ab23d18fbccbd956f4eae"
+      },
+      "actual_post_ARG": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/traces/runs/after/corpus_16/post-arg.asm",
+        "sha256": "6ee60a3a544be35d11489ec034c89ec7cc03927a513ab23d18fbccbd956f4eae"
+      },
+      "frozen_corpus_PRG": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/emu/tests_fixtures_emu_lang_pass_parity_pointers_struct_pointers_zp64.prg",
+        "sha256": "a9461e406a85ba0b8148f914e0ff76434f4da865f4e32e6f80fe210fcb5abfa2"
+      },
+      "complete_identities": true
+    },
+    {
+      "name": "corpus_17",
+      "worker_native_input": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-implementation-agent/cases/17/raw.asm",
+        "sha256": "e9eab1e080e9133966d05a0e2b5fba7ac0419bb25f5035075e2c17a938d0c073"
+      },
+      "actual_retained": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/traces/runs/after/corpus_17/retained.asm",
+        "sha256": "e9eab1e080e9133966d05a0e2b5fba7ac0419bb25f5035075e2c17a938d0c073"
+      },
+      "worker_post_ARG": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-implementation-agent/cases/17/after-production.asm",
+        "sha256": "1e126123b894e57b4c2dd4e3b0ca95f4ceeec74027d7f34bc7b681713c67c8be"
+      },
+      "actual_post_ARG": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/traces/runs/after/corpus_17/post-arg.asm",
+        "sha256": "1e126123b894e57b4c2dd4e3b0ca95f4ceeec74027d7f34bc7b681713c67c8be"
+      },
+      "frozen_corpus_PRG": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/emu/tests_fixtures_emu_lang_pass_parity_pointers_volatile_mmio_zp64.prg",
+        "sha256": "b87a9354381482676affe0a74269832e3e472f41890847622c27ab5884e6f69d"
+      },
+      "complete_identities": true
+    },
+    {
+      "name": "corpus_18",
+      "worker_native_input": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-implementation-agent/cases/18/raw.asm",
+        "sha256": "6bf69ae2d9223cc257d609cdc8f551f0501547972a7bd96ec28815738ebc6390"
+      },
+      "actual_retained": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/traces/runs/after/corpus_18/retained.asm",
+        "sha256": "6bf69ae2d9223cc257d609cdc8f551f0501547972a7bd96ec28815738ebc6390"
+      },
+      "worker_post_ARG": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-implementation-agent/cases/18/after-production.asm",
+        "sha256": "1d537103b1405c8bfa8c1531e8803c64c01d7d7e1be051a04e9eca6670c59633"
+      },
+      "actual_post_ARG": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/traces/runs/after/corpus_18/post-arg.asm",
+        "sha256": "1d537103b1405c8bfa8c1531e8803c64c01d7d7e1be051a04e9eca6670c59633"
+      },
+      "frozen_corpus_PRG": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/emu/tests_fixtures_emu_lang_pass_parity_scalars_as_casts_zp64.prg",
+        "sha256": "ac4565410839ba90f33f7801ba2eceba802dfee67a5ef7b9f5d7e797e26a2983"
+      },
+      "complete_identities": true
+    }
+  ],
+  "logs": [
+    {
+      "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/prepare-sources.log",
+      "sha256": "0ba38c1395128a29f94facffd7ee75dd83f4bfc16b0a7220f11a36a90081f370"
+    },
+    {
+      "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/traces/run.log",
+      "sha256": "aca2075037d718551c2ce149acd1089de833aeea4c5f2becc67bbc15ce0ca521"
+    },
+    {
+      "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/stage-proof.log",
+      "sha256": "0ef578e1556e340e8b1315ca551d803ca9656e099d5bc7d33d9c6c3c8a71f198"
+    },
+    {
+      "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/entry-proof.log",
+      "sha256": "38d04c4738e1cbc6531e1a13fa9b1a9a831d2c0da3c29423917bb48b4358029a"
+    },
+    {
+      "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/map-proof.log",
+      "sha256": "4a3347933c3cc0d9491c59dec1e57a4a4fbd168a54b4691ff6891be3afc74d3e"
+    },
+    {
+      "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-qa-agent/checker-mocks.log",
+      "sha256": "784c22ad9e0bfe0009cc6ba74aa592b2018af30253c1c2399726c97393792c3a"
+    }
+  ],
+  "counts": {
+    "source_pairs": 39,
+    "actual_stage_phase_programs": 78,
+    "corpus_images": 19,
+    "regained_arguments": 104,
+    "regained_final_words": 33,
+    "core_PRG_identity_controls": 3,
+    "normal_entry_source_pairs": 14,
+    "normal_entry_phase_runs": 28,
+    "map_phase_programs": 78,
+    "map_lifecycle_component_executions": 140,
+    "additional_entry_driver_lifecycle_component_executions": 52,
+    "checker_rejection_nonselection_mocks": 39,
+    "worker_separate_fixed_origin_native_pairs": 45056,
+    "worker_separate_fixed_origin_decimal_pairs": 22528,
+    "worker_separate_fixed_origin_regions": 88
+  },
+  "scope": "QA adds78 actual trace triple identities, independent exact complete ARG prediction, actual ownership/maps and28 integrated normal entries. Worker45,056/22,528D native pairs are accepted separate evidence bound by exact production module hashes and19 actual raw/post-ARG buffers; they are not newly executed/count-added here. Fixed-origin copy suffix proof concerns complete CPU state; integrated source entries use independent per-image raw numeric source-address oracles and exact main-return\u2192cleanup AXYP, not blanket before/after CPU equivalence for code-address-observing programs. Map and entry lifecycle drivers execute separately;140 and52 component counts are additional distinct runs, not paired-call cases. No fullcorpus emulator or VICE rerun by QA. Main owns all288 measurements and existing guard103 exact PRGs."
+}

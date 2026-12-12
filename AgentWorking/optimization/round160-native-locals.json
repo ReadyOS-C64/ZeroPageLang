@@ -1,0 +1,189 @@
+{
+  "status": "green",
+  "paired_calls": 327680,
+  "rows": [
+    {
+      "profile": "known",
+      "prefix": 0,
+      "observed": {
+        "cases": 65536,
+        "binary_oracles": 65536,
+        "cycles": [
+          18939904,
+          18939904
+        ],
+        "gain_range": [
+          0,
+          0
+        ],
+        "peak": [
+          4,
+          4
+        ],
+        "software_peak": [
+          10,
+          10
+        ],
+        "dead_frame_byte_differences": 0,
+        "max_dead_frame_bytes": 0
+      }
+    },
+    {
+      "profile": "relative",
+      "prefix": 0,
+      "observed": {
+        "cases": 65536,
+        "binary_oracles": 65536,
+        "cycles": [
+          26017792,
+          26017792
+        ],
+        "gain_range": [
+          0,
+          0
+        ],
+        "peak": [
+          4,
+          4
+        ],
+        "software_peak": [
+          10,
+          10
+        ],
+        "dead_frame_byte_differences": 0,
+        "max_dead_frame_bytes": 0
+      }
+    },
+    {
+      "profile": "relative",
+      "prefix": 7,
+      "observed": {
+        "cases": 65536,
+        "binary_oracles": 65536,
+        "cycles": [
+          26476544,
+          26476544
+        ],
+        "gain_range": [
+          0,
+          0
+        ],
+        "peak": [
+          4,
+          4
+        ],
+        "software_peak": [
+          17,
+          17
+        ],
+        "dead_frame_byte_differences": 0,
+        "max_dead_frame_bytes": 0
+      }
+    },
+    {
+      "profile": "relative",
+      "prefix": 127,
+      "observed": {
+        "cases": 65536,
+        "binary_oracles": 65536,
+        "cycles": [
+          26476544,
+          26476544
+        ],
+        "gain_range": [
+          0,
+          0
+        ],
+        "peak": [
+          4,
+          4
+        ],
+        "software_peak": [
+          137,
+          137
+        ],
+        "dead_frame_byte_differences": 0,
+        "max_dead_frame_bytes": 0
+      }
+    },
+    {
+      "profile": "relative",
+      "prefix": 193,
+      "observed": {
+        "cases": 65536,
+        "binary_oracles": 65536,
+        "cycles": [
+          26476544,
+          26476544
+        ],
+        "gain_range": [
+          0,
+          0
+        ],
+        "peak": [
+          4,
+          4
+        ],
+        "software_peak": [
+          203,
+          203
+        ],
+        "dead_frame_byte_differences": 0,
+        "max_dead_frame_bytes": 0
+      }
+    }
+  ],
+  "method": "All word arguments in five known/ambiguous FP and active caller-prefix contexts. A stack function initializes and updates one source local before a child call, retains it live across that call, and initializes/returns a second local from an optimized literal expression. Frame layouts remain unchanged in this local-state control. The native source-role trace therefore checks actual local writes and both initialized values at return, alongside parameter entry values, matching child activations, independent result oracle, final machine state, protected caller data, owned-write final-memory differences and hardware/software peaks.",
+  "sha256": {
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round160/native/locals.py": "7a45ef8d36e252660c70df3beecbb8142ee106626b94a5cfa9b881c76880e6d5",
+    "build/opt-after/round160/native/compare.cpp": "01b385dc049cc1d164466d66d3640cec91d17f001be43495782bc7e2c2a343ac",
+    "build/opt-after/round160/native/compare": "542ccb81532e3b8940356d8381ad35ff62e7616977672f20bab35818d8536055",
+    "build/opt-after/round160/zp64c-before": "1bf712cf6bc23c20eead10df748586a6e8decf73da7e0f4619a407bfbf3276f9",
+    "build/opt-after/round160/zp64c-after": "5d9ef66f00d18116b7376695cc0e99aa1ae5b79d8c43b49b1f8660d299a96733",
+    "build/opt-after/round160/native/locals-known.zp64": "742d1450da94f7109f6b4cc0857100367862e0ec39e5699b1e2039c34ed85f3b",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round160/native/support.py": "a330239724f644b8550437bfded1df41b9790e9c66947aa4be997c992c86b119",
+    "build/opt-after/round160/native/frame_metadata.py": "0e3dc9992bcafb88626860eddcfdd053e7db745017c18d77d6b7f7ae6a5db4fd",
+    "src/codegen/tass64/frame_layout.zig": "4d118877fb4a21c936d6366182aa474a00c0603b56c26336198f4fb8803897f8",
+    "build/opt-after/round160/frame_layout-before.zig": "f5e2b733e054ba573986e51a50dd00ef0da05443eb71c22f41586a92c862fef2",
+    "src/codegen/tass64/placement_domains.zig": "2fbaefb8d291bb183be285eea6c5c4185e06569039177b4d9538602a899bda16",
+    "build/opt-after/round160/native/locals-known-before-layouts.json": "16b046dc7fd87144717f11328b7930d6875f10471c75419416a500d7d2eb6be8",
+    "build/opt-after/round160/native/locals-known-before-layouts.generator.zig": "f53993d88814ca046e717208eb290f2095229e3cb7d23887294fe82102388364",
+    "build/opt-after/round160/native/locals-known-before-layouts.generator.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "build/opt-after/round160/native/locals-known-after-layouts.json": "16b046dc7fd87144717f11328b7930d6875f10471c75419416a500d7d2eb6be8",
+    "build/opt-after/round160/native/locals-known-after-layouts.generator.zig": "5cccc0f6bcacee5859dc33cae958427998768d4d9eb7c3f7acb30105f6fdd871",
+    "build/opt-after/round160/native/locals-known-after-layouts.generator.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "build/opt-after/round160/native/locals-known-before.prg": "fcfb66cb1c3320fb2b9f809f76748abc6d6544379f97a7ec4d3bda1f0f659d4a",
+    "build/opt-after/round160/native/locals-known-before.prg.asm": "8bbd9dcf4a0a4585f7e9e96da2301e77d330dbde19b08c84f3d469b4e3f0a5fd",
+    "build/opt-after/round160/native/locals-known-before.prg.labels": "254c72df25411771a017317dd4012aaa3e66f6553c485c675640eba146c2b105",
+    "build/opt-after/round160/native/locals-known-before.prg.zpmap.json": "8163760fe46f9d9c1f42c83453f25d0222541c0e2bcefdbe1212256524d6406d",
+    "build/opt-after/round160/native/locals-known-after.prg": "fcfb66cb1c3320fb2b9f809f76748abc6d6544379f97a7ec4d3bda1f0f659d4a",
+    "build/opt-after/round160/native/locals-known-after.prg.asm": "8bbd9dcf4a0a4585f7e9e96da2301e77d330dbde19b08c84f3d469b4e3f0a5fd",
+    "build/opt-after/round160/native/locals-known-after.prg.labels": "254c72df25411771a017317dd4012aaa3e66f6553c485c675640eba146c2b105",
+    "build/opt-after/round160/native/locals-known-after.prg.zpmap.json": "29b380569ec67b70ed51d1c94f05def824d1f6811e5a7ddb00228a654333a2a7",
+    "build/opt-after/round160/native/locals-known-0.txt": "7edd430b65b8b1922c3711a8ea492befced1f897011c1495a8516e94042e80b9",
+    "build/opt-after/round160/native/locals-known-0.log": "7ecb976cc6df8b3a70f158cc17236eb550a2329be11ed358ebed8549c556d19d",
+    "build/opt-after/round160/native/locals-relative.zp64": "2a1519f66a4022480ba3a30fe40f2e003ff35e88442a4fb928639f93dd851cfc",
+    "build/opt-after/round160/native/locals-relative-before-layouts.json": "132d79f5a3fc8d027be2a425e6a7870d9bbec845407407f95a1a11ca378383fb",
+    "build/opt-after/round160/native/locals-relative-before-layouts.generator.zig": "c69a0d2cf629d2195e7f3a3bad6058eeae065f6acabf4914d7f2f210b52fd6c9",
+    "build/opt-after/round160/native/locals-relative-before-layouts.generator.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "build/opt-after/round160/native/locals-relative-after-layouts.json": "132d79f5a3fc8d027be2a425e6a7870d9bbec845407407f95a1a11ca378383fb",
+    "build/opt-after/round160/native/locals-relative-after-layouts.generator.zig": "f13bf81d1a85b921543cec1972908f1611f71fd0c1e73e8ca5f1578778f35dca",
+    "build/opt-after/round160/native/locals-relative-after-layouts.generator.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "build/opt-after/round160/native/locals-relative-before.prg": "990aff71cceae4f78375fc922019f96387dbb698cff563753a470332b2363e66",
+    "build/opt-after/round160/native/locals-relative-before.prg.asm": "c2ef4e0a36aea0b0df53775e4113e346721b471af7bf22007aee37a7b11f28ed",
+    "build/opt-after/round160/native/locals-relative-before.prg.labels": "d708ae8d032f84fcc849e62e0a477736a5283cd9c6487212549c66519c01c890",
+    "build/opt-after/round160/native/locals-relative-before.prg.zpmap.json": "865bb147c7c6cdf220f34c45f87715121f9ac51f214ea7aaa6b02cec80ba4f66",
+    "build/opt-after/round160/native/locals-relative-after.prg": "990aff71cceae4f78375fc922019f96387dbb698cff563753a470332b2363e66",
+    "build/opt-after/round160/native/locals-relative-after.prg.asm": "c2ef4e0a36aea0b0df53775e4113e346721b471af7bf22007aee37a7b11f28ed",
+    "build/opt-after/round160/native/locals-relative-after.prg.labels": "d708ae8d032f84fcc849e62e0a477736a5283cd9c6487212549c66519c01c890",
+    "build/opt-after/round160/native/locals-relative-after.prg.zpmap.json": "39eb3614c1379abd88cc7b6ad7180e05388f1c05c3f7ec8591737972ab0b646e",
+    "build/opt-after/round160/native/locals-relative-0.txt": "5ca22d0550274ce4bd0e121f881be1447200d74f1aaba678fe61731264973ab4",
+    "build/opt-after/round160/native/locals-relative-0.log": "99ad87e59cc813985c6fa325da18255feca2f16e5f48dcbe3135ba29b9e1a753",
+    "build/opt-after/round160/native/locals-relative-7.txt": "48a07accab0f4d1a331616a8473fcef3794d55dd0c69f14492917a6052a40666",
+    "build/opt-after/round160/native/locals-relative-7.log": "3a698ac66a14535b268060b8a787c2e3e657654cafe9082e06a5efac6f81b4f3",
+    "build/opt-after/round160/native/locals-relative-127.txt": "e49434f7c23858d434ce356ba48b1fbd32c3e74bd4dbf2f2300aca7c849f6d7a",
+    "build/opt-after/round160/native/locals-relative-127.log": "d996d20837d4e7ee537c0b72b3a82e85ba51bac690225b4930778d46da93dcbe",
+    "build/opt-after/round160/native/locals-relative-193.txt": "6df2e62d2ee8f856c1c30058e0a3f4f07024c42e763918a1ae8663e7e7e25cc5",
+    "build/opt-after/round160/native/locals-relative-193.log": "c4a14dfcfb4a616ab53db20945d491760f4265d2ec8ecc39bd7cb84f9e8d0ad6"
+  }
+}

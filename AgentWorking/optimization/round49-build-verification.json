@@ -1,0 +1,51 @@
+{
+  "status": "accepted",
+  "compiler_sha256": "adeeebab4f4b91bdbb8ed3f50b26fcd6c0b567884b2eeb5da94b7b693909960c",
+  "units": 829,
+  "host": {
+    "language": 176,
+    "compile_fail": 546,
+    "runtime_fail": 7,
+    "smoke": 109
+  },
+  "native_pairs": 243200,
+  "decimal_negative_cases": 5,
+  "volatile_bus_pairs": 1024,
+  "guarded_source_cases": 6,
+  "section_fixtures": 74,
+  "demos": 96,
+  "sample_apps": 2,
+  "report_tests": 8,
+  "vice": {
+    "fresh_plans": 0,
+    "identical_plan_inputs": 97
+  },
+  "artifacts": {
+    "build/opt-after/round49/build.log": "ac0aa911c2d7fb585a53398be47c1249f5d6b68b8dffb7b97d92a0804d4e1c31",
+    "build/opt-after/round49/tdd-after.log": "67e6859b4d5be01be45ddf0a12d075fa9cd32a5aff159575b4851cf0c38aec90",
+    "build/opt-after/round49/gates.log": "a4b1118dd9699b4e77040dfc940c6e43d6194ecfcffd13696b98f8a0a026d4ee",
+    "build/opt-after/round49/host.log": "eafa2c00a44698b88abb3a36be866f504b75606528c24ecdb1f14b70abccdf26",
+    "build/opt-after/round49/sampleapps.log": "b20d26f493ccceb35594352464323b0ff564a874225a37814c43d7442ecb939b",
+    "build/opt-after/round49/corpus-freeze.log": "1900d67ebb02ad0a78ddc0f26b9ebaf11f40dc59041b11eac403a77632048532",
+    "build/opt-after/round49/vice.log": "3770dd822f70fa65d5c70b04940f078038d58e63e5ad27d5228aa636c8668eaa",
+    "build/opt-after/round49/calibration.log": "17a9d2e6766b770d12dbb074cdf661c9dc8b84b577d4c7cbb29b5f4d62885abe",
+    "build/opt-after/round49/report-tests.log": "c6352adff70a6982c739a1cd77bbb43d2425eefd2dc2112b92b0ceebf2a6ca31",
+    "build/increment-qa-agent/compiler/proof.json": "00fef8f03bc51bb0b8c4aeaf8eac6a0a60908d51699a05cf1e14f70116f9309c",
+    "build/increment-qa-agent/guards/proof.json": "ac9ed223cdcc9085da871bb62aaa83a39f3d8ca98617e35feb34aff5a1ca1d39",
+    "build/increment-qa-agent/volatile-bus-proof.json": "180a469f0b3475bfd97aa95e753bad97a805ab4aec6afa713f4a015f857afcd1",
+    "build/increment-qa-agent/compiler.log": "b0e207e0cb1ca2cc17f6358695d6ebb138559e2209add1254e2a2595bbb9b522",
+    "build/opt-after/round49/calibration/proof.json": "9132d0e96d00a185a0c056c1824f339c6d0adf9e8e7ead218058d6cdab1698d7",
+    "build/opt-after/round49/calibration/measurements.json": "cc398586277ac603d1ede42b103fe50a3a15e8f0d841036df72101393150bc53",
+    "build/opt-after/round49/calibration/builds.json": "a875ca416439db5778fdc30971cc8508df05bf9c72e6e0d31d46b31df6d6f0d4",
+    "AgentWorking/optimization/round49-before.jsonl": "f8eb7f5e78e4d206791b2bc70bf4c9dc1cef848625279c55b1607cf9089b7c29",
+    "AgentWorking/optimization/round49-after.jsonl": "a800c2d46e356b1d69c28dc898ca9b070f3d660f2876254c6b88ac4d49afd796",
+    "AgentWorking/optimization/round49-comparison.md": "aaeb6a406bc78234ce43e8e0f24d660a18fd1c31dd7c89063b542c2a7b782d92",
+    "AgentWorking/optimization/round49-cumulative-summary.json": "7f7ce03459fe4b889b9439b4439415e8820a3e3ac942189a8fe16a20c42c0f74",
+    "AgentWorking/optimization/round49-corpus-invariants.json": "1900d67ebb02ad0a78ddc0f26b9ebaf11f40dc59041b11eac403a77632048532",
+    "AgentWorking/optimization/round49-source-freeze.json": "569d903876e437f303080fd4ea15fce19672e6eac579b96a26b30c15204c33b3",
+    "AgentWorking/optimization/round49-calibration.json": "136a4522bf77336152c7fb65006ec63e9ad4a81200f9754897479b9541c6a466",
+    "AgentWorking/optimization/round49-vice-verification.json": "1e2886998a5487dec49ff860471a99ea86488e32c3ba50bbef8d0b93dc5f3709",
+    "AgentWorking/optimization/round3-before-to-round49.md": "de07bfa8c8b784396813ae227627e6bcf0a6b05ddf8eb790ff472cd6a4232bf9",
+    "AgentWorking/optimization/round50-before.jsonl": "937f1ae423a9e47c8d819ffd25b8af143079e78f6e38c33fc657f1e9f7cff3d8"
+  }
+}

@@ -1,0 +1,655 @@
+{
+  "status": "green",
+  "paired_calls": 974848,
+  "rows": [
+    {
+      "profile": "primary",
+      "compiler": "zeropage-static",
+      "workload": "branch",
+      "selected": {},
+      "observed": {
+        "cases": 69632,
+        "binary_oracles": 69632,
+        "cycles": [
+          87403264,
+          87403264
+        ],
+        "gain_range": [
+          0,
+          0
+        ],
+        "peak": [
+          4,
+          4
+        ],
+        "software_peak": [
+          0,
+          0
+        ],
+        "dead_frame_byte_differences": 0,
+        "max_dead_frame_bytes": 0
+      }
+    },
+    {
+      "profile": "primary",
+      "compiler": "zeropage-static",
+      "workload": "leaf",
+      "selected": {},
+      "observed": {
+        "cases": 69632,
+        "binary_oracles": 69632,
+        "cycles": [
+          86013952,
+          86013952
+        ],
+        "gain_range": [
+          0,
+          0
+        ],
+        "peak": [
+          2,
+          2
+        ],
+        "software_peak": [
+          0,
+          0
+        ],
+        "dead_frame_byte_differences": 0,
+        "max_dead_frame_bytes": 0
+      }
+    },
+    {
+      "profile": "primary",
+      "compiler": "zeropage-static",
+      "workload": "nested",
+      "selected": {},
+      "observed": {
+        "cases": 69632,
+        "binary_oracles": 69632,
+        "cycles": [
+          177707008,
+          177707008
+        ],
+        "gain_range": [
+          0,
+          0
+        ],
+        "peak": [
+          4,
+          4
+        ],
+        "software_peak": [
+          0,
+          0
+        ],
+        "dead_frame_byte_differences": 0,
+        "max_dead_frame_bytes": 0
+      }
+    },
+    {
+      "profile": "primary",
+      "compiler": "zeropage-stack",
+      "workload": "branch",
+      "selected": {},
+      "observed": {
+        "cases": 69632,
+        "binary_oracles": 69632,
+        "cycles": [
+          96437504,
+          96437504
+        ],
+        "gain_range": [
+          0,
+          0
+        ],
+        "peak": [
+          4,
+          4
+        ],
+        "software_peak": [
+          3,
+          3
+        ],
+        "dead_frame_byte_differences": 0,
+        "max_dead_frame_bytes": 0
+      }
+    },
+    {
+      "profile": "primary",
+      "compiler": "zeropage-stack",
+      "workload": "leaf",
+      "selected": {},
+      "observed": {
+        "cases": 69632,
+        "binary_oracles": 69632,
+        "cycles": [
+          106014720,
+          106014720
+        ],
+        "gain_range": [
+          0,
+          0
+        ],
+        "peak": [
+          4,
+          4
+        ],
+        "software_peak": [
+          7,
+          7
+        ],
+        "dead_frame_byte_differences": 0,
+        "max_dead_frame_bytes": 0
+      }
+    },
+    {
+      "profile": "primary",
+      "compiler": "zeropage-stack",
+      "workload": "nested",
+      "selected": {},
+      "observed": {
+        "cases": 69632,
+        "binary_oracles": 69632,
+        "cycles": [
+          264714240,
+          252958720
+        ],
+        "gain_range": [
+          0,
+          5100
+        ],
+        "peak": [
+          6,
+          6
+        ],
+        "software_peak": [
+          20,
+          20
+        ],
+        "dead_frame_byte_differences": 0,
+        "max_dead_frame_bytes": 0
+      }
+    },
+    {
+      "profile": "default",
+      "compiler": "zeropage-default-static",
+      "workload": "branch",
+      "selected": {},
+      "observed": {
+        "cases": 69632,
+        "binary_oracles": 69632,
+        "cycles": [
+          81910528,
+          81910528
+        ],
+        "gain_range": [
+          0,
+          0
+        ],
+        "peak": [
+          4,
+          4
+        ],
+        "software_peak": [
+          0,
+          0
+        ],
+        "dead_frame_byte_differences": 0,
+        "max_dead_frame_bytes": 0
+      }
+    },
+    {
+      "profile": "default",
+      "compiler": "zeropage-default-static",
+      "workload": "leaf",
+      "selected": {},
+      "observed": {
+        "cases": 69632,
+        "binary_oracles": 69632,
+        "cycles": [
+          78526464,
+          78526464
+        ],
+        "gain_range": [
+          0,
+          0
+        ],
+        "peak": [
+          2,
+          2
+        ],
+        "software_peak": [
+          0,
+          0
+        ],
+        "dead_frame_byte_differences": 0,
+        "max_dead_frame_bytes": 0
+      }
+    },
+    {
+      "profile": "default",
+      "compiler": "zeropage-default-static",
+      "workload": "nested",
+      "selected": {},
+      "observed": {
+        "cases": 69632,
+        "binary_oracles": 69632,
+        "cycles": [
+          169043968,
+          169043968
+        ],
+        "gain_range": [
+          0,
+          0
+        ],
+        "peak": [
+          4,
+          4
+        ],
+        "software_peak": [
+          0,
+          0
+        ],
+        "dead_frame_byte_differences": 0,
+        "max_dead_frame_bytes": 0
+      }
+    },
+    {
+      "profile": "default",
+      "compiler": "zeropage-default-stack",
+      "workload": "branch",
+      "selected": {},
+      "observed": {
+        "cases": 69632,
+        "binary_oracles": 69632,
+        "cycles": [
+          96437504,
+          96437504
+        ],
+        "gain_range": [
+          0,
+          0
+        ],
+        "peak": [
+          4,
+          4
+        ],
+        "software_peak": [
+          3,
+          3
+        ],
+        "dead_frame_byte_differences": 0,
+        "max_dead_frame_bytes": 0
+      }
+    },
+    {
+      "profile": "default",
+      "compiler": "zeropage-default-stack",
+      "workload": "leaf",
+      "selected": {},
+      "observed": {
+        "cases": 69632,
+        "binary_oracles": 69632,
+        "cycles": [
+          106014720,
+          106014720
+        ],
+        "gain_range": [
+          0,
+          0
+        ],
+        "peak": [
+          4,
+          4
+        ],
+        "software_peak": [
+          7,
+          7
+        ],
+        "dead_frame_byte_differences": 0,
+        "max_dead_frame_bytes": 0
+      }
+    },
+    {
+      "profile": "default",
+      "compiler": "zeropage-default-stack",
+      "workload": "nested",
+      "selected": {},
+      "observed": {
+        "cases": 69632,
+        "binary_oracles": 69632,
+        "cycles": [
+          264714240,
+          252958720
+        ],
+        "gain_range": [
+          0,
+          5100
+        ],
+        "peak": [
+          6,
+          6
+        ],
+        "software_peak": [
+          20,
+          20
+        ],
+        "dead_frame_byte_differences": 0,
+        "max_dead_frame_bytes": 0
+      }
+    },
+    {
+      "profile": "expression-chain",
+      "compiler": "zeropage-expression-static",
+      "workload": "leaf",
+      "selected": {},
+      "observed": {
+        "cases": 69632,
+        "binary_oracles": 69632,
+        "cycles": [
+          73082880,
+          73082880
+        ],
+        "gain_range": [
+          0,
+          0
+        ],
+        "peak": [
+          2,
+          2
+        ],
+        "software_peak": [
+          0,
+          0
+        ],
+        "dead_frame_byte_differences": 0,
+        "max_dead_frame_bytes": 0
+      }
+    },
+    {
+      "profile": "expression-chain",
+      "compiler": "zeropage-expression-stack",
+      "workload": "leaf",
+      "selected": {},
+      "observed": {
+        "cases": 69632,
+        "binary_oracles": 69632,
+        "cycles": [
+          91320320,
+          91320320
+        ],
+        "gain_range": [
+          0,
+          0
+        ],
+        "peak": [
+          4,
+          4
+        ],
+        "software_peak": [
+          5,
+          5
+        ],
+        "dead_frame_byte_differences": 0,
+        "max_dead_frame_bytes": 0
+      }
+    }
+  ],
+  "method": "Fourteen actual benchmark profiles, every word seed at count one plus sixteen edge seeds at all byte counts. Independent integer oracles; exact final A/X/Y/P/SP, ordered ports, resident storage and ordinary RAM outside images/inactive hardware stack. Source frame plans are independently generated with actual R165 and R166 planners. Matching activation sequences compare typed parameter values at entry, all writes to live source slots, initialized source cells at return, and declared return values. Every software-arena write must be covered by an actual allocated frame or verified saved-FP link. Final dead-frame differences require actual owned writes; caller prefixes and untouched arena bytes remain exact. Software state restores and hardware/software peaks cannot grow. D-clear source ABI",
+  "sha256": {
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round166/native/run.py": "61e9694a052c5e27dd8039e54d2aca55808580ab5d21c3b6c8c5d8c99a19fc62",
+    "build/opt-after/round166/native/compare.cpp": "254b40d6baa1e0fc6dfa053ab25911e61bfc12e0c6972461fa3b1f89442960ec",
+    "build/opt-after/round166/native/compare": "f94846d15774e61040dffcac6608af6518fb239d41015e252af574ddb2d8ee0e",
+    "build/opt-after/round166/zp64c-before": "768fec652dc734861056581e619ba452107870a1d8102b87ad3160373cba0bca",
+    "build/opt-after/round166/zp64c-after": "dfaa78e3248db5ea8f6435dada14467804578a9bc983dc8e37d0135ddef124eb",
+    "build/opt-after/round165/calls/zeropage-builds.json": "f1be39fb17624865d8af0b1c379ccaaa073937b3f9d4860138012fd525c24fca",
+    "build/opt-after/round166/calls/zeropage-builds.json": "a15cdbdda13337722a6ec0864b95b6ae5ebfa3667acacf5c1fbf54f97fec6624",
+    "/Users/karlprosserpp/dev/c64projects/zig64/examples/benchmarks/calls/branch_static.zp64": "c0c5541ff9e675a861d0358c9d675e9d2042895bedd0ecd264e60462f2064753",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round166/native/support.py": "0b07a6a78a7c38804eeb6246ae034c2a1e2e30f75cc48565f6ef7f5597e665e3",
+    "build/opt-after/round166/native/frame_metadata.py": "5ea50e035bad4547fbe41ca2446603b797947b9d86d64487faf3eb43f851b57f",
+    "src/codegen/tass64/frame_layout.zig": "4d118877fb4a21c936d6366182aa474a00c0603b56c26336198f4fb8803897f8",
+    "build/opt-after/round166/frame_layout-before.zig": "4d118877fb4a21c936d6366182aa474a00c0603b56c26336198f4fb8803897f8",
+    "src/codegen/tass64/placement_domains.zig": "2fbaefb8d291bb183be285eea6c5c4185e06569039177b4d9538602a899bda16",
+    "build/opt-after/round166/native/primary-zeropage-static-branch-before-layouts.json": "2e44ddce730b2301a70e0299bf3cef8ebeb026b8b68ad8a0fbda31ee9aaed9a0",
+    "build/opt-after/round166/native/primary-zeropage-static-branch-before-layouts.generator.zig": "e935e406fd31cd2466fd7b9ce1805d1735f29b50e1eaab806c9886f494b5eeb7",
+    "build/opt-after/round166/native/primary-zeropage-static-branch-before-layouts.generator.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "build/opt-after/round166/native/primary-zeropage-static-branch-after-layouts.json": "2e44ddce730b2301a70e0299bf3cef8ebeb026b8b68ad8a0fbda31ee9aaed9a0",
+    "build/opt-after/round166/native/primary-zeropage-static-branch-after-layouts.generator.zig": "def6e94c60a3a5ffc6bbaf98a6fa3fd4c77bd0b938ed7e7c556d6978bd2417db",
+    "build/opt-after/round166/native/primary-zeropage-static-branch-after-layouts.generator.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round165/calls/artifacts/zeropage-static/branch/workload.prg": "8795ce9d9976173af094c076c5d9f50453d02aa92af63ba6d2167161451029c8",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round165/calls/artifacts/zeropage-static/branch/workload.prg.asm": "203135bf915b243d01600633f95c2e4eed887fe16aea50e1e59a3cfd4b0258ae",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round165/calls/artifacts/zeropage-static/branch/workload.prg.labels": "f3bb928583eba67bb36425ed5a751f82834602dfc73280ad74f62cf946664b16",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round165/calls/artifacts/zeropage-static/branch/workload.prg.zpmap.json": "bcfca2cc7742cbb0780828e4ae3b86831405442a1390205e08b5ff1ccb207312",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round166/calls/artifacts/zeropage-static/branch/workload.prg": "8795ce9d9976173af094c076c5d9f50453d02aa92af63ba6d2167161451029c8",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round166/calls/artifacts/zeropage-static/branch/workload.prg.asm": "203135bf915b243d01600633f95c2e4eed887fe16aea50e1e59a3cfd4b0258ae",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round166/calls/artifacts/zeropage-static/branch/workload.prg.labels": "f3bb928583eba67bb36425ed5a751f82834602dfc73280ad74f62cf946664b16",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round166/calls/artifacts/zeropage-static/branch/workload.prg.zpmap.json": "57ebdc405f535648dad1de2bb479ffabdb05de5b988298e5536d3dd554d31191",
+    "build/opt-after/round166/native/primary-zeropage-static-branch.txt": "5ab9da8d5976c6123cbec2a99914deaf3ac8d97fd723e935bc4f2978c133da74",
+    "build/opt-after/round166/native/primary-zeropage-static-branch.log": "498d249dfd0c67b9277f29cef0e04529382caa67662b73bc859fbbd86eda2c55",
+    "/Users/karlprosserpp/dev/c64projects/zig64/examples/benchmarks/calls/leaf_static.zp64": "1c9a593efcb315f45de5d44eb92367518597860608e31622cb3c61fad46d8946",
+    "build/opt-after/round166/native/primary-zeropage-static-leaf-before-layouts.json": "2e44ddce730b2301a70e0299bf3cef8ebeb026b8b68ad8a0fbda31ee9aaed9a0",
+    "build/opt-after/round166/native/primary-zeropage-static-leaf-before-layouts.generator.zig": "5b29c3b8d3a57d72d8d08f4b716f487343ebb157044c25517009a917a7b033b0",
+    "build/opt-after/round166/native/primary-zeropage-static-leaf-before-layouts.generator.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "build/opt-after/round166/native/primary-zeropage-static-leaf-after-layouts.json": "2e44ddce730b2301a70e0299bf3cef8ebeb026b8b68ad8a0fbda31ee9aaed9a0",
+    "build/opt-after/round166/native/primary-zeropage-static-leaf-after-layouts.generator.zig": "2cf66a6e0c6035381117bb9e0927849be8d9b5020f1deb4d15959dcc0f919dbe",
+    "build/opt-after/round166/native/primary-zeropage-static-leaf-after-layouts.generator.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round165/calls/artifacts/zeropage-static/leaf/workload.prg": "389b1a6c0b65bc0e44ac2af6e3c6224935e33d4d6dfc4e056cdfcd26b7747d92",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round165/calls/artifacts/zeropage-static/leaf/workload.prg.asm": "5700f5671fa4bbd09df4c66e93e1895563da1d69aa635bc0e6879197634ca677",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round165/calls/artifacts/zeropage-static/leaf/workload.prg.labels": "90cf062298ab9e022b73434624e5fba42724dc46dd96f439a5feac5eebda8680",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round165/calls/artifacts/zeropage-static/leaf/workload.prg.zpmap.json": "45bc9af96bd0c39bf6a6ea3aa6823076a4c01a641881db6334d8cc3a2fb6a71c",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round166/calls/artifacts/zeropage-static/leaf/workload.prg": "389b1a6c0b65bc0e44ac2af6e3c6224935e33d4d6dfc4e056cdfcd26b7747d92",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round166/calls/artifacts/zeropage-static/leaf/workload.prg.asm": "5700f5671fa4bbd09df4c66e93e1895563da1d69aa635bc0e6879197634ca677",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round166/calls/artifacts/zeropage-static/leaf/workload.prg.labels": "90cf062298ab9e022b73434624e5fba42724dc46dd96f439a5feac5eebda8680",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round166/calls/artifacts/zeropage-static/leaf/workload.prg.zpmap.json": "059535471e442bdd7a1beecd4d1b8a359f64a455218bc1e7a7f0cdfe1f16095a",
+    "build/opt-after/round166/native/primary-zeropage-static-leaf.txt": "4cc8232e6e6b7220716cd93bb63393a1f88b0ad7c782fbcbb836ca4dee44c727",
+    "build/opt-after/round166/native/primary-zeropage-static-leaf.log": "c8323ad123ddff4d2805ce71401c80476c9f2785afa637e35f6a1c1489944e62",
+    "/Users/karlprosserpp/dev/c64projects/zig64/examples/benchmarks/calls/nested_static.zp64": "4ad4eb10bb10c95228d68c68f1c07c57d97cf46e0c148f875a63b60db3fdabe8",
+    "build/opt-after/round166/native/primary-zeropage-static-nested-before-layouts.json": "2e44ddce730b2301a70e0299bf3cef8ebeb026b8b68ad8a0fbda31ee9aaed9a0",
+    "build/opt-after/round166/native/primary-zeropage-static-nested-before-layouts.generator.zig": "7ede34b85a92d7bcffb5dc2097dcebc41a797ebf86ff664967064e02781cd9ef",
+    "build/opt-after/round166/native/primary-zeropage-static-nested-before-layouts.generator.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "build/opt-after/round166/native/primary-zeropage-static-nested-after-layouts.json": "2e44ddce730b2301a70e0299bf3cef8ebeb026b8b68ad8a0fbda31ee9aaed9a0",
+    "build/opt-after/round166/native/primary-zeropage-static-nested-after-layouts.generator.zig": "ebb06fd9e273bf040dd69397f5eb1ed924496ac639012639f58ca9e4428ecdb9",
+    "build/opt-after/round166/native/primary-zeropage-static-nested-after-layouts.generator.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round165/calls/artifacts/zeropage-static/nested/workload.prg": "8e841230491328ecf222f59384a1a7ea5a7a20b5e2d7a146d077930f00f00905",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round165/calls/artifacts/zeropage-static/nested/workload.prg.asm": "9252cc94650c1a7704b14cb9b6424bef53820e138dd70ba98b09331498649a47",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round165/calls/artifacts/zeropage-static/nested/workload.prg.labels": "84466d323a3701feae9a1f4e683b05e91d27e090e5cfcd604cffcc833b81be38",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round165/calls/artifacts/zeropage-static/nested/workload.prg.zpmap.json": "b44211124db64343134787044028a6337400f1f4cebd4621d4c454ce4ee0e7a1",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round166/calls/artifacts/zeropage-static/nested/workload.prg": "8e841230491328ecf222f59384a1a7ea5a7a20b5e2d7a146d077930f00f00905",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round166/calls/artifacts/zeropage-static/nested/workload.prg.asm": "9252cc94650c1a7704b14cb9b6424bef53820e138dd70ba98b09331498649a47",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round166/calls/artifacts/zeropage-static/nested/workload.prg.labels": "84466d323a3701feae9a1f4e683b05e91d27e090e5cfcd604cffcc833b81be38",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round166/calls/artifacts/zeropage-static/nested/workload.prg.zpmap.json": "e041adaa7e489a9a314c19ca26cbc240bbb23727f45cc3053e18d51addbc8609",
+    "build/opt-after/round166/native/primary-zeropage-static-nested.txt": "d7032d052d9cf6149151bb4a96b5fce35082c04909be38ef98697fa20894bfa1",
+    "build/opt-after/round166/native/primary-zeropage-static-nested.log": "36e52686d2a4fd3587647bf60d6e7a6e862559bd972fa06d3f53a382b4937a7c",
+    "/Users/karlprosserpp/dev/c64projects/zig64/examples/benchmarks/calls/branch_stack.zp64": "6ed8d5eeace3b1d06ffabd0e246354cb6562e8339f32fceb05ec1790fe0b7cfb",
+    "build/opt-after/round166/native/primary-zeropage-stack-branch-before-layouts.json": "4b484daf2eb70b46548117e9085a3673b8b01bfcd06aca4b34c36ccc8501669d",
+    "build/opt-after/round166/native/primary-zeropage-stack-branch-before-layouts.generator.zig": "eb7088a11b0319eab914fe4cf598288576d13976866c0e5b3d291fd1e93ea876",
+    "build/opt-after/round166/native/primary-zeropage-stack-branch-before-layouts.generator.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "build/opt-after/round166/native/primary-zeropage-stack-branch-after-layouts.json": "4b484daf2eb70b46548117e9085a3673b8b01bfcd06aca4b34c36ccc8501669d",
+    "build/opt-after/round166/native/primary-zeropage-stack-branch-after-layouts.generator.zig": "656ee5cb14b17adf82e463967725107f680b0d91fd843821e6f5bf808c199f6f",
+    "build/opt-after/round166/native/primary-zeropage-stack-branch-after-layouts.generator.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round165/calls/artifacts/zeropage-stack/branch/workload.prg": "2deab83c283a3bbe91ff7933146d8cc8c23e8518adf69467bff85063b6eb5824",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round165/calls/artifacts/zeropage-stack/branch/workload.prg.asm": "e6dbdc16a82f18091254744e9852baf1d6521bdb8c48e1f8da89f086e69da6f3",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round165/calls/artifacts/zeropage-stack/branch/workload.prg.labels": "30f26d72ea1a0e63077ab70bb5a0d61cbc45a6efce4b884ed61a49bce3de57b2",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round165/calls/artifacts/zeropage-stack/branch/workload.prg.zpmap.json": "be86203c817e00307d920d3a57756651e16fc5afebac4d12821ac458966d3a2b",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round166/calls/artifacts/zeropage-stack/branch/workload.prg": "2deab83c283a3bbe91ff7933146d8cc8c23e8518adf69467bff85063b6eb5824",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round166/calls/artifacts/zeropage-stack/branch/workload.prg.asm": "e6dbdc16a82f18091254744e9852baf1d6521bdb8c48e1f8da89f086e69da6f3",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round166/calls/artifacts/zeropage-stack/branch/workload.prg.labels": "30f26d72ea1a0e63077ab70bb5a0d61cbc45a6efce4b884ed61a49bce3de57b2",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round166/calls/artifacts/zeropage-stack/branch/workload.prg.zpmap.json": "c2d8a9a1f9fc5bb9630d429dad6f9d4a415004aea51eeb2cc8aef2073038574c",
+    "build/opt-after/round166/native/primary-zeropage-stack-branch.txt": "ffdbbe339c8fc79b4fc1e33dcc2f801e25682f38a2ecf7cf603c3f60be5ad6be",
+    "build/opt-after/round166/native/primary-zeropage-stack-branch.log": "9818f37e2b1238dae6f94381301cc909c6187d664ed7e3a7d2894f3b39d43dc7",
+    "/Users/karlprosserpp/dev/c64projects/zig64/examples/benchmarks/calls/leaf_stack.zp64": "6bc668891a6210adfd61799dfb599ae384991c33f5134ff7873a29c2d124855f",
+    "build/opt-after/round166/native/primary-zeropage-stack-leaf-before-layouts.json": "b16ba08310b5738377625fe23d18a60fa50ef6105cde4dc4190db4fde61d2884",
+    "build/opt-after/round166/native/primary-zeropage-stack-leaf-before-layouts.generator.zig": "99206c4503257c299c9a064a622a923a46c5c77c5f755d0ff782e3805af122da",
+    "build/opt-after/round166/native/primary-zeropage-stack-leaf-before-layouts.generator.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "build/opt-after/round166/native/primary-zeropage-stack-leaf-after-layouts.json": "b16ba08310b5738377625fe23d18a60fa50ef6105cde4dc4190db4fde61d2884",
+    "build/opt-after/round166/native/primary-zeropage-stack-leaf-after-layouts.generator.zig": "18a3cc373f206af65b1bab2f29def03a1b18446d11b39b502616b60609fcfdb0",
+    "build/opt-after/round166/native/primary-zeropage-stack-leaf-after-layouts.generator.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round165/calls/artifacts/zeropage-stack/leaf/workload.prg": "2839195c812ebbc4a4cb1bf686b81393e90e428fbd558bc041fb7ebf96fad5b8",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round165/calls/artifacts/zeropage-stack/leaf/workload.prg.asm": "8c31f0ecaf3d34ce7a87757d21f1e85be936086dfbc03904116e848eb1036c2c",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round165/calls/artifacts/zeropage-stack/leaf/workload.prg.labels": "8ffff6a04ca3e5484d36550372eedb01181faa2919d4e3e1deacc7f3a39a4517",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round165/calls/artifacts/zeropage-stack/leaf/workload.prg.zpmap.json": "1a7b5791bd039eeb7afc6e9156c8504660d85b23671d94148af7b88d6e459eed",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round166/calls/artifacts/zeropage-stack/leaf/workload.prg": "2839195c812ebbc4a4cb1bf686b81393e90e428fbd558bc041fb7ebf96fad5b8",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round166/calls/artifacts/zeropage-stack/leaf/workload.prg.asm": "8c31f0ecaf3d34ce7a87757d21f1e85be936086dfbc03904116e848eb1036c2c",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round166/calls/artifacts/zeropage-stack/leaf/workload.prg.labels": "8ffff6a04ca3e5484d36550372eedb01181faa2919d4e3e1deacc7f3a39a4517",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round166/calls/artifacts/zeropage-stack/leaf/workload.prg.zpmap.json": "691074a99d99934cfd35240d66730423103b0861006f9d5e06bbd63f9346e4e9",
+    "build/opt-after/round166/native/primary-zeropage-stack-leaf.txt": "4cdd0d4b2ac31b15731c8c07e372eaf82361f86da462e80a0edf9a4511cac91c",
+    "build/opt-after/round166/native/primary-zeropage-stack-leaf.log": "86e07f506d55e06b7f10fc99737cbf3cef77e70c88a0d07090fe0e6c069ed1fc",
+    "/Users/karlprosserpp/dev/c64projects/zig64/examples/benchmarks/calls/nested_stack.zp64": "c6007fc7936f1602456021e49ea709e64e0486c1a2b12f34cb44772983aae9b7",
+    "build/opt-after/round166/native/primary-zeropage-stack-nested-before-layouts.json": "14e868f33df404681a58ec6042f1d4f710a451e30ae8247a562c61dbe029a25c",
+    "build/opt-after/round166/native/primary-zeropage-stack-nested-before-layouts.generator.zig": "0329424cfad8f2f06d5422f484118c4a7a64b6831fd8d13885fb169ad973944a",
+    "build/opt-after/round166/native/primary-zeropage-stack-nested-before-layouts.generator.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "build/opt-after/round166/native/primary-zeropage-stack-nested-after-layouts.json": "14e868f33df404681a58ec6042f1d4f710a451e30ae8247a562c61dbe029a25c",
+    "build/opt-after/round166/native/primary-zeropage-stack-nested-after-layouts.generator.zig": "e9fd876ddf8b3c82735c31cb69437be03cb6596949c69bf5a65a0dedfa769fc2",
+    "build/opt-after/round166/native/primary-zeropage-stack-nested-after-layouts.generator.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round165/calls/artifacts/zeropage-stack/nested/workload.prg": "098501c6d665eead79d9829d2170fe0ce84e579a52e98df4ad6bf3b02c39527e",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round165/calls/artifacts/zeropage-stack/nested/workload.prg.asm": "e18a714c3cfc701820d424034c987296e192800767c2e8a7fb46f53602e5affd",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round165/calls/artifacts/zeropage-stack/nested/workload.prg.labels": "f512d8b7a8b0e8670a12cee97706b77f5f6159c4ced185a481494e9b2afb3f72",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round165/calls/artifacts/zeropage-stack/nested/workload.prg.zpmap.json": "6e9e178901f0e0d7a3e81205b08d5fb0ed72692d14c533dc67c9c65587430330",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round166/calls/artifacts/zeropage-stack/nested/workload.prg": "b842e00d06442fcf8ea0a7838a0436062e09c55a4d9b190ac5fb1718a27ddd03",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round166/calls/artifacts/zeropage-stack/nested/workload.prg.asm": "06f72f1530101c37e77d46519b7c16a1e6a25f1695147eae866562933576668c",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round166/calls/artifacts/zeropage-stack/nested/workload.prg.labels": "440e9e563dcc72da115b89f2106681bffc228d60592a21752199a135f27b62ab",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round166/calls/artifacts/zeropage-stack/nested/workload.prg.zpmap.json": "6745101ed1ef24e707e5b9d68178064a342892990174126bc9b9f39a63b01899",
+    "build/opt-after/round166/native/primary-zeropage-stack-nested.txt": "b798ef36f2e07b7e8a7307983fd50e2086ad617f781f2604f1c382b73568fb37",
+    "build/opt-after/round166/native/primary-zeropage-stack-nested.log": "d04e13a23c0a655272c3ad77286efb70c72a9b90732ac92efe10eef6ed56bdc6",
+    "build/opt-after/round166/controls-before-builds.json": "f0481baabcab5ec3e82b9445a83bbd0b56991a548626e4e75a1a0396b9c8fb8c",
+    "build/opt-after/round166/controls-after-builds.json": "9e72059a6ccad0a9846368bcf7dd055ee5c9f1192c9eccd39ea73d96af2268b8",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round151/controls/zeropage-default-static/branch/workload.zp64": "026d944b0683eb2f033e0f870f5c84122ba62246b253a4cb2ac8c6ff23d5b8cb",
+    "build/opt-after/round166/native/default-zeropage-default-static-branch-before-layouts.json": "2e44ddce730b2301a70e0299bf3cef8ebeb026b8b68ad8a0fbda31ee9aaed9a0",
+    "build/opt-after/round166/native/default-zeropage-default-static-branch-before-layouts.generator.zig": "320d41602bc8083570bd0f038d4728322976cfc9564d435875fa1d4b81e61081",
+    "build/opt-after/round166/native/default-zeropage-default-static-branch-before-layouts.generator.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "build/opt-after/round166/native/default-zeropage-default-static-branch-after-layouts.json": "2e44ddce730b2301a70e0299bf3cef8ebeb026b8b68ad8a0fbda31ee9aaed9a0",
+    "build/opt-after/round166/native/default-zeropage-default-static-branch-after-layouts.generator.zig": "e3848c514c0597c0e8f6ef6f79b85ae4934a94cf57b9bb396a859fe8ea72d4e3",
+    "build/opt-after/round166/native/default-zeropage-default-static-branch-after-layouts.generator.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round166/controls-before/zeropage-default-static/branch.prg": "ba3eb1bc8aff0ef275a1f0776dbef836c60e95ff8b38ee7db4eae30db72be17c",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round166/controls-before/zeropage-default-static/branch.prg.asm": "e771c719073b7a50e0defed66a4231f392686ad8d4dedf76b37f5b40f13d50a9",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round166/controls-before/zeropage-default-static/branch.prg.labels": "467dd7cb5ed483824f11143a7cdc9f435dcd6a128b64cc11380ed6d065385856",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round166/controls-before/zeropage-default-static/branch.prg.zpmap.json": "c88d1ca53deeae0b3c20bb825612d58594685e7a7660017970ee911fd55cf889",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round166/controls-after/zeropage-default-static/branch.prg": "ba3eb1bc8aff0ef275a1f0776dbef836c60e95ff8b38ee7db4eae30db72be17c",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round166/controls-after/zeropage-default-static/branch.prg.asm": "e771c719073b7a50e0defed66a4231f392686ad8d4dedf76b37f5b40f13d50a9",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round166/controls-after/zeropage-default-static/branch.prg.labels": "467dd7cb5ed483824f11143a7cdc9f435dcd6a128b64cc11380ed6d065385856",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round166/controls-after/zeropage-default-static/branch.prg.zpmap.json": "44f55d496fedd2f63db5408a70b2974c5c164f99cdd083534827ad7cd2dcf8d6",
+    "build/opt-after/round166/native/default-zeropage-default-static-branch.txt": "1cbe6be22a253aaff8ec9615fcdd6571f58d217ffb427929de79b67fa41ec7f3",
+    "build/opt-after/round166/native/default-zeropage-default-static-branch.log": "2827a8f8337b33b1d735613fa4c09e838b4a11ba22579fa2dc1bba52fd7463fa",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round151/controls/zeropage-default-static/leaf/workload.zp64": "4b540522b63e42f21d278cb65f6c99ea2056887bfb6f9634f9646bc44902c934",
+    "build/opt-after/round166/native/default-zeropage-default-static-leaf-before-layouts.json": "2e44ddce730b2301a70e0299bf3cef8ebeb026b8b68ad8a0fbda31ee9aaed9a0",
+    "build/opt-after/round166/native/default-zeropage-default-static-leaf-before-layouts.generator.zig": "3b35da0aeafe606bb1f203ec475dff085f385988894bbe097da71d823f96efd3",
+    "build/opt-after/round166/native/default-zeropage-default-static-leaf-before-layouts.generator.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "build/opt-after/round166/native/default-zeropage-default-static-leaf-after-layouts.json": "2e44ddce730b2301a70e0299bf3cef8ebeb026b8b68ad8a0fbda31ee9aaed9a0",
+    "build/opt-after/round166/native/default-zeropage-default-static-leaf-after-layouts.generator.zig": "ab74427db5b8c577a3a7b4a367f1dd3da039a057acfe7ffdb6697854226a8bd6",
+    "build/opt-after/round166/native/default-zeropage-default-static-leaf-after-layouts.generator.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round166/controls-before/zeropage-default-static/leaf.prg": "b0bb5f137ac9abecfe39a774a8cd4d3d08005c11239f9825b69245889e1ffae7",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round166/controls-before/zeropage-default-static/leaf.prg.asm": "130508c004ee5fc10d1ef398c5cf69b9b120672603984c3f70b6c962ec4d1743",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round166/controls-before/zeropage-default-static/leaf.prg.labels": "46ff0d6628254b1a856975ef537c2bbfd07ecd9e357dbab7b28ddd34c24f5ed8",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round166/controls-before/zeropage-default-static/leaf.prg.zpmap.json": "4dbdf57dc59c6904df039287a50d4d222ea71737bfbf742583c40582b78c66fd",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round166/controls-after/zeropage-default-static/leaf.prg": "b0bb5f137ac9abecfe39a774a8cd4d3d08005c11239f9825b69245889e1ffae7",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round166/controls-after/zeropage-default-static/leaf.prg.asm": "130508c004ee5fc10d1ef398c5cf69b9b120672603984c3f70b6c962ec4d1743",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round166/controls-after/zeropage-default-static/leaf.prg.labels": "46ff0d6628254b1a856975ef537c2bbfd07ecd9e357dbab7b28ddd34c24f5ed8",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round166/controls-after/zeropage-default-static/leaf.prg.zpmap.json": "f0d6e7ce50226adca2a21bdde7a5effc9f4ea50a01c8556bd54f7adb4d6ad0c3",
+    "build/opt-after/round166/native/default-zeropage-default-static-leaf.txt": "ea764b93434502b119b1573353cfc04adb89529b5ca140fbb616853988986916",
+    "build/opt-after/round166/native/default-zeropage-default-static-leaf.log": "b12b23e8404ef47a56e1c28bb8cb07788c9b7685605f6d40b7ebcbcd777ced3b",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round151/controls/zeropage-default-static/nested/workload.zp64": "c97367c36671cfbbc5e781a6bc99c6b0fadca511be3b5ca02893bf35581ff48f",
+    "build/opt-after/round166/native/default-zeropage-default-static-nested-before-layouts.json": "2e44ddce730b2301a70e0299bf3cef8ebeb026b8b68ad8a0fbda31ee9aaed9a0",
+    "build/opt-after/round166/native/default-zeropage-default-static-nested-before-layouts.generator.zig": "5cf7491c7598fc78f662f5fa069ae0c30d4fe27a2b4bd25aa685e67782e08190",
+    "build/opt-after/round166/native/default-zeropage-default-static-nested-before-layouts.generator.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "build/opt-after/round166/native/default-zeropage-default-static-nested-after-layouts.json": "2e44ddce730b2301a70e0299bf3cef8ebeb026b8b68ad8a0fbda31ee9aaed9a0",
+    "build/opt-after/round166/native/default-zeropage-default-static-nested-after-layouts.generator.zig": "ba519a0808567a9ca316ee143fc2514a09f9e32ff7107b5e75e864af63ed8457",
+    "build/opt-after/round166/native/default-zeropage-default-static-nested-after-layouts.generator.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round166/controls-before/zeropage-default-static/nested.prg": "fbcd326c9f38ef0cc4f5a312d1e780282e5e9d698f5e277e0e5de02f1f872ea4",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round166/controls-before/zeropage-default-static/nested.prg.asm": "665d139f789311af6205d5e40f38b1f2c95256fd48442566ae49c8692cead322",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round166/controls-before/zeropage-default-static/nested.prg.labels": "79c6766f35454d0d0c6b9ec2433dac86d730a7d5668a76c9bcd2a409b57631d3",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round166/controls-before/zeropage-default-static/nested.prg.zpmap.json": "736723791c2397297666706a23f9f93348385bd9ef73f94f1332999bd37c80f8",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round166/controls-after/zeropage-default-static/nested.prg": "fbcd326c9f38ef0cc4f5a312d1e780282e5e9d698f5e277e0e5de02f1f872ea4",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round166/controls-after/zeropage-default-static/nested.prg.asm": "665d139f789311af6205d5e40f38b1f2c95256fd48442566ae49c8692cead322",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round166/controls-after/zeropage-default-static/nested.prg.labels": "79c6766f35454d0d0c6b9ec2433dac86d730a7d5668a76c9bcd2a409b57631d3",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round166/controls-after/zeropage-default-static/nested.prg.zpmap.json": "5aa51113ec2791762189e89131b051def28f7d3d234fe2b2e8344d155d1f8273",
+    "build/opt-after/round166/native/default-zeropage-default-static-nested.txt": "04fc228c6a6d7eb2805e1530b0a17dac1ddddbd4cc55ab30282aef7f58b71b33",
+    "build/opt-after/round166/native/default-zeropage-default-static-nested.log": "5f30d2b2484b46118e14620cfb4c5ed8fcaec6e16596afefbf80697ca0fad7ee",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round151/controls/zeropage-default-stack/branch/workload.zp64": "ef77f3e0dc478b6d489c1633c719a3962ffa07311acff2f48a39254e3cae52af",
+    "build/opt-after/round166/native/default-zeropage-default-stack-branch-before-layouts.json": "4b484daf2eb70b46548117e9085a3673b8b01bfcd06aca4b34c36ccc8501669d",
+    "build/opt-after/round166/native/default-zeropage-default-stack-branch-before-layouts.generator.zig": "579e4bd91a5153e3a67db53620a69cc143c07f273075bd6ac82126d172396c48",
+    "build/opt-after/round166/native/default-zeropage-default-stack-branch-before-layouts.generator.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "build/opt-after/round166/native/default-zeropage-default-stack-branch-after-layouts.json": "4b484daf2eb70b46548117e9085a3673b8b01bfcd06aca4b34c36ccc8501669d",
+    "build/opt-after/round166/native/default-zeropage-default-stack-branch-after-layouts.generator.zig": "eed11df928ff4ddb1ec3a1de2f4df55812e187e4f302fc58b3916a6ec50fac79",
+    "build/opt-after/round166/native/default-zeropage-default-stack-branch-after-layouts.generator.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round166/controls-before/zeropage-default-stack/branch.prg": "2deab83c283a3bbe91ff7933146d8cc8c23e8518adf69467bff85063b6eb5824",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round166/controls-before/zeropage-default-stack/branch.prg.asm": "e6dbdc16a82f18091254744e9852baf1d6521bdb8c48e1f8da89f086e69da6f3",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round166/controls-before/zeropage-default-stack/branch.prg.labels": "30f26d72ea1a0e63077ab70bb5a0d61cbc45a6efce4b884ed61a49bce3de57b2",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round166/controls-before/zeropage-default-stack/branch.prg.zpmap.json": "c4600acb5de20b5e5b30c6440433904f67acad1434711415e11072d4d233b2f6",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round166/controls-after/zeropage-default-stack/branch.prg": "2deab83c283a3bbe91ff7933146d8cc8c23e8518adf69467bff85063b6eb5824",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round166/controls-after/zeropage-default-stack/branch.prg.asm": "e6dbdc16a82f18091254744e9852baf1d6521bdb8c48e1f8da89f086e69da6f3",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round166/controls-after/zeropage-default-stack/branch.prg.labels": "30f26d72ea1a0e63077ab70bb5a0d61cbc45a6efce4b884ed61a49bce3de57b2",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round166/controls-after/zeropage-default-stack/branch.prg.zpmap.json": "607029c31679cbcaa4c226af6c3ccb47be95bf2d7d719039a7296f59d19a4cb4",
+    "build/opt-after/round166/native/default-zeropage-default-stack-branch.txt": "ffdbbe339c8fc79b4fc1e33dcc2f801e25682f38a2ecf7cf603c3f60be5ad6be",
+    "build/opt-after/round166/native/default-zeropage-default-stack-branch.log": "9818f37e2b1238dae6f94381301cc909c6187d664ed7e3a7d2894f3b39d43dc7",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round151/controls/zeropage-default-stack/leaf/workload.zp64": "18ba473f1b8562cb0b4cbd26d1dc4a92e9f16a47b72170d037865851b6298aa7",
+    "build/opt-after/round166/native/default-zeropage-default-stack-leaf-before-layouts.json": "b16ba08310b5738377625fe23d18a60fa50ef6105cde4dc4190db4fde61d2884",
+    "build/opt-after/round166/native/default-zeropage-default-stack-leaf-before-layouts.generator.zig": "9ee39a556a14404d084193f1fb7dae74c97fd40c19995e71fe77ca3ae3ee381c",
+    "build/opt-after/round166/native/default-zeropage-default-stack-leaf-before-layouts.generator.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "build/opt-after/round166/native/default-zeropage-default-stack-leaf-after-layouts.json": "b16ba08310b5738377625fe23d18a60fa50ef6105cde4dc4190db4fde61d2884",
+    "build/opt-after/round166/native/default-zeropage-default-stack-leaf-after-layouts.generator.zig": "5fd572bc5aa85dc09493127f7fc1e6849ad6b4f1a9e3df9edd71cd1e5bbc7a98",
+    "build/opt-after/round166/native/default-zeropage-default-stack-leaf-after-layouts.generator.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round166/controls-before/zeropage-default-stack/leaf.prg": "2839195c812ebbc4a4cb1bf686b81393e90e428fbd558bc041fb7ebf96fad5b8",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round166/controls-before/zeropage-default-stack/leaf.prg.asm": "8c31f0ecaf3d34ce7a87757d21f1e85be936086dfbc03904116e848eb1036c2c",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round166/controls-before/zeropage-default-stack/leaf.prg.labels": "8ffff6a04ca3e5484d36550372eedb01181faa2919d4e3e1deacc7f3a39a4517",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round166/controls-before/zeropage-default-stack/leaf.prg.zpmap.json": "ce78b9aa56ace682a1aafde1c609d5561876826239c5e497511701f74152fb8e",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round166/controls-after/zeropage-default-stack/leaf.prg": "2839195c812ebbc4a4cb1bf686b81393e90e428fbd558bc041fb7ebf96fad5b8",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round166/controls-after/zeropage-default-stack/leaf.prg.asm": "8c31f0ecaf3d34ce7a87757d21f1e85be936086dfbc03904116e848eb1036c2c",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round166/controls-after/zeropage-default-stack/leaf.prg.labels": "8ffff6a04ca3e5484d36550372eedb01181faa2919d4e3e1deacc7f3a39a4517",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round166/controls-after/zeropage-default-stack/leaf.prg.zpmap.json": "ea102064d48054219b202cd70ef870206d2dd5d0d342a2a8dbd35e0314686760",
+    "build/opt-after/round166/native/default-zeropage-default-stack-leaf.txt": "4cdd0d4b2ac31b15731c8c07e372eaf82361f86da462e80a0edf9a4511cac91c",
+    "build/opt-after/round166/native/default-zeropage-default-stack-leaf.log": "86e07f506d55e06b7f10fc99737cbf3cef77e70c88a0d07090fe0e6c069ed1fc",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round151/controls/zeropage-default-stack/nested/workload.zp64": "2bff4b8b69d39329cd4ca11724689b91eba76091df1de3265f6054daa0e0e72d",
+    "build/opt-after/round166/native/default-zeropage-default-stack-nested-before-layouts.json": "14e868f33df404681a58ec6042f1d4f710a451e30ae8247a562c61dbe029a25c",
+    "build/opt-after/round166/native/default-zeropage-default-stack-nested-before-layouts.generator.zig": "fabd3212af8cf59f5142a7476ce550bdab18b2aae8d7f5ee3a1db07ed6e8123b",
+    "build/opt-after/round166/native/default-zeropage-default-stack-nested-before-layouts.generator.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "build/opt-after/round166/native/default-zeropage-default-stack-nested-after-layouts.json": "14e868f33df404681a58ec6042f1d4f710a451e30ae8247a562c61dbe029a25c",
+    "build/opt-after/round166/native/default-zeropage-default-stack-nested-after-layouts.generator.zig": "f6fdbb329a743f727375ff48c69435fd5d7c043fcaf3d353160660c9b0f36a66",
+    "build/opt-after/round166/native/default-zeropage-default-stack-nested-after-layouts.generator.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round166/controls-before/zeropage-default-stack/nested.prg": "098501c6d665eead79d9829d2170fe0ce84e579a52e98df4ad6bf3b02c39527e",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round166/controls-before/zeropage-default-stack/nested.prg.asm": "e18a714c3cfc701820d424034c987296e192800767c2e8a7fb46f53602e5affd",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round166/controls-before/zeropage-default-stack/nested.prg.labels": "f512d8b7a8b0e8670a12cee97706b77f5f6159c4ced185a481494e9b2afb3f72",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round166/controls-before/zeropage-default-stack/nested.prg.zpmap.json": "8dc3ac64631795c31116226334f6106a877bec56eae85c3591c611d7e482d6b1",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round166/controls-after/zeropage-default-stack/nested.prg": "b842e00d06442fcf8ea0a7838a0436062e09c55a4d9b190ac5fb1718a27ddd03",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round166/controls-after/zeropage-default-stack/nested.prg.asm": "06f72f1530101c37e77d46519b7c16a1e6a25f1695147eae866562933576668c",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round166/controls-after/zeropage-default-stack/nested.prg.labels": "440e9e563dcc72da115b89f2106681bffc228d60592a21752199a135f27b62ab",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round166/controls-after/zeropage-default-stack/nested.prg.zpmap.json": "a9138ca0f85c70410d9b5b71a045ef690ef86e55ce77bd9ad8d0b1234d388dfb",
+    "build/opt-after/round166/native/default-zeropage-default-stack-nested.txt": "b798ef36f2e07b7e8a7307983fd50e2086ad617f781f2604f1c382b73568fb37",
+    "build/opt-after/round166/native/default-zeropage-default-stack-nested.log": "d04e13a23c0a655272c3ad77286efb70c72a9b90732ac92efe10eef6ed56bdc6",
+    "build/opt-after/round165/expressions-after/expression-builds.json": "3f8e89689f210fa1759bfb982fbd534175326a966045a827644c6ef285a3987c",
+    "build/opt-after/round166/expressions-after/expression-builds.json": "5d86f67583e28fbd3b47c01b7c2a10148b63f439f2b009780ba369f4b23c6aba",
+    "/Users/karlprosserpp/dev/c64projects/zig64/examples/benchmarks/calls/expression_static.zp64": "f59b938080809054a20223f34e1928a93ec735ede6c69d37e6d8d76f985e7fe4",
+    "build/opt-after/round166/native/expression-chain-zeropage-expression-static-leaf-before-layouts.json": "2e44ddce730b2301a70e0299bf3cef8ebeb026b8b68ad8a0fbda31ee9aaed9a0",
+    "build/opt-after/round166/native/expression-chain-zeropage-expression-static-leaf-before-layouts.generator.zig": "1d6d9574399fcd1dacee25ccda1bde217396019f5faeed9d77c509401c592013",
+    "build/opt-after/round166/native/expression-chain-zeropage-expression-static-leaf-before-layouts.generator.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "build/opt-after/round166/native/expression-chain-zeropage-expression-static-leaf-after-layouts.json": "2e44ddce730b2301a70e0299bf3cef8ebeb026b8b68ad8a0fbda31ee9aaed9a0",
+    "build/opt-after/round166/native/expression-chain-zeropage-expression-static-leaf-after-layouts.generator.zig": "1089bb92f09e6c397e7bb543231348dbd413bfa1943148172e956fb298adfd5d",
+    "build/opt-after/round166/native/expression-chain-zeropage-expression-static-leaf-after-layouts.generator.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round165/expressions-after/static/workload.prg": "11009716b56865a1c41d7c0498ebcc1e834af23c3c48d15829435b0703f303d1",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round165/expressions-after/static/workload.prg.asm": "abe9f22af8934fff7e66226328025913acf816c4c4ba0c57f46c8187e1c1b606",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round165/expressions-after/static/workload.prg.labels": "58b2aaf102c3b6f363ab65f379e733452b78aea1b47f276d07125a177f403448",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round165/expressions-after/static/workload.prg.zpmap.json": "e501621c08c45a04dd8353395b221fb775096de5d503ae2b495cbee5e24172c1",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round166/expressions-after/static/workload.prg": "11009716b56865a1c41d7c0498ebcc1e834af23c3c48d15829435b0703f303d1",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round166/expressions-after/static/workload.prg.asm": "abe9f22af8934fff7e66226328025913acf816c4c4ba0c57f46c8187e1c1b606",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round166/expressions-after/static/workload.prg.labels": "58b2aaf102c3b6f363ab65f379e733452b78aea1b47f276d07125a177f403448",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round166/expressions-after/static/workload.prg.zpmap.json": "32b433f72fa15d6c6351e8c81d1cf9249ce066aa8434ee0d5ecc915442f9e6f7",
+    "build/opt-after/round166/native/expression-chain-zeropage-expression-static-leaf.txt": "7caa512c82d666b5abc8c62b80127cd1463de7e9c59c3ee1c5cdfbfbd9724656",
+    "build/opt-after/round166/native/expression-chain-zeropage-expression-static-leaf.log": "c0e35cc55986b0443d3c2d152fb1822bf65dbf4cb0bcab0175ba688630c5e7ea",
+    "/Users/karlprosserpp/dev/c64projects/zig64/examples/benchmarks/calls/expression_stack.zp64": "4684270d3f61f17d7ffe200291d610dfb5bec5212843317bae9d3a72c0368dc2",
+    "build/opt-after/round166/native/expression-chain-zeropage-expression-stack-leaf-before-layouts.json": "b3c75f922d86632f9cbb4d335b9df3e0e954b89e2655240abf46a3611e74204d",
+    "build/opt-after/round166/native/expression-chain-zeropage-expression-stack-leaf-before-layouts.generator.zig": "e64a178cb4b69cbf2fe390419c4bcebf59ea5c7e32e82578bbda77db01d16c1c",
+    "build/opt-after/round166/native/expression-chain-zeropage-expression-stack-leaf-before-layouts.generator.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "build/opt-after/round166/native/expression-chain-zeropage-expression-stack-leaf-after-layouts.json": "b3c75f922d86632f9cbb4d335b9df3e0e954b89e2655240abf46a3611e74204d",
+    "build/opt-after/round166/native/expression-chain-zeropage-expression-stack-leaf-after-layouts.generator.zig": "aa135e3bcff49f5c42a4f6dcb34d8eadcc110b9f58ced18c41faf37744b74d85",
+    "build/opt-after/round166/native/expression-chain-zeropage-expression-stack-leaf-after-layouts.generator.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round165/expressions-after/stack/workload.prg": "1049f4362343e74556008f355b896ab70042493e213cf1ed4a599c88e708f6d0",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round165/expressions-after/stack/workload.prg.asm": "30b3bf51ecb04e7be75eeaa2988fa6d7a8a1f937b6dba84746c110a8f61cb021",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round165/expressions-after/stack/workload.prg.labels": "154bdbfc99b4c47710817f77d3148ec34bbfb6b638b1c3fef2df1d48b280e747",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round165/expressions-after/stack/workload.prg.zpmap.json": "e91783fe71cd77e03c5f752fd941293d0b5acc6036a3886450b0640d04fda72e",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round166/expressions-after/stack/workload.prg": "1049f4362343e74556008f355b896ab70042493e213cf1ed4a599c88e708f6d0",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round166/expressions-after/stack/workload.prg.asm": "30b3bf51ecb04e7be75eeaa2988fa6d7a8a1f937b6dba84746c110a8f61cb021",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round166/expressions-after/stack/workload.prg.labels": "154bdbfc99b4c47710817f77d3148ec34bbfb6b638b1c3fef2df1d48b280e747",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round166/expressions-after/stack/workload.prg.zpmap.json": "68082f1b3722f0ac2b18c492d9af28cc0e920e1a4cbbed7a58598d658773a06e",
+    "build/opt-after/round166/native/expression-chain-zeropage-expression-stack-leaf.txt": "c61e1399e927e991596e23c852d3cee480deec2ceb9d04efcb0cee17cf1d65aa",
+    "build/opt-after/round166/native/expression-chain-zeropage-expression-stack-leaf.log": "cbe552c4953a16aef39f6b6a405324e35d69b490c69d978d3193e669afe81af0"
+  }
+}

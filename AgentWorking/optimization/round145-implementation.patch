@@ -1,0 +1,592 @@
+--- a/src/codegen/tass64/emitter.zig
++++ b/src/codegen/tass64/emitter.zig
+@@ -124,6 +124,7 @@
+     };
+     errdefer emitter.out.deinit();
+     defer if (emitter.known_stack_bases) |known| allocator.free(known);
++    defer if (emitter.known_stack_frames) |known| allocator.free(known);
+     defer emitter.loop_stack.deinit(allocator);
+     defer emitter.switch_tables.deinit(allocator);
+     defer emitter.block_stack.deinit(allocator);
+@@ -280,6 +281,7 @@
+     field_value_temp_count: usize = 0,
+     stack_guard_id: usize = 0,
+     known_stack_bases: ?[]bool = null,
++    known_stack_frames: ?[]?u16 = null,
+     module_relocation_id: usize = 0,
+     module_graph_load_id: usize = 0,
+     module_graph_load_scratch: std.ArrayList(ModuleGraphLoadScratch) = .empty,
+@@ -2023,8 +2025,27 @@
+         try self.out.writer.print("stack_cmp_{d}_false:\n    lda #0\n    jmp stack_cmp_{d}_done\nstack_cmp_{d}_true:\n    lda #1\nstack_cmp_{d}_done:\n", .{ id, id, id, id });
+     }
+ 
++    fn knownStackSlotAddress(self: *Emitter, layout: frame_layout.FrameLayout, slot: frame_layout.FrameSlot, width: u16) !?u16 {
++        if (layout.policy != .stack or width == 0 or width > slot.size or
++            @as(u32, slot.offset) + width > layout.byte_size) return null;
++        if (self.known_stack_frames == null)
++            self.known_stack_frames = try stack_states.knownFrameOffsets(self.allocator, self.program);
++        const stack = self.program.zeropage_options.stack.?;
++        for (self.program.functions, 0..) |function, index| {
++            if (!std.mem.eql(u8, function.name, layout.function_name)) continue;
++            const frame = self.known_stack_frames.?[index] orelse return null;
++            if (@as(u32, frame) + layout.byte_size > stack.size) return null;
++            return @intCast(@as(u32, stack.base) + frame + slot.offset);
++        }
++        return null;
++    }
++
+     fn loadSoftwareStackSlotA(self: *Emitter, layout: frame_layout.FrameLayout, name: []const u8) !void {
+         const slot = layout.findSlot(name) orelse return error.UnknownVariable;
++        if (try self.knownStackSlotAddress(layout, slot, 1)) |address| {
++            try self.out.writer.print("    lda ${x:0>4}\n", .{address});
++            return;
++        }
+         try self.out.writer.print("    ldy #${x:0>2}\n    lda (zeropage_stack_fp),y\n", .{@as(u8, @truncate(slot.offset))});
+     }
+ 
+@@ -2045,6 +2066,11 @@
+             return self.loadSoftwareStackSlotA(layout, name);
+         }
+         if (slot.size < 2) return error.UnsupportedStackFrameType;
++        if (try self.knownStackSlotAddress(layout, slot, 2)) |address| {
++            // The final low-byte load establishes the original A and N/Z.
++            try w.print("    ldx ${x:0>4}\n    lda ${x:0>4}\n", .{ address + 1, address });
++            return;
++        }
+         // TAX already captures the high byte. Loading the low byte
+         // establishes the same A and N/Z that the old PLA restored.
+         try w.print("    ldy #${x:0>2}\n    lda (zeropage_stack_fp),y\n    tax\n    ldy #${x:0>2}\n    lda (zeropage_stack_fp),y\n", .{
+@@ -2064,12 +2090,22 @@
+ 
+     fn storeSoftwareStackScratchA(self: *Emitter, layout: frame_layout.FrameLayout, name: []const u8) !void {
+         const slot = layout.findSlot(name) orelse return error.UnknownVariable;
++        if (try self.knownStackSlotAddress(layout, slot, 1)) |address| {
++            try self.out.writer.print("    sta ${x:0>4}\n", .{address});
++            return;
++        }
+         try self.out.writer.print("    ldy #${x:0>2}\n    sta (zeropage_stack_fp),y\n", .{@as(u8, @truncate(slot.offset))});
+     }
+ 
+     fn storeSoftwareStackScratchAX(self: *Emitter, layout: frame_layout.FrameLayout, name: []const u8) !void {
+         const slot = layout.findSlot(name) orelse return error.UnknownVariable;
+         if (std.mem.eql(u8, name, "zeropage_math_tmp") and slot.size < 2) return error.MissingStackScratch;
++        if (try self.knownStackSlotAddress(layout, slot, 2)) |address| {
++            // Later producers establish their own A/Y; X and low/high write
++            // order are retained. Keep the general pointer helper unchanged.
++            try self.out.writer.print("    sta ${x:0>4}\n    stx ${x:0>4}\n", .{ address, address + 1 });
++            return;
++        }
+         try self.storeSoftwareStackPointerAX("zeropage_stack_fp", slot.offset);
+     }
+ 
+--- a/src/codegen/tass64/stack_states.zig
++++ b/src/codegen/tass64/stack_states.zig
+@@ -67,6 +67,108 @@
+         }
+     }
+     return known;
++}
++
++const Context = union(enum) { unvisited, exact: u16, unknown };
++
++/// Exact FP offsets for closed stack callees. A static function's context is
++/// its stable SP, whereas a stack function's context is its stable FP. Both
++/// kinds of outgoing stack call include the caller's saved-FP link when the
++/// caller itself uses a software frame. Static calls preserve their SP.
++pub fn knownFrameOffsets(a: std.mem.Allocator, program: ast.Program) ![]?u16 {
++    const result = try a.alloc(?u16, program.functions.len);
++    errdefer a.free(result);
++    @memset(result, null);
++    if (!try frame_layout.canRewritePrivateStack(a, program)) return result;
++    const main_index = functionIndex(program, "main") orelse return result;
++    const capacity = program.zeropage_options.stack.?.size;
++
++    const barriers = try a.alloc(bool, result.len);
++    defer a.free(barriers);
++    @memset(barriers, false);
++    var graph = Graph{ .a = a, .program = program, .barriers = barriers };
++    defer graph.edges.deinit(a);
++    for (program.functions, 0..) |function, index| {
++        graph.caller = index;
++        try graph.walk(function.body);
++    }
++    var changed = true;
++    while (changed) {
++        changed = false;
++        for (graph.edges.items) |edge| {
++            if (barriers[edge.callee] and !barriers[edge.caller]) {
++                barriers[edge.caller] = true;
++                changed = true;
++            }
++        }
++    }
++    const reached = try a.alloc(bool, result.len);
++    defer a.free(reached);
++    @memset(reached, false);
++    reached[main_index] = true;
++    changed = true;
++    while (changed) {
++        changed = false;
++        for (graph.edges.items) |edge| {
++            if (reached[edge.caller] and !reached[edge.callee]) {
++                reached[edge.callee] = true;
++                changed = true;
++            }
++        }
++    }
++    const frames = try a.alloc(?u16, result.len);
++    defer a.free(frames);
++    const contexts = try a.alloc(Context, result.len);
++    defer a.free(contexts);
++    for (program.functions, 0..) |function, index| {
++        frames[index] = null;
++        if (frame_layout.effectivePolicy(program, function.name) == .stack) {
++            var layout = try frame_layout.planFunction(a, program, function, .stack);
++            defer layout.deinit(a);
++            frames[index] = layout.byte_size;
++        }
++        contexts[index] = if (reached[index] and !barriers[index]) .unvisited else .unknown;
++    }
++    if (!barriers[main_index] and (frames[main_index] orelse 0) <= capacity)
++        contexts[main_index] = .{ .exact = 0 }
++    else
++        contexts[main_index] = .unknown;
++
++    // Each entry progresses at most unvisited -> exact -> unknown. Conflicting
++    // offsets and growing recursive cycles cannot oscillate or select one of
++    // their incoming contexts. Retained, unreached callers contribute unknown.
++    changed = true;
++    while (changed) {
++        changed = false;
++        for (graph.edges.items) |edge| {
++            const incoming: Context = switch (contexts[edge.caller]) {
++                .unvisited => continue,
++                .unknown => .unknown,
++                .exact => |offset| blk: {
++                    const next = @as(u32, offset) + if (frames[edge.caller]) |size| @as(u32, size) + 2 else @as(u32, 0);
++                    if (next + (frames[edge.callee] orelse 0) > capacity) break :blk .unknown;
++                    break :blk .{ .exact = @intCast(next) };
++                },
++            };
++            switch (contexts[edge.callee]) {
++                .unknown => {},
++                .unvisited => {
++                    contexts[edge.callee] = incoming;
++                    changed = true;
++                },
++                .exact => |offset| {
++                    if (incoming == .unknown or incoming.exact != offset) {
++                        contexts[edge.callee] = .unknown;
++                        changed = true;
++                    }
++                },
++            }
++        }
++    }
++    for (contexts, frames, 0..) |context, frame, index| {
++        if (frame != null and context == .exact) result[index] = context.exact;
++    }
++    return result;
+ }
+ 
+ fn functionIndex(program: ast.Program, name: []const u8) ?usize {
+@@ -164,6 +266,133 @@
+     try std.testing.expectEqual(expected, known[functionIndex(program, name).?]);
+ }
+ 
++fn expectFrame(program: ast.Program, frames: []const ?u16, name: []const u8, expected: ?u16) !void {
++    try std.testing.expectEqual(expected, frames[functionIndex(program, name).?]);
++}
++
++test "frame offsets pass through static helpers in active stack contexts" {
++    const parser = @import("../../parser.zig");
++    const a = std.testing.allocator;
++    const parsed = try parser.parseSource(a,
++        \\memory { region frames: c64 at 0xc8ff size 128; stack in frames; }
++        \\fn leaf(n: u8) callconv(.stack) u16 { return @as(u16, n); }
++        \\fn hop(n: u8) callconv(.static) u16 { return leaf(n); }
++        \\fn active(n: u8) callconv(.stack) u16 { return hop(n); }
++        \\fn driver(n: u8) callconv(.static) u16 { return active(n); }
++        \\export fn main() void { _ = driver(0x5a); }
++    );
++    defer parsed.deinit(a);
++    const frames = try knownFrameOffsets(a, parsed.program);
++    defer a.free(frames);
++    var layout = try frame_layout.planFunction(a, parsed.program, parsed.program.findFunction("active").?, .stack);
++    defer layout.deinit(a);
++    try expectFrame(parsed.program, frames, "main", null);
++    try expectFrame(parsed.program, frames, "driver", null);
++    try expectFrame(parsed.program, frames, "active", 0);
++    try expectFrame(parsed.program, frames, "hop", null);
++    try expectFrame(parsed.program, frames, "leaf", layout.byte_size + 2);
++}
++
++test "frame offset joins require every retained caller to agree" {
++    const parser = @import("../../parser.zig");
++    const a = std.testing.allocator;
++    for ([_][]const u8{ "", "var extra: u8 = 0; _ = extra;" }, 0..) |extra, variant| {
++        const source = try std.fmt.allocPrint(a,
++            \\memory {{ region frames: c64 at 0xc800 size 128; stack in frames; }}
++            \\fn leaf(n: u8) callconv(.stack) u8 {{ return n; }}
++            \\fn first(n: u8) callconv(.stack) u8 {{ return leaf(n); }}
++            \\fn second(n: u8) callconv(.stack) u8 {{ {s} return leaf(n); }}
++            \\export fn main() void {{ _ = first(3); _ = second(4); }}
++        , .{extra});
++        defer a.free(source);
++        const parsed = try parser.parseSource(a, source);
++        defer parsed.deinit(a);
++        const frames = try knownFrameOffsets(a, parsed.program);
++        defer a.free(frames);
++        try expectFrame(parsed.program, frames, "first", 0);
++        try expectFrame(parsed.program, frames, "second", 0);
++        try expectFrame(parsed.program, frames, "leaf", if (variant == 0) 3 else null);
++    }
++}
++
++test "frame offsets survive static cycles but growing stack recursion is unknown" {
++    const parser = @import("../../parser.zig");
++    const a = std.testing.allocator;
++    const parsed = try parser.parseSource(a,
++        \\memory { region frames: c64 at 0xc800 size 128; stack in frames; }
++        \\fn leaf(n: u8) callconv(.stack) u8 { return n; }
++        \\fn first(n: u8) callconv(.static) u8 { if (n > 0) { return second(n - 1); } return leaf(5); }
++        \\fn second(n: u8) callconv(.static) u8 { return first(n); }
++        \\fn active(n: u8) callconv(.stack) u8 { return first(n); }
++        \\fn recursive(n: u8) callconv(.stack) u8 { if (n > 0) { return recursive(n - 1); } return recursive_leaf(n); }
++        \\fn recursive_leaf(n: u8) callconv(.stack) u8 { return n; }
++        \\export fn main() void { _ = active(3); _ = recursive(3); }
++    );
++    defer parsed.deinit(a);
++    const frames = try knownFrameOffsets(a, parsed.program);
++    defer a.free(frames);
++    var layout = try frame_layout.planFunction(a, parsed.program, parsed.program.findFunction("active").?, .stack);
++    defer layout.deinit(a);
++    try expectFrame(parsed.program, frames, "active", 0);
++    try expectFrame(parsed.program, frames, "leaf", layout.byte_size + 2);
++    try expectFrame(parsed.program, frames, "recursive", null);
++    try expectFrame(parsed.program, frames, "recursive_leaf", null);
++}
++
++test "frame entry uncertainty propagates forward from unreached retained callers" {
++    const parser = @import("../../parser.zig");
++    const a = std.testing.allocator;
++    const parsed = try parser.parseSource(a,
++        \\memory { region frames: c64 at 0xc800 size 128; stack in frames; }
++        \\fn leaf(n: u8) callconv(.stack) u8 { return n; }
++        \\fn active(n: u8) callconv(.stack) u8 { return leaf(n); }
++        \\fn retained() callconv(.static) u8 { return active(7); }
++        \\fn other(n: u8) callconv(.stack) u8 { return n; }
++        \\export fn main() void { _ = active(3); _ = other(4); }
++    );
++    defer parsed.deinit(a);
++    const frames = try knownFrameOffsets(a, parsed.program);
++    defer a.free(frames);
++    try expectFrame(parsed.program, frames, "active", null);
++    try expectFrame(parsed.program, frames, "leaf", null);
++    try expectFrame(parsed.program, frames, "other", 0);
++}
++
++test "stack main seeds a frame base only within complete region bounds" {
++    const parser = @import("../../parser.zig");
++    const a = std.testing.allocator;
++    for ([_]u16{ 1, 128 }) |capacity| {
++        const source = try std.fmt.allocPrint(a,
++            \\memory {{ region frames: c64 at 0xc800 size {d}; stack in frames; }}
++            \\fn leaf(n: u8) callconv(.stack) u8 {{ return n; }}
++            \\export fn main() callconv(.stack) void {{ var value: u8 = 3; _ = leaf(value); }}
++        , .{capacity});
++        defer a.free(source);
++        const parsed = try parser.parseSource(a, source);
++        defer parsed.deinit(a);
++        const frames = try knownFrameOffsets(a, parsed.program);
++        defer a.free(frames);
++        try expectFrame(parsed.program, frames, "main", 0);
++        try expectFrame(parsed.program, frames, "leaf", if (capacity == 1) null else 3);
++    }
++}
++
++test "frame facts reject transitive effects and public or observed memory" {
++    const parser = @import("../../parser.zig");
++    const a = std.testing.allocator;
++    for ([_][]const u8{
++        "const c64 = @import(\"c64\");\nmemory { region frames: c64 at 0xc800 size 128; stack in frames; }\nfn leaf(n: u8) callconv(.stack) u8 { return n; }\nfn input() u8 { return c64.keyboard.readPetscii(); }\nfn driver() u8 { _ = input(); return leaf(3); }\nexport fn main() void { _ = driver(); }",
++        "const test6502 = @import(\"test6502\");\nmemory { region frames: c64 at 0xc800 size 128; stack in frames; }\nfn leaf(n: u8) callconv(.stack) u8 { return n; }\nexport fn main() void { _ = leaf(3); test6502.expectMemU8(1, 0xf7, 0); }",
++        "memory { region frames: c64 at 0xc800 size 128; stack in frames; }\nmodule library abi 1 { export leaf; }\nfn leaf(n: u8) callconv(.stack) u8 { return n; }\nexport fn main() void {}",
++    }) |source| {
++        const parsed = try parser.parseSource(a, source);
++        defer parsed.deinit(a);
++        const frames = try knownFrameOffsets(a, parsed.program);
++        defer a.free(frames);
++        for (frames) |frame| try std.testing.expectEqual(@as(?u16, null), frame);
++    }
++}
++
+ test "base state reaches pure static cycles and expression calls" {
+     const parser = @import("../../parser.zig");
+     const a = std.testing.allocator;
+--- a/src/codegen/tass64/backend_tests.zig
++++ b/src/codegen/tass64/backend_tests.zig
+@@ -630,8 +630,8 @@
+     try std.testing.expect(std.mem.indexOf(u8, asm_text, "zeropage_stack_fp = $f5") != null);
+     try std.testing.expect(std.mem.indexOf(u8, asm_text, "lda #$04\n    sta zeropage_stack_sp\n    lda #$00\n    sta zeropage_stack_fp") != null);
+     try std.testing.expect(std.mem.indexOf(u8, asm_text, "lda #$c8\n    sta zeropage_stack_sp+1") != null);
+-    try std.testing.expect(std.mem.indexOf(u8, asm_text, "sta (zeropage_stack_fp),y") != null);
+-    try std.testing.expect(std.mem.indexOf(u8, asm_text, "lda (zeropage_stack_fp),y") != null);
++    try std.testing.expect(std.mem.indexOf(u8, asm_text, "sta $c800") != null);
++    try std.testing.expect(std.mem.indexOf(u8, asm_text, "lda $c800") != null);
+     try std.testing.expect(std.mem.indexOf(u8, asm_text, "sta $d020") != null);
+     try std.testing.expect(std.mem.indexOf(u8, asm_text, "main_border:") == null);
+     try std.testing.expect(std.mem.indexOf(u8, asm_text, "; zeropage_section_begin owner=function:main kind=static_frame") == null);
+@@ -665,7 +665,7 @@
+ 
+     try std.testing.expect(std.mem.indexOf(u8, asm_text, "zeropage_stack_sp = $f3") != null);
+     try std.testing.expect(std.mem.indexOf(u8, asm_text, "zeropage_stack_fp = $f5") != null);
+-    try std.testing.expect(std.mem.indexOf(u8, asm_text, "sta (zeropage_stack_fp),y") != null);
++    try std.testing.expect(std.mem.indexOf(u8, asm_text, "stx $c801") != null);
+     try std.testing.expect(std.mem.indexOf(u8, asm_text, "jsr add8") != null);
+     try std.testing.expect(std.mem.indexOf(u8, asm_text, "jsr add16") != null);
+     try std.testing.expect(std.mem.indexOf(u8, asm_text, "zeropage_stack_ret_lo:") == null);
+@@ -842,8 +842,8 @@
+     try std.testing.expect(std.mem.indexOf(u8, asm_text, "; zeropage_section_begin owner=function:add8 kind=static_frame") == null);
+     try expectContainsInOrder(asm_text, &.{
+         "main:",
+-        "sta (zeropage_stack_fp),y",
+-        "lda (zeropage_stack_fp),y",
++        "sta $c803",
++        "lda $c803",
+         "sta (zeropage_stack_sp),y",
+         "sta zeropage_stack_fp",
+         "adc #$02",
+@@ -926,14 +926,14 @@
+     try expectContainsInOrder(assembly[direct..staged], &.{
+         guard,
+         "sta zeropage_stack_sp+1",
+-        "ldy #$01\n    lda (zeropage_stack_fp),y\n    tax\n    ldy #$00\n    lda (zeropage_stack_fp),y",
+-        "ldy #$02\n    lda (zeropage_stack_fp),y\n    ldy #$02\n    sta (zeropage_stack_sp),y",
++        "ldx $c8f7\n    lda $c8f6",
++        "lda $c8f8\n    ldy #$02\n    sta (zeropage_stack_sp),y",
+         "jsr pair",
+     });
+     try expectContainsInOrder(assembly[staged..], &.{
+-        "ldy #$03\n    sta (zeropage_stack_fp),y",
++        "sta $c8f9\n    stx $c8fa",
+         guard,
+-        "ldy #$04\n    lda (zeropage_stack_fp),y\n    tax",
++        "ldx $c8fa",
+         "jsr pair",
+     });
+ }
+@@ -956,8 +956,8 @@
+     try expectContainsInOrder(assembly[relay..], &.{
+         "ldy #$00\n    lda (zeropage_stack_fp),y\n    ldy #$00\n    sta (zeropage_stack_sp),y",
+         "ldy #$01\n    lda (zeropage_stack_fp),y\n    ldy #$01\n    sta (zeropage_stack_sp),y",
+-        "ldy #$03\n    lda (zeropage_stack_fp),y\n    tax\n    ldy #$02",
+-        "ldy #$04\n    lda (zeropage_stack_fp),y\n    ldy #$04\n    sta (zeropage_stack_sp),y",
++        "ldx $c8fb\n    lda $c8fa",
++        "lda $c8fc\n    ldy #$04\n    sta (zeropage_stack_sp),y",
+         "jsr worker",
+     });
+ }
+@@ -1180,6 +1180,35 @@
+     try std.testing.expect(std.mem.indexOf(u8, assembly[begin..end], "sta $c8ff") == null);
+ }
+ 
++test "known stack frames load and store typed absolute operands" {
++    const a = std.testing.allocator;
++    const parsed = try parser.parseSource(a,
++        \\memory { region frames: c64 at 0xc8ff size 128; stack in frames zp sp 0xe0 fp 0xe2; }
++        \\fn leaf(n: u16) callconv(.stack) u16 { var value: u16 = n; value += 3; return value; }
++        \\fn widen(n: u8, adjacent: u8) callconv(.stack) u16 { return @as(u16, n); }
++        \\export fn main() void { _ = leaf(0x805a); _ = widen(0x5a, 0x81); }
++    );
++    defer parsed.deinit(a);
++    const assembly = try pipeline.emitUnoptimizedAssembly(a, parsed.program);
++    defer a.free(assembly);
++    try expectContainsInOrder(assembly, &.{ "leaf:\n    ldx $c900\n    lda $c8ff\n    sta $c901\n    stx $c902", "sta $c903\n    txa", "lda $c903\n    rts", "widen:\n    ldx #0\n    lda $c8ff\n    rts" });
++}
++
++test "conflicting frame contexts keep relative callee operands" {
++    const a = std.testing.allocator;
++    const parsed = try parser.parseSource(a,
++        \\memory { region frames: c64 at 0xc8ff size 128; stack in frames; }
++        \\fn leaf(n: u16) callconv(.stack) u16 { return n; }
++        \\fn first(n: u16) callconv(.stack) u16 { return leaf(n); }
++        \\fn second(n: u16) callconv(.stack) u16 { var value: u16 = n; return leaf(value); }
++        \\export fn main() void { _ = first(0x805a); _ = second(0x815a); }
++    );
++    defer parsed.deinit(a);
++    const assembly = try pipeline.emitUnoptimizedAssembly(a, parsed.program);
++    defer a.free(assembly);
++    try expectContainsInOrder(assembly, &.{ "leaf:\n    ldy #$01\n    lda (zeropage_stack_fp),y\n    tax\n    ldy #$00\n    lda (zeropage_stack_fp),y\n    rts", "first:\n", "ldx $c900\n    lda $c8ff", "second:\n    ldx $c900\n    lda $c8ff\n    sta $c901\n    stx $c902" });
++}
++
+ test "stack word widening loads only the declared byte slot" {
+     const a = std.testing.allocator;
+     const parsed = try parser.parseSource(a,
+@@ -1192,7 +1221,7 @@
+     defer parsed.deinit(a);
+     const assembly = try pipeline.emitUnoptimizedAssembly(a, parsed.program);
+     defer a.free(assembly);
+-    try expectContainsInOrder(assembly, &.{ "widen:\n    ldx #0\n    ldy #$00\n    lda (zeropage_stack_fp),y\n    rts", "called:", "jsr narrow", "ldx #0\n    ora #0\n    rts" });
++    try expectContainsInOrder(assembly, &.{ "widen:\n    ldx #0\n    lda $c8ff\n    rts", "called:", "jsr narrow", "ldx #0\n    ora #0\n    rts" });
+ }
+ 
+ test "stack recursive operands protect values without extending software scratch" {
+@@ -1206,7 +1235,7 @@
+     defer parsed.deinit(a);
+     const assembly = try pipeline.emitUnoptimizedAssembly(a, parsed.program);
+     defer a.free(assembly);
+-    try expectContainsInOrder(assembly, &.{ "word:", "    pha\n    txa\n    pha\n", "sta (zeropage_stack_fp),y\n    pla\n    tax\n    pla\n", "byte:", "    pha\n", "sta (zeropage_stack_fp),y\n    pla\n" });
++    try expectContainsInOrder(assembly, &.{ "word:", "    pha\n    txa\n    pha\n", "stx $c906\n    pla\n    tax\n    pla\n", "byte:", "    pha\n", "sta $c902\n    pla\n" });
+     for ([_]struct { name: []const u8, bytes: u16, scratch: u16 }{
+         .{ .name = "word", .bytes = 8, .scratch = 2 },
+         .{ .name = "byte", .bytes = 4, .scratch = 1 },
+@@ -1246,7 +1275,7 @@
+     defer parsed.deinit(a);
+     const assembly = try pipeline.emitUnoptimizedAssembly(a, parsed.program);
+     defer a.free(assembly);
+-    try expectContainsInOrder(assembly, &.{ "decl:", "adc #$03\n    rts", "assign:", "sbc #$81\n    tax\n    ldy #$00\n    lda (zeropage_stack_fp),y\n    rts", "compound:", "adc #$81\n    tax\n    ldy #$02\n    lda (zeropage_stack_fp),y\n    rts", "parameter:", "adc #$03\n    rts" });
++    try expectContainsInOrder(assembly, &.{ "decl:", "adc #$03\n    rts", "assign:", "sbc #$81\n    tax\n    lda $c8ff\n    rts", "compound:", "adc #$81\n    tax\n    lda $c901\n    rts", "parameter:", "adc #$03\n    rts" });
+ }
+ 
+ test "stack forwarded main return retains pointer cleanup" {
+@@ -1299,10 +1328,14 @@
+         defer parsed.deinit(a);
+         const assembly = try pipeline.emitUnoptimizedAssembly(a, parsed.program);
+         defer a.free(assembly);
+-        const direct = "forward:\n    ldy #$00\n    lda (zeropage_stack_fp),y\n    rts";
++        const direct = "forward:\n    lda $c800\n    rts";
+         try std.testing.expectEqual(variant.direct, std.mem.indexOf(u8, assembly, direct) != null);
+         const start = std.mem.indexOf(u8, assembly, "other:\n").?;
+-        try expectContainsInOrder(assembly[start..], &.{ "sta (zeropage_stack_fp),y", "adc", "sta (zeropage_stack_fp),y", "ldy #$02\n    lda (zeropage_stack_fp),y\n    rts" });
++        if (variant.direct) {
++            try expectContainsInOrder(assembly[start..], &.{ "sta $c801", "adc", "sta $c801", "lda $c802\n    rts" });
++        } else {
++            try expectContainsInOrder(assembly[start..], &.{ "sta (zeropage_stack_fp),y", "adc", "sta (zeropage_stack_fp),y", "ldy #$02\n    lda (zeropage_stack_fp),y\n    rts" });
++        }
+     }
+ }
+ 
+@@ -1318,7 +1351,7 @@
+     defer parsed.deinit(a);
+     const assembly = try pipeline.emitUnoptimizedAssembly(a, parsed.program);
+     defer a.free(assembly);
+-    try expectContainsInOrder(assembly, &.{ "plus:\n    ldy #$01\n    lda (zeropage_stack_fp),y\n    clc\n    adc #$81\n    tax\n    ldy #$00\n    lda (zeropage_stack_fp),y", "minus:\n    ldy #$01\n    lda (zeropage_stack_fp),y\n    sec\n    sbc #$01\n    tax\n    ldy #$00\n    lda (zeropage_stack_fp),y", "compound:", "ldy #$03\n    lda (zeropage_stack_fp),y\n    clc\n    adc #$ff\n    tax\n    ldy #$02\n    lda (zeropage_stack_fp),y" });
++    try expectContainsInOrder(assembly, &.{ "plus:\n    ldy #$01\n    lda (zeropage_stack_fp),y\n    clc\n    adc #$81\n    tax\n    lda $c8ff", "minus:\n    ldy #$01\n    lda (zeropage_stack_fp),y\n    sec\n    sbc #$01\n    tax\n    lda $c8ff", "compound:", "ldy #$03\n    lda (zeropage_stack_fp),y\n    clc\n    adc #$ff\n    tax\n    lda $c901" });
+ }
+ 
+ test "stack word page constants retain general arithmetic for observers" {
+@@ -1341,7 +1374,7 @@
+         defer parsed.deinit(a);
+         const assembly = try pipeline.emitUnoptimizedAssembly(a, parsed.program);
+         defer a.free(assembly);
+-        const direct = "plus:\n    ldy #$01\n    lda (zeropage_stack_fp),y\n    clc\n    adc #$81\n    tax\n    ldy #$00\n    lda (zeropage_stack_fp),y";
++        const direct = "plus:\n    ldy #$01\n    lda (zeropage_stack_fp),y\n    clc\n    adc #$81\n    tax\n    lda $c800";
+         try std.testing.expectEqual(variant.direct, std.mem.indexOf(u8, assembly, direct) != null);
+     }
+ }
+@@ -1358,7 +1391,7 @@
+     defer parsed.deinit(a);
+     const assembly = try pipeline.emitUnoptimizedAssembly(a, parsed.program);
+     defer a.free(assembly);
+-    try expectContainsInOrder(assembly, &.{ "mix:", "ldy #$00\n    lda (zeropage_stack_fp),y\n    clc\n    ldy #$01\n    adc (zeropage_stack_fp),y", "literal:", "ldy #$00\n    lda (zeropage_stack_fp),y\n    sec\n    sbc #$03", "update:", "adc #$41", "sec\n    ldy #$01\n    sbc (zeropage_stack_fp),y" });
++    try expectContainsInOrder(assembly, &.{ "mix:", "lda $c8fd\n    clc\n    ldy #$01\n    adc (zeropage_stack_fp),y", "literal:", "lda $c8fd\n    sec\n    sbc #$03", "update:", "adc #$41", "sec\n    ldy #$01\n    sbc (zeropage_stack_fp),y" });
+ }
+ 
+ test "direct stack byte math retains staging for observers and calls" {
+@@ -1381,7 +1414,7 @@
+         defer parsed.deinit(a);
+         const assembly = try pipeline.emitUnoptimizedAssembly(a, parsed.program);
+         defer a.free(assembly);
+-        const direct = "    ldy #$00\n    lda (zeropage_stack_fp),y\n    sec\n    ldy #$01\n    sbc (zeropage_stack_fp),y";
++        const direct = "    lda $c800\n    sec\n    ldy #$01\n    sbc (zeropage_stack_fp),y";
+         try std.testing.expectEqual(variant.direct, std.mem.indexOf(u8, assembly, direct) != null);
+     }
+     const parsed = try parser.parseSource(a,
+@@ -1393,7 +1426,7 @@
+     defer parsed.deinit(a);
+     const assembly = try pipeline.emitUnoptimizedAssembly(a, parsed.program);
+     defer a.free(assembly);
+-    try expectContainsInOrder(assembly, &.{ "mix:", "ldy #$00\n    lda (zeropage_stack_fp),y\n    pha", "jsr rhs", "sta (zeropage_stack_fp),y\n    pla", "sbc (zeropage_stack_fp),y" });
++    try expectContainsInOrder(assembly, &.{ "mix:", "lda $c800\n    pha", "jsr rhs", "sta $c801\n    pla", "sbc (zeropage_stack_fp),y" });
+ }
+ 
+ test "direct stack byte branches keep boolean value lowering and respect observers" {
+--- a/src/cli.zig
++++ b/src/cli.zig
+@@ -2446,7 +2446,7 @@
+         .{ .path = "examples/small/24_optional_union_event.zp64", .expected = &.{ "switch_", "zeropage_optional_tmp", "zeropage_union_switch_payload", "consolePutHexByte" } },
+         .{ .path = "examples/small/25_struct_array_table.zp64", .expected = &.{ "zeropage_arr_table", "main_rows", "tableValue", "consolePutHexByte" } },
+         .{ .path = "examples/small/26_static_abi_metadata.zp64", .expected = &.{ "jsr helper", "consolePutString", "sta $d020" } },
+-        .{ .path = "examples/small/27_stack_main_border.zp64", .expected = &.{ "zeropage_stack_sp = $f7", "zeropage_stack_fp = $f9", "sta (zeropage_stack_fp),y", "sta $d020" } },
++        .{ .path = "examples/small/27_stack_main_border.zp64", .expected = &.{ "zeropage_stack_sp = $f7", "zeropage_stack_fp = $f9", "sta $c800", "sta $d020" } },
+         .{ .path = "examples/small/28_static_calls_stack_helper.zp64", .expected = &.{ "zeropage_stack_sp = $f7", "zeropage_stack_fp = $f9", "jsr borderFrom", "sty zeropage_stack_sp+1", "sta $d020" } },
+         .{ .path = "examples/small/29_module_rodata_assets.zp64", .expected = &.{ "owner=module:assets", "zeropage_str_assets_title", "zeropage_arr_assets_values", "consolePutString", "sta $d020" } },
+         .{ .path = "examples/small/30_stack_main_calls_static_helper.zp64", .expected = &.{ "zeropage_stack_sp = $f7", "zeropage_stack_fp = $f9", "sta borderFrom_a", "sta (zeropage_stack_sp),y", "jsr borderFrom", "sta zeropage_stack_ret_lo", "lda (zeropage_stack_sp),y", "sta $d020" } },
+--- /dev/null
++++ b/tests/fixtures/emu/lang/pass/parity/abi/stack_known_frame_bodies.zp64
+@@ -0,0 +1,64 @@
++const test6502 = @import("test6502");
++
++memory {
++    region frames: c64 at 0xc8ff size 128;
++    stack in frames zp sp 0xe0 fp 0xe2;
++}
++
++fn plus(n: u16) callconv(.stack) u16 {
++    var value: u16 = n;
++    value += 0x0103;
++    return value;
++}
++fn hop(n: u16) callconv(.static) u16 { return plus(n); }
++fn outer(n: u16) callconv(.stack) u16 {
++    var value: u16 = n;
++    value = hop(value);
++    return value;
++}
++fn driver(n: u16) callconv(.static) u16 {
++    var state: u16 = n;
++    var i: u8 = 0;
++    while (i < 16) { state = outer(state); i += 1; }
++    return state;
++}
++
++fn cycle_leaf(n: u16) callconv(.stack) u16 { return n + 0x0100; }
++fn first(n: u16, count: u8) callconv(.static) u16 {
++    if (count > 0) { return second(n, count - 1); }
++    return cycle_leaf(n);
++}
++fn second(n: u16, count: u8) callconv(.static) u16 { return first(n, count); }
++fn cycle_outer(n: u16) callconv(.stack) u16 { return first(n, 3); }
++
++fn uncertain(n: u16) callconv(.stack) u16 {
++    var value: u16 = n;
++    value += 3;
++    return value;
++}
++fn short(n: u16) callconv(.stack) u16 { return uncertain(n); }
++fn long(n: u16) callconv(.stack) u16 {
++    var value: u16 = n;
++    value = uncertain(value);
++    return value;
++}
++fn recurse(n: u8) callconv(.stack) u8 {
++    if (n > 0) { return recurse(n - 1); }
++    return n + 7;
++}
++fn widen(n: u8, adjacent: u8) callconv(.stack) u16 { return @as(u16, n); }
++fn sum() callconv(.stack) usize {
++    var value: usize = 0;
++    for (0..4) |i| { value += i; }
++    return value;
++}
++
++export fn main() void {
++    test6502.expectEqualU16(1, 0x908a, driver(0x805a));
++    test6502.expectEqualU16(2, 0x815a, cycle_outer(0x805a));
++    test6502.expectEqualU16(3, 2, short(0xffff));
++    test6502.expectEqualU16(4, 0x8003, long(0x8000));
++    test6502.expectEqualU8(5, 7, recurse(8));
++    test6502.expectEqualU16(6, 0x005a, widen(0x5a, 0x81));
++    test6502.expectEqualU16(7, 6, sum());
++}

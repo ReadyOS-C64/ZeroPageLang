@@ -1,0 +1,4 @@
+// zeropage-emu-error: unsupported @as cast
+memory { region frames: c64 at 0xc800 size 64; stack in frames; }
+fn widen(n: i8) callconv(.stack) i16 { return @as(i16, n); }
+export fn main() void { _ = widen(@as(i8, 255)); }

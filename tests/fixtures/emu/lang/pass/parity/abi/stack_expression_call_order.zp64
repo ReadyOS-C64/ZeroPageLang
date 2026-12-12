@@ -1,0 +1,28 @@
+const test6502 = @import("test6502");
+
+memory {
+    region frames: c64 at 0xc8ff size 128;
+    stack in frames zp sp 0xe0 fp 0xe2;
+}
+
+fn left() callconv(.static) u16 {
+    const cell: *volatile u8 = @ptrFromInt(0x9000);
+    cell.* = 1;
+    return 0x8003;
+}
+
+fn right() callconv(.static) u16 {
+    const cell: *volatile u8 = @ptrFromInt(0x9000);
+    cell.* = cell.* + 1;
+    return 1;
+}
+
+fn stack_order() callconv(.stack) u16 { return left() - right(); }
+fn static_order() callconv(.static) u16 { return left() - right(); }
+
+export fn main() void {
+    test6502.expectEqualU16(1, 0x8002, stack_order());
+    test6502.expectMemU8(2, 0x9000, 2);
+    test6502.expectEqualU16(3, 0x8002, static_order());
+    test6502.expectMemU8(4, 0x9000, 2);
+}

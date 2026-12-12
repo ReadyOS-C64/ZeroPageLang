@@ -1,0 +1,50 @@
+{
+  "status": "green",
+  "rounds": [
+    {
+      "round": 59,
+      "rows": 25,
+      "paired_invocations": 1699840,
+      "archived_output": "exact"
+    },
+    {
+      "round": 61,
+      "rows": 41,
+      "paired_invocations": 469568,
+      "archived_output": "exact"
+    },
+    {
+      "round": 62,
+      "rows": 43,
+      "paired_invocations": 650176,
+      "archived_output": "exact"
+    },
+    {
+      "round": 63,
+      "rows": 51,
+      "paired_invocations": 700800,
+      "archived_output": "corrected operand-read attribution",
+      "operand_reads": 3026176,
+      "old_formal_rts_dummy_reads": 700800,
+      "new_formal_rts_dummy_reads": 0
+    },
+    {
+      "round": 65,
+      "rows": 54,
+      "paired_invocations": 1277952,
+      "archived_output": "exact"
+    }
+  ],
+  "paired_invocations": 4798336,
+  "artifact_references_checked": 1451,
+  "artifacts": {
+    "build/assert-enabled-r59-r62-agent/provenance.json": "4c41b402ac59276e6bcddd5476628d8f5d657cba6609b60d6e67102e530b0e58",
+    "build/assert-enabled-r59-r62-agent/REPORT.md": "52ce1e3992590d0e743a5276da85e7dabaaf8691483aeb18a71929f1190fd1d6",
+    "build/native-assertion-recheck-agent/README.md": "98dcd6750d14bc1236eb53ff601fbe0584bdf94df317c9649ba5da5d5ba72720",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/assert-enabled-r59-r62-agent/r59-replay.json": "a4776698ca8fa97f1f07796b530e5c6bf7b6cb44f5ec99a12cb35518dd4b1317",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/assert-enabled-r59-r62-agent/r61-replay.json": "794e487dc867e252e3ba997a7d4fe870ea0ff032e21bdfd108072c663d0cd304",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/assert-enabled-r59-r62-agent/r62-replay.json": "91cdd65dbb0f20c819e57d304221610c4f395f3404819a839fbd6747a8bd0425",
+    "build/native-assertion-recheck-agent/round63/proof.json": "e2306d7f98a9f06b0ff02e935e83942b0382c1e2877e2625bdee5f04445b514f",
+    "build/native-assertion-recheck-agent/round65/proof.json": "361db87965c8491e6c2f9d99e6f35d3326afd1276e2225bca648a9f40d4d3f2f"
+  }
+}

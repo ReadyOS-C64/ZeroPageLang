@@ -1,0 +1,11 @@
+import json,sys
+from pathlib import Path
+sys.path.insert(0,'scripts');from run_call_calibration import sha
+w=Path('build/opt-after/round230/source-proof')
+for name in('binding-proof.json','inventory-proof.json'):
+ d=json.load(open(w/name));assert d['status']=='green'
+ for p,h in d['sha256'].items():assert sha(p)==h,p
+lines=(w/'native-run.log').read_text().splitlines();result=json.loads(lines[-1]);assert result['pairs']==74240 and result['physical_sum_calls_per_phase']==445440 and result['full_parameter_bytes_per_phase']==[2672640,2672640];assert '147424 actual helper returns'in lines[0]
+files=[Path(__file__),w/'compare.cpp',w/'compare',w/'native-build.log',w/'native-run.log',w/'native.plan',w/'binding-proof.json',w/'inventory-proof.json',w/'compare-strict.cpp',w/'compare-strict',w/'strict-trial.log']
+(w/'proof.json').write_text(json.dumps(dict(status='green',result=result,caller_clobbered_y_differences=147424,method='Original unchanged normal source whole programs and all six original caller prefixes. Full65536wordseeds atcount1;16wordedges×all256counts;32binary flag contexts×16wordedges/ninecountedges/four rotatingSP contexts. Six real helper entries/returns and original full byte-count/word-seed parameter cells checked entry AND return. Independent iterative arithmetic/AX results, full word index/total, all original27retained data bytes and allZP bytes agree. New unused source term remains a full allocated2B word; its declaration is the only outside-loop data difference, independently bound. Entire complete-program AXYP/SP and all helper ENTRY CPU exact; first two unchanged helper RETURN CPU exact. Only changed third helper RETURN Y is caller-clobbered, all other raw bits exact, strict raw-Y trial retained. ALL ordered hardware events/fullHW page match after independently verifying actual own JSR/RTS byte values/PC/SP and tagging return bytes by source dynamic call ordinal/byte. Actual PHA/PLA payloads,12ordered output writes,readonly inputs/callerstack/code/write limits checked. No mid-execution source/input/CPU substitution. New physicalCPU/HW observer cases separately decline. Binary-mode proof, not decimal/IRQ timing or whole-app speed claim; QA cyclepool is not a workload score.',sha256={str(p):sha(p)for p in files}),indent=2)+'\n')
+print('74240 full original source/native pairs green',flush=True)

@@ -150,7 +150,7 @@ fn initializerOutputsUsed(lines: []const []const u8) u16 {
     return used | live;
 }
 
-fn planCell(a: std.mem.Allocator, graph: layout.Analysis, model: storage.Model, owner: []const u8, name: []const u8, literal: Literal, edits: *std.ArrayList(Patch)) !bool {
+fn planCell(a: std.mem.Allocator, graph: layout.Analysis, model: storage.Model, owner: []const u8, name: []const u8, literal: Literal, keep_cell: bool, edits: *std.ArrayList(Patch)) !bool {
     const location = model.resolveObject(.{ .name = name }, 2) orelse return false;
     if (!std.mem.eql(u8, model.frames.items[location.frame].owner, owner)) return false;
     var labels = model.labels.iterator();
@@ -186,7 +186,10 @@ fn planCell(a: std.mem.Allocator, graph: layout.Analysis, model: storage.Model, 
                 if (!std.mem.eql(u8, label, name) or data != null or i + 1 >= lines.len or !is(lines[i + 1], ".word 0")) return false;
                 data = i;
             } else if (init != null and code_end == null and in_owner) {
-                const packet = accessAt(lines, i, name, literal, init.?) orelse return false;
+                var packet = accessAt(lines, i, name, literal, init.?) orelse return false;
+                // A forwarded low byte can combine the initializer and access.
+                // Explicit ABI cells keep the complete original initializer.
+                if (keep_cell and packet.start == init.?) packet.start = i;
                 try edits.append(a, packet);
                 i = packet.end - 1;
             } else return false;
@@ -194,7 +197,7 @@ fn planCell(a: std.mem.Allocator, graph: layout.Analysis, model: storage.Model, 
     }
     if (edits.items.len == old_len or init == null or data == null or code_end == null or
         !initDominates(graph, init.?, code_end.?)) return false;
-    if (edits.items[old_len].start != init.?) {
+    if (!keep_cell and edits.items[old_len].start != init.?) {
         const used = initializerOutputsUsed(lines[init.? + 4 .. code_end.?]);
         const keep_x = used & machine.x != 0;
         const keep_a = used & (machine.a | machine.nz) != 0;
@@ -202,7 +205,7 @@ fn planCell(a: std.mem.Allocator, graph: layout.Analysis, model: storage.Model, 
         const prefix: usize = if (keep_a) 2 else if (keep_x) 1 else 0;
         try edits.append(a, .{ .start = init.? + prefix, .end = init.? + 4 });
     }
-    try edits.append(a, .{ .start = data.?, .end = data.? + 2 });
+    if (!keep_cell) try edits.append(a, .{ .start = data.?, .end = data.? + 2 });
     committed = true;
     return true;
 }
@@ -381,8 +384,11 @@ fn writeAccess(w: *std.Io.Writer, patch: Patch) !void {
 pub fn rewrite(a: std.mem.Allocator, program: ast.Program, assembly: []const u8) !?[]u8 {
     const options = program.zeropage_options;
     if (program.zeropage_module != null or options.modules != null or options.stack != null or
-        options.memory.placements.len != 0 or options.abi.functions.len != 0 or
+        options.memory.placements.len != 0 or options.abi.default_frame != .static or
         std.mem.indexOf(u8, assembly, "(" ++ ptr ++ "),y") == null) return null;
+    for (options.abi.functions) |policy| {
+        if (policy.frame != .static) return null;
+    }
     var have_literal = false;
     for (program.functions) |function| {
         if (function.exported and !std.mem.eql(u8, function.name, "main")) return null;
@@ -403,13 +409,17 @@ pub fn rewrite(a: std.mem.Allocator, program: ast.Program, assembly: []const u8)
     var edits: std.ArrayList(Patch) = .empty;
     defer edits.deinit(a);
     for (program.functions) |function| {
+        var keep_cell = false;
+        for (options.abi.functions) |policy| {
+            if (std.mem.eql(u8, policy.name, function.name)) keep_cell = true;
+        }
         for (function.body) |stmt| {
             if (stmt != .var_decl) continue;
             const literal = Literal.fromDecl(stmt.var_decl) orelse continue;
             if (!resident.external(literal.address, literal.width - 1)) continue;
             const name = try std.fmt.allocPrint(a, "{s}_{s}", .{ function.name, stmt.var_decl.name });
             defer a.free(name);
-            _ = try planCell(a, graph, model, function.name, name, literal, &edits);
+            _ = try planCell(a, graph, model, function.name, name, literal, keep_cell, &edits);
         }
     }
     if (edits.items.len == 0) return null;
@@ -963,5 +973,34 @@ test "known high stack word declines visible stack positions and alternate entri
         const actual = try rewriteKnownHighStack(a, parsed.program, input);
         defer if (actual) |text| a.free(text);
         try std.testing.expect(actual == null);
+    }
+}
+
+test "literal pointer IO retains explicit static root cells and their initializers" {
+    const a = std.testing.allocator;
+    const parsed = try @import("../../parser.zig").parseSource(a, "export fn main() callconv(.static) void { const p: *volatile u16 = @ptrFromInt(0xc100); _ = p.*; }");
+    defer parsed.deinit(a);
+    const header = "zeropage_ptr_tmp = $fb\n* = $0801\n; zeropage_section_begin owner=function:main kind=code\nmain:\n";
+    const initializer_code = "    ldx #193\n    lda #0\n    sta main_p\n    stx main_p+1\n";
+    const tail = "    sta zeropage_ptr_tmp\n    stx zeropage_ptr_tmp+1\n    ldy #0\n    lda (zeropage_ptr_tmp),y\n    pha\n    iny\n    lda (zeropage_ptr_tmp),y\n    tax\n    pla\n    rts\n" ++
+        "; zeropage_section_end owner=function:main kind=code\n; zeropage_section_begin owner=function:main kind=static_frame\nmain_p:\n    .word 0\n; zeropage_section_end owner=function:main kind=static_frame\n";
+    for ([_][]const u8{ "    ldx main_p+1\n    lda main_p\n", "    ldx main_p+1\n" }) |reload| {
+        const input = try std.mem.concat(a, u8, &.{ header, initializer_code, reload, tail });
+        defer a.free(input);
+        const actual = (try rewrite(a, parsed.program, input)) orelse return error.ExpectedLiteralIO;
+        defer a.free(actual);
+        try std.testing.expect(std.mem.startsWith(u8, actual, header ++ initializer_code));
+        try std.testing.expect(std.mem.indexOf(u8, actual, "\nmain_p:\n    .word 0\n") != null);
+        try std.testing.expect(std.mem.indexOf(u8, actual, "    lda $c100,y\n") != null);
+        try std.testing.expect(std.mem.indexOf(u8, actual, "    lda (zeropage_ptr_tmp),y\n") == null);
+        const observed = try std.mem.replaceOwned(u8, a, input, "    rts\n", "    lda $0100\n    rts\n");
+        defer a.free(observed);
+        try std.testing.expect((try rewrite(a, parsed.program, observed)) == null);
+        var program = parsed.program;
+        var policy = [_]ast.FunctionFramePolicy{.{ .name = "main", .frame = .stack }};
+        program.zeropage_options.abi.functions = &policy;
+        try std.testing.expect((try rewrite(a, program, input)) == null);
+        policy[0].frame = .auto;
+        try std.testing.expect((try rewrite(a, program, input)) == null);
     }
 }

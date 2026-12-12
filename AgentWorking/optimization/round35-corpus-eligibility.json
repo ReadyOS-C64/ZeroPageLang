@@ -1,0 +1,1842 @@
+{
+  "status": "success",
+  "sources": 288,
+  "parameter_and_policy_identities": 288,
+  "guarded_binary_identities": 103,
+  "guarded_sources": [
+    "examples/small/40_module_metadata.zp64",
+    "examples/small/41_module_binary.zp64",
+    "examples/small/42_module_ordinals_relocs.zp64",
+    "examples/small/43_module_rodata_relocs.zp64",
+    "examples/small/44_module_loader_window.zp64",
+    "examples/small/45_module_relocation_sim.zp64",
+    "examples/small/46_module_runtime_load_window.zp64",
+    "examples/small/47_module_registry_state.zp64",
+    "examples/small/48_module_unload_state.zp64",
+    "examples/small/49_module_dynamic_call.zp64",
+    "examples/small/50_module_disk_load.zp64",
+    "examples/small/51_module_disk_load_real.zp64",
+    "examples/small/52_module_preload_policy.zp64",
+    "examples/small/53_module_on_demand_policy.zp64",
+    "examples/small/54_module_dependency_metadata.zp64",
+    "examples/small/55_module_registry_plan.zp64",
+    "examples/small/56_module_disk_reload_matrix.zp64",
+    "examples/small/57_module_disk_manifest.zp64",
+    "examples/small/58_module_registry_rows.zp64",
+    "examples/small/59_module_dependency_disk_load.zp64",
+    "examples/small/60_module_dependency_call.zp64",
+    "examples/small/61_module_dependency_unload.zp64",
+    "examples/small/62_module_typed_dependency_call.zp64",
+    "examples/small/63_module_typed_dependency_lifecycle.zp64",
+    "examples/small/64_module_typed_current_binding.zp64",
+    "examples/small/65_module_state_metadata.zp64",
+    "examples/small/66_module_state_runtime.zp64",
+    "examples/small/67_module_dependency_state_metadata.zp64",
+    "examples/small/68_module_dependency_state_runtime.zp64",
+    "examples/small/69_module_dependency_preload_policy.zp64",
+    "examples/small/70_module_dependency_on_demand_policy.zp64",
+    "examples/small/71_module_dependency_refcount.zp64",
+    "examples/small/72_module_dependency_graph_metadata.zp64",
+    "examples/small/73_module_dependency_graph_load.zp64",
+    "examples/small/74_module_dependency_graph_on_demand_policy.zp64",
+    "examples/small/75_module_dependency_graph_preload_policy.zp64",
+    "examples/small/76_module_typed_dependency_graph_lifecycle.zp64",
+    "examples/small/77_module_dependency_graph_acquire.zp64",
+    "examples/small/78_module_dependency_graph_release.zp64",
+    "examples/small/79_module_typed_dependency_graph_ownership.zp64",
+    "examples/small/80_module_graph_node_sidecars.zp64",
+    "examples/small/81_module_graph_node_call.zp64",
+    "examples/small/82_module_typed_graph_node_binding.zp64",
+    "examples/small/83_module_multi_window_metadata.zp64",
+    "examples/small/84_module_multi_window_dispatch.zp64",
+    "examples/small/85_module_typed_multi_window_binding.zp64",
+    "examples/small/86_module_basic_bank_metadata.zp64",
+    "examples/small/87_module_current_basic_bank.zp64",
+    "examples/small/88_module_typed_basic_bank_window.zp64",
+    "examples/small/89_module_kernal_bank_metadata.zp64",
+    "examples/small/90_module_current_kernal_bank.zp64",
+    "examples/small/91_module_typed_kernal_bank_window.zp64",
+    "examples/small/92_module_kernal_bank_hardening.zp64",
+    "examples/small/93_module_kernal_console_trampoline.zp64",
+    "examples/small/94_module_dependency_kernal_console_trampoline.zp64",
+    "examples/small/95_memory_regions_placement.zp64",
+    "examples/small/96_memory_regions_dll.zp64",
+    "tests/fixtures/emu/lang/pass/abi/named_region_direct_placement.zp64",
+    "tests/fixtures/emu/lang/pass/abi/named_regions_arena_dll.zp64",
+    "tests/fixtures/emu/lang/pass/abi/startup_copy_kernal_placement.zp64",
+    "tests/fixtures/emu/lang/pass/parity/abi/module_dependency_call.zp64",
+    "tests/fixtures/emu/lang/pass/parity/abi/module_dependency_call_missing_load.zp64",
+    "tests/fixtures/emu/lang/pass/parity/abi/module_dependency_disk_load.zp64",
+    "tests/fixtures/emu/lang/pass/parity/abi/module_dependency_disk_missing.zp64",
+    "tests/fixtures/emu/lang/pass/parity/abi/module_dependency_graph_acquire.zp64",
+    "tests/fixtures/emu/lang/pass/parity/abi/module_dependency_graph_load.zp64",
+    "tests/fixtures/emu/lang/pass/parity/abi/module_dependency_graph_load_missing.zp64",
+    "tests/fixtures/emu/lang/pass/parity/abi/module_dependency_graph_on_demand_policy.zp64",
+    "tests/fixtures/emu/lang/pass/parity/abi/module_dependency_graph_on_demand_policy_missing_disk.zp64",
+    "tests/fixtures/emu/lang/pass/parity/abi/module_dependency_graph_preload_policy.zp64",
+    "tests/fixtures/emu/lang/pass/parity/abi/module_dependency_graph_preload_policy_missing_disk.zp64",
+    "tests/fixtures/emu/lang/pass/parity/abi/module_dependency_graph_refcount.zp64",
+    "tests/fixtures/emu/lang/pass/parity/abi/module_dependency_graph_release.zp64",
+    "tests/fixtures/emu/lang/pass/parity/abi/module_dependency_on_demand_policy_missing_disk.zp64",
+    "tests/fixtures/emu/lang/pass/parity/abi/module_dependency_on_demand_policy_success.zp64",
+    "tests/fixtures/emu/lang/pass/parity/abi/module_dependency_preload_policy_missing_disk.zp64",
+    "tests/fixtures/emu/lang/pass/parity/abi/module_dependency_preload_policy_success.zp64",
+    "tests/fixtures/emu/lang/pass/parity/abi/module_dependency_refcount.zp64",
+    "tests/fixtures/emu/lang/pass/parity/abi/module_dependency_state_runtime.zp64",
+    "tests/fixtures/emu/lang/pass/parity/abi/module_dependency_unload.zp64",
+    "tests/fixtures/emu/lang/pass/parity/abi/module_dependency_unload_callability.zp64",
+    "tests/fixtures/emu/lang/pass/parity/abi/module_disk_load.zp64",
+    "tests/fixtures/emu/lang/pass/parity/abi/module_disk_load_success.zp64",
+    "tests/fixtures/emu/lang/pass/parity/abi/module_disk_reload_matrix.zp64",
+    "tests/fixtures/emu/lang/pass/parity/abi/module_dynamic_call.zp64",
+    "tests/fixtures/emu/lang/pass/parity/abi/module_graph_node_call.zp64",
+    "tests/fixtures/emu/lang/pass/parity/abi/module_kernal_bank_console_trampoline.zp64",
+    "tests/fixtures/emu/lang/pass/parity/abi/module_kernal_bank_hardening.zp64",
+    "tests/fixtures/emu/lang/pass/parity/abi/module_on_demand_policy.zp64",
+    "tests/fixtures/emu/lang/pass/parity/abi/module_on_demand_policy_success.zp64",
+    "tests/fixtures/emu/lang/pass/parity/abi/module_preload_policy_missing_disk.zp64",
+    "tests/fixtures/emu/lang/pass/parity/abi/module_preload_policy_success.zp64",
+    "tests/fixtures/emu/lang/pass/parity/abi/module_registry_rows.zp64",
+    "tests/fixtures/emu/lang/pass/parity/abi/module_registry_state.zp64",
+    "tests/fixtures/emu/lang/pass/parity/abi/module_runtime_load_window.zp64",
+    "tests/fixtures/emu/lang/pass/parity/abi/module_state_runtime.zp64",
+    "tests/fixtures/emu/lang/pass/parity/abi/module_typed_current_binding.zp64",
+    "tests/fixtures/emu/lang/pass/parity/abi/module_typed_dependency_call.zp64",
+    "tests/fixtures/emu/lang/pass/parity/abi/module_typed_dependency_graph_lifecycle.zp64",
+    "tests/fixtures/emu/lang/pass/parity/abi/module_typed_dependency_graph_ownership.zp64",
+    "tests/fixtures/emu/lang/pass/parity/abi/module_typed_dependency_lifecycle.zp64",
+    "tests/fixtures/emu/lang/pass/parity/abi/module_typed_graph_node_binding.zp64",
+    "tests/fixtures/emu/lang/pass/parity/abi/module_unload_state.zp64"
+  ],
+  "rows": [
+    {
+      "source": "examples/repeated_hello.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "765967d4723c040c0c1a3f3bbcec27f822affc1d0d2d2c0365c83ca06a907f8e",
+      "after_map_sha256": "493e4b9513e968a1202dd9461b36cdc702935c77ec161ee01668e9ec5d3a7da0"
+    },
+    {
+      "source": "examples/repeated_hello_buffered.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "3d21a513fe245ed4e11564887f8a27ce3ab77917a1bcd5c34e668d622e1952f6",
+      "after_map_sha256": "46ad45922f8719a77944c3d426a0804ee37007b4b1d329a982f5a8e74b8c3052"
+    },
+    {
+      "source": "examples/repeated_hello_buffered_balanced.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "a39b1705df3ab01d716fe67844481df527ff53df6b3832b8d0ce1e62104fc75d",
+      "after_map_sha256": "955131d315091ca167d47bc6fd51ca167d6a26b4e8be6ae2874504fa1a5a59a8"
+    },
+    {
+      "source": "examples/repeated_hello_buffered_highlevel.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "967137035d14625d9c4ed77a9732d564c81d0355e3ab59022a3b41bdd86dcb29",
+      "after_map_sha256": "9f4828c084169aa63da988ec805dd2db282320f984f814d55effd787553ac65b"
+    },
+    {
+      "source": "examples/small/01_border.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "ecccaa9249298ec2d5eeee0087c0a4cbdb4bbcd316ce60be25d4a1523acf3bde",
+      "after_map_sha256": "ecccaa9249298ec2d5eeee0087c0a4cbdb4bbcd316ce60be25d4a1523acf3bde"
+    },
+    {
+      "source": "examples/small/02_flow.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "1564de15667745fddbd7cfb1a04ac4cb371b446736bd388a70602ab1e140d703",
+      "after_map_sha256": "1564de15667745fddbd7cfb1a04ac4cb371b446736bd388a70602ab1e140d703"
+    },
+    {
+      "source": "examples/small/03_functions.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "17edcf38620ac4190f1246a23d0c377520ab22243efe5fd4774146029c72a3b0",
+      "after_map_sha256": "17edcf38620ac4190f1246a23d0c377520ab22243efe5fd4774146029c72a3b0"
+    },
+    {
+      "source": "examples/small/04_types.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "2bb46b0e15e75d8f7a3d9d5b08f78d1f65ce97d16f62be2d53e2b7a2fdf2fb44",
+      "after_map_sha256": "2bb46b0e15e75d8f7a3d9d5b08f78d1f65ce97d16f62be2d53e2b7a2fdf2fb44"
+    },
+    {
+      "source": "examples/small/05_struct_fields.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "76bd7a5e0fb4598bee64452d2ff321a13d95a0b390dadea3cd5b9acc34b0f87d",
+      "after_map_sha256": "76bd7a5e0fb4598bee64452d2ff321a13d95a0b390dadea3cd5b9acc34b0f87d"
+    },
+    {
+      "source": "examples/small/06_module_main.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "4fd31ba6b590f5560b35eb75e78d706b00f9ab2c463cf83e5b2705f80d30a035",
+      "after_map_sha256": "4fd31ba6b590f5560b35eb75e78d706b00f9ab2c463cf83e5b2705f80d30a035"
+    },
+    {
+      "source": "examples/small/07_loop_control.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "bb8761b4a96d59b6585f8d5544ec033ae70556a115bf0692c6f38b299f0a9348",
+      "after_map_sha256": "bb8761b4a96d59b6585f8d5544ec033ae70556a115bf0692c6f38b299f0a9348"
+    },
+    {
+      "source": "examples/small/08_assignment_math.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "5643d513860a88f86efadef38735524b000f72bbc5e9d52b5b8d386b8954745a",
+      "after_map_sha256": "5643d513860a88f86efadef38735524b000f72bbc5e9d52b5b8d386b8954745a"
+    },
+    {
+      "source": "examples/small/09_console_scroll.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "cdf594b50ecfc672284ac2788742b8be41c9e940ff6e989b08ced4e9999fe3d6",
+      "after_map_sha256": "cdf594b50ecfc672284ac2788742b8be41c9e940ff6e989b08ced4e9999fe3d6"
+    },
+    {
+      "source": "examples/small/10_inline_asm.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "0a89ba5c75ecf865ed30e276d78000eddc6f1ad18be258c5fda8c41058550a58",
+      "after_map_sha256": "0a89ba5c75ecf865ed30e276d78000eddc6f1ad18be258c5fda8c41058550a58"
+    },
+    {
+      "source": "examples/small/11_strings_petscii.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "2a3fcc3cb51577ba10428618162a6b2e39e23666b92715b1bab18724f2ddd9f2",
+      "after_map_sha256": "2a3fcc3cb51577ba10428618162a6b2e39e23666b92715b1bab18724f2ddd9f2"
+    },
+    {
+      "source": "examples/small/12_mutable_strings.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "a3a23a6a44704a1b61ff1522442e60ce9cd9155ae89217c179be05afff27f963",
+      "after_map_sha256": "a3a23a6a44704a1b61ff1522442e60ce9cd9155ae89217c179be05afff27f963"
+    },
+    {
+      "source": "examples/small/13_string_controls.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "357a0df0acaa694d84c4962462563edda73adb5dcc0429dacbfdc7f43191d6f3",
+      "after_map_sha256": "357a0df0acaa694d84c4962462563edda73adb5dcc0429dacbfdc7f43191d6f3"
+    },
+    {
+      "source": "examples/small/14_keyboard_input.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "334ec0c416444a1643c3cb68a12da2ae9dd55a0510666d01fc5d47c522ac79d6",
+      "after_map_sha256": "334ec0c416444a1643c3cb68a12da2ae9dd55a0510666d01fc5d47c522ac79d6"
+    },
+    {
+      "source": "examples/small/15_array_lookup.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "c7659c70a0ebbfd7fe6617dd4e615063a8fc0c52a67ded1b01ba42b0712db5eb",
+      "after_map_sha256": "c7659c70a0ebbfd7fe6617dd4e615063a8fc0c52a67ded1b01ba42b0712db5eb"
+    },
+    {
+      "source": "examples/small/16_inline_asm_strings.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "6b348b6c67f6c7500ccd871185138c9331fd2cde889ef3517caef3e1a5c21ea9",
+      "after_map_sha256": "6b348b6c67f6c7500ccd871185138c9331fd2cde889ef3517caef3e1a5c21ea9"
+    },
+    {
+      "source": "examples/small/17_for_array_loop.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "f6f810a57480f731f2d1c76d0d99862e4dbf6a3de8c21e5c73750ec4e369a53c",
+      "after_map_sha256": "f6f810a57480f731f2d1c76d0d99862e4dbf6a3de8c21e5c73750ec4e369a53c"
+    },
+    {
+      "source": "examples/small/18_switch_dispatch.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "3f14f2633316dbe4cf371a0af8814b540eb9b25088581db78eb72ecb730323b3",
+      "after_map_sha256": "3f14f2633316dbe4cf371a0af8814b540eb9b25088581db78eb72ecb730323b3"
+    },
+    {
+      "source": "examples/small/19_enum_struct_game.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "05f6d4d687600cf931f499941400842814a506db239f8da7fbb5b09060a7435d",
+      "after_map_sha256": "05f6d4d687600cf931f499941400842814a506db239f8da7fbb5b09060a7435d"
+    },
+    {
+      "source": "examples/small/20_struct_value_helpers.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "fe9bb6f503bd51ff863f0ba13e2dc43e029f898f729ea3415493234c62b55c38",
+      "after_map_sha256": "fe9bb6f503bd51ff863f0ba13e2dc43e029f898f729ea3415493234c62b55c38"
+    },
+    {
+      "source": "examples/small/21_pointer_mmio.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "2ccc4344bedbc591d2394f37990d38956a7cd80a63868af16887ffde7468e85c",
+      "after_map_sha256": "2ccc4344bedbc591d2394f37990d38956a7cd80a63868af16887ffde7468e85c"
+    },
+    {
+      "source": "examples/small/22_pointer_indexing.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "04c4c885ae44293085ede999dbd5bacbf5969f22bd479b28f1460d8a3c1df605",
+      "after_map_sha256": "04c4c885ae44293085ede999dbd5bacbf5969f22bd479b28f1460d8a3c1df605"
+    },
+    {
+      "source": "examples/small/23_as_casts.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "13afe703bbe41764fa3c36c3e616f7a6b0790cf20e2ad6df650d2c84db86b994",
+      "after_map_sha256": "13afe703bbe41764fa3c36c3e616f7a6b0790cf20e2ad6df650d2c84db86b994"
+    },
+    {
+      "source": "examples/small/24_optional_union_event.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "4332568424892b81956a3570fe65608d833d671ae7bf869555ed72c33dd12614",
+      "after_map_sha256": "4332568424892b81956a3570fe65608d833d671ae7bf869555ed72c33dd12614"
+    },
+    {
+      "source": "examples/small/25_struct_array_table.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "0088a82dc3bd823c421c8089426f92c4faadade354a58fe2f7c3d6b35a7065d0",
+      "after_map_sha256": "0088a82dc3bd823c421c8089426f92c4faadade354a58fe2f7c3d6b35a7065d0"
+    },
+    {
+      "source": "examples/small/26_static_abi_metadata.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "3122f8f36e4db4bd865143a19c12e366d475d3e3dad8ecf5ce581bee0f234a1f",
+      "after_map_sha256": "3122f8f36e4db4bd865143a19c12e366d475d3e3dad8ecf5ce581bee0f234a1f"
+    },
+    {
+      "source": "examples/small/27_stack_main_border.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "68762b9b51fcee7cfa8191bdb5e1351850629b147d9377e451b49cc8e5224fde",
+      "after_map_sha256": "68762b9b51fcee7cfa8191bdb5e1351850629b147d9377e451b49cc8e5224fde"
+    },
+    {
+      "source": "examples/small/28_static_calls_stack_helper.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "42dd765ffe4765a290cf9dac580117ee6e1bfc4e2403bdfe3f177a652da1573a",
+      "after_map_sha256": "42dd765ffe4765a290cf9dac580117ee6e1bfc4e2403bdfe3f177a652da1573a"
+    },
+    {
+      "source": "examples/small/29_module_rodata_assets.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "988792aaae4914937d688a1887fe908d59d0b10d3d6b12a7c886cbc8a54dacd1",
+      "after_map_sha256": "988792aaae4914937d688a1887fe908d59d0b10d3d6b12a7c886cbc8a54dacd1"
+    },
+    {
+      "source": "examples/small/30_stack_main_calls_static_helper.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "c56e3e42c4a1fec7f76b77395ebaf81db29b3032501f4782d96524cb7147ba20",
+      "after_map_sha256": "c56e3e42c4a1fec7f76b77395ebaf81db29b3032501f4782d96524cb7147ba20"
+    },
+    {
+      "source": "examples/small/31_stack_calls_stack_helper.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "660862b76c597f52a1bae85809376404a292847278593cc0254e2f2a84662153",
+      "after_map_sha256": "660862b76c597f52a1bae85809376404a292847278593cc0254e2f2a84662153"
+    },
+    {
+      "source": "examples/small/32_stack_recursive_border.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "464c82b191d8efdd8155e9c6763acebf7840dd7271354bad881d1dfc1da05bda",
+      "after_map_sha256": "464c82b191d8efdd8155e9c6763acebf7840dd7271354bad881d1dfc1da05bda"
+    },
+    {
+      "source": "examples/small/33_reu_copy_smoke.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "fb0d8c60ec6a8c5212c93efe67b6695614e1a2ce3dd3ca62e13c805cd1770630",
+      "after_map_sha256": "fb0d8c60ec6a8c5212c93efe67b6695614e1a2ce3dd3ca62e13c805cd1770630"
+    },
+    {
+      "source": "examples/small/34_near_heap_arena.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "94c4af7ca126c8150f026ee9c4542b92bd97db27facac1ed9d0a1610dffdf7fa",
+      "after_map_sha256": "94c4af7ca126c8150f026ee9c4542b92bd97db27facac1ed9d0a1610dffdf7fa"
+    },
+    {
+      "source": "examples/small/35_fixed_heap_blocks.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "706f16dc82f2d00b30e6292ea6f1729c14ced0bc939c5271fa7e1b143b74a5b4",
+      "after_map_sha256": "706f16dc82f2d00b30e6292ea6f1729c14ced0bc939c5271fa7e1b143b74a5b4"
+    },
+    {
+      "source": "examples/small/36_far_reu_arena.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "d282f1aa23ba1b4f3976c77edb9cdd46d35fd9b93152cb7014d86092ba3ec664",
+      "after_map_sha256": "d282f1aa23ba1b4f3976c77edb9cdd46d35fd9b93152cb7014d86092ba3ec664"
+    },
+    {
+      "source": "examples/small/37_far_reu_struct_view.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "9035142d288befcc456f4b96bee50fc8efe083fbcde675a5a7349820490cf3c3",
+      "after_map_sha256": "9035142d288befcc456f4b96bee50fc8efe083fbcde675a5a7349820490cf3c3"
+    },
+    {
+      "source": "examples/small/38_far_reu_materialize_flush.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "4133cadc350c6be4b283d410004165d0655ff0be3fcf23dbf6b555ba4b1566c3",
+      "after_map_sha256": "4133cadc350c6be4b283d410004165d0655ff0be3fcf23dbf6b555ba4b1566c3"
+    },
+    {
+      "source": "examples/small/39_far_reu_materialize_range.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "02e45855e6035778a79e03bca4106f16b426892ee77fa94e386b17b58fd48721",
+      "after_map_sha256": "02e45855e6035778a79e03bca4106f16b426892ee77fa94e386b17b58fd48721"
+    },
+    {
+      "source": "examples/small/40_module_metadata.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "0ab970b0220934464e7506dd4c131331e38f01a371eaac9afaa205e051e481a4",
+      "after_map_sha256": "0ab970b0220934464e7506dd4c131331e38f01a371eaac9afaa205e051e481a4"
+    },
+    {
+      "source": "examples/small/41_module_binary.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "c0bd8296d55fdccd987bdd88550f251eb8662a32fa0c45639e322eb9556a5734",
+      "after_map_sha256": "c0bd8296d55fdccd987bdd88550f251eb8662a32fa0c45639e322eb9556a5734"
+    },
+    {
+      "source": "examples/small/42_module_ordinals_relocs.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "edc5ae5006b6cbb9ece35fcd34d543e27c2fbb5d90bfb6d5e1fcd62be4c7f71f",
+      "after_map_sha256": "edc5ae5006b6cbb9ece35fcd34d543e27c2fbb5d90bfb6d5e1fcd62be4c7f71f"
+    },
+    {
+      "source": "examples/small/43_module_rodata_relocs.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "98da0e15e16bdccfd149a521a155d8b16420060362965a30a95a8d68f293988f",
+      "after_map_sha256": "98da0e15e16bdccfd149a521a155d8b16420060362965a30a95a8d68f293988f"
+    },
+    {
+      "source": "examples/small/44_module_loader_window.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "4d13c1ffc0944db71e5c8bb4fec58c674669ddee43f3755a8433778d2a879744",
+      "after_map_sha256": "4d13c1ffc0944db71e5c8bb4fec58c674669ddee43f3755a8433778d2a879744"
+    },
+    {
+      "source": "examples/small/45_module_relocation_sim.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "856cd66bcb94c38535097591c378d56822b5ef18540e9bd2e23117e625d82c9a",
+      "after_map_sha256": "856cd66bcb94c38535097591c378d56822b5ef18540e9bd2e23117e625d82c9a"
+    },
+    {
+      "source": "examples/small/46_module_runtime_load_window.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "593e4320a17c972dde5c7e54049e06c702633b3987fed95d65f247d78cdfa009",
+      "after_map_sha256": "593e4320a17c972dde5c7e54049e06c702633b3987fed95d65f247d78cdfa009"
+    },
+    {
+      "source": "examples/small/47_module_registry_state.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "105b491f57fa24485762721bb18c0c6fdbf0c0f2fcce2ff5833b07e085296b9c",
+      "after_map_sha256": "105b491f57fa24485762721bb18c0c6fdbf0c0f2fcce2ff5833b07e085296b9c"
+    },
+    {
+      "source": "examples/small/48_module_unload_state.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "3ac509380e2076773b8dc497df2006711c30bb5e6923739ee4ef14cd5817e2c9",
+      "after_map_sha256": "3ac509380e2076773b8dc497df2006711c30bb5e6923739ee4ef14cd5817e2c9"
+    },
+    {
+      "source": "examples/small/49_module_dynamic_call.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "f01b5ecbef4248066b0f78790a171ca0789c55e410c5bdbb744dd4ff051ae2e6",
+      "after_map_sha256": "f01b5ecbef4248066b0f78790a171ca0789c55e410c5bdbb744dd4ff051ae2e6"
+    },
+    {
+      "source": "examples/small/50_module_disk_load.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "34374394ed4711a0524dd1465401fe648babcb9438bf36e76b7bde8c6ad450cc",
+      "after_map_sha256": "34374394ed4711a0524dd1465401fe648babcb9438bf36e76b7bde8c6ad450cc"
+    },
+    {
+      "source": "examples/small/51_module_disk_load_real.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "46aef5a1ee9562131f393c494f3c4f52dc2f2e68d907ef69bf7d0cd931f3869f",
+      "after_map_sha256": "46aef5a1ee9562131f393c494f3c4f52dc2f2e68d907ef69bf7d0cd931f3869f"
+    },
+    {
+      "source": "examples/small/52_module_preload_policy.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "87a2487d6a6d96924474bb6454ae4c337dfdc54c7e6d6382bb8ae13ad587a2a0",
+      "after_map_sha256": "87a2487d6a6d96924474bb6454ae4c337dfdc54c7e6d6382bb8ae13ad587a2a0"
+    },
+    {
+      "source": "examples/small/53_module_on_demand_policy.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "1e0cbf94441afd6c92fe9b698a84786f7010488d588945a482af30b7377486f9",
+      "after_map_sha256": "1e0cbf94441afd6c92fe9b698a84786f7010488d588945a482af30b7377486f9"
+    },
+    {
+      "source": "examples/small/54_module_dependency_metadata.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "c08beec423273e51bc3e991a0785c1fec15f5216495588edeeddbc6343022378",
+      "after_map_sha256": "c08beec423273e51bc3e991a0785c1fec15f5216495588edeeddbc6343022378"
+    },
+    {
+      "source": "examples/small/55_module_registry_plan.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "8ff674ce3bd9141e3f45ab4a39ceac7aaab503354543d8e1cf1eb69efd9ecf90",
+      "after_map_sha256": "8ff674ce3bd9141e3f45ab4a39ceac7aaab503354543d8e1cf1eb69efd9ecf90"
+    },
+    {
+      "source": "examples/small/56_module_disk_reload_matrix.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "37d70619fc17c6ae514c7acfd9c84850c8563adb0732f18c4f7a391e41531492",
+      "after_map_sha256": "37d70619fc17c6ae514c7acfd9c84850c8563adb0732f18c4f7a391e41531492"
+    },
+    {
+      "source": "examples/small/57_module_disk_manifest.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "5b777bd83d7106cdf18c63e55c3de2f0aefd1ec97f0f9d4a9783dc93514106e8",
+      "after_map_sha256": "5b777bd83d7106cdf18c63e55c3de2f0aefd1ec97f0f9d4a9783dc93514106e8"
+    },
+    {
+      "source": "examples/small/58_module_registry_rows.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "b3912a7414c90579b564010c895c8911986b8a40061c8178c9dbce6db31c1cd1",
+      "after_map_sha256": "b3912a7414c90579b564010c895c8911986b8a40061c8178c9dbce6db31c1cd1"
+    },
+    {
+      "source": "examples/small/59_module_dependency_disk_load.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "fcc85fe05c197f2ab036d1491631ca8fb8fef2bcd5b749c78dab5147f9ee0cce",
+      "after_map_sha256": "fcc85fe05c197f2ab036d1491631ca8fb8fef2bcd5b749c78dab5147f9ee0cce"
+    },
+    {
+      "source": "examples/small/60_module_dependency_call.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "c76e0cd34e3464aeb6738891d188d293c3e440c823aad82d459b8ecedf83b99e",
+      "after_map_sha256": "c76e0cd34e3464aeb6738891d188d293c3e440c823aad82d459b8ecedf83b99e"
+    },
+    {
+      "source": "examples/small/61_module_dependency_unload.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "15bdeac2b55373e05a154bcc735768e03ad863658baed8b52d6feeef12a59073",
+      "after_map_sha256": "15bdeac2b55373e05a154bcc735768e03ad863658baed8b52d6feeef12a59073"
+    },
+    {
+      "source": "examples/small/62_module_typed_dependency_call.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "081c59485a79414f803caa3e613ebb9682827968a8b6462ae0a0b441ff2992e4",
+      "after_map_sha256": "081c59485a79414f803caa3e613ebb9682827968a8b6462ae0a0b441ff2992e4"
+    },
+    {
+      "source": "examples/small/63_module_typed_dependency_lifecycle.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "dd36ea0e0f1a9f58c52c47fede000ff0a35ce398b5a8a610b8e0678d84f63e2f",
+      "after_map_sha256": "dd36ea0e0f1a9f58c52c47fede000ff0a35ce398b5a8a610b8e0678d84f63e2f"
+    },
+    {
+      "source": "examples/small/64_module_typed_current_binding.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "eb15e94755c28d48cc15b56b5d79563ae3b0b6b4406dd34ba8255024f83e116e",
+      "after_map_sha256": "eb15e94755c28d48cc15b56b5d79563ae3b0b6b4406dd34ba8255024f83e116e"
+    },
+    {
+      "source": "examples/small/65_module_state_metadata.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "3ca7c6aec046221e8b3a4e6a1035d89b2fd752629505454a936f93765bfad1f9",
+      "after_map_sha256": "3ca7c6aec046221e8b3a4e6a1035d89b2fd752629505454a936f93765bfad1f9"
+    },
+    {
+      "source": "examples/small/66_module_state_runtime.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "3faf066fe2baab7aea90805b296e2c3aafc9e4e604fdc73d28074bedc9c5d4ff",
+      "after_map_sha256": "3faf066fe2baab7aea90805b296e2c3aafc9e4e604fdc73d28074bedc9c5d4ff"
+    },
+    {
+      "source": "examples/small/67_module_dependency_state_metadata.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "4795195c22cc32f264b3046736a9fe169abc324b4df6d8a67efd6abea81c1eb0",
+      "after_map_sha256": "4795195c22cc32f264b3046736a9fe169abc324b4df6d8a67efd6abea81c1eb0"
+    },
+    {
+      "source": "examples/small/68_module_dependency_state_runtime.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "ef61536609c9d8603fba12c88c7c5b7e1fd722dc29f0505a2414003c916e64a2",
+      "after_map_sha256": "ef61536609c9d8603fba12c88c7c5b7e1fd722dc29f0505a2414003c916e64a2"
+    },
+    {
+      "source": "examples/small/69_module_dependency_preload_policy.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "41be32867b99b5e5c63c1b6e1d3e85a8efa581dd96d9224b6dfe2f482d5ad265",
+      "after_map_sha256": "41be32867b99b5e5c63c1b6e1d3e85a8efa581dd96d9224b6dfe2f482d5ad265"
+    },
+    {
+      "source": "examples/small/70_module_dependency_on_demand_policy.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "788f1a5a4862b7bce3558c5124560e54e31bfb5ca5127a5001045ec327106151",
+      "after_map_sha256": "788f1a5a4862b7bce3558c5124560e54e31bfb5ca5127a5001045ec327106151"
+    },
+    {
+      "source": "examples/small/71_module_dependency_refcount.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "0926ebb147d0f342d226f68ae13c22231b29bf8aef74733fc33d4274dcb9c5e6",
+      "after_map_sha256": "0926ebb147d0f342d226f68ae13c22231b29bf8aef74733fc33d4274dcb9c5e6"
+    },
+    {
+      "source": "examples/small/72_module_dependency_graph_metadata.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "74e7959513248afb92577e9c3d5f74783a983da6c9790e1741166a7e8c05724d",
+      "after_map_sha256": "74e7959513248afb92577e9c3d5f74783a983da6c9790e1741166a7e8c05724d"
+    },
+    {
+      "source": "examples/small/73_module_dependency_graph_load.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "d3f76375b47135d457776eb8af4332fc494249f0b634dcf57922aba3727af069",
+      "after_map_sha256": "d3f76375b47135d457776eb8af4332fc494249f0b634dcf57922aba3727af069"
+    },
+    {
+      "source": "examples/small/74_module_dependency_graph_on_demand_policy.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "5a47346ee13d60290156633a40b317f20cdca65c5ceb234f81cdcae530754ac5",
+      "after_map_sha256": "5a47346ee13d60290156633a40b317f20cdca65c5ceb234f81cdcae530754ac5"
+    },
+    {
+      "source": "examples/small/75_module_dependency_graph_preload_policy.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "57f92453e9026ae1112ee51369c0628fe8c7bf8076030c2922b92816c865c3b4",
+      "after_map_sha256": "57f92453e9026ae1112ee51369c0628fe8c7bf8076030c2922b92816c865c3b4"
+    },
+    {
+      "source": "examples/small/76_module_typed_dependency_graph_lifecycle.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "deb4e5a32378f936e2feb28aa0c36dcc735fc6cd3b0b16e872af883e45aa2502",
+      "after_map_sha256": "deb4e5a32378f936e2feb28aa0c36dcc735fc6cd3b0b16e872af883e45aa2502"
+    },
+    {
+      "source": "examples/small/77_module_dependency_graph_acquire.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "5e15454b1a3cafa5a15450785f77d6f2e6750a903dd860c71f41494d130ca698",
+      "after_map_sha256": "5e15454b1a3cafa5a15450785f77d6f2e6750a903dd860c71f41494d130ca698"
+    },
+    {
+      "source": "examples/small/78_module_dependency_graph_release.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "547dc9df8e78deda6f01f37df13ec51cd6d2c417b8a32d26eb7ada1b96ebc14e",
+      "after_map_sha256": "547dc9df8e78deda6f01f37df13ec51cd6d2c417b8a32d26eb7ada1b96ebc14e"
+    },
+    {
+      "source": "examples/small/79_module_typed_dependency_graph_ownership.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "76268d7e4c2cdd5cbe58fa19ebce514fb13adafb068ee8629e6f2b3984054654",
+      "after_map_sha256": "76268d7e4c2cdd5cbe58fa19ebce514fb13adafb068ee8629e6f2b3984054654"
+    },
+    {
+      "source": "examples/small/80_module_graph_node_sidecars.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "512f0b0e5ad59fcc3f00af8ba6d0f8e8d861d37d44cfcb789b21b77888881291",
+      "after_map_sha256": "512f0b0e5ad59fcc3f00af8ba6d0f8e8d861d37d44cfcb789b21b77888881291"
+    },
+    {
+      "source": "examples/small/81_module_graph_node_call.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "042cf1881ba999e6d773e64942b7bc5cb73e7ffc48a0efcf9118c921d5fd7d50",
+      "after_map_sha256": "042cf1881ba999e6d773e64942b7bc5cb73e7ffc48a0efcf9118c921d5fd7d50"
+    },
+    {
+      "source": "examples/small/82_module_typed_graph_node_binding.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "a1a8820057f081d32078237f7c3729e591d13ccd639140fc502f38d4eec676d2",
+      "after_map_sha256": "a1a8820057f081d32078237f7c3729e591d13ccd639140fc502f38d4eec676d2"
+    },
+    {
+      "source": "examples/small/83_module_multi_window_metadata.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "b6ed6968c9379a496364943f06af605a73223993dc6fcd8bfceca2ab37c1117d",
+      "after_map_sha256": "b6ed6968c9379a496364943f06af605a73223993dc6fcd8bfceca2ab37c1117d"
+    },
+    {
+      "source": "examples/small/84_module_multi_window_dispatch.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "af7d21d8a872d50753383c19eb2255a913a98f95609220cb972b796709908870",
+      "after_map_sha256": "af7d21d8a872d50753383c19eb2255a913a98f95609220cb972b796709908870"
+    },
+    {
+      "source": "examples/small/85_module_typed_multi_window_binding.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "5a10843943c578b8fda847c5bc8931b895c2d0ca1f8f2b649d6030aeccd97391",
+      "after_map_sha256": "5a10843943c578b8fda847c5bc8931b895c2d0ca1f8f2b649d6030aeccd97391"
+    },
+    {
+      "source": "examples/small/86_module_basic_bank_metadata.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "e39c8970101a98e27d47e4a6bcb6d3752dac441d2a6b39d4e9a940c611ca6a7b",
+      "after_map_sha256": "e39c8970101a98e27d47e4a6bcb6d3752dac441d2a6b39d4e9a940c611ca6a7b"
+    },
+    {
+      "source": "examples/small/87_module_current_basic_bank.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "cc44dfc648325539bdfc781138796a0cee16841a4559d8aaefcb6d543bd35b5d",
+      "after_map_sha256": "cc44dfc648325539bdfc781138796a0cee16841a4559d8aaefcb6d543bd35b5d"
+    },
+    {
+      "source": "examples/small/88_module_typed_basic_bank_window.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "280af5257e8af7f6a87b73f5c3e526fe201dd228f1cb1318768a4b6e233952e6",
+      "after_map_sha256": "280af5257e8af7f6a87b73f5c3e526fe201dd228f1cb1318768a4b6e233952e6"
+    },
+    {
+      "source": "examples/small/89_module_kernal_bank_metadata.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "0e9fa94961cb58c8e08ca9765e94fcbd49f7618ab8c3056d6f523876b8f15771",
+      "after_map_sha256": "0e9fa94961cb58c8e08ca9765e94fcbd49f7618ab8c3056d6f523876b8f15771"
+    },
+    {
+      "source": "examples/small/90_module_current_kernal_bank.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "adbc2ba263450fff91379acf02508567dea75dc3631823b5dde7f72f5aa58394",
+      "after_map_sha256": "adbc2ba263450fff91379acf02508567dea75dc3631823b5dde7f72f5aa58394"
+    },
+    {
+      "source": "examples/small/91_module_typed_kernal_bank_window.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "f1690d725ab835ce507a67e2cae10e62af562aa44217ddae28f761118e615c2c",
+      "after_map_sha256": "f1690d725ab835ce507a67e2cae10e62af562aa44217ddae28f761118e615c2c"
+    },
+    {
+      "source": "examples/small/92_module_kernal_bank_hardening.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "ddd0fd4ac834a84fec04097969d4ce5cbe5dee808e3d8c6f8af7e94582acc1d2",
+      "after_map_sha256": "ddd0fd4ac834a84fec04097969d4ce5cbe5dee808e3d8c6f8af7e94582acc1d2"
+    },
+    {
+      "source": "examples/small/93_module_kernal_console_trampoline.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "30c365c4f568ff878d64eaaa1199812cb6b22eb06a6d1321cbc5c7f87598495d",
+      "after_map_sha256": "30c365c4f568ff878d64eaaa1199812cb6b22eb06a6d1321cbc5c7f87598495d"
+    },
+    {
+      "source": "examples/small/94_module_dependency_kernal_console_trampoline.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "46e37d0092264db385ad2dadc49d6f525e99422c5097b33df1dd1130b3c2e4b1",
+      "after_map_sha256": "46e37d0092264db385ad2dadc49d6f525e99422c5097b33df1dd1130b3c2e4b1"
+    },
+    {
+      "source": "examples/small/95_memory_regions_placement.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "ad72bd9c8a17a733e6e5546c2dd7814fb9d89e9298dd698fd9b11557421bca07",
+      "after_map_sha256": "ad72bd9c8a17a733e6e5546c2dd7814fb9d89e9298dd698fd9b11557421bca07"
+    },
+    {
+      "source": "examples/small/96_memory_regions_dll.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "0a0af2d5bba6436a21d9746fa9a9294191409b2b2541fe35666bb7c7ec7dd118",
+      "after_map_sha256": "0a0af2d5bba6436a21d9746fa9a9294191409b2b2541fe35666bb7c7ec7dd118"
+    },
+    {
+      "source": "sampleapps/tictactoe/tictactoe.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "56afcf4ca2b768aea1f2c1cb0f2f27de4a511286c4c0c4101e92753c717622ff",
+      "after_map_sha256": "a776a5500036f45c603463b3f68c8b33790410cba7aded37cbb7a0bdb6bda11a"
+    },
+    {
+      "source": "sampleapps/tictactoe/tictactoe_idiomatic.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "e44b577f959104b11ac3d49bf511847eebb97254714975114cc2d1c3780a3c1b",
+      "after_map_sha256": "4fce2e2e9a97ee07ef0760e75b0930bcc9a0100f09b9e7bfd5f5f857afb1fe27"
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/abi/custom_raw_image.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "8d989c58becdee9587baebdc514e6d482ea088bd411d8e5afe366e36d357fd40",
+      "after_map_sha256": "8d989c58becdee9587baebdc514e6d482ea088bd411d8e5afe366e36d357fd40"
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/abi/named_region_direct_placement.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "d93b1474ecc212021dcfd5d0039983d2d1f9d309bf098c1157bbce26c658ce9a",
+      "after_map_sha256": "d93b1474ecc212021dcfd5d0039983d2d1f9d309bf098c1157bbce26c658ce9a"
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/abi/named_regions_arena_dll.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "014378f33a19f46adb372dba3c30dcc3d353a4f3b8b1c47c173d8c2eb83056eb",
+      "after_map_sha256": "014378f33a19f46adb372dba3c30dcc3d353a4f3b8b1c47c173d8c2eb83056eb"
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/abi/startup_copy_kernal_placement.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "e17ad66d17bff1f181be829c443591024ad0aad5b24189d5ca1074bbded7c23a",
+      "after_map_sha256": "e17ad66d17bff1f181be829c443591024ad0aad5b24189d5ca1074bbded7c23a"
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/integration/tictactoe_core.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "66b2d4834bf8fdc5337fb4712aa4ad4ed5ec2e2acdcbe5c72327cf29fcb0bbbe",
+      "after_map_sha256": "10f80f7f2f43626fc75af2b892dbf76337bfb6b1230c27f041128a498af0d99d"
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/oscar64_active_index_chain.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "6b11506747fac2d1a80e514c3ba097fbcdde86fea3bd1ece9c2f064c82839b6c",
+      "after_map_sha256": "6b11506747fac2d1a80e514c3ba097fbcdde86fea3bd1ece9c2f064c82839b6c"
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/oscar64_bounded_reduction.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "6bd603561764832d57685d5998f204d0764e1686b257b88849e8400305c36563",
+      "after_map_sha256": "6bd603561764832d57685d5998f204d0764e1686b257b88849e8400305c36563"
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/oscar64_bounded_relations.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "f718719dc08f1c833ce19826b82498fb5c7334892a12b495f11b140fdd8953f5",
+      "after_map_sha256": "f718719dc08f1c833ce19826b82498fb5c7334892a12b495f11b140fdd8953f5"
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/oscar64_odd_constant_multiply.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "122190b33366f629efb988717ca4b33257aa4d2b605fbc4353c8d547c1bbd11c",
+      "after_map_sha256": "122190b33366f629efb988717ca4b33257aa4d2b605fbc4353c8d547c1bbd11c"
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/oscar64_page_cross_copy.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "4ece7244e233d735a2c366e5a4c23e39160e4fde9dad51b379dcdb1ea94594ed",
+      "after_map_sha256": "4ece7244e233d735a2c366e5a4c23e39160e4fde9dad51b379dcdb1ea94594ed"
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/oscar64_records_aos.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "52fafc932339806e9564f1e1b7cbd4131dd59f96344edd5d86c2e6ccebdc2fbd",
+      "after_map_sha256": "52fafc932339806e9564f1e1b7cbd4131dd59f96344edd5d86c2e6ccebdc2fbd"
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/oscar64_records_soa.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "318936596775ef022366ee194b2ca08e7044334d8aa6e00f69a5e53b91c31266",
+      "after_map_sha256": "318936596775ef022366ee194b2ca08e7044334d8aa6e00f69a5e53b91c31266"
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/oscar64_short_scalar_calls.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "26a613823e9cc0d961c16bd89965da7c5eb2d9681cc92f9eb0286f1e8d5a03cd",
+      "after_map_sha256": "26a613823e9cc0d961c16bd89965da7c5eb2d9681cc92f9eb0286f1e8d5a03cd"
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/oscar64_wide_index_rebase.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "4bbaeb19debb7c6431c7503640f81fdeae0a7f5eef0c37f1bac2d613fe3d85d2",
+      "after_map_sha256": "4bbaeb19debb7c6431c7503640f81fdeae0a7f5eef0c37f1bac2d613fe3d85d2"
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/scalars_oscar64_active_index_chain.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "e853730429294bae03b0afd0624d361740a315e9ddb083c2c7f6901fa217ba7b",
+      "after_map_sha256": "e853730429294bae03b0afd0624d361740a315e9ddb083c2c7f6901fa217ba7b"
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/scalars_oscar64_bounded_reduction.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "dc27ace0357b9f8c2d7277bfa6d65ee9bf2e7b219885e9017e37100b0b3a0d92",
+      "after_map_sha256": "dc27ace0357b9f8c2d7277bfa6d65ee9bf2e7b219885e9017e37100b0b3a0d92"
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/scalars_oscar64_bounded_relations.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "f74613d350ca06fbf2b52298022e0d2c276268ea43a2dc1d70d5472933c6aae8",
+      "after_map_sha256": "f74613d350ca06fbf2b52298022e0d2c276268ea43a2dc1d70d5472933c6aae8"
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/scalars_oscar64_odd_constant_multiply.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "672ffe3fcfc0ced679c11c7945e0911952f788a068c0d18eb963a07b31f17aec",
+      "after_map_sha256": "672ffe3fcfc0ced679c11c7945e0911952f788a068c0d18eb963a07b31f17aec"
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/scalars_oscar64_page_cross_copy.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "24957de4ec87a268c42383d84ce6850bdb593dc87876e9eeffd9d90366d8c4e4",
+      "after_map_sha256": "24957de4ec87a268c42383d84ce6850bdb593dc87876e9eeffd9d90366d8c4e4"
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/scalars_oscar64_records_aos.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "dbc86c24423eea95aa74eb8531a54cd6489caf67fce8ccbc38167d9468f4bd99",
+      "after_map_sha256": "dbc86c24423eea95aa74eb8531a54cd6489caf67fce8ccbc38167d9468f4bd99"
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/scalars_oscar64_records_soa.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "1591d69bddbcb79d80170771de862addb0dca9e469c9380e03e3c9e3b7122b39",
+      "after_map_sha256": "1591d69bddbcb79d80170771de862addb0dca9e469c9380e03e3c9e3b7122b39"
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/scalars_oscar64_short_scalar_calls.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "5f30eb72ee6f0092403b341f49fc8b928dc4b37e6319c0e03e131442110a599a",
+      "after_map_sha256": "5f30eb72ee6f0092403b341f49fc8b928dc4b37e6319c0e03e131442110a599a"
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/scalars_oscar64_wide_index_rebase.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "c9f62af0ac5e159276aa6eab398cb89e76e3b17b21415ab7c8a9188142182ad1",
+      "after_map_sha256": "c9f62af0ac5e159276aa6eab398cb89e76e3b17b21415ab7c8a9188142182ad1"
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/scalars_private_aos.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "1cf0e2601d448c434a68494bc97ecf783bffd201eaccb00d2e7957ad76fa1f36",
+      "after_map_sha256": "1cf0e2601d448c434a68494bc97ecf783bffd201eaccb00d2e7957ad76fa1f36"
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/scalars_tictactoe_core.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "4a33c23f5f651f46cd05dfe17c0ec3dd8073f98269f00c50f3760228479079fc",
+      "after_map_sha256": "7561acf3eaf9e7099aef222342facce48e732cbf48697c340464395c9066d9c3"
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/scalars_typed_calls.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "fa8366db9a39cac209f629cf12c5b4fd04be076951744a4a2eae5eb30ab9b4de",
+      "after_map_sha256": "fa8366db9a39cac209f629cf12c5b4fd04be076951744a4a2eae5eb30ab9b4de"
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/zero_page_oscar64_active_index_chain.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "dedf6325dbb00c8bdcbecbc4561c8c15155f72b71985a75bf64adf541a6c61d5",
+      "after_map_sha256": "dedf6325dbb00c8bdcbecbc4561c8c15155f72b71985a75bf64adf541a6c61d5"
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/zero_page_oscar64_bounded_reduction.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "67ff30fa5cfe87298752360af93425042bb272f03d250562f8ed0e580050e156",
+      "after_map_sha256": "67ff30fa5cfe87298752360af93425042bb272f03d250562f8ed0e580050e156"
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/zero_page_oscar64_bounded_relations.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "2291e5d904198207a8f164330bc3f8816d8420708a4059c5373e9559f256e887",
+      "after_map_sha256": "2291e5d904198207a8f164330bc3f8816d8420708a4059c5373e9559f256e887"
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/zero_page_oscar64_odd_constant_multiply.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "8d2c978b7d08c03517335bcdda5ff8a391b38fcad9836be2712ebced9e544a68",
+      "after_map_sha256": "8d2c978b7d08c03517335bcdda5ff8a391b38fcad9836be2712ebced9e544a68"
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/zero_page_oscar64_page_cross_copy.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "9c5135ac8e696a6ce158edb5b6c511d11bdfb5925df82825bb206c1a3401f01e",
+      "after_map_sha256": "9c5135ac8e696a6ce158edb5b6c511d11bdfb5925df82825bb206c1a3401f01e"
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/zero_page_oscar64_records_aos.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "a9f655fe7759fc576856138ef6143bfb56f9c99eca70c8f724d85ded2ad38235",
+      "after_map_sha256": "a9f655fe7759fc576856138ef6143bfb56f9c99eca70c8f724d85ded2ad38235"
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/zero_page_oscar64_records_soa.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "2cacfc2878bd6719b04aa19788b4f8d436d94a9e742946f3a3ff8836efa4e41c",
+      "after_map_sha256": "2cacfc2878bd6719b04aa19788b4f8d436d94a9e742946f3a3ff8836efa4e41c"
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/zero_page_oscar64_short_scalar_calls.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "2051abb8e48633855f99313a764b6b818cb901853e8653c549aeaf04e1d2e93a",
+      "after_map_sha256": "2051abb8e48633855f99313a764b6b818cb901853e8653c549aeaf04e1d2e93a"
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/zero_page_oscar64_wide_index_rebase.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "eff7531250fadd1826b21f146dc32f83c12ceba06f3a70165e1b5e405a6b241d",
+      "after_map_sha256": "eff7531250fadd1826b21f146dc32f83c12ceba06f3a70165e1b5e405a6b241d"
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/zero_page_tictactoe_core.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "f07abf603961306b1fcce3b74e2a04f36740b7f27916f83ed32a7921771041e4",
+      "after_map_sha256": "2e503089af2099863edb5728006a07369b9a699d57c5f0f635da7d55cbf9e3c3"
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/far_reu_arena.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "b38d0f7b459b22d095536b8321876c42648d9ff02ab433a448812aeb5d15490b",
+      "after_map_sha256": "b38d0f7b459b22d095536b8321876c42648d9ff02ab433a448812aeb5d15490b"
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/far_reu_materialize_flush.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "68fa9205d173d4b7c901330a258c2caca8d3893d228f5293d481dd1a93d45850",
+      "after_map_sha256": "68fa9205d173d4b7c901330a258c2caca8d3893d228f5293d481dd1a93d45850"
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/far_reu_materialize_range.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "74f3f37e37d09357199d239d05a4c64d20aaf648ab18d93d0e7b7ab6cb4af3c2",
+      "after_map_sha256": "74f3f37e37d09357199d239d05a4c64d20aaf648ab18d93d0e7b7ab6cb4af3c2"
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/far_reu_struct_view.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "caffe44b074260c71a4d383f3307a9d3137de90901724e998e5ca3a11e843115",
+      "after_map_sha256": "caffe44b074260c71a4d383f3307a9d3137de90901724e998e5ca3a11e843115"
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/fixed_heap_blocks.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "30041aaa96e296274d8b4899d34c5fcf8a407bb7d7afa619b3875189d0e73972",
+      "after_map_sha256": "30041aaa96e296274d8b4899d34c5fcf8a407bb7d7afa619b3875189d0e73972"
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/module_dependency_call.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "c20489da24f01741ad36c31ce6a4949017d590456ce2b1cd35dbeeb6d3ab90fc",
+      "after_map_sha256": "c20489da24f01741ad36c31ce6a4949017d590456ce2b1cd35dbeeb6d3ab90fc"
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/module_dependency_call_missing_load.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "1e817804e58005585528f0cef3e3d3ca29d32ec2a91328387941bcdb9098092b",
+      "after_map_sha256": "1e817804e58005585528f0cef3e3d3ca29d32ec2a91328387941bcdb9098092b"
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/module_dependency_disk_load.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "39a5de8b95f35e01714afd7e5deeba7f741ffd50b1a8710c91d3114ad9ee2c61",
+      "after_map_sha256": "39a5de8b95f35e01714afd7e5deeba7f741ffd50b1a8710c91d3114ad9ee2c61"
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/module_dependency_disk_missing.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "c3c599f7df31dc16603c7ceb620b0cbea05799aec712e2eb82c288a9f8a582d0",
+      "after_map_sha256": "c3c599f7df31dc16603c7ceb620b0cbea05799aec712e2eb82c288a9f8a582d0"
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/module_dependency_graph_acquire.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "d3ec25bb4031c71dccb9576e601582df79eca13e02d61a9e7f84b4ea0c745af8",
+      "after_map_sha256": "d3ec25bb4031c71dccb9576e601582df79eca13e02d61a9e7f84b4ea0c745af8"
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/module_dependency_graph_load.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "6b2882dc36bf5eac3a9e26332c1b55728e8c70b45f97cb73310e49958e37aa55",
+      "after_map_sha256": "6b2882dc36bf5eac3a9e26332c1b55728e8c70b45f97cb73310e49958e37aa55"
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/module_dependency_graph_load_missing.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "268aa2452db4fa039facaf4ecc70aac5e463f6f6438817119c05aab75b7a257b",
+      "after_map_sha256": "268aa2452db4fa039facaf4ecc70aac5e463f6f6438817119c05aab75b7a257b"
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/module_dependency_graph_on_demand_policy.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "e3a2e36ac39d0846777d89474f70c1170be7ae3693e1788fda219583f71dff3d",
+      "after_map_sha256": "e3a2e36ac39d0846777d89474f70c1170be7ae3693e1788fda219583f71dff3d"
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/module_dependency_graph_on_demand_policy_missing_disk.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "ead0e56391a5d08c0a4e6b1a7b20fc1ddcafc5acc5efcf5f18de0060cbea18f8",
+      "after_map_sha256": "ead0e56391a5d08c0a4e6b1a7b20fc1ddcafc5acc5efcf5f18de0060cbea18f8"
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/module_dependency_graph_preload_policy.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "3f5af1fbbd96e5945150fe72ef2072a1460811ae007525996206264b3045bb63",
+      "after_map_sha256": "3f5af1fbbd96e5945150fe72ef2072a1460811ae007525996206264b3045bb63"
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/module_dependency_graph_preload_policy_missing_disk.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "4b8da9a6acafa5f8b4b66922a0ed7393be110cb160ebb52a325f037c0f2378bf",
+      "after_map_sha256": "4b8da9a6acafa5f8b4b66922a0ed7393be110cb160ebb52a325f037c0f2378bf"
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/module_dependency_graph_refcount.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "4ebd613487f0a385f551cc812ce8695581638e4d2e401ac124989ea626e56ead",
+      "after_map_sha256": "4ebd613487f0a385f551cc812ce8695581638e4d2e401ac124989ea626e56ead"
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/module_dependency_graph_release.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "52c2378caf146d2d0abbf4898ee4fc5119cdc2d356e73e5fa63be12906e8462b",
+      "after_map_sha256": "52c2378caf146d2d0abbf4898ee4fc5119cdc2d356e73e5fa63be12906e8462b"
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/module_dependency_on_demand_policy_missing_disk.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "1abb14a7ae9d4e7b941522d05007ae750c5287fcc2d1e7f4ebbce867868d6f76",
+      "after_map_sha256": "1abb14a7ae9d4e7b941522d05007ae750c5287fcc2d1e7f4ebbce867868d6f76"
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/module_dependency_on_demand_policy_success.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "3904f503f943cf4ff2ca40ba74e28345d884620e482d4b8f08a2401118eaceb8",
+      "after_map_sha256": "3904f503f943cf4ff2ca40ba74e28345d884620e482d4b8f08a2401118eaceb8"
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/module_dependency_preload_policy_missing_disk.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "b734ed8fdf6f5a95f9b4d856e32f8e8a249ce5e48a8680a440506a4521bd9f10",
+      "after_map_sha256": "b734ed8fdf6f5a95f9b4d856e32f8e8a249ce5e48a8680a440506a4521bd9f10"
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/module_dependency_preload_policy_success.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "86198713ac1e166bbca35504670c4fb7f29a972819ff67feee7635b277863637",
+      "after_map_sha256": "86198713ac1e166bbca35504670c4fb7f29a972819ff67feee7635b277863637"
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/module_dependency_refcount.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "632b2c425aedd9683baa55bb13e5c5d687edb0c8256d39044dbf62fef1fe3430",
+      "after_map_sha256": "632b2c425aedd9683baa55bb13e5c5d687edb0c8256d39044dbf62fef1fe3430"
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/module_dependency_state_runtime.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "12cea638eff4ca182c26123c55408f6c960f4cbff79c314ec84b4bcf849a772f",
+      "after_map_sha256": "12cea638eff4ca182c26123c55408f6c960f4cbff79c314ec84b4bcf849a772f"
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/module_dependency_unload.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "a52e44bfc9e97e5d386aa2bb9a3f7ed18a00637eb8e94770168547687029cd78",
+      "after_map_sha256": "a52e44bfc9e97e5d386aa2bb9a3f7ed18a00637eb8e94770168547687029cd78"
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/module_dependency_unload_callability.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "689736727301d4ad808f133121f400316cff287691a92022b636f24f30554c04",
+      "after_map_sha256": "689736727301d4ad808f133121f400316cff287691a92022b636f24f30554c04"
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/module_disk_load.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "b2934e0f0334822252046a48acac1aabcd83bfcb47b8f1a973abff8f59000d1d",
+      "after_map_sha256": "b2934e0f0334822252046a48acac1aabcd83bfcb47b8f1a973abff8f59000d1d"
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/module_disk_load_success.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "3017969cd8de9b95f91e0d3c5107f06c8e2a3654cbd2180c423207598cb952f4",
+      "after_map_sha256": "3017969cd8de9b95f91e0d3c5107f06c8e2a3654cbd2180c423207598cb952f4"
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/module_disk_reload_matrix.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "83d8e144b69bd52b41d23881e94c98c1cfe8966d4b1fa47dcb58c12ef132b9d8",
+      "after_map_sha256": "83d8e144b69bd52b41d23881e94c98c1cfe8966d4b1fa47dcb58c12ef132b9d8"
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/module_dynamic_call.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "b6ecc994d6973bb77a85eecd06a343befc7b8d9f6ac0e722868374c2f5146626",
+      "after_map_sha256": "b6ecc994d6973bb77a85eecd06a343befc7b8d9f6ac0e722868374c2f5146626"
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/module_graph_node_call.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "97cbf7c2c681cc5be5ad21bc4fb42cad8fbc1567693b6cdfc1761885939920f4",
+      "after_map_sha256": "97cbf7c2c681cc5be5ad21bc4fb42cad8fbc1567693b6cdfc1761885939920f4"
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/module_kernal_bank_console_trampoline.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "78a7078175d38341aeffd8581da1e9679f6260a6955003ac93da35fd4c96265b",
+      "after_map_sha256": "78a7078175d38341aeffd8581da1e9679f6260a6955003ac93da35fd4c96265b"
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/module_kernal_bank_hardening.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "d93ef14d2d008afa8e95723391b2c1dc1c1452ad341c30259720c1776f2d0261",
+      "after_map_sha256": "d93ef14d2d008afa8e95723391b2c1dc1c1452ad341c30259720c1776f2d0261"
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/module_on_demand_policy.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "ad3247ab6a4ce4208ff882cfe3e74c8e74aaa25222087e1fffa284d5182c1e50",
+      "after_map_sha256": "ad3247ab6a4ce4208ff882cfe3e74c8e74aaa25222087e1fffa284d5182c1e50"
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/module_on_demand_policy_success.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "e5f3c1f4ecf512ba5d08b6b1b37d1d76c725b7111ffd8d9d6be9549d016bb56e",
+      "after_map_sha256": "e5f3c1f4ecf512ba5d08b6b1b37d1d76c725b7111ffd8d9d6be9549d016bb56e"
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/module_preload_policy_missing_disk.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "11e4fecf6867229ccf0997220d284ccf71b06339b9352aa25562ec20f05ded25",
+      "after_map_sha256": "11e4fecf6867229ccf0997220d284ccf71b06339b9352aa25562ec20f05ded25"
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/module_preload_policy_success.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "3015fde6336eb6e0f0702900e280902eef7a409525d404dcadc20a30c2fceb74",
+      "after_map_sha256": "3015fde6336eb6e0f0702900e280902eef7a409525d404dcadc20a30c2fceb74"
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/module_registry_rows.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "3da91bfc432d4a50eb14ea086a71001add6d39294e9fffab58d67e2d480c9b3f",
+      "after_map_sha256": "3da91bfc432d4a50eb14ea086a71001add6d39294e9fffab58d67e2d480c9b3f"
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/module_registry_state.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "58631511fd475e8d9e78f12fde0c3da08a2db15406bcf8a550b98403dc2f2f7d",
+      "after_map_sha256": "58631511fd475e8d9e78f12fde0c3da08a2db15406bcf8a550b98403dc2f2f7d"
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/module_runtime_load_window.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "e6d1b2271ebe2e73609e4ea3535d46ed2835086548a20f8263c8464d7fca54f9",
+      "after_map_sha256": "e6d1b2271ebe2e73609e4ea3535d46ed2835086548a20f8263c8464d7fca54f9"
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/module_state_runtime.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "2ea375c1db1d7a47276c258e078dce2d14dc93d0bf00442a9749d84dcc74734c",
+      "after_map_sha256": "2ea375c1db1d7a47276c258e078dce2d14dc93d0bf00442a9749d84dcc74734c"
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/module_typed_current_binding.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "5252fcd5b9575fc6c4e31d71f00ce6836d82693d053d44c7a65a9e48788eee4c",
+      "after_map_sha256": "5252fcd5b9575fc6c4e31d71f00ce6836d82693d053d44c7a65a9e48788eee4c"
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/module_typed_dependency_call.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "1f9cffee4248ce8a65ca289bb517e7fd61a03ab1727e082b31f979de2a556aec",
+      "after_map_sha256": "1f9cffee4248ce8a65ca289bb517e7fd61a03ab1727e082b31f979de2a556aec"
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/module_typed_dependency_graph_lifecycle.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "87767afb1fbbc60556ec8463f8b104b5eb510a8a4668d5bbd0f63a1bfb1fde7a",
+      "after_map_sha256": "87767afb1fbbc60556ec8463f8b104b5eb510a8a4668d5bbd0f63a1bfb1fde7a"
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/module_typed_dependency_graph_ownership.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "f1b3afad6585d09eb2b6f2e5dabdb9f98bdd155409d2bac9395cb0c90b5464c0",
+      "after_map_sha256": "f1b3afad6585d09eb2b6f2e5dabdb9f98bdd155409d2bac9395cb0c90b5464c0"
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/module_typed_dependency_lifecycle.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "7bd72ef2e85305791bfe046fdcf22f2bccd2fd2f37dfe3afb53df8ce9f8c8212",
+      "after_map_sha256": "7bd72ef2e85305791bfe046fdcf22f2bccd2fd2f37dfe3afb53df8ce9f8c8212"
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/module_typed_graph_node_binding.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "9f44cb79872a385b31c2608387dee50568a1c2856be3c9ea518f72ac5b075eb6",
+      "after_map_sha256": "9f44cb79872a385b31c2608387dee50568a1c2856be3c9ea518f72ac5b075eb6"
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/module_unload_state.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "abc3b99a5a7bd144663a8e152c33a2aff722e67a81c4e8377dc39c0fea9a35f4",
+      "after_map_sha256": "abc3b99a5a7bd144663a8e152c33a2aff722e67a81c4e8377dc39c0fea9a35f4"
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/near_heap_arena.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "bf495831ecaa983b290d972cae6adb427e02ecfa7f9baabfc0a34b35acde3fb9",
+      "after_map_sha256": "bf495831ecaa983b290d972cae6adb427e02ecfa7f9baabfc0a34b35acde3fb9"
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/raw_reu_runtime.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "d879376b3f428198f1ee50dc5b69b36a615fa3109719a39650798ede1a7fa7a8",
+      "after_map_sha256": "d879376b3f428198f1ee50dc5b69b36a615fa3109719a39650798ede1a7fa7a8"
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/software_stack_main.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "fd33c1061b4969139f6d2bbf8c97b1e83490b0af3171585babccf0b7dbd8ede8",
+      "after_map_sha256": "fd33c1061b4969139f6d2bbf8c97b1e83490b0af3171585babccf0b7dbd8ede8"
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/stack_recursion.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "ce379d1d9872b5f28d62f1dd6ca9cd1a1a84290d68aa3ef77aeb8f2da14d4a21",
+      "after_map_sha256": "ce379d1d9872b5f28d62f1dd6ca9cd1a1a84290d68aa3ef77aeb8f2da14d4a21"
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/stack_to_stack_bridge.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "c49467be586f903030d30f2c14442585ba91cd28df0e375ae1df17bad8c868f5",
+      "after_map_sha256": "c49467be586f903030d30f2c14442585ba91cd28df0e375ae1df17bad8c868f5"
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/stack_to_static_bridge.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "27c9ebdf6ffed32e3cbfb9f8a320f4a2ea622d98d2f031a459f83a42b6b3b9b3",
+      "after_map_sha256": "27c9ebdf6ffed32e3cbfb9f8a320f4a2ea622d98d2f031a459f83a42b6b3b9b3"
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/static_frame_metadata.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "0720c70d24389ec34a8b32878682867df80477be10b5b111636abcb4809bcade",
+      "after_map_sha256": "0720c70d24389ec34a8b32878682867df80477be10b5b111636abcb4809bcade"
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/static_to_stack_bridge.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "2f8967cad48a1b7149d4b4390ebce9132aaa7c5cc5920dea09e617d5e599dc83",
+      "after_map_sha256": "2f8967cad48a1b7149d4b4390ebce9132aaa7c5cc5920dea09e617d5e599dc83"
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/arrays_for_switch/arrays.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "1c8b949d49e4d8d4ddac7144e8c5ed2ddff0ec0999310297a9d040bc8d86e36e",
+      "after_map_sha256": "1c8b949d49e4d8d4ddac7144e8c5ed2ddff0ec0999310297a9d040bc8d86e36e"
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/arrays_for_switch/edge_cases_extra.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "816da16b191dbda1112d1ea250741d6c392fc31f7ffcc0a080b20b34ae35421c",
+      "after_map_sha256": "816da16b191dbda1112d1ea250741d6c392fc31f7ffcc0a080b20b34ae35421c"
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/arrays_for_switch/for_loops.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "886ba2a1fbee6495102242f1ce0a1f7da4b18ef502d3168074a7571db53660a9",
+      "after_map_sha256": "886ba2a1fbee6495102242f1ce0a1f7da4b18ef502d3168074a7571db53660a9"
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/arrays_for_switch/recent_arrays_for_switch_extra.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "5640a4d08aeffd4ef31792ad15b93f086cf058a7ef54a9fb13d3447c84b5c9f5",
+      "after_map_sha256": "5640a4d08aeffd4ef31792ad15b93f086cf058a7ef54a9fb13d3447c84b5c9f5"
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/arrays_for_switch/switch_scalars.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "b8de015b07b31b4fc7f7afd1facd9404bd282a74eea3b1d1f237d613c8532e2d",
+      "after_map_sha256": "b8de015b07b31b4fc7f7afd1facd9404bd282a74eea3b1d1f237d613c8532e2d"
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/calls/broad_language_parity_extra.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "3645d2da33f919821b97bf6cb3bd9c7e04b3d8992298c7d96a6ac490748ab831",
+      "after_map_sha256": "3645d2da33f919821b97bf6cb3bd9c7e04b3d8992298c7d96a6ac490748ab831"
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/calls/function_params_locals.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "b9b2e075c9d40784f3e19776c63bf311ab105ab42d42c808ae15c27495023fd5",
+      "after_map_sha256": "b9b2e075c9d40784f3e19776c63bf311ab105ab42d42c808ae15c27495023fd5"
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/calls/functions.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "e1aee16fe5d04ca9ca370f0a8f86b5cd97fb08799c1c4a85004d7a2b60976ede",
+      "after_map_sha256": "e1aee16fe5d04ca9ca370f0a8f86b5cd97fb08799c1c4a85004d7a2b60976ede"
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/composites/composite_structs.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "3a0c1241603aad77f0926f2e379a85b590bade26f5d2b9900927423f662e2da8",
+      "after_map_sha256": "3a0c1241603aad77f0926f2e379a85b590bade26f5d2b9900927423f662e2da8"
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/composites/enum_arrays.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "76793eb6ea159ce218c9376fb1f30febeac316e6afc2f8e75a1fc6684903607f",
+      "after_map_sha256": "76793eb6ea159ce218c9376fb1f30febeac316e6afc2f8e75a1fc6684903607f"
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/composites/enum_struct_extra.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "bc28c705bfd7ce85b81c3116a98eb49b87b0fcb3164c4f2dcec59293ccaf8a11",
+      "after_map_sha256": "bc28c705bfd7ce85b81c3116a98eb49b87b0fcb3164c4f2dcec59293ccaf8a11"
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/composites/enums.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "fb2ad193558e633a7617398798d3c5126184f374c5d3a02216fa15f10b93f02e",
+      "after_map_sha256": "fb2ad193558e633a7617398798d3c5126184f374c5d3a02216fa15f10b93f02e"
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/composites/struct_arrays.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "fbf4d02a7a87ea6a01a21d035b78079678e3bdaa48b55c7a1dfd0bce797d6686",
+      "after_map_sha256": "fbf4d02a7a87ea6a01a21d035b78079678e3bdaa48b55c7a1dfd0bce797d6686"
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/composites/struct_initializers.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "9ee7ad592165f8e9424e91e56aba971912048abf0a33c9a36b7c2e515a547e86",
+      "after_map_sha256": "9ee7ad592165f8e9424e91e56aba971912048abf0a33c9a36b7c2e515a547e86"
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/composites/struct_params_returns.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "d2d4ca5073cbd5aa334f48991d96688d1768182868609457ba59f15259c98d02",
+      "after_map_sha256": "d2d4ca5073cbd5aa334f48991d96688d1768182868609457ba59f15259c98d02"
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/composites/struct_values.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "3590f4363ed2c674121f12d8efde5b54422a17bde65c3de98d5b93adb8b64f2d",
+      "after_map_sha256": "3590f4363ed2c674121f12d8efde5b54422a17bde65c3de98d5b93adb8b64f2d"
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/composites/structs.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "1f95f75146917f86185da7c8c7d1a211aa300438ed98ec21b58e11836c1f90f4",
+      "after_map_sha256": "1f95f75146917f86185da7c8c7d1a211aa300438ed98ec21b58e11836c1f90f4"
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/comptime/layout_builtins.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "f8e3551a21f7a18fe058dab1c573ef0334b249be9be64546773e433de6ced364",
+      "after_map_sha256": "f8e3551a21f7a18fe058dab1c573ef0334b249be9be64546773e433de6ced364"
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/control/block_expressions.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "95ad745b68f7b12cf36aa5f9adea73b078b867ce1dca977a320e8940a48813c6",
+      "after_map_sha256": "95ad745b68f7b12cf36aa5f9adea73b078b867ce1dca977a320e8940a48813c6"
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/control/bool_short_circuit.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "02fa7418bb2ab19c5c36b3fe31ce521f3d2ece6700e9f6b226ef7f665cc92e6a",
+      "after_map_sha256": "02fa7418bb2ab19c5c36b3fe31ce521f3d2ece6700e9f6b226ef7f665cc92e6a"
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/control/conditions.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "3c196dee85d6016d7d8ee8ba4df3bf8e9e439bad55c370357523c6b1903b088c",
+      "after_map_sha256": "3c196dee85d6016d7d8ee8ba4df3bf8e9e439bad55c370357523c6b1903b088c"
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/control/control_flow.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "f65adeab21c933357212fb372df3b3c675b99d10e5330824f1898f636a04384e",
+      "after_map_sha256": "f65adeab21c933357212fb372df3b3c675b99d10e5330824f1898f636a04384e"
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/control/control_flow_returns.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "567b78351c7e639eb43013066a0df8c73049fa5245ee0c62c00fa7f7b76839cd",
+      "after_map_sha256": "f362649feb7261f56aea693846d8ed8589837125eed1dc1d5eb4e0dd6c84a5c8"
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/control/discard_statements.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "c524d076a182f0dc0a6558ad6330694ff3c2955f3a52b3a4f23039835a9a5938",
+      "after_map_sha256": "c524d076a182f0dc0a6558ad6330694ff3c2955f3a52b3a4f23039835a9a5938"
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/control/else_if_short_circuit_extra.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "9e473b49b11964b546633fd17deb1ff5b4415d52b86274917f1e86ecc2622513",
+      "after_map_sha256": "5290af9749cb55f140d4b2e51b5b2fe54e039a4e3970c4665dbc196c614344e8"
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/control/else_if_syntax.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "258bc49c740cd18fd5adefb10b7a34b5d5125fb1174f1f0bd3c9deeaa245a56d",
+      "after_map_sha256": "f5c142404901cf0f061a073b1df127b60dfa050493de5f8bfdb8a2a71353fd0e"
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/control/loops_calls_conditions_extra.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "5822bcf92da56b3c037b7298c560d340d898cbf9a5b4012063c3064cd31cb8bc",
+      "after_map_sha256": "5822bcf92da56b3c037b7298c560d340d898cbf9a5b4012063c3064cd31cb8bc"
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/control/scalar_if_expressions.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "479f0e1a1db293d46ab378122a9eb5bf89f052fdd9bd4acecbef7373a5f3583b",
+      "after_map_sha256": "479f0e1a1db293d46ab378122a9eb5bf89f052fdd9bd4acecbef7373a5f3583b"
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/control/switch_payload_captures.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "dea733d0ab7680357bb7bae61d6ac7b2cbc429d1733aab469cf26e9ba63a1e82",
+      "after_map_sha256": "dea733d0ab7680357bb7bae61d6ac7b2cbc429d1733aab469cf26e9ba63a1e82"
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/modules/imports_extra.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "a3adb6c6fa9d86b0f5ef9a94c86e8051b4e6ba4670d41f7fb96765bf66b3379b",
+      "after_map_sha256": "a3adb6c6fa9d86b0f5ef9a94c86e8051b4e6ba4670d41f7fb96765bf66b3379b"
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/modules/modules.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "9aab55d68475890b5472c2e031420fb019305deffd22529cc190749eb3ff094f",
+      "after_map_sha256": "9aab55d68475890b5472c2e031420fb019305deffd22529cc190749eb3ff094f"
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/modules/rodata_imports.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "afcd8bc4f925ad455e3cd40c249d714ddc4c9efcc885eb578eecd83ed4d31a5d",
+      "after_map_sha256": "afcd8bc4f925ad455e3cd40c249d714ddc4c9efcc885eb578eecd83ed4d31a5d"
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/optionals/optional_pointers.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "a9eaa94a7f1869230291317977da979eeef320afe80fbac0810f1ad9ef4e3b4e",
+      "after_map_sha256": "a9eaa94a7f1869230291317977da979eeef320afe80fbac0810f1ad9ef4e3b4e"
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/optionals/optionals_scalars.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "a6baf25ce2c8c4524cd475c3aaeb3dadff3cb5680f32afb32647b2e3454a3e95",
+      "after_map_sha256": "a6baf25ce2c8c4524cd475c3aaeb3dadff3cb5680f32afb32647b2e3454a3e95"
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/pointers/many_item_pointers.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "4da4a4de861f588bc56825622e8a7a5b6053af0ffec200102846dd8d273f68e9",
+      "after_map_sha256": "4da4a4de861f588bc56825622e8a7a5b6053af0ffec200102846dd8d273f68e9"
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/pointers/pointer_struct_address_optimization.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "d28b844993f5e79a6e06b881224f3a30492d9d84356c277151fbf6e275eae8c7",
+      "after_map_sha256": "d28b844993f5e79a6e06b881224f3a30492d9d84356c277151fbf6e275eae8c7"
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/pointers/scalar_pointer_edges.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "b74813ff6d02cc9cbf018ca5e333ead354b919a2b0ed737026b5a93603c09641",
+      "after_map_sha256": "b74813ff6d02cc9cbf018ca5e333ead354b919a2b0ed737026b5a93603c09641"
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/pointers/scalar_pointers.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "bfae8d301e54d499b5aab1c3ce2015ef80a9d0f59a2808c3d1a2855707822f5d",
+      "after_map_sha256": "bfae8d301e54d499b5aab1c3ce2015ef80a9d0f59a2808c3d1a2855707822f5d"
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/pointers/struct_pointer_in_place_game.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "82a87f3f8f8e3d16179504f6db5d40a97d5ab4c0c5cc7b876e298114b4b6ceef",
+      "after_map_sha256": "82a87f3f8f8e3d16179504f6db5d40a97d5ab4c0c5cc7b876e298114b4b6ceef"
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/pointers/struct_pointers.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "28e000ebe9d03110e9487799ae8259c6ad5444121f22f74bbd0d9f5740c4f44e",
+      "after_map_sha256": "28e000ebe9d03110e9487799ae8259c6ad5444121f22f74bbd0d9f5740c4f44e"
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/pointers/volatile_mmio.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "df9127cbcd2a67728318aae0dda9eb41fadca45c07506f39401850b4eef4d559",
+      "after_map_sha256": "df9127cbcd2a67728318aae0dda9eb41fadca45c07506f39401850b4eef4d559"
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/pointers/volatile_pointer_indexing.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "454d6515cfc93596273bcaa9c642f45f315c9dba361612b6919d7e54cc5e7b1b",
+      "after_map_sha256": "454d6515cfc93596273bcaa9c642f45f315c9dba361612b6919d7e54cc5e7b1b"
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/scalars/as_casts.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "e007a3c778127451ccbe4f634d2f1e26d3aaef0af1ed81f630f828871f56b015",
+      "after_map_sha256": "e007a3c778127451ccbe4f634d2f1e26d3aaef0af1ed81f630f828871f56b015"
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/scalars/assignments.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "72f7749e879740666edec8b5d594c28dc7c273a9aecb094759e607d09931c142",
+      "after_map_sha256": "72f7749e879740666edec8b5d594c28dc7c273a9aecb094759e607d09931c142"
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/scalars/basic.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "cb09697ac531d43404e148cb0515d9a1304b247bb24bfbd17c3f15c61d9e2cf4",
+      "after_map_sha256": "cb09697ac531d43404e148cb0515d9a1304b247bb24bfbd17c3f15c61d9e2cf4"
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/scalars/bitwise_shifts.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "11039fc9acb6db411048c53cccfa398b42056df39514cec3b5ed55899627022a",
+      "after_map_sha256": "11039fc9acb6db411048c53cccfa398b42056df39514cec3b5ed55899627022a"
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/scalars/bool.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "0f9026a1ea239b4fef9b903cb3f4895bff5a69252cfa66f8d7ec800ee4054f22",
+      "after_map_sha256": "0f9026a1ea239b4fef9b903cb3f4895bff5a69252cfa66f8d7ec800ee4054f22"
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/scalars/char_literals.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "6945045b9a8e871cb7258e4e9e776e476ff01e3f1bc1ff02a85ba5ccf071f54b",
+      "after_map_sha256": "6945045b9a8e871cb7258e4e9e776e476ff01e3f1bc1ff02a85ba5ccf071f54b"
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/scalars/comparisons.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "d71b212ed982bc8712c14a054ceccb5a6aa747a26f66f556d13a3eecd56c2319",
+      "after_map_sha256": "d71b212ed982bc8712c14a054ceccb5a6aa747a26f66f556d13a3eecd56c2319"
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/scalars/expressions.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "db60b1bb7d74acbbff07c1195fbb216bf7ba8091a9324817ea3d5f9abe057d33",
+      "after_map_sha256": "db60b1bb7d74acbbff07c1195fbb216bf7ba8091a9324817ea3d5f9abe057d33"
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/scalars/inferred_locals.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "a2862e6f1c0ff4b93a3c8f9fde49a6af7d01a7a01a970e5ed21cbf04aa6130ad",
+      "after_map_sha256": "a2862e6f1c0ff4b93a3c8f9fde49a6af7d01a7a01a970e5ed21cbf04aa6130ad"
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/scalars/local_consts.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "c69bf369c9d877726edbd6aeb7e3995fbd7745a9309002f37ef098deaf1e5114",
+      "after_map_sha256": "c69bf369c9d877726edbd6aeb7e3995fbd7745a9309002f37ef098deaf1e5114"
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/scalars/multiplication.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "cdc143f6e3259121c10bb7cab12a1fb5dda74564c25b91608c17ebebb456a8ef",
+      "after_map_sha256": "cdc143f6e3259121c10bb7cab12a1fb5dda74564c25b91608c17ebebb456a8ef"
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/scalars/operator_precedence_extra.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "e6cbb5d01be103a628cfe15d0a20d67fb37889c4ce1c551ead091291bcb74ad8",
+      "after_map_sha256": "e6cbb5d01be103a628cfe15d0a20d67fb37889c4ce1c551ead091291bcb74ad8"
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/scalars/scalars.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "0562d19d7dc5f9efa26225e1a436f1e82035c58776fbe60992ad971e033e524b",
+      "after_map_sha256": "0562d19d7dc5f9efa26225e1a436f1e82035c58776fbe60992ad971e033e524b"
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/scalars/u16_math.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "2d74935ae8ddb8e76693fddffbb2890853773be1b85de66acbd9d7a19244892c",
+      "after_map_sha256": "2d74935ae8ddb8e76693fddffbb2890853773be1b85de66acbd9d7a19244892c"
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/strings_asm/inline_asm.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "0ddf523a6734064b7c03c37a3a0e5c1e01eb351dba1bbcc9c718a4bded764065",
+      "after_map_sha256": "0ddf523a6734064b7c03c37a3a0e5c1e01eb351dba1bbcc9c718a4bded764065"
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/strings_asm/strings.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "95e98ca5ba2ad64ff86700e326d04f91831f17a0ac7fe2210e3fb13839f884f2",
+      "after_map_sha256": "95e98ca5ba2ad64ff86700e326d04f91831f17a0ac7fe2210e3fb13839f884f2"
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/unions/tagged_unions.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "5f24b883848e513255f1bb69c587fa67d56603a1c0225f943539dde97c671fec",
+      "after_map_sha256": "5f24b883848e513255f1bb69c587fa67d56603a1c0225f943539dde97c671fec"
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/unit_lowering/for_switch_lowering.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "4adc5626c4afd03b4b3750ca16bf66f04a8557f9ceb03f7de012ac13e09d3a9e",
+      "after_map_sha256": "4adc5626c4afd03b4b3750ca16bf66f04a8557f9ceb03f7de012ac13e09d3a9e"
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/unit_lowering/optimization_call_byte_widening.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "ff37e8a8f07c60ffc20a49d22297a56453547a4f079f2fc7acde220db7fb0215",
+      "after_map_sha256": "ff37e8a8f07c60ffc20a49d22297a56453547a4f079f2fc7acde220db7fb0215"
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/unit_lowering/optimization_comparison_operands.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "1f78f39526854f3f171fd0fa4449684b46b922a412b2e8755b3b43f361fef1cf",
+      "after_map_sha256": "3b70bb54f677ab0f142c6f5db95276497be7840dabf0f24f7d4ead0372fc1aeb"
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/unit_lowering/optimization_condition_branches.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "4d63eb45676c4c6cfceec21bd1de378c8c0cdd58ede0f2f1da43b61b7dafaf23",
+      "after_map_sha256": "4d63eb45676c4c6cfceec21bd1de378c8c0cdd58ede0f2f1da43b61b7dafaf23"
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/unit_lowering/optimization_condition_word_boundaries.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "8b028793bc2073a52cb3eeead7e997275295724c0fa9f135c31438111dc00733",
+      "after_map_sha256": "8b028793bc2073a52cb3eeead7e997275295724c0fa9f135c31438111dc00733"
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/unit_lowering/optimization_constant_multiply_byte.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "8f0a5a28e990a40b37bce15a8cb42a0bfbe2ab33dc772aea1234a18ca7f0a016",
+      "after_map_sha256": "8f0a5a28e990a40b37bce15a8cb42a0bfbe2ab33dc772aea1234a18ca7f0a016"
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/unit_lowering/optimization_constant_multiply_word.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "500930ac4655cf30a4af83d6c07adedbec05079e343f7e9582b375a2c957cf50",
+      "after_map_sha256": "500930ac4655cf30a4af83d6c07adedbec05079e343f7e9582b375a2c957cf50"
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/unit_lowering/optimization_direct_operands.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "87ce4abe1a702c54b0346017cba30af0f7d33adfbfb64405d4492978e6c07ba0",
+      "after_map_sha256": "87ce4abe1a702c54b0346017cba30af0f7d33adfbfb64405d4492978e6c07ba0"
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/unit_lowering/optimization_flags_and_branches.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "6f242f56b8288eb3a9224dab3b2f4b2bcf8e2b7c49545b5ddc3072adfa0bdcee",
+      "after_map_sha256": "6f242f56b8288eb3a9224dab3b2f4b2bcf8e2b7c49545b5ddc3072adfa0bdcee"
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/unit_lowering/optimization_function_reachability.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "a6f76f0579a262f7f5d04fc995bc87dc688e4313d6c7edbf3ab38e3756920fcb",
+      "after_map_sha256": "a6f76f0579a262f7f5d04fc995bc87dc688e4313d6c7edbf3ab38e3756920fcb"
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/unit_lowering/optimization_general_multiply.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "6186767a642b52d65ba510440f492274df2b4d23563b9eb74aa0b8afb1e5b471",
+      "after_map_sha256": "6186767a642b52d65ba510440f492274df2b4d23563b9eb74aa0b8afb1e5b471"
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/unit_lowering/optimization_immediate_arithmetic.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "95cacbeefe59c2a6807a4f8684ce418c71250d43ce7fd708268eb4268499a895",
+      "after_map_sha256": "95cacbeefe59c2a6807a4f8684ce418c71250d43ce7fd708268eb4268499a895"
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/unit_lowering/optimization_index_register.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "86ea97ba9eee0163caa6706ec8403975d89c06c16093f997091124cd3041369f",
+      "after_map_sha256": "86ea97ba9eee0163caa6706ec8403975d89c06c16093f997091124cd3041369f"
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/unit_lowering/optimization_loop_invariants.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "75ce43be20137258f69caba172472d2534fea5aaaf1a9e60ff490e393ed6daa0",
+      "after_map_sha256": "75ce43be20137258f69caba172472d2534fea5aaaf1a9e60ff490e393ed6daa0"
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/unit_lowering/optimization_loop_ranges.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "c2d9b5d08f668d71745a81db30c714e754e64aed37605f1444f93d8229ecc8cb",
+      "after_map_sha256": "c2d9b5d08f668d71745a81db30c714e754e64aed37605f1444f93d8229ecc8cb"
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/unit_lowering/optimization_pointer_alias_barriers.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "28f79ed8a355cc99852d18fd4392445e4c119d5a28888a6b900e8c20fa957fef",
+      "after_map_sha256": "28f79ed8a355cc99852d18fd4392445e4c119d5a28888a6b900e8c20fa957fef"
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/unit_lowering/optimization_pointer_base_reuse.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "552df0ab8c5b12cc9676c007d2e17ba5d581fa393105e76f3e3b6962237a26af",
+      "after_map_sha256": "552df0ab8c5b12cc9676c007d2e17ba5d581fa393105e76f3e3b6962237a26af"
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/unit_lowering/optimization_shifts.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "1511911031183004118da148d14db9ec8de7ec92481d1fc8d16279c156d04564",
+      "after_map_sha256": "1511911031183004118da148d14db9ec8de7ec92481d1fc8d16279c156d04564"
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/unit_lowering/optimization_stack_cleanup.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "509f81c3c6918db6479f9ed7698bb9d852555d4ca75ccf06d04d5fbe4040ad4d",
+      "after_map_sha256": "509f81c3c6918db6479f9ed7698bb9d852555d4ca75ccf06d04d5fbe4040ad4d"
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/unit_lowering/optimization_struct_copies.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "0d5e9f12aaf87a6a1ac7f4095f5dd09ea3413e601915fcceb46510e56790b704",
+      "after_map_sha256": "0d5e9f12aaf87a6a1ac7f4095f5dd09ea3413e601915fcceb46510e56790b704"
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/unit_lowering/optimization_switch_results.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "bdd11742ec50745614b6d38dd36d692a481700b886488db9b2d76bf9c25298d2",
+      "after_map_sha256": "bdd11742ec50745614b6d38dd36d692a481700b886488db9b2d76bf9c25298d2"
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/unit_lowering/optimization_value_cleanup.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "f2d5b3c6fd04c3ea23fbaaad6ed35254cd05b386f287bad1826efb285c07f72b",
+      "after_map_sha256": "f2d5b3c6fd04c3ea23fbaaad6ed35254cd05b386f287bad1826efb285c07f72b"
+    },
+    {
+      "source": "tests/fixtures/emu/smoke/c64_builtins.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "2dd709b0c983b7b58c58611d80d1de1eddd8240076c7c5c8a4f48d0b2ca96676",
+      "after_map_sha256": "2dd709b0c983b7b58c58611d80d1de1eddd8240076c7c5c8a4f48d0b2ca96676"
+    },
+    {
+      "source": "tests/fixtures/emu/smoke/control_flow.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "78ed7352541a94792c6de5524c926f9656d55cab22d26cd590f6fafe7a66b770",
+      "after_map_sha256": "78ed7352541a94792c6de5524c926f9656d55cab22d26cd590f6fafe7a66b770"
+    },
+    {
+      "source": "tests/fixtures/emu/smoke/functions_calls.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "770873386e1f7468c470a505ac1d5fa6641a8d460e97fb7b122e2872af53a241",
+      "after_map_sha256": "770873386e1f7468c470a505ac1d5fa6641a8d460e97fb7b122e2872af53a241"
+    },
+    {
+      "source": "tests/fixtures/emu/smoke/inline_asm.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "023c4fde861c707df36b92151db4c6cf0338a193bbb052955828f8f689288751",
+      "after_map_sha256": "023c4fde861c707df36b92151db4c6cf0338a193bbb052955828f8f689288751"
+    },
+    {
+      "source": "tests/fixtures/emu/smoke/inline_asm_strings.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "ddab056f9f20a1f49ba46c78b550b6a672e7a50e80f80575d7c4ce54ab02b0ae",
+      "after_map_sha256": "ddab056f9f20a1f49ba46c78b550b6a672e7a50e80f80575d7c4ce54ab02b0ae"
+    },
+    {
+      "source": "tests/fixtures/emu/smoke/keyboard_input.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "754fdfde0445a554edd9aff9ee433b8d8a7a81b23e49c37df66b791782347478",
+      "after_map_sha256": "754fdfde0445a554edd9aff9ee433b8d8a7a81b23e49c37df66b791782347478"
+    },
+    {
+      "source": "tests/fixtures/emu/smoke/module_main.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "1205b090dd0a8aa4287daf0608c667bbe008bf14d7ff6b92ef6c2d77d4df5e2b",
+      "after_map_sha256": "1205b090dd0a8aa4287daf0608c667bbe008bf14d7ff6b92ef6c2d77d4df5e2b"
+    },
+    {
+      "source": "tests/fixtures/emu/smoke/mutable_strings.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "410ac53b7de0b9b0db7936c3dd6d93ba9bc10fb08abe2d27fcce930262d52336",
+      "after_map_sha256": "410ac53b7de0b9b0db7936c3dd6d93ba9bc10fb08abe2d27fcce930262d52336"
+    },
+    {
+      "source": "tests/fixtures/emu/smoke/nested_calls.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "3a7090a5d005e7b2ba3b61520628c307264ef2b89a8bafd8209f542acda95263",
+      "after_map_sha256": "3a7090a5d005e7b2ba3b61520628c307264ef2b89a8bafd8209f542acda95263"
+    },
+    {
+      "source": "tests/fixtures/emu/smoke/scalars_assignments.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "6704e4dcfeb24bf2930c32af2a13cd6b7367521741e3a6620ce22a10b69fd8e6",
+      "after_map_sha256": "6704e4dcfeb24bf2930c32af2a13cd6b7367521741e3a6620ce22a10b69fd8e6"
+    },
+    {
+      "source": "tests/fixtures/emu/smoke/strings_concat.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "03bed6f94fa8c47bce992f26c77858bb098685354790315e110972fd14164858",
+      "after_map_sha256": "03bed6f94fa8c47bce992f26c77858bb098685354790315e110972fd14164858"
+    },
+    {
+      "source": "tests/fixtures/emu/smoke/struct_fields.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "2415797baa7557f2af4b52d4ac47a5ec9c2ec9b12517d4895e278c1e584a8bf6",
+      "after_map_sha256": "2415797baa7557f2af4b52d4ac47a5ec9c2ec9b12517d4895e278c1e584a8bf6"
+    },
+    {
+      "source": "tests/fixtures/emu/smoke/test6502_pass.zp64",
+      "parameter_policy_identical": true,
+      "before_map_sha256": "caa36fdaa0222f198ceea027e507e54fc36f60580d1e4d09020536d9492754fe",
+      "after_map_sha256": "caa36fdaa0222f198ceea027e507e54fc36f60580d1e4d09020536d9492754fe"
+    }
+  ],
+  "scope": "Final corpus parameter eligibility/status and source policy/ranges/reservations identical; private claim addresses may rerank and are verified separately. No new native executions."
+}

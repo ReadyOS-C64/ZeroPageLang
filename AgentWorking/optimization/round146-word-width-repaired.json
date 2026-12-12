@@ -1,0 +1,87 @@
+{
+  "runs": [
+    {
+      "phase": "before-stack",
+      "source_sha256": "e169ba4e80a7a017f7347b8e573d1a2022054bb4084ebe9a6aa85673b8b0b1dc",
+      "compiler_sha256": "03889acb249c5f454a3db82f76aca282902f9b3c9a742fe22debd02bd62d3938",
+      "prg_sha256": "c025a45cb1d5f5d3887888c1ed957516405e0084c0f2c348e6ca1e0591a7aade",
+      "observed": [
+        {
+          "case": 1,
+          "expected": 0,
+          "actual": 1
+        },
+        {
+          "case": 2,
+          "expected": 0,
+          "actual": 1
+        },
+        {
+          "case": 3,
+          "expected": 255,
+          "actual": 511
+        }
+      ]
+    },
+    {
+      "phase": "after-stack",
+      "source_sha256": "e169ba4e80a7a017f7347b8e573d1a2022054bb4084ebe9a6aa85673b8b0b1dc",
+      "compiler_sha256": "d4dc2c70c96fc4e50f074e2d22a72ef681fd7b22afe4b413f164f49683a60073",
+      "prg_sha256": "7b125f2ed0e9c3857860aab480da80aa070fa8738bb159ddf06653e52e2c1422",
+      "observed": [
+        {
+          "case": 1,
+          "expected": 0,
+          "actual": 0
+        },
+        {
+          "case": 2,
+          "expected": 0,
+          "actual": 0
+        },
+        {
+          "case": 3,
+          "expected": 255,
+          "actual": 255
+        }
+      ]
+    },
+    {
+      "phase": "after-static",
+      "source_sha256": "c6c889febe75f452dca7ff61367681da2c8d5f12e92b2982ac24b05268715bad",
+      "compiler_sha256": "d4dc2c70c96fc4e50f074e2d22a72ef681fd7b22afe4b413f164f49683a60073",
+      "prg_sha256": "be0dae963ade079c0d19f03c6875cbe085133acd2e4af306ba22d2a182367037",
+      "observed": [
+        {
+          "case": 1,
+          "expected": 0,
+          "actual": 0
+        },
+        {
+          "case": 2,
+          "expected": 0,
+          "actual": 0
+        },
+        {
+          "case": 3,
+          "expected": 255,
+          "actual": 255
+        }
+      ]
+    }
+  ],
+  "signed_order_source_sha256": "f778a0caf64d4eeac5ec2ecb54ca8a41dcc7a591ac65841943ab8c372d2e7192",
+  "signed_order": [
+    {
+      "phase": "before",
+      "accepted": true,
+      "stderr": "64tass Turbo Assembler Macro V1.60.3243\n64TASS comes with ABSOLUTELY NO WARRANTY; This is free software, and you\nare welcome to redistribute it under certain conditions; See LICENSE!\n\nAssembling file:   build/opt-after/round146/native/signed-order-before.prg.asm\nOutput file:       build/opt-after/round146/native/signed-order-before.prg\nData:         83   $0801-$0853   $0053\nPasses:            2\n"
+    },
+    {
+      "phase": "after",
+      "accepted": false,
+      "stderr": "build/opt-after/round146/native/signed-order-probe.zp64: error: unsupported signed ordered comparison; i8/i16 ordering is deferred until signed semantics are explicit\n"
+    }
+  ],
+  "script_sha256": "74169bc7ae18f1b41e18a45ee1f75443f69cf8809b10fc7589d8f86ca7dc6886"
+}

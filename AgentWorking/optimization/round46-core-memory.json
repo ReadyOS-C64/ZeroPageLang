@@ -1,0 +1,88 @@
+{
+  "status": "green",
+  "scope": "Contiguous core PRGs and map-declared claims. Peddle hardware stack measurement uses initial SP=$FF and runs to the matching pass hook. Excludes system IRQ/ROM and post-pass leave. The core fixtures declare no software stack or heap.",
+  "profile_sha256": "833747dd7110541b41852164578b0bb1b3d8f060c35870842a0f62c0836c9e11",
+  "rows": [
+    {
+      "source": "tests/fixtures/emu/lang/pass/integration/tictactoe_core.zp64",
+      "phases": [
+        {
+          "phase": "before",
+          "artifact": "build/opt-after/round45/artifacts/tests_fixtures_emu_lang_pass_integration_tictactoe_core_zp64.prg",
+          "prg_sha256": "fa70587010dc0f0b59728419e5fa187db928bbff1cf040a8d20849a78c3cfff0",
+          "prg_bytes": 4099,
+          "loaded_image_bytes": 4097,
+          "claimed_zero_page_bytes": 4,
+          "restore_snapshot_bytes_in_image": 0,
+          "image_plus_zero_page_bytes": 4101,
+          "peak_hardware_stack_bytes": 14
+        },
+        {
+          "phase": "candidate",
+          "artifact": "build/opt-after/round46/artifacts/tests_fixtures_emu_lang_pass_integration_tictactoe_core_zp64.prg",
+          "prg_sha256": "787453a607cb0addb47d036a54f847114504b41a8115f89ee5fde4d071e2e241",
+          "prg_bytes": 4058,
+          "loaded_image_bytes": 4056,
+          "claimed_zero_page_bytes": 4,
+          "restore_snapshot_bytes_in_image": 0,
+          "image_plus_zero_page_bytes": 4060,
+          "peak_hardware_stack_bytes": 14
+        }
+      ]
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/scalars_tictactoe_core.zp64",
+      "phases": [
+        {
+          "phase": "before",
+          "artifact": "build/opt-after/round45/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_scalars_tictactoe_core_zp64.prg",
+          "prg_sha256": "378321b5b7a2e00a76125d4f99350e6c3494ac08232cc1fec6f5f1aafb39d262",
+          "prg_bytes": 3784,
+          "loaded_image_bytes": 3782,
+          "claimed_zero_page_bytes": 46,
+          "restore_snapshot_bytes_in_image": 42,
+          "image_plus_zero_page_bytes": 3828,
+          "peak_hardware_stack_bytes": 16
+        },
+        {
+          "phase": "candidate",
+          "artifact": "build/opt-after/round46/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_scalars_tictactoe_core_zp64.prg",
+          "prg_sha256": "8ed575f95d7fa3cff34a566fbb1a01a7ff0ed3cd86641bd97416026c535d0e58",
+          "prg_bytes": 3743,
+          "loaded_image_bytes": 3741,
+          "claimed_zero_page_bytes": 46,
+          "restore_snapshot_bytes_in_image": 42,
+          "image_plus_zero_page_bytes": 3787,
+          "peak_hardware_stack_bytes": 16
+        }
+      ]
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/zero_page_tictactoe_core.zp64",
+      "phases": [
+        {
+          "phase": "before",
+          "artifact": "build/opt-after/round45/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_zero_page_tictactoe_core_zp64.prg",
+          "prg_sha256": "e2217cd2188d7d16a15497c910a7a66dceba80c159cbb19284c704d63f99eefb",
+          "prg_bytes": 4110,
+          "loaded_image_bytes": 4108,
+          "claimed_zero_page_bytes": 8,
+          "restore_snapshot_bytes_in_image": 4,
+          "image_plus_zero_page_bytes": 4116,
+          "peak_hardware_stack_bytes": 16
+        },
+        {
+          "phase": "candidate",
+          "artifact": "build/opt-after/round46/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_zero_page_tictactoe_core_zp64.prg",
+          "prg_sha256": "d4d0e64f9f1175d941de8c166e703cb0b20144b170a730d27432b5a63235643e",
+          "prg_bytes": 4069,
+          "loaded_image_bytes": 4067,
+          "claimed_zero_page_bytes": 8,
+          "restore_snapshot_bytes_in_image": 4,
+          "image_plus_zero_page_bytes": 4075,
+          "peak_hardware_stack_bytes": 16
+        }
+      ]
+    }
+  ]
+}

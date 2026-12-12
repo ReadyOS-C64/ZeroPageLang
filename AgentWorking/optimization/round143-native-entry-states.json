@@ -1,0 +1,57 @@
+{
+  "cases": 263168,
+  "rows": [
+    {
+      "function": "two_calls",
+      "unknown_entry": false,
+      "stack_entry": false,
+      "cases": 65536,
+      "before_cycles": 14876672,
+      "after_cycles": 13565952
+    },
+    {
+      "function": "late",
+      "unknown_entry": false,
+      "stack_entry": false,
+      "cases": 65536,
+      "before_cycles": 5308416,
+      "after_cycles": 4653056
+    },
+    {
+      "function": "driver",
+      "unknown_entry": false,
+      "stack_entry": false,
+      "cases": 1024,
+      "before_cycles": 4955136,
+      "after_cycles": 4791296
+    },
+    {
+      "function": "active",
+      "unknown_entry": false,
+      "stack_entry": true,
+      "cases": 65536,
+      "before_cycles": 17891328,
+      "after_cycles": 17891328
+    },
+    {
+      "function": "mixed",
+      "unknown_entry": true,
+      "stack_entry": false,
+      "cases": 65536,
+      "before_cycles": 7536640,
+      "after_cycles": 7536640
+    }
+  ],
+  "sha256": {
+    "tests/fixtures/emu/lang/pass/parity/abi/stack_known_base_bridges.zp64": "3bdf03d3c4c59bf503f20ca7b6a55f71671b9d47bfc775e7b338242dc3133e9f",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round143/native/verify.py": "614cc1252977436e3228754532a2efa1b097f29e0623498fd525b58e2c10b20f",
+    "build/opt-after/round143/zp64c-before": "79e93c441bf527c6c3a389fada7d639bcb4c11f9d2bd88c61fb6ac88e2b9631e",
+    "build/opt-after/round143/native/before.prg": "e67fa1b132240e33ae58fa05c0a3e0ff621a091aa315e5345b7ada860d0af792",
+    "build/opt-after/round143/native/before.prg.asm": "a6ea8aa40486a95d8610650f8182d6994881d14c42a92853cf631d0e6098e57f",
+    "build/opt-after/round143/native/before.prg.labels": "19fb8cfe762dffef9556e43b0b735f4ef369a608d771ee28b909a0aa216c75bf",
+    "build/opt-after/round143/zp64c-after": "7c94c488c6628b07f93d25b3bca93fb18119efd78df40f25df6ed9938a6d9cb5",
+    "build/opt-after/round143/native/after.prg": "9d924bcc7aeb9e691b9d485a74285fffeaf8ce4b1c8cdb16e574308ca8f9be08",
+    "build/opt-after/round143/native/after.prg.asm": "996ad3754c12d54a0fd310eac3ea2618676dfb2b51b8eef07795a7122291e416",
+    "build/opt-after/round143/native/after.prg.labels": "a2c70bda49ebecf5bc93aa723074b7fb49ea5b56e07ab2e5aa34ad0946d2764e"
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "status": "accepted",
+  "compiler_sha256": "0069b9fc5e0fb1eb771ebc1e5357e0305dd2dfd5ee808cd76fbecc65ea01277f",
+  "baseline_sha256": "ee5242ddb6d1ec3c3751def70d2783b0aff3e430be473b553cc0715c7f31a15b",
+  "units": 891,
+  "host": {
+    "language": 183,
+    "compile_fail": 546,
+    "runtime_fail": 7,
+    "smoke": 109
+  },
+  "section_fixtures": 74,
+  "demos": 96,
+  "sample_apps": 2,
+  "report_tests": 8,
+  "calibration_cases": 313,
+  "matched_cpu_at_target_writes": 3144,
+  "vice": {
+    "fresh_and_refreshed_steps": 14,
+    "exact_standard_inputs": 97,
+    "exact_prior_focused_inputs": 12
+  },
+  "artifacts": {
+    "build/r63-odd-store-strategy-agent/write-state-proof.json": "b030e3d3adcf20d47c217366d46f81af7291b0fb15612b7cc93905237cbd3984",
+    "AgentWorking/DEAD_LITERAL_STORE_SCRATCH.md": "e1310babf4a80d8923855c0440517129f06de96534d7ad8ed8758223935c9c14",
+    "build/opt-after/round64/accept.py": "f7496084306925d038bc4ef18bbf096e7c38424b4da54b9ad5cab641eb8fdb30",
+    "build/opt-after/round64/tdd-before.log": "59d6f7e939aaec8f74f1aca8324c0111f2199c5ed815dc60be2c68594e9d61fd",
+    "build/opt-after/round64/tdd-final.log": "a3b91a62a210e903f1443691d1dd555e3632eb60e80e9eac392f2efe8ff8e8f6",
+    "build/opt-after/round64/corpus-freeze.log": "fda8529baac86475e031fa0a58a74904b2711043b6a8b62af31573881c41597a",
+    "build/opt-after/round64/calibration/proof.json": "a6dd3d4de89be3b346722f5bb362f69d1048c9a878eb1bfedd062769ee10fd70",
+    "build/opt-after/round64/calibration/measurements.json": "de4e34a98429933d67143f7273689a978c9dcace3321f06507dc6e4ba5bc91a7",
+    "build/opt-after/round64/vice-verification.log": "2cf7e0d81f4dd7e7d6d0a4397113f53f07a43da319661115e969bf5123c204d4",
+    "build/opt-after/round64/gates.log": "c4ad20b70f51bcec7caa21cc7f5d28a683d207734aebf958fa2b895023bc9612",
+    "build/opt-after/round64/host.log": "83586b5bd68aaa8d0e3ec6292baf7b7990fcf10f6d40f5e71471a0278ced04e0",
+    "build/opt-after/round64/sampleapps.log": "b20d26f493ccceb35594352464323b0ff564a874225a37814c43d7442ecb939b",
+    "build/opt-after/round64/report-tests.log": "c6352adff70a6982c739a1cd77bbb43d2425eefd2dc2112b92b0ceebf2a6ca31",
+    "AgentWorking/optimization/round64-before.jsonl": "dfb0ea3ae3c637656766af1e76130a025f0f892a0fc524fbda0bd82de8792aa3",
+    "AgentWorking/optimization/round64-extended-before.jsonl": "9c1aaf68d3030b38337b872f2db6e8e59ff02715c929e427c25540e7ee8b3c6e",
+    "AgentWorking/optimization/round64-after.jsonl": "290ad70ec59dabd2a28506a6f0d5b55529630457f378a312ca5073d6cc39e103",
+    "AgentWorking/optimization/round3-before-to-round64.md": "9d0014571af6be6ffed8b242cef35f157c0ea3c2fd85400e9d7d22001a615f01",
+    "AgentWorking/optimization/round64-corpus-invariants.json": "fda8529baac86475e031fa0a58a74904b2711043b6a8b62af31573881c41597a",
+    "AgentWorking/optimization/round64-cumulative-summary.json": "ad33094299add9d73250cddbc5781d1082ad8cb7bf490b57b9388e547cca3c26",
+    "AgentWorking/optimization/round64-source-freeze.json": "ba4cd4021de6ff15cf0e47706b0ff27679fff56ffd0bcafa06a2cc89b4db1ba9",
+    "AgentWorking/optimization/round64-calibration.json": "1fd6783e3181f5e76fd0116574230215e2aa07fffb0db20193112bdb2e5e8453",
+    "AgentWorking/optimization/round64-vice-verification.json": "a0033c430c386784e1b466195a5ccbb43722428ad90f8d9a287bc87185bb817c",
+    "AgentWorking/optimization/round64-vice-scratch.json": "8703c563bcdeb9c9e09b26a6d931e7d452b91fe01479ea601d6a8bea92bee6c0",
+    "AgentWorking/optimization/round64-comparison.md": "0bb196a7037f6cf9a4fcf162a5d99bc03c45a34b4198a4185f4f705e9f643067",
+    "AgentWorking/optimization/round65-before.jsonl": "fb0d3422e90ef2d6ce8251ca32ee3ad5e3a744c705bdcd7975c019385c5bc353"
+  }
+}

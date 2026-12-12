@@ -1,0 +1,15 @@
+const test6502 = @import("test6502");
+memory { region frames: c64 at 0xcffe size 2; stack in frames zp sp 0xe0 fp 0xe2; }
+fn add(n: u16) callconv(.stack) u16 { return n + 3; }
+fn subtract(n: u16) callconv(.stack) u16 { return n - 0x8101; }
+fn compound() callconv(.stack) u16 {
+    var value: u16 = 0xffff;
+    value += 3;
+    value -= 1;
+    return value;
+}
+export fn main() void {
+    test6502.expectEqualU16(1, 2, add(0xffff));
+    test6502.expectEqualU16(2, 0x7fff, subtract(0x0100));
+    test6502.expectEqualU16(3, 1, compound());
+}

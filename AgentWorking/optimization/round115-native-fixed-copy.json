@@ -1,0 +1,2477 @@
+{
+  "status": "green",
+  "compiler_sha256": "c0698a7fa9a65677bd39a2fe461add940b11c2be1eba511430f377c3ccf79972",
+  "baseline_sha256": "b26edb383c067dc75cbc40b94028f97495fffeef4ab57a2ec9966bff21f41921",
+  "oracle_sha256": "f9ecc0345fb1d0f0c1982ec2b85155515ed7eb1e06426dc9048d4b88937d7858",
+  "rows": [
+    {
+      "name": "implicit-disjoint",
+      "selected": true,
+      "files": {
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round115/native/implicit-disjoint/case.zp64": "e6030c6fd8e563c8d4c60bc06b3e9e8bbbf8195a1a1e9bfbce2b7e6680cff7eb",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round115/native/implicit-disjoint/before.prg": "d3698921eb0ada5a1af3427df2e0bea7360c35c14f56bd15b121b1c8225a37be",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round115/native/implicit-disjoint/after.prg": "d3698921eb0ada5a1af3427df2e0bea7360c35c14f56bd15b121b1c8225a37be"
+      },
+      "samples": [
+        {
+          "whole_cycles": [
+            13684,
+            13684
+          ],
+          "flags": 32,
+          "counts": [
+            0,
+            1,
+            255,
+            256,
+            257,
+            0,
+            2
+          ],
+          "cycles": [
+            [
+              50,
+              112,
+              4428,
+              3548,
+              3557,
+              50,
+              128
+            ],
+            [
+              50,
+              112,
+              4428,
+              3548,
+              3557,
+              50,
+              128
+            ]
+          ]
+        },
+        {
+          "whole_cycles": [
+            13684,
+            13684
+          ],
+          "flags": 36,
+          "counts": [
+            0,
+            1,
+            255,
+            256,
+            257,
+            0,
+            2
+          ],
+          "cycles": [
+            [
+              50,
+              112,
+              4428,
+              3548,
+              3557,
+              50,
+              128
+            ],
+            [
+              50,
+              112,
+              4428,
+              3548,
+              3557,
+              50,
+              128
+            ]
+          ]
+        },
+        {
+          "whole_cycles": [
+            13684,
+            13684
+          ],
+          "flags": 102,
+          "counts": [
+            0,
+            1,
+            255,
+            256,
+            257,
+            0,
+            2
+          ],
+          "cycles": [
+            [
+              50,
+              112,
+              4428,
+              3548,
+              3557,
+              50,
+              128
+            ],
+            [
+              50,
+              112,
+              4428,
+              3548,
+              3557,
+              50,
+              128
+            ]
+          ]
+        },
+        {
+          "whole_cycles": [
+            13684,
+            13684
+          ],
+          "flags": 227,
+          "counts": [
+            0,
+            1,
+            255,
+            256,
+            257,
+            0,
+            2
+          ],
+          "cycles": [
+            [
+              50,
+              112,
+              4428,
+              3548,
+              3557,
+              50,
+              128
+            ],
+            [
+              50,
+              112,
+              4428,
+              3548,
+              3557,
+              50,
+              128
+            ]
+          ]
+        }
+      ],
+      "prg_bytes": [
+        496,
+        496
+      ]
+    },
+    {
+      "name": "basic-disjoint",
+      "selected": true,
+      "files": {
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round115/native/basic-disjoint/case.zp64": "6658e566763b7c95a53c9d2c8015b1ba961f4fe8d893a776270fe3bf6e56eeff",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round115/native/basic-disjoint/before.prg": "d3698921eb0ada5a1af3427df2e0bea7360c35c14f56bd15b121b1c8225a37be",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round115/native/basic-disjoint/after.prg": "d3698921eb0ada5a1af3427df2e0bea7360c35c14f56bd15b121b1c8225a37be"
+      },
+      "samples": [
+        {
+          "whole_cycles": [
+            13684,
+            13684
+          ],
+          "flags": 32,
+          "counts": [
+            0,
+            1,
+            255,
+            256,
+            257,
+            0,
+            2
+          ],
+          "cycles": [
+            [
+              50,
+              112,
+              4428,
+              3548,
+              3557,
+              50,
+              128
+            ],
+            [
+              50,
+              112,
+              4428,
+              3548,
+              3557,
+              50,
+              128
+            ]
+          ]
+        },
+        {
+          "whole_cycles": [
+            13684,
+            13684
+          ],
+          "flags": 36,
+          "counts": [
+            0,
+            1,
+            255,
+            256,
+            257,
+            0,
+            2
+          ],
+          "cycles": [
+            [
+              50,
+              112,
+              4428,
+              3548,
+              3557,
+              50,
+              128
+            ],
+            [
+              50,
+              112,
+              4428,
+              3548,
+              3557,
+              50,
+              128
+            ]
+          ]
+        },
+        {
+          "whole_cycles": [
+            13684,
+            13684
+          ],
+          "flags": 102,
+          "counts": [
+            0,
+            1,
+            255,
+            256,
+            257,
+            0,
+            2
+          ],
+          "cycles": [
+            [
+              50,
+              112,
+              4428,
+              3548,
+              3557,
+              50,
+              128
+            ],
+            [
+              50,
+              112,
+              4428,
+              3548,
+              3557,
+              50,
+              128
+            ]
+          ]
+        },
+        {
+          "whole_cycles": [
+            13684,
+            13684
+          ],
+          "flags": 227,
+          "counts": [
+            0,
+            1,
+            255,
+            256,
+            257,
+            0,
+            2
+          ],
+          "cycles": [
+            [
+              50,
+              112,
+              4428,
+              3548,
+              3557,
+              50,
+              128
+            ],
+            [
+              50,
+              112,
+              4428,
+              3548,
+              3557,
+              50,
+              128
+            ]
+          ]
+        }
+      ],
+      "prg_bytes": [
+        496,
+        496
+      ]
+    },
+    {
+      "name": "scratch-disjoint",
+      "selected": true,
+      "files": {
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round115/native/scratch-disjoint/case.zp64": "e15730aa463017454f6f244a47b7f6dd35f2e6be0e16a8d5e41c8abab7f00492",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round115/native/scratch-disjoint/before.prg": "913f89071fa80a3719b2158b06ca01cbeddfcfd8c167059c72308d2f717caae2",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round115/native/scratch-disjoint/after.prg": "913f89071fa80a3719b2158b06ca01cbeddfcfd8c167059c72308d2f717caae2"
+      },
+      "samples": [
+        {
+          "whole_cycles": [
+            13843,
+            13843
+          ],
+          "flags": 32,
+          "counts": [
+            0,
+            1,
+            255,
+            256,
+            257,
+            0,
+            2
+          ],
+          "cycles": [
+            [
+              50,
+              110,
+              4426,
+              3546,
+              3555,
+              50,
+              126
+            ],
+            [
+              50,
+              110,
+              4426,
+              3546,
+              3555,
+              50,
+              126
+            ]
+          ]
+        },
+        {
+          "whole_cycles": [
+            13843,
+            13843
+          ],
+          "flags": 36,
+          "counts": [
+            0,
+            1,
+            255,
+            256,
+            257,
+            0,
+            2
+          ],
+          "cycles": [
+            [
+              50,
+              110,
+              4426,
+              3546,
+              3555,
+              50,
+              126
+            ],
+            [
+              50,
+              110,
+              4426,
+              3546,
+              3555,
+              50,
+              126
+            ]
+          ]
+        },
+        {
+          "whole_cycles": [
+            13843,
+            13843
+          ],
+          "flags": 102,
+          "counts": [
+            0,
+            1,
+            255,
+            256,
+            257,
+            0,
+            2
+          ],
+          "cycles": [
+            [
+              50,
+              110,
+              4426,
+              3546,
+              3555,
+              50,
+              126
+            ],
+            [
+              50,
+              110,
+              4426,
+              3546,
+              3555,
+              50,
+              126
+            ]
+          ]
+        },
+        {
+          "whole_cycles": [
+            13843,
+            13843
+          ],
+          "flags": 227,
+          "counts": [
+            0,
+            1,
+            255,
+            256,
+            257,
+            0,
+            2
+          ],
+          "cycles": [
+            [
+              50,
+              110,
+              4426,
+              3546,
+              3555,
+              50,
+              126
+            ],
+            [
+              50,
+              110,
+              4426,
+              3546,
+              3555,
+              50,
+              126
+            ]
+          ]
+        }
+      ],
+      "prg_bytes": [
+        541,
+        541
+      ]
+    },
+    {
+      "name": "scalars-disjoint",
+      "selected": true,
+      "files": {
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round115/native/scalars-disjoint/case.zp64": "606de71657bfa79580e487d0a203ad03ffa717704e496f1c0fff2c91004c3c44",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round115/native/scalars-disjoint/before.prg": "913f89071fa80a3719b2158b06ca01cbeddfcfd8c167059c72308d2f717caae2",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round115/native/scalars-disjoint/after.prg": "913f89071fa80a3719b2158b06ca01cbeddfcfd8c167059c72308d2f717caae2"
+      },
+      "samples": [
+        {
+          "whole_cycles": [
+            13843,
+            13843
+          ],
+          "flags": 32,
+          "counts": [
+            0,
+            1,
+            255,
+            256,
+            257,
+            0,
+            2
+          ],
+          "cycles": [
+            [
+              50,
+              110,
+              4426,
+              3546,
+              3555,
+              50,
+              126
+            ],
+            [
+              50,
+              110,
+              4426,
+              3546,
+              3555,
+              50,
+              126
+            ]
+          ]
+        },
+        {
+          "whole_cycles": [
+            13843,
+            13843
+          ],
+          "flags": 36,
+          "counts": [
+            0,
+            1,
+            255,
+            256,
+            257,
+            0,
+            2
+          ],
+          "cycles": [
+            [
+              50,
+              110,
+              4426,
+              3546,
+              3555,
+              50,
+              126
+            ],
+            [
+              50,
+              110,
+              4426,
+              3546,
+              3555,
+              50,
+              126
+            ]
+          ]
+        },
+        {
+          "whole_cycles": [
+            13843,
+            13843
+          ],
+          "flags": 102,
+          "counts": [
+            0,
+            1,
+            255,
+            256,
+            257,
+            0,
+            2
+          ],
+          "cycles": [
+            [
+              50,
+              110,
+              4426,
+              3546,
+              3555,
+              50,
+              126
+            ],
+            [
+              50,
+              110,
+              4426,
+              3546,
+              3555,
+              50,
+              126
+            ]
+          ]
+        },
+        {
+          "whole_cycles": [
+            13843,
+            13843
+          ],
+          "flags": 227,
+          "counts": [
+            0,
+            1,
+            255,
+            256,
+            257,
+            0,
+            2
+          ],
+          "cycles": [
+            [
+              50,
+              110,
+              4426,
+              3546,
+              3555,
+              50,
+              126
+            ],
+            [
+              50,
+              110,
+              4426,
+              3546,
+              3555,
+              50,
+              126
+            ]
+          ]
+        }
+      ],
+      "prg_bytes": [
+        541,
+        541
+      ]
+    },
+    {
+      "name": "remapped-disjoint",
+      "selected": true,
+      "files": {
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round115/native/remapped-disjoint/case.zp64": "71a396cdf32912152c1eed1c48363a620d60804730d257c1f98da1dd711af8e8",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round115/native/remapped-disjoint/before.prg": "7ec21791282e77717d2879dcc0644ba8f997aade3d9c7033f9518fc0e42c3140",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round115/native/remapped-disjoint/after.prg": "7ec21791282e77717d2879dcc0644ba8f997aade3d9c7033f9518fc0e42c3140"
+      },
+      "samples": [
+        {
+          "whole_cycles": [
+            13967,
+            13967
+          ],
+          "flags": 32,
+          "counts": [
+            0,
+            1,
+            255,
+            256,
+            257,
+            0,
+            2
+          ],
+          "cycles": [
+            [
+              50,
+              110,
+              4426,
+              3546,
+              3555,
+              50,
+              126
+            ],
+            [
+              50,
+              110,
+              4426,
+              3546,
+              3555,
+              50,
+              126
+            ]
+          ]
+        },
+        {
+          "whole_cycles": [
+            13967,
+            13967
+          ],
+          "flags": 36,
+          "counts": [
+            0,
+            1,
+            255,
+            256,
+            257,
+            0,
+            2
+          ],
+          "cycles": [
+            [
+              50,
+              110,
+              4426,
+              3546,
+              3555,
+              50,
+              126
+            ],
+            [
+              50,
+              110,
+              4426,
+              3546,
+              3555,
+              50,
+              126
+            ]
+          ]
+        },
+        {
+          "whole_cycles": [
+            13967,
+            13967
+          ],
+          "flags": 102,
+          "counts": [
+            0,
+            1,
+            255,
+            256,
+            257,
+            0,
+            2
+          ],
+          "cycles": [
+            [
+              50,
+              110,
+              4426,
+              3546,
+              3555,
+              50,
+              126
+            ],
+            [
+              50,
+              110,
+              4426,
+              3546,
+              3555,
+              50,
+              126
+            ]
+          ]
+        },
+        {
+          "whole_cycles": [
+            13967,
+            13967
+          ],
+          "flags": 227,
+          "counts": [
+            0,
+            1,
+            255,
+            256,
+            257,
+            0,
+            2
+          ],
+          "cycles": [
+            [
+              50,
+              110,
+              4426,
+              3546,
+              3555,
+              50,
+              126
+            ],
+            [
+              50,
+              110,
+              4426,
+              3546,
+              3555,
+              50,
+              126
+            ]
+          ]
+        }
+      ],
+      "prg_bytes": [
+        545,
+        545
+      ]
+    },
+    {
+      "name": "bare-disjoint",
+      "selected": true,
+      "files": {
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round115/native/bare-disjoint/case.zp64": "4815410036c1767337c09ca06eab5831fcf5ef0c6c7b3e2baeb1788176bee7a4",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round115/native/bare-disjoint/before.prg": "3967c240478d078d23858230377375a567f1c3bc9266c96b512522da25f6ec82",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round115/native/bare-disjoint/after.prg": "3967c240478d078d23858230377375a567f1c3bc9266c96b512522da25f6ec82"
+      },
+      "samples": [
+        {
+          "whole_cycles": [
+            13846,
+            13846
+          ],
+          "flags": 32,
+          "counts": [
+            0,
+            1,
+            255,
+            256,
+            257,
+            0,
+            2
+          ],
+          "cycles": [
+            [
+              50,
+              110,
+              4426,
+              3546,
+              3555,
+              50,
+              126
+            ],
+            [
+              50,
+              110,
+              4426,
+              3546,
+              3555,
+              50,
+              126
+            ]
+          ]
+        },
+        {
+          "whole_cycles": [
+            13846,
+            13846
+          ],
+          "flags": 36,
+          "counts": [
+            0,
+            1,
+            255,
+            256,
+            257,
+            0,
+            2
+          ],
+          "cycles": [
+            [
+              50,
+              110,
+              4426,
+              3546,
+              3555,
+              50,
+              126
+            ],
+            [
+              50,
+              110,
+              4426,
+              3546,
+              3555,
+              50,
+              126
+            ]
+          ]
+        },
+        {
+          "whole_cycles": [
+            13846,
+            13846
+          ],
+          "flags": 102,
+          "counts": [
+            0,
+            1,
+            255,
+            256,
+            257,
+            0,
+            2
+          ],
+          "cycles": [
+            [
+              50,
+              110,
+              4426,
+              3546,
+              3555,
+              50,
+              126
+            ],
+            [
+              50,
+              110,
+              4426,
+              3546,
+              3555,
+              50,
+              126
+            ]
+          ]
+        },
+        {
+          "whole_cycles": [
+            13846,
+            13846
+          ],
+          "flags": 227,
+          "counts": [
+            0,
+            1,
+            255,
+            256,
+            257,
+            0,
+            2
+          ],
+          "cycles": [
+            [
+              50,
+              110,
+              4426,
+              3546,
+              3555,
+              50,
+              126
+            ],
+            [
+              50,
+              110,
+              4426,
+              3546,
+              3555,
+              50,
+              126
+            ]
+          ]
+        }
+      ],
+      "prg_bytes": [
+        529,
+        529
+      ]
+    },
+    {
+      "name": "remapped-forward-overlap",
+      "selected": true,
+      "files": {
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round115/native/remapped-forward-overlap/case.zp64": "2a36b38fbb50d5e013871500fe5150f4c82a23e6333403d4822d4c8496c47d43",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round115/native/remapped-forward-overlap/before.prg": "c23a8a3a89c52dd97eb5e85a9dc8d45255ed800bdc49767ca9674298816edb1d",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round115/native/remapped-forward-overlap/after.prg": "c23a8a3a89c52dd97eb5e85a9dc8d45255ed800bdc49767ca9674298816edb1d"
+      },
+      "samples": [
+        {
+          "whole_cycles": [
+            13967,
+            13967
+          ],
+          "flags": 32,
+          "counts": [
+            0,
+            1,
+            255,
+            256,
+            257,
+            0,
+            2
+          ],
+          "cycles": [
+            [
+              50,
+              110,
+              4426,
+              3546,
+              3555,
+              50,
+              126
+            ],
+            [
+              50,
+              110,
+              4426,
+              3546,
+              3555,
+              50,
+              126
+            ]
+          ]
+        },
+        {
+          "whole_cycles": [
+            13967,
+            13967
+          ],
+          "flags": 36,
+          "counts": [
+            0,
+            1,
+            255,
+            256,
+            257,
+            0,
+            2
+          ],
+          "cycles": [
+            [
+              50,
+              110,
+              4426,
+              3546,
+              3555,
+              50,
+              126
+            ],
+            [
+              50,
+              110,
+              4426,
+              3546,
+              3555,
+              50,
+              126
+            ]
+          ]
+        },
+        {
+          "whole_cycles": [
+            13967,
+            13967
+          ],
+          "flags": 102,
+          "counts": [
+            0,
+            1,
+            255,
+            256,
+            257,
+            0,
+            2
+          ],
+          "cycles": [
+            [
+              50,
+              110,
+              4426,
+              3546,
+              3555,
+              50,
+              126
+            ],
+            [
+              50,
+              110,
+              4426,
+              3546,
+              3555,
+              50,
+              126
+            ]
+          ]
+        },
+        {
+          "whole_cycles": [
+            13967,
+            13967
+          ],
+          "flags": 227,
+          "counts": [
+            0,
+            1,
+            255,
+            256,
+            257,
+            0,
+            2
+          ],
+          "cycles": [
+            [
+              50,
+              110,
+              4426,
+              3546,
+              3555,
+              50,
+              126
+            ],
+            [
+              50,
+              110,
+              4426,
+              3546,
+              3555,
+              50,
+              126
+            ]
+          ]
+        }
+      ],
+      "prg_bytes": [
+        545,
+        545
+      ]
+    },
+    {
+      "name": "remapped-backward-overlap",
+      "selected": true,
+      "files": {
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round115/native/remapped-backward-overlap/case.zp64": "4696d5503353077d64aaa812ebfeaa0a8a4feddb2f3a91433de70c017f0755d0",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round115/native/remapped-backward-overlap/before.prg": "03ae5e9a4060f538c81a32264bf41871e30ebe7e759a5b0fcbaae471f6927cc3",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round115/native/remapped-backward-overlap/after.prg": "03ae5e9a4060f538c81a32264bf41871e30ebe7e759a5b0fcbaae471f6927cc3"
+      },
+      "samples": [
+        {
+          "whole_cycles": [
+            13970,
+            13970
+          ],
+          "flags": 32,
+          "counts": [
+            0,
+            1,
+            255,
+            256,
+            257,
+            0,
+            2
+          ],
+          "cycles": [
+            [
+              50,
+              110,
+              4427,
+              3547,
+              3556,
+              50,
+              126
+            ],
+            [
+              50,
+              110,
+              4427,
+              3547,
+              3556,
+              50,
+              126
+            ]
+          ]
+        },
+        {
+          "whole_cycles": [
+            13970,
+            13970
+          ],
+          "flags": 36,
+          "counts": [
+            0,
+            1,
+            255,
+            256,
+            257,
+            0,
+            2
+          ],
+          "cycles": [
+            [
+              50,
+              110,
+              4427,
+              3547,
+              3556,
+              50,
+              126
+            ],
+            [
+              50,
+              110,
+              4427,
+              3547,
+              3556,
+              50,
+              126
+            ]
+          ]
+        },
+        {
+          "whole_cycles": [
+            13970,
+            13970
+          ],
+          "flags": 102,
+          "counts": [
+            0,
+            1,
+            255,
+            256,
+            257,
+            0,
+            2
+          ],
+          "cycles": [
+            [
+              50,
+              110,
+              4427,
+              3547,
+              3556,
+              50,
+              126
+            ],
+            [
+              50,
+              110,
+              4427,
+              3547,
+              3556,
+              50,
+              126
+            ]
+          ]
+        },
+        {
+          "whole_cycles": [
+            13970,
+            13970
+          ],
+          "flags": 227,
+          "counts": [
+            0,
+            1,
+            255,
+            256,
+            257,
+            0,
+            2
+          ],
+          "cycles": [
+            [
+              50,
+              110,
+              4427,
+              3547,
+              3556,
+              50,
+              126
+            ],
+            [
+              50,
+              110,
+              4427,
+              3547,
+              3556,
+              50,
+              126
+            ]
+          ]
+        }
+      ],
+      "prg_bytes": [
+        545,
+        545
+      ]
+    },
+    {
+      "name": "remapped-identical",
+      "selected": true,
+      "files": {
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round115/native/remapped-identical/case.zp64": "0eb67a31c19a9b3e0c19bc1d13caf59f951de814dbe848ae0b6aadb0bb0ad5e4",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round115/native/remapped-identical/before.prg": "a2c2d542a63b00a982b4b311d46f4e079495698cbf9479067470310e3382e99a",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round115/native/remapped-identical/after.prg": "a2c2d542a63b00a982b4b311d46f4e079495698cbf9479067470310e3382e99a"
+      },
+      "samples": [
+        {
+          "whole_cycles": [
+            13974,
+            13974
+          ],
+          "flags": 32,
+          "counts": [
+            0,
+            1,
+            255,
+            256,
+            257,
+            0,
+            2
+          ],
+          "cycles": [
+            [
+              50,
+              110,
+              4428,
+              3548,
+              3557,
+              50,
+              127
+            ],
+            [
+              50,
+              110,
+              4428,
+              3548,
+              3557,
+              50,
+              127
+            ]
+          ]
+        },
+        {
+          "whole_cycles": [
+            13974,
+            13974
+          ],
+          "flags": 36,
+          "counts": [
+            0,
+            1,
+            255,
+            256,
+            257,
+            0,
+            2
+          ],
+          "cycles": [
+            [
+              50,
+              110,
+              4428,
+              3548,
+              3557,
+              50,
+              127
+            ],
+            [
+              50,
+              110,
+              4428,
+              3548,
+              3557,
+              50,
+              127
+            ]
+          ]
+        },
+        {
+          "whole_cycles": [
+            13974,
+            13974
+          ],
+          "flags": 102,
+          "counts": [
+            0,
+            1,
+            255,
+            256,
+            257,
+            0,
+            2
+          ],
+          "cycles": [
+            [
+              50,
+              110,
+              4428,
+              3548,
+              3557,
+              50,
+              127
+            ],
+            [
+              50,
+              110,
+              4428,
+              3548,
+              3557,
+              50,
+              127
+            ]
+          ]
+        },
+        {
+          "whole_cycles": [
+            13974,
+            13974
+          ],
+          "flags": 227,
+          "counts": [
+            0,
+            1,
+            255,
+            256,
+            257,
+            0,
+            2
+          ],
+          "cycles": [
+            [
+              50,
+              110,
+              4428,
+              3548,
+              3557,
+              50,
+              127
+            ],
+            [
+              50,
+              110,
+              4428,
+              3548,
+              3557,
+              50,
+              127
+            ]
+          ]
+        }
+      ],
+      "prg_bytes": [
+        545,
+        545
+      ]
+    },
+    {
+      "name": "ram-edge",
+      "selected": true,
+      "files": {
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round115/native/ram-edge/case.zp64": "9cb4480ba1f1fe0aef1a5e62aa74a87a0b8a27b5a123cf503869c8cc5f2af68c",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round115/native/ram-edge/before.prg": "53928de17a07b76155840fbff163bf3a5c0692c54ecbbbc19d4a5838a4212008",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round115/native/ram-edge/after.prg": "53928de17a07b76155840fbff163bf3a5c0692c54ecbbbc19d4a5838a4212008"
+      },
+      "samples": [
+        {
+          "whole_cycles": [
+            13687,
+            13687
+          ],
+          "flags": 32,
+          "counts": [
+            0,
+            1,
+            255,
+            256,
+            257,
+            0,
+            2
+          ],
+          "cycles": [
+            [
+              50,
+              112,
+              4429,
+              3549,
+              3558,
+              50,
+              128
+            ],
+            [
+              50,
+              112,
+              4429,
+              3549,
+              3558,
+              50,
+              128
+            ]
+          ]
+        },
+        {
+          "whole_cycles": [
+            13687,
+            13687
+          ],
+          "flags": 36,
+          "counts": [
+            0,
+            1,
+            255,
+            256,
+            257,
+            0,
+            2
+          ],
+          "cycles": [
+            [
+              50,
+              112,
+              4429,
+              3549,
+              3558,
+              50,
+              128
+            ],
+            [
+              50,
+              112,
+              4429,
+              3549,
+              3558,
+              50,
+              128
+            ]
+          ]
+        },
+        {
+          "whole_cycles": [
+            13687,
+            13687
+          ],
+          "flags": 102,
+          "counts": [
+            0,
+            1,
+            255,
+            256,
+            257,
+            0,
+            2
+          ],
+          "cycles": [
+            [
+              50,
+              112,
+              4429,
+              3549,
+              3558,
+              50,
+              128
+            ],
+            [
+              50,
+              112,
+              4429,
+              3549,
+              3558,
+              50,
+              128
+            ]
+          ]
+        },
+        {
+          "whole_cycles": [
+            13687,
+            13687
+          ],
+          "flags": 227,
+          "counts": [
+            0,
+            1,
+            255,
+            256,
+            257,
+            0,
+            2
+          ],
+          "cycles": [
+            [
+              50,
+              112,
+              4429,
+              3549,
+              3558,
+              50,
+              128
+            ],
+            [
+              50,
+              112,
+              4429,
+              3549,
+              3558,
+              50,
+              128
+            ]
+          ]
+        }
+      ],
+      "prg_bytes": [
+        496,
+        496
+      ]
+    },
+    {
+      "name": "short-only",
+      "selected": true,
+      "files": {
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round115/native/short-only/case.zp64": "6d83f8b43c0d1f3e81aa71da7399386a541cbfc1729eb220130a9235e2583deb",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round115/native/short-only/before.prg": "4135be42da3f974dd02062baef851dc88c54fee01bc0e9c07f8bd9caf75b14cb",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round115/native/short-only/after.prg": "4135be42da3f974dd02062baef851dc88c54fee01bc0e9c07f8bd9caf75b14cb"
+      },
+      "samples": [
+        {
+          "whole_cycles": [
+            5385,
+            5385
+          ],
+          "flags": 32,
+          "counts": [
+            0,
+            1,
+            255
+          ],
+          "cycles": [
+            [
+              44,
+              103,
+              4419
+            ],
+            [
+              44,
+              103,
+              4419
+            ]
+          ]
+        },
+        {
+          "whole_cycles": [
+            5385,
+            5385
+          ],
+          "flags": 36,
+          "counts": [
+            0,
+            1,
+            255
+          ],
+          "cycles": [
+            [
+              44,
+              103,
+              4419
+            ],
+            [
+              44,
+              103,
+              4419
+            ]
+          ]
+        },
+        {
+          "whole_cycles": [
+            5385,
+            5385
+          ],
+          "flags": 102,
+          "counts": [
+            0,
+            1,
+            255
+          ],
+          "cycles": [
+            [
+              44,
+              103,
+              4419
+            ],
+            [
+              44,
+              103,
+              4419
+            ]
+          ]
+        },
+        {
+          "whole_cycles": [
+            5385,
+            5385
+          ],
+          "flags": 227,
+          "counts": [
+            0,
+            1,
+            255
+          ],
+          "cycles": [
+            [
+              44,
+              103,
+              4419
+            ],
+            [
+              44,
+              103,
+              4419
+            ]
+          ]
+        }
+      ],
+      "prg_bytes": [
+        382,
+        382
+      ]
+    },
+    {
+      "name": "full-page-without-tail",
+      "selected": true,
+      "files": {
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round115/native/full-page-without-tail/case.zp64": "64414df148e4d5f4b926bf2eaa03eafb9029a16d0058b578c0dee6ed5233bc97",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round115/native/full-page-without-tail/before.prg": "e615ddf0422eede3a85cb1076adfc34a5580168675e4e43af3abda586592768a",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round115/native/full-page-without-tail/after.prg": "e615ddf0422eede3a85cb1076adfc34a5580168675e4e43af3abda586592768a"
+      },
+      "samples": [
+        {
+          "whole_cycles": [
+            8838,
+            8838
+          ],
+          "flags": 32,
+          "counts": [
+            0,
+            255,
+            256
+          ],
+          "cycles": [
+            [
+              50,
+              4428,
+              3541
+            ],
+            [
+              50,
+              4428,
+              3541
+            ]
+          ]
+        },
+        {
+          "whole_cycles": [
+            8838,
+            8838
+          ],
+          "flags": 36,
+          "counts": [
+            0,
+            255,
+            256
+          ],
+          "cycles": [
+            [
+              50,
+              4428,
+              3541
+            ],
+            [
+              50,
+              4428,
+              3541
+            ]
+          ]
+        },
+        {
+          "whole_cycles": [
+            8838,
+            8838
+          ],
+          "flags": 102,
+          "counts": [
+            0,
+            255,
+            256
+          ],
+          "cycles": [
+            [
+              50,
+              4428,
+              3541
+            ],
+            [
+              50,
+              4428,
+              3541
+            ]
+          ]
+        },
+        {
+          "whole_cycles": [
+            8838,
+            8838
+          ],
+          "flags": 227,
+          "counts": [
+            0,
+            255,
+            256
+          ],
+          "cycles": [
+            [
+              50,
+              4428,
+              3541
+            ],
+            [
+              50,
+              4428,
+              3541
+            ]
+          ]
+        }
+      ],
+      "prg_bytes": [
+        408,
+        408
+      ]
+    },
+    {
+      "name": "zero-only",
+      "selected": true,
+      "files": {
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round115/native/zero-only/case.zp64": "043260b98f1293d534b06448b5acf1d6c44a964db92657e99f48be969e863f92",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round115/native/zero-only/before.prg": "e1e0cb4864952af5dbeddd53ee6569f9870fce02b0b3a405cf829ce6bbac87e4",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round115/native/zero-only/after.prg": "e1e0cb4864952af5dbeddd53ee6569f9870fce02b0b3a405cf829ce6bbac87e4"
+      },
+      "samples": [
+        {
+          "whole_cycles": [
+            367,
+            367
+          ],
+          "flags": 32,
+          "counts": [
+            0
+          ],
+          "cycles": [
+            [
+              44
+            ],
+            [
+              44
+            ]
+          ]
+        },
+        {
+          "whole_cycles": [
+            367,
+            367
+          ],
+          "flags": 36,
+          "counts": [
+            0
+          ],
+          "cycles": [
+            [
+              44
+            ],
+            [
+              44
+            ]
+          ]
+        },
+        {
+          "whole_cycles": [
+            367,
+            367
+          ],
+          "flags": 102,
+          "counts": [
+            0
+          ],
+          "cycles": [
+            [
+              44
+            ],
+            [
+              44
+            ]
+          ]
+        },
+        {
+          "whole_cycles": [
+            367,
+            367
+          ],
+          "flags": 227,
+          "counts": [
+            0
+          ],
+          "cycles": [
+            [
+              44
+            ],
+            [
+              44
+            ]
+          ]
+        }
+      ],
+      "prg_bytes": [
+        344,
+        344
+      ]
+    },
+    {
+      "name": "dynamic-count",
+      "selected": false,
+      "files": {
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round115/native/dynamic-count/case.zp64": "5c423564a9f131f39ca436b49adc96d742702451041c1f3d793264a74b7d1c6a",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round115/native/dynamic-count/before.prg": "767173813b45f8d6d05e992cf9773bd0e8917689c2649d4ef76cd977cc014431",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round115/native/dynamic-count/after.prg": "767173813b45f8d6d05e992cf9773bd0e8917689c2649d4ef76cd977cc014431"
+      }
+    },
+    {
+      "name": "dynamic-base",
+      "selected": false,
+      "files": {
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round115/native/dynamic-base/case.zp64": "72d8df34e2d9f7171492fd7b160337521b9dbbbe8859ddf005fd4c90ef9b9e73",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round115/native/dynamic-base/before.prg": "719d53da475e84c5fcd1f0566c5496a72533eccdab08ed2b60298aef2e635ed0",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round115/native/dynamic-base/after.prg": "719d53da475e84c5fcd1f0566c5496a72533eccdab08ed2b60298aef2e635ed0"
+      }
+    },
+    {
+      "name": "multiple-base-pairs",
+      "selected": false,
+      "files": {
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round115/native/multiple-base-pairs/case.zp64": "a299e9637f56260458c046a8effc2be1c8e7836e3a38d52cd0d663d8b4e9f5bc",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round115/native/multiple-base-pairs/before.prg": "c059487ad659b9213be4b2f63cc99d78b81b72b9fe2fbad078b9c185ff940424",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round115/native/multiple-base-pairs/after.prg": "c059487ad659b9213be4b2f63cc99d78b81b72b9fe2fbad078b9c185ff940424"
+      }
+    },
+    {
+      "name": "over-257",
+      "selected": false,
+      "files": {
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round115/native/over-257/case.zp64": "2e69cc40f42fafb189a8196db36fbeeb5d340bab35f1d9293e5df9f13e78f4e4",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round115/native/over-257/before.prg": "c3dd756b44ec00682740eade61349f33d4af0f3a5c6dfc6437946ad6df8073c0",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round115/native/over-257/after.prg": "c3dd756b44ec00682740eade61349f33d4af0f3a5c6dfc6437946ad6df8073c0"
+      }
+    },
+    {
+      "name": "image-source",
+      "selected": false,
+      "files": {
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round115/native/image-source/case.zp64": "9a6f978cc4dd33e9ad7c1abee0e34928f733a0d3f79de9d217faccfb6fcb9f11",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round115/native/image-source/before.prg": "dcccc00550d735a6a5068f2a763ade28e57f9a0eaaebdd3e3a32dff40687deec",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round115/native/image-source/after.prg": "dcccc00550d735a6a5068f2a763ade28e57f9a0eaaebdd3e3a32dff40687deec"
+      }
+    },
+    {
+      "name": "image-target",
+      "selected": false,
+      "files": {
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round115/native/image-target/case.zp64": "d190443980dac3db716834714cd20a10edd6fbf09020258260cd254bb54f512f",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round115/native/image-target/before.prg": "d8a430501f4e1a288e3b97d74b0bb67ddb93b1561be45d06fecdcb9afbcae75f",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round115/native/image-target/after.prg": "d8a430501f4e1a288e3b97d74b0bb67ddb93b1561be45d06fecdcb9afbcae75f"
+      }
+    },
+    {
+      "name": "boundary-8000",
+      "selected": false,
+      "files": {
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round115/native/boundary-8000/case.zp64": "470cc6aa8bd151a5b31949b010f46abe31579dd848a38d0cb8858ec913bc765c",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round115/native/boundary-8000/before.prg": "c93815ae1d742b67c7003960b4ff906b6c66d574018991dbed6f49aee01d5e60",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round115/native/boundary-8000/after.prg": "c93815ae1d742b67c7003960b4ff906b6c66d574018991dbed6f49aee01d5e60"
+      }
+    },
+    {
+      "name": "image-observer",
+      "selected": false,
+      "files": {
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round115/native/image-observer/case.zp64": "e5ce8675551da255865ba7dbc39f61005dd3f4f4801cdc1c3a5b2a90d549954c",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round115/native/image-observer/before.prg": "ce01f91599f79ca6270df50a7a6a5c0c31ce47039ece8a8c46445cac9963b5cb",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round115/native/image-observer/after.prg": "ce01f91599f79ca6270df50a7a6a5c0c31ce47039ece8a8c46445cac9963b5cb"
+      }
+    },
+    {
+      "name": "volatile",
+      "selected": false,
+      "files": {
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round115/native/volatile/case.zp64": "5583d606b715449774563bdfd6fe26d9c99a30f32d39092feebf27d8d9bc5acc",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round115/native/volatile/before.prg": "db6d9b396999b939ce23dff8601086dff5f14d839c90137d7cb02280a77d5a0d",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round115/native/volatile/after.prg": "db6d9b396999b939ce23dff8601086dff5f14d839c90137d7cb02280a77d5a0d"
+      }
+    },
+    {
+      "name": "public",
+      "selected": false,
+      "files": {
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round115/native/public/case.zp64": "408dbc4c44581983230e6f8a58d02104802724ab1dc5d6468c48732a1c0e8419",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round115/native/public/before.prg": "971004f3fd7ee8b9e5df5af3b4c3e4454d2fc094f57dee802f05cadde0894b1b",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round115/native/public/after.prg": "971004f3fd7ee8b9e5df5af3b4c3e4454d2fc094f57dee802f05cadde0894b1b"
+      }
+    },
+    {
+      "name": "namespace",
+      "selected": false,
+      "files": {
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round115/native/namespace/case.zp64": "7282a30dcbaba9a89cd735693cbf7e3d7fcfc7006f90aa9ba93c50d2e742b364",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round115/native/namespace/before.prg": "db6d9b396999b939ce23dff8601086dff5f14d839c90137d7cb02280a77d5a0d",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round115/native/namespace/after.prg": "db6d9b396999b939ce23dff8601086dff5f14d839c90137d7cb02280a77d5a0d"
+      }
+    },
+    {
+      "name": "guarded-return-type",
+      "selected": false,
+      "files": {
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round115/native/guarded-return-type/case.zp64": "7fb8b894637492095024811b19ac064ea52a8cd09a2e6afa561d065e9646bb74",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round115/native/guarded-return-type/before.prg": "f36398e05b7e05575a3297a69cdff233a4cd2ea6114a676aab7f9f94271ce532",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round115/native/guarded-return-type/after.prg": "f36398e05b7e05575a3297a69cdff233a4cd2ea6114a676aab7f9f94271ce532"
+      }
+    },
+    {
+      "name": "exact-implicit",
+      "selected": true,
+      "files": {
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round115/native/exact-implicit/case.zp64": "96cc2f8b460ae2af3be160b3d17e1ccc1f3a387df64c4be831e47ce427a2b933",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round115/native/exact-implicit/before.prg": "cbe3272199e458f98764974095cb98c8aa2a0d2448cb8a3fb0588ba44b0f1f98",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round115/native/exact-implicit/after.prg": "81d3c57b96107182bb3fcc6900565601db8025121e1214cc30cba2d143824bf0"
+      },
+      "samples": [
+        {
+          "whole_cycles": [
+            3880,
+            3672
+          ],
+          "flags": 32,
+          "counts": [
+            257
+          ],
+          "cycles": [
+            [
+              3557
+            ],
+            [
+              3349
+            ]
+          ]
+        },
+        {
+          "whole_cycles": [
+            3880,
+            3672
+          ],
+          "flags": 36,
+          "counts": [
+            257
+          ],
+          "cycles": [
+            [
+              3557
+            ],
+            [
+              3349
+            ]
+          ]
+        },
+        {
+          "whole_cycles": [
+            3880,
+            3672
+          ],
+          "flags": 102,
+          "counts": [
+            257
+          ],
+          "cycles": [
+            [
+              3557
+            ],
+            [
+              3349
+            ]
+          ]
+        },
+        {
+          "whole_cycles": [
+            3880,
+            3672
+          ],
+          "flags": 227,
+          "counts": [
+            257
+          ],
+          "cycles": [
+            [
+              3557
+            ],
+            [
+              3349
+            ]
+          ]
+        }
+      ],
+      "prg_bytes": [
+        382,
+        357
+      ]
+    },
+    {
+      "name": "exact-remapped",
+      "selected": true,
+      "files": {
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round115/native/exact-remapped/case.zp64": "9c88b94c3cbdbd3e41c6bd6d6ad10d2a5488c94e7bd9314db5fe16df9618a055",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round115/native/exact-remapped/before.prg": "e2a949a4c17d11130974e90f789c3129e4ad442323b393035d5594798cf70ebb",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round115/native/exact-remapped/after.prg": "40b840f9dcad4136ecaad73181062514b9caedeb4b7f6ea102acdbb498460da6"
+      },
+      "samples": [
+        {
+          "whole_cycles": [
+            4231,
+            4086
+          ],
+          "flags": 32,
+          "counts": [
+            257
+          ],
+          "cycles": [
+            [
+              3555
+            ],
+            [
+              3410
+            ]
+          ]
+        },
+        {
+          "whole_cycles": [
+            4231,
+            4086
+          ],
+          "flags": 36,
+          "counts": [
+            257
+          ],
+          "cycles": [
+            [
+              3555
+            ],
+            [
+              3410
+            ]
+          ]
+        },
+        {
+          "whole_cycles": [
+            4231,
+            4086
+          ],
+          "flags": 102,
+          "counts": [
+            257
+          ],
+          "cycles": [
+            [
+              3555
+            ],
+            [
+              3410
+            ]
+          ]
+        },
+        {
+          "whole_cycles": [
+            4231,
+            4086
+          ],
+          "flags": 227,
+          "counts": [
+            257
+          ],
+          "cycles": [
+            [
+              3555
+            ],
+            [
+              3410
+            ]
+          ]
+        }
+      ],
+      "prg_bytes": [
+        443,
+        418
+      ]
+    },
+    {
+      "name": "exact-overlap",
+      "selected": true,
+      "files": {
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round115/native/exact-overlap/case.zp64": "71c5bf9b386849bd601911eb8b0f45a3d69fba477989c394e99f34d9b1a6a9b2",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round115/native/exact-overlap/before.prg": "68ee096e60d8e6ded569636a7d1d511273499d1b8a6f8d31e8215321cdcbc234",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round115/native/exact-overlap/after.prg": "8598c5e3f9336a47d16f5f27c4b1eaaac313dc3948561ad38fb53341a211a963"
+      },
+      "samples": [
+        {
+          "whole_cycles": [
+            8024,
+            7608
+          ],
+          "flags": 32,
+          "counts": [
+            257,
+            257
+          ],
+          "cycles": [
+            [
+              3555,
+              3555
+            ],
+            [
+              3347,
+              3347
+            ]
+          ]
+        },
+        {
+          "whole_cycles": [
+            8024,
+            7608
+          ],
+          "flags": 36,
+          "counts": [
+            257,
+            257
+          ],
+          "cycles": [
+            [
+              3555,
+              3555
+            ],
+            [
+              3347,
+              3347
+            ]
+          ]
+        },
+        {
+          "whole_cycles": [
+            8024,
+            7608
+          ],
+          "flags": 102,
+          "counts": [
+            257,
+            257
+          ],
+          "cycles": [
+            [
+              3555,
+              3555
+            ],
+            [
+              3347,
+              3347
+            ]
+          ]
+        },
+        {
+          "whole_cycles": [
+            8024,
+            7608
+          ],
+          "flags": 227,
+          "counts": [
+            257,
+            257
+          ],
+          "cycles": [
+            [
+              3555,
+              3555
+            ],
+            [
+              3347,
+              3347
+            ]
+          ]
+        }
+      ],
+      "prg_bytes": [
+        460,
+        435
+      ]
+    },
+    {
+      "name": "exact-aligned",
+      "selected": true,
+      "files": {
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round115/native/exact-aligned/case.zp64": "ab680d05a514ce819f0f992909d4e7efa3f683e33d7b1380c6caae48295b2cd9",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round115/native/exact-aligned/before.prg": "a3bdac4740a52418b213ee2ca40b7346d9abbf27c011f146ce2e42ffa1ea1a74",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round115/native/exact-aligned/after.prg": "e21e4281170c18898baab611cf592993c710939a1d79c1cd2548728f683d74b0"
+      },
+      "samples": [
+        {
+          "whole_cycles": [
+            7394,
+            6978
+          ],
+          "flags": 32,
+          "counts": [
+            257,
+            257
+          ],
+          "cycles": [
+            [
+              3302,
+              3302
+            ],
+            [
+              3094,
+              3094
+            ]
+          ]
+        },
+        {
+          "whole_cycles": [
+            7394,
+            6978
+          ],
+          "flags": 36,
+          "counts": [
+            257,
+            257
+          ],
+          "cycles": [
+            [
+              3302,
+              3302
+            ],
+            [
+              3094,
+              3094
+            ]
+          ]
+        },
+        {
+          "whole_cycles": [
+            7394,
+            6978
+          ],
+          "flags": 102,
+          "counts": [
+            257,
+            257
+          ],
+          "cycles": [
+            [
+              3302,
+              3302
+            ],
+            [
+              3094,
+              3094
+            ]
+          ]
+        },
+        {
+          "whole_cycles": [
+            7394,
+            6978
+          ],
+          "flags": 227,
+          "counts": [
+            257,
+            257
+          ],
+          "cycles": [
+            [
+              3302,
+              3302
+            ],
+            [
+              3094,
+              3094
+            ]
+          ]
+        }
+      ],
+      "prg_bytes": [
+        456,
+        431
+      ]
+    },
+    {
+      "name": "exact-ram-edge",
+      "selected": true,
+      "files": {
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round115/native/exact-ram-edge/case.zp64": "0bb8d4da4b32044b567a6d987fa8b99bf1531041076b851f128f0350a2ffe8fb",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round115/native/exact-ram-edge/before.prg": "4c3dad9be2e2f71782d22d1fec1dc0b7225e97ee55f46522f876017366219a36",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round115/native/exact-ram-edge/after.prg": "38d1bbf8d20244e4f4d8445e19f22730845ebf6b2d758f56b6673f9b34db22e6"
+      },
+      "samples": [
+        {
+          "whole_cycles": [
+            3881,
+            3673
+          ],
+          "flags": 32,
+          "counts": [
+            257
+          ],
+          "cycles": [
+            [
+              3558
+            ],
+            [
+              3350
+            ]
+          ]
+        },
+        {
+          "whole_cycles": [
+            3881,
+            3673
+          ],
+          "flags": 36,
+          "counts": [
+            257
+          ],
+          "cycles": [
+            [
+              3558
+            ],
+            [
+              3350
+            ]
+          ]
+        },
+        {
+          "whole_cycles": [
+            3881,
+            3673
+          ],
+          "flags": 102,
+          "counts": [
+            257
+          ],
+          "cycles": [
+            [
+              3558
+            ],
+            [
+              3350
+            ]
+          ]
+        },
+        {
+          "whole_cycles": [
+            3881,
+            3673
+          ],
+          "flags": 227,
+          "counts": [
+            257
+          ],
+          "cycles": [
+            [
+              3558
+            ],
+            [
+              3350
+            ]
+          ]
+        }
+      ],
+      "prg_bytes": [
+        382,
+        357
+      ]
+    }
+  ],
+  "copy_calls": 336,
+  "whole_programs": 72,
+  "controls": 12
+}

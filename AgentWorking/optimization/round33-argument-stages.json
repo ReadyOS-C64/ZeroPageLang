@@ -1,0 +1,3592 @@
+{
+  "format": "zeropage-r33-independent-actual-argument-proof-v1",
+  "status": "success",
+  "totals": {
+    "corpus_regained": 104,
+    "corpus_regained_final_words": 33,
+    "corpus_images": 19,
+    "core_identities": 3,
+    "source_pairs": 39,
+    "actual_stage_phase_programs": 78
+  },
+  "rows": [
+    {
+      "name": "corpus_0",
+      "family": "corpus",
+      "exact_retained_identity": true,
+      "actual_decisions_and_parameter_maps_identical": true,
+      "full_grammar_and_owned_RAM_suffix_proved": true,
+      "exact_predicted_post_ARG_identity": true,
+      "selected": [
+        {
+          "call": 0,
+          "callee": "put",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "put_ptr",
+          "final_word": false
+        },
+        {
+          "call": 0,
+          "callee": "put",
+          "index": 1,
+          "width": 1,
+          "temp": "zeropage_call_arg_1",
+          "target": "put_index",
+          "final_word": false
+        }
+      ],
+      "totals": {
+        "selected": 2,
+        "final_words": 0,
+        "before_selected": 0,
+        "before_final_words": 0,
+        "calls": 1
+      }
+    },
+    {
+      "name": "corpus_1",
+      "family": "corpus",
+      "exact_retained_identity": true,
+      "actual_decisions_and_parameter_maps_identical": true,
+      "full_grammar_and_owned_RAM_suffix_proved": true,
+      "exact_predicted_post_ARG_identity": true,
+      "selected": [
+        {
+          "call": 0,
+          "callee": "poke",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "poke_addr",
+          "final_word": false
+        },
+        {
+          "call": 1,
+          "callee": "poke",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "poke_addr",
+          "final_word": false
+        },
+        {
+          "call": 2,
+          "callee": "poke",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "poke_addr",
+          "final_word": false
+        },
+        {
+          "call": 3,
+          "callee": "poke",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "poke_addr",
+          "final_word": false
+        },
+        {
+          "call": 4,
+          "callee": "poke",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "poke_addr",
+          "final_word": false
+        },
+        {
+          "call": 5,
+          "callee": "poke",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "poke_addr",
+          "final_word": false
+        }
+      ],
+      "totals": {
+        "selected": 6,
+        "final_words": 0,
+        "before_selected": 0,
+        "before_final_words": 0,
+        "calls": 6
+      }
+    },
+    {
+      "name": "corpus_2",
+      "family": "corpus",
+      "exact_retained_identity": true,
+      "actual_decisions_and_parameter_maps_identical": true,
+      "full_grammar_and_owned_RAM_suffix_proved": true,
+      "exact_predicted_post_ARG_identity": true,
+      "selected": [
+        {
+          "call": 0,
+          "callee": "poke",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "poke_addr",
+          "final_word": false
+        },
+        {
+          "call": 1,
+          "callee": "poke",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "poke_addr",
+          "final_word": false
+        },
+        {
+          "call": 2,
+          "callee": "poke",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "poke_addr",
+          "final_word": false
+        },
+        {
+          "call": 3,
+          "callee": "poke",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "poke_addr",
+          "final_word": false
+        },
+        {
+          "call": 4,
+          "callee": "peek",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "peek_addr",
+          "final_word": true
+        },
+        {
+          "call": 5,
+          "callee": "peek",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "peek_addr",
+          "final_word": true
+        }
+      ],
+      "totals": {
+        "selected": 6,
+        "final_words": 2,
+        "before_selected": 0,
+        "before_final_words": 0,
+        "calls": 6
+      }
+    },
+    {
+      "name": "corpus_3",
+      "family": "corpus",
+      "exact_retained_identity": true,
+      "actual_decisions_and_parameter_maps_identical": true,
+      "full_grammar_and_owned_RAM_suffix_proved": true,
+      "exact_predicted_post_ARG_identity": true,
+      "selected": [
+        {
+          "call": 0,
+          "callee": "walk",
+          "index": 0,
+          "width": 1,
+          "temp": "zeropage_call_arg_0",
+          "target": "walk_start",
+          "final_word": false
+        },
+        {
+          "call": 0,
+          "callee": "walk",
+          "index": 1,
+          "width": 2,
+          "temp": "zeropage_call_arg_1",
+          "target": "walk_seed",
+          "final_word": true
+        },
+        {
+          "call": 1,
+          "callee": "walk",
+          "index": 0,
+          "width": 1,
+          "temp": "zeropage_call_arg_0",
+          "target": "walk_start",
+          "final_word": false
+        },
+        {
+          "call": 1,
+          "callee": "walk",
+          "index": 1,
+          "width": 2,
+          "temp": "zeropage_call_arg_1",
+          "target": "walk_seed",
+          "final_word": true
+        },
+        {
+          "call": 2,
+          "callee": "reverseSum",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "reverseSum_values",
+          "final_word": false
+        },
+        {
+          "call": 3,
+          "callee": "reverseSum",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "reverseSum_values",
+          "final_word": false
+        },
+        {
+          "call": 4,
+          "callee": "reverseSum",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "reverseSum_values",
+          "final_word": false
+        }
+      ],
+      "totals": {
+        "selected": 7,
+        "final_words": 2,
+        "before_selected": 0,
+        "before_final_words": 0,
+        "calls": 5
+      }
+    },
+    {
+      "name": "corpus_4",
+      "family": "corpus",
+      "exact_retained_identity": true,
+      "actual_decisions_and_parameter_maps_identical": true,
+      "full_grammar_and_owned_RAM_suffix_proved": true,
+      "exact_predicted_post_ARG_identity": true,
+      "selected": [
+        {
+          "call": 0,
+          "callee": "copyWindow",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "copyWindow_source",
+          "final_word": false
+        },
+        {
+          "call": 0,
+          "callee": "copyWindow",
+          "index": 1,
+          "width": 2,
+          "temp": "zeropage_call_arg_1",
+          "target": "copyWindow_target",
+          "final_word": false
+        },
+        {
+          "call": 0,
+          "callee": "copyWindow",
+          "index": 2,
+          "width": 2,
+          "temp": "zeropage_call_arg_2",
+          "target": "copyWindow_count",
+          "final_word": true
+        }
+      ],
+      "totals": {
+        "selected": 3,
+        "final_words": 1,
+        "before_selected": 0,
+        "before_final_words": 0,
+        "calls": 1
+      }
+    },
+    {
+      "name": "corpus_5",
+      "family": "corpus",
+      "exact_retained_identity": true,
+      "actual_decisions_and_parameter_maps_identical": true,
+      "full_grammar_and_owned_RAM_suffix_proved": true,
+      "exact_predicted_post_ARG_identity": true,
+      "selected": [
+        {
+          "call": 0,
+          "callee": "fill",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "fill_a",
+          "final_word": false
+        },
+        {
+          "call": 0,
+          "callee": "fill",
+          "index": 1,
+          "width": 2,
+          "temp": "zeropage_call_arg_1",
+          "target": "fill_b",
+          "final_word": true
+        },
+        {
+          "call": 1,
+          "callee": "retainLast",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "retainLast_a",
+          "final_word": true
+        },
+        {
+          "call": 2,
+          "callee": "indexBytes",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "indexBytes_a",
+          "final_word": false
+        },
+        {
+          "call": 2,
+          "callee": "indexBytes",
+          "index": 1,
+          "width": 2,
+          "temp": "zeropage_call_arg_1",
+          "target": "indexBytes_b",
+          "final_word": true
+        }
+      ],
+      "totals": {
+        "selected": 5,
+        "final_words": 3,
+        "before_selected": 0,
+        "before_final_words": 0,
+        "calls": 3
+      }
+    },
+    {
+      "name": "corpus_6",
+      "family": "corpus",
+      "exact_retained_identity": true,
+      "actual_decisions_and_parameter_maps_identical": true,
+      "full_grammar_and_owned_RAM_suffix_proved": true,
+      "exact_predicted_post_ARG_identity": true,
+      "selected": [
+        {
+          "call": 0,
+          "callee": "walk",
+          "index": 0,
+          "width": 1,
+          "temp": "zeropage_call_arg_0",
+          "target": "walk_start",
+          "final_word": false
+        },
+        {
+          "call": 0,
+          "callee": "walk",
+          "index": 1,
+          "width": 2,
+          "temp": "zeropage_call_arg_1",
+          "target": "walk_seed",
+          "final_word": true
+        },
+        {
+          "call": 1,
+          "callee": "walk",
+          "index": 0,
+          "width": 1,
+          "temp": "zeropage_call_arg_0",
+          "target": "walk_start",
+          "final_word": false
+        },
+        {
+          "call": 1,
+          "callee": "walk",
+          "index": 1,
+          "width": 2,
+          "temp": "zeropage_call_arg_1",
+          "target": "walk_seed",
+          "final_word": true
+        },
+        {
+          "call": 2,
+          "callee": "reverseSum",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "reverseSum_values",
+          "final_word": false
+        },
+        {
+          "call": 3,
+          "callee": "reverseSum",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "reverseSum_values",
+          "final_word": false
+        },
+        {
+          "call": 4,
+          "callee": "reverseSum",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "reverseSum_values",
+          "final_word": false
+        }
+      ],
+      "totals": {
+        "selected": 7,
+        "final_words": 2,
+        "before_selected": 0,
+        "before_final_words": 0,
+        "calls": 5
+      }
+    },
+    {
+      "name": "corpus_7",
+      "family": "corpus",
+      "exact_retained_identity": true,
+      "actual_decisions_and_parameter_maps_identical": true,
+      "full_grammar_and_owned_RAM_suffix_proved": true,
+      "exact_predicted_post_ARG_identity": true,
+      "selected": [
+        {
+          "call": 0,
+          "callee": "copyWindow",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "copyWindow_source",
+          "final_word": false
+        },
+        {
+          "call": 0,
+          "callee": "copyWindow",
+          "index": 1,
+          "width": 2,
+          "temp": "zeropage_call_arg_1",
+          "target": "copyWindow_target",
+          "final_word": false
+        },
+        {
+          "call": 0,
+          "callee": "copyWindow",
+          "index": 2,
+          "width": 2,
+          "temp": "zeropage_call_arg_2",
+          "target": "copyWindow_count",
+          "final_word": true
+        }
+      ],
+      "totals": {
+        "selected": 3,
+        "final_words": 1,
+        "before_selected": 0,
+        "before_final_words": 0,
+        "calls": 1
+      }
+    },
+    {
+      "name": "corpus_8",
+      "family": "corpus",
+      "exact_retained_identity": true,
+      "actual_decisions_and_parameter_maps_identical": true,
+      "full_grammar_and_owned_RAM_suffix_proved": true,
+      "exact_predicted_post_ARG_identity": true,
+      "selected": [
+        {
+          "call": 0,
+          "callee": "fill",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "fill_a",
+          "final_word": false
+        },
+        {
+          "call": 0,
+          "callee": "fill",
+          "index": 1,
+          "width": 2,
+          "temp": "zeropage_call_arg_1",
+          "target": "fill_b",
+          "final_word": true
+        },
+        {
+          "call": 1,
+          "callee": "retainLast",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "retainLast_a",
+          "final_word": true
+        },
+        {
+          "call": 2,
+          "callee": "indexBytes",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "indexBytes_a",
+          "final_word": false
+        },
+        {
+          "call": 2,
+          "callee": "indexBytes",
+          "index": 1,
+          "width": 2,
+          "temp": "zeropage_call_arg_1",
+          "target": "indexBytes_b",
+          "final_word": true
+        }
+      ],
+      "totals": {
+        "selected": 5,
+        "final_words": 3,
+        "before_selected": 0,
+        "before_final_words": 0,
+        "calls": 3
+      }
+    },
+    {
+      "name": "corpus_9",
+      "family": "corpus",
+      "exact_retained_identity": true,
+      "actual_decisions_and_parameter_maps_identical": true,
+      "full_grammar_and_owned_RAM_suffix_proved": true,
+      "exact_predicted_post_ARG_identity": true,
+      "selected": [
+        {
+          "call": 0,
+          "callee": "walk",
+          "index": 0,
+          "width": 1,
+          "temp": "zeropage_call_arg_0",
+          "target": "walk_start",
+          "final_word": false
+        },
+        {
+          "call": 0,
+          "callee": "walk",
+          "index": 1,
+          "width": 2,
+          "temp": "zeropage_call_arg_1",
+          "target": "walk_seed",
+          "final_word": true
+        },
+        {
+          "call": 1,
+          "callee": "walk",
+          "index": 0,
+          "width": 1,
+          "temp": "zeropage_call_arg_0",
+          "target": "walk_start",
+          "final_word": false
+        },
+        {
+          "call": 1,
+          "callee": "walk",
+          "index": 1,
+          "width": 2,
+          "temp": "zeropage_call_arg_1",
+          "target": "walk_seed",
+          "final_word": true
+        },
+        {
+          "call": 2,
+          "callee": "reverseSum",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "reverseSum_values",
+          "final_word": false
+        },
+        {
+          "call": 3,
+          "callee": "reverseSum",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "reverseSum_values",
+          "final_word": false
+        },
+        {
+          "call": 4,
+          "callee": "reverseSum",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "reverseSum_values",
+          "final_word": false
+        }
+      ],
+      "totals": {
+        "selected": 7,
+        "final_words": 2,
+        "before_selected": 0,
+        "before_final_words": 0,
+        "calls": 5
+      }
+    },
+    {
+      "name": "corpus_10",
+      "family": "corpus",
+      "exact_retained_identity": true,
+      "actual_decisions_and_parameter_maps_identical": true,
+      "full_grammar_and_owned_RAM_suffix_proved": true,
+      "exact_predicted_post_ARG_identity": true,
+      "selected": [
+        {
+          "call": 0,
+          "callee": "copyWindow",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "copyWindow_source",
+          "final_word": false
+        },
+        {
+          "call": 0,
+          "callee": "copyWindow",
+          "index": 1,
+          "width": 2,
+          "temp": "zeropage_call_arg_1",
+          "target": "copyWindow_target",
+          "final_word": false
+        },
+        {
+          "call": 0,
+          "callee": "copyWindow",
+          "index": 2,
+          "width": 2,
+          "temp": "zeropage_call_arg_2",
+          "target": "copyWindow_count",
+          "final_word": true
+        }
+      ],
+      "totals": {
+        "selected": 3,
+        "final_words": 1,
+        "before_selected": 0,
+        "before_final_words": 0,
+        "calls": 1
+      }
+    },
+    {
+      "name": "corpus_11",
+      "family": "corpus",
+      "exact_retained_identity": true,
+      "actual_decisions_and_parameter_maps_identical": true,
+      "full_grammar_and_owned_RAM_suffix_proved": true,
+      "exact_predicted_post_ARG_identity": true,
+      "selected": [
+        {
+          "call": 0,
+          "callee": "fill",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "fill_a",
+          "final_word": false
+        },
+        {
+          "call": 0,
+          "callee": "fill",
+          "index": 1,
+          "width": 2,
+          "temp": "zeropage_call_arg_1",
+          "target": "fill_b",
+          "final_word": true
+        },
+        {
+          "call": 1,
+          "callee": "retainLast",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "retainLast_a",
+          "final_word": true
+        },
+        {
+          "call": 2,
+          "callee": "indexBytes",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "indexBytes_a",
+          "final_word": false
+        },
+        {
+          "call": 2,
+          "callee": "indexBytes",
+          "index": 1,
+          "width": 2,
+          "temp": "zeropage_call_arg_1",
+          "target": "indexBytes_b",
+          "final_word": true
+        }
+      ],
+      "totals": {
+        "selected": 5,
+        "final_words": 3,
+        "before_selected": 0,
+        "before_final_words": 0,
+        "calls": 3
+      }
+    },
+    {
+      "name": "corpus_12",
+      "family": "corpus",
+      "exact_retained_identity": true,
+      "actual_decisions_and_parameter_maps_identical": true,
+      "full_grammar_and_owned_RAM_suffix_proved": true,
+      "exact_predicted_post_ARG_identity": true,
+      "selected": [
+        {
+          "call": 0,
+          "callee": "poke",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "poke_addr",
+          "final_word": false
+        },
+        {
+          "call": 1,
+          "callee": "poke",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "poke_addr",
+          "final_word": false
+        },
+        {
+          "call": 2,
+          "callee": "poke",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "poke_addr",
+          "final_word": false
+        },
+        {
+          "call": 3,
+          "callee": "poke",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "poke_addr",
+          "final_word": false
+        },
+        {
+          "call": 4,
+          "callee": "poke",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "poke_addr",
+          "final_word": false
+        },
+        {
+          "call": 5,
+          "callee": "poke",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "poke_addr",
+          "final_word": false
+        },
+        {
+          "call": 6,
+          "callee": "poke",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "poke_addr",
+          "final_word": false
+        },
+        {
+          "call": 7,
+          "callee": "poke",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "poke_addr",
+          "final_word": false
+        },
+        {
+          "call": 8,
+          "callee": "poke",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "poke_addr",
+          "final_word": false
+        },
+        {
+          "call": 9,
+          "callee": "poke",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "poke_addr",
+          "final_word": false
+        }
+      ],
+      "totals": {
+        "selected": 10,
+        "final_words": 0,
+        "before_selected": 0,
+        "before_final_words": 0,
+        "calls": 10
+      }
+    },
+    {
+      "name": "corpus_13",
+      "family": "corpus",
+      "exact_retained_identity": true,
+      "actual_decisions_and_parameter_maps_identical": true,
+      "full_grammar_and_owned_RAM_suffix_proved": true,
+      "exact_predicted_post_ARG_identity": true,
+      "selected": [
+        {
+          "call": 0,
+          "callee": "poke",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "poke_addr",
+          "final_word": false
+        },
+        {
+          "call": 1,
+          "callee": "poke",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "poke_addr",
+          "final_word": false
+        },
+        {
+          "call": 2,
+          "callee": "poke",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "poke_addr",
+          "final_word": false
+        },
+        {
+          "call": 3,
+          "callee": "poke",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "poke_addr",
+          "final_word": false
+        },
+        {
+          "call": 4,
+          "callee": "poke",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "poke_addr",
+          "final_word": false
+        },
+        {
+          "call": 5,
+          "callee": "poke",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "poke_addr",
+          "final_word": false
+        },
+        {
+          "call": 6,
+          "callee": "poke",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "poke_addr",
+          "final_word": false
+        },
+        {
+          "call": 7,
+          "callee": "poke",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "poke_addr",
+          "final_word": false
+        },
+        {
+          "call": 8,
+          "callee": "poke",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "poke_addr",
+          "final_word": false
+        }
+      ],
+      "totals": {
+        "selected": 9,
+        "final_words": 0,
+        "before_selected": 0,
+        "before_final_words": 0,
+        "calls": 9
+      }
+    },
+    {
+      "name": "corpus_14",
+      "family": "corpus",
+      "exact_retained_identity": true,
+      "actual_decisions_and_parameter_maps_identical": true,
+      "full_grammar_and_owned_RAM_suffix_proved": true,
+      "exact_predicted_post_ARG_identity": true,
+      "selected": [
+        {
+          "call": 0,
+          "callee": "byteAt",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "byteAt_ptr",
+          "final_word": false
+        },
+        {
+          "call": 1,
+          "callee": "firstCell",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "firstCell_ptr",
+          "final_word": true
+        },
+        {
+          "call": 2,
+          "callee": "wordAt",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "wordAt_ptr",
+          "final_word": false
+        },
+        {
+          "call": 3,
+          "callee": "putByte",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "putByte_ptr",
+          "final_word": false
+        },
+        {
+          "call": 3,
+          "callee": "putByte",
+          "index": 1,
+          "width": 1,
+          "temp": "zeropage_call_arg_1",
+          "target": "putByte_index",
+          "final_word": false
+        },
+        {
+          "call": 4,
+          "callee": "putWord",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "putWord_ptr",
+          "final_word": false
+        },
+        {
+          "call": 4,
+          "callee": "putWord",
+          "index": 1,
+          "width": 1,
+          "temp": "zeropage_call_arg_1",
+          "target": "putWord_index",
+          "final_word": false
+        },
+        {
+          "call": 4,
+          "callee": "putWord",
+          "index": 2,
+          "width": 2,
+          "temp": "zeropage_call_arg_2",
+          "target": "putWord_value",
+          "final_word": true
+        },
+        {
+          "call": 5,
+          "callee": "chooseCell",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "chooseCell_ptr",
+          "final_word": false
+        },
+        {
+          "call": 6,
+          "callee": "passBytes",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "passBytes_ptr",
+          "final_word": true
+        }
+      ],
+      "totals": {
+        "selected": 10,
+        "final_words": 3,
+        "before_selected": 0,
+        "before_final_words": 0,
+        "calls": 7
+      }
+    },
+    {
+      "name": "corpus_15",
+      "family": "corpus",
+      "exact_retained_identity": true,
+      "actual_decisions_and_parameter_maps_identical": true,
+      "full_grammar_and_owned_RAM_suffix_proved": true,
+      "exact_predicted_post_ARG_identity": true,
+      "selected": [
+        {
+          "call": 0,
+          "callee": "flip",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "flip_ptr",
+          "final_word": true
+        },
+        {
+          "call": 1,
+          "callee": "returnBoolPtr",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "returnBoolPtr_ptr",
+          "final_word": true
+        },
+        {
+          "call": 2,
+          "callee": "setUsize",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "setUsize_ptr",
+          "final_word": false
+        },
+        {
+          "call": 2,
+          "callee": "setUsize",
+          "index": 1,
+          "width": 2,
+          "temp": "zeropage_call_arg_1",
+          "target": "setUsize_value",
+          "final_word": true
+        },
+        {
+          "call": 3,
+          "callee": "returnBytePtr",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "returnBytePtr_ptr",
+          "final_word": true
+        },
+        {
+          "call": 4,
+          "callee": "returnBytePtr",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "returnBytePtr_ptr",
+          "final_word": true
+        }
+      ],
+      "totals": {
+        "selected": 6,
+        "final_words": 5,
+        "before_selected": 0,
+        "before_final_words": 0,
+        "calls": 5
+      }
+    },
+    {
+      "name": "corpus_16",
+      "family": "corpus",
+      "exact_retained_identity": true,
+      "actual_decisions_and_parameter_maps_identical": true,
+      "full_grammar_and_owned_RAM_suffix_proved": true,
+      "exact_predicted_post_ARG_identity": true,
+      "selected": [
+        {
+          "call": 0,
+          "callee": "echoBoard",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "echoBoard_board",
+          "final_word": true
+        },
+        {
+          "call": 1,
+          "callee": "setCell",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "setCell_board",
+          "final_word": false
+        },
+        {
+          "call": 1,
+          "callee": "setCell",
+          "index": 1,
+          "width": 1,
+          "temp": "zeropage_call_arg_1",
+          "target": "setCell_index",
+          "final_word": false
+        },
+        {
+          "call": 2,
+          "callee": "bumpScore",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "bumpScore_board",
+          "final_word": false
+        },
+        {
+          "call": 2,
+          "callee": "bumpScore",
+          "index": 1,
+          "width": 2,
+          "temp": "zeropage_call_arg_1",
+          "target": "bumpScore_value",
+          "final_word": true
+        },
+        {
+          "call": 3,
+          "callee": "setTurn",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "setTurn_board",
+          "final_word": false
+        },
+        {
+          "call": 4,
+          "callee": "mutateGame",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "mutateGame_game",
+          "final_word": true
+        }
+      ],
+      "totals": {
+        "selected": 7,
+        "final_words": 3,
+        "before_selected": 0,
+        "before_final_words": 0,
+        "calls": 5
+      }
+    },
+    {
+      "name": "corpus_17",
+      "family": "corpus",
+      "exact_retained_identity": true,
+      "actual_decisions_and_parameter_maps_identical": true,
+      "full_grammar_and_owned_RAM_suffix_proved": true,
+      "exact_predicted_post_ARG_identity": true,
+      "selected": [
+        {
+          "call": 0,
+          "callee": "write",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "write_ptr",
+          "final_word": false
+        },
+        {
+          "call": 1,
+          "callee": "read",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "read_ptr",
+          "final_word": true
+        }
+      ],
+      "totals": {
+        "selected": 2,
+        "final_words": 1,
+        "before_selected": 0,
+        "before_final_words": 0,
+        "calls": 2
+      }
+    },
+    {
+      "name": "corpus_18",
+      "family": "corpus",
+      "exact_retained_identity": true,
+      "actual_decisions_and_parameter_maps_identical": true,
+      "full_grammar_and_owned_RAM_suffix_proved": true,
+      "exact_predicted_post_ARG_identity": true,
+      "selected": [
+        {
+          "call": 3,
+          "callee": "pointerEcho",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "pointerEcho_ptr",
+          "final_word": true
+        }
+      ],
+      "totals": {
+        "selected": 1,
+        "final_words": 1,
+        "before_selected": 0,
+        "before_final_words": 0,
+        "calls": 4
+      }
+    },
+    {
+      "name": "separate_observer_off",
+      "family": "control",
+      "exact_retained_identity": true,
+      "actual_decisions_and_parameter_maps_identical": true,
+      "full_grammar_and_owned_RAM_suffix_proved": true,
+      "exact_predicted_post_ARG_identity": true,
+      "selected": [
+        {
+          "call": 1,
+          "callee": "leaf",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "leaf_value",
+          "final_word": false
+        }
+      ],
+      "totals": {
+        "selected": 1,
+        "final_words": 0,
+        "before_selected": 0,
+        "before_final_words": 0,
+        "calls": 1
+      }
+    },
+    {
+      "name": "separate_observer_scalars",
+      "family": "control",
+      "exact_retained_identity": true,
+      "actual_decisions_and_parameter_maps_identical": true,
+      "full_grammar_and_owned_RAM_suffix_proved": true,
+      "exact_predicted_post_ARG_identity": true,
+      "selected": [
+        {
+          "call": 1,
+          "callee": "leaf",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "leaf_value",
+          "final_word": false
+        }
+      ],
+      "totals": {
+        "selected": 1,
+        "final_words": 0,
+        "before_selected": 0,
+        "before_final_words": 0,
+        "calls": 1
+      }
+    },
+    {
+      "name": "computed_address_only_off",
+      "family": "control",
+      "exact_retained_identity": true,
+      "actual_decisions_and_parameter_maps_identical": true,
+      "full_grammar_and_owned_RAM_suffix_proved": true,
+      "exact_predicted_post_ARG_identity": true,
+      "selected": [
+        {
+          "call": 0,
+          "callee": "leaf",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "leaf_value",
+          "final_word": false
+        },
+        {
+          "call": 0,
+          "callee": "leaf",
+          "index": 1,
+          "width": 2,
+          "temp": "zeropage_call_arg_1",
+          "target": "leaf_address",
+          "final_word": true
+        }
+      ],
+      "totals": {
+        "selected": 2,
+        "final_words": 1,
+        "before_selected": 0,
+        "before_final_words": 0,
+        "calls": 1
+      }
+    },
+    {
+      "name": "computed_address_only_scalars",
+      "family": "control",
+      "exact_retained_identity": true,
+      "actual_decisions_and_parameter_maps_identical": true,
+      "full_grammar_and_owned_RAM_suffix_proved": true,
+      "exact_predicted_post_ARG_identity": true,
+      "selected": [
+        {
+          "call": 0,
+          "callee": "leaf",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "leaf_value",
+          "final_word": false
+        },
+        {
+          "call": 0,
+          "callee": "leaf",
+          "index": 1,
+          "width": 2,
+          "temp": "zeropage_call_arg_1",
+          "target": "leaf_address",
+          "final_word": true
+        }
+      ],
+      "totals": {
+        "selected": 2,
+        "final_words": 1,
+        "before_selected": 0,
+        "before_final_words": 0,
+        "calls": 1
+      }
+    },
+    {
+      "name": "later_pointer_read_off",
+      "family": "control",
+      "exact_retained_identity": true,
+      "actual_decisions_and_parameter_maps_identical": true,
+      "full_grammar_and_owned_RAM_suffix_proved": true,
+      "exact_predicted_post_ARG_identity": true,
+      "selected": [],
+      "totals": {
+        "selected": 0,
+        "final_words": 0,
+        "before_selected": 0,
+        "before_final_words": 0,
+        "calls": 1
+      }
+    },
+    {
+      "name": "later_pointer_read_scalars",
+      "family": "control",
+      "exact_retained_identity": true,
+      "actual_decisions_and_parameter_maps_identical": true,
+      "full_grammar_and_owned_RAM_suffix_proved": true,
+      "exact_predicted_post_ARG_identity": true,
+      "selected": [],
+      "totals": {
+        "selected": 0,
+        "final_words": 0,
+        "before_selected": 0,
+        "before_final_words": 0,
+        "calls": 1
+      }
+    },
+    {
+      "name": "first_volatile_read_off",
+      "family": "control",
+      "exact_retained_identity": true,
+      "actual_decisions_and_parameter_maps_identical": true,
+      "full_grammar_and_owned_RAM_suffix_proved": true,
+      "exact_predicted_post_ARG_identity": true,
+      "selected": [
+        {
+          "call": 1,
+          "callee": "leaf",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "leaf_value",
+          "final_word": false
+        }
+      ],
+      "totals": {
+        "selected": 1,
+        "final_words": 0,
+        "before_selected": 0,
+        "before_final_words": 0,
+        "calls": 1
+      }
+    },
+    {
+      "name": "first_volatile_read_scalars",
+      "family": "control",
+      "exact_retained_identity": true,
+      "actual_decisions_and_parameter_maps_identical": true,
+      "full_grammar_and_owned_RAM_suffix_proved": true,
+      "exact_predicted_post_ARG_identity": true,
+      "selected": [
+        {
+          "call": 1,
+          "callee": "leaf",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "leaf_value",
+          "final_word": false
+        }
+      ],
+      "totals": {
+        "selected": 1,
+        "final_words": 0,
+        "before_selected": 0,
+        "before_final_words": 0,
+        "calls": 1
+      }
+    },
+    {
+      "name": "later_volatile_read_off",
+      "family": "control",
+      "exact_retained_identity": true,
+      "actual_decisions_and_parameter_maps_identical": true,
+      "full_grammar_and_owned_RAM_suffix_proved": true,
+      "exact_predicted_post_ARG_identity": true,
+      "selected": [],
+      "totals": {
+        "selected": 0,
+        "final_words": 0,
+        "before_selected": 0,
+        "before_final_words": 0,
+        "calls": 1
+      }
+    },
+    {
+      "name": "later_volatile_read_scalars",
+      "family": "control",
+      "exact_retained_identity": true,
+      "actual_decisions_and_parameter_maps_identical": true,
+      "full_grammar_and_owned_RAM_suffix_proved": true,
+      "exact_predicted_post_ARG_identity": true,
+      "selected": [],
+      "totals": {
+        "selected": 0,
+        "final_words": 0,
+        "before_selected": 0,
+        "before_final_words": 0,
+        "calls": 1
+      }
+    },
+    {
+      "name": "direct_formal_escape_off",
+      "family": "control",
+      "exact_retained_identity": true,
+      "actual_decisions_and_parameter_maps_identical": true,
+      "full_grammar_and_owned_RAM_suffix_proved": true,
+      "exact_predicted_post_ARG_identity": true,
+      "selected": [],
+      "totals": {
+        "selected": 0,
+        "final_words": 0,
+        "before_selected": 0,
+        "before_final_words": 0,
+        "calls": 1
+      }
+    },
+    {
+      "name": "direct_formal_escape_scalars",
+      "family": "control",
+      "exact_retained_identity": true,
+      "actual_decisions_and_parameter_maps_identical": true,
+      "full_grammar_and_owned_RAM_suffix_proved": true,
+      "exact_predicted_post_ARG_identity": true,
+      "selected": [],
+      "totals": {
+        "selected": 0,
+        "final_words": 0,
+        "before_selected": 0,
+        "before_final_words": 0,
+        "calls": 1
+      }
+    },
+    {
+      "name": "later_call_off",
+      "family": "control",
+      "exact_retained_identity": true,
+      "actual_decisions_and_parameter_maps_identical": true,
+      "full_grammar_and_owned_RAM_suffix_proved": true,
+      "exact_predicted_post_ARG_identity": true,
+      "selected": [],
+      "totals": {
+        "selected": 0,
+        "final_words": 0,
+        "before_selected": 0,
+        "before_final_words": 0,
+        "calls": 1
+      }
+    },
+    {
+      "name": "later_call_scalars",
+      "family": "control",
+      "exact_retained_identity": true,
+      "actual_decisions_and_parameter_maps_identical": true,
+      "full_grammar_and_owned_RAM_suffix_proved": true,
+      "exact_predicted_post_ARG_identity": true,
+      "selected": [],
+      "totals": {
+        "selected": 0,
+        "final_words": 0,
+        "before_selected": 0,
+        "before_final_words": 0,
+        "calls": 1
+      }
+    },
+    {
+      "name": "neighbor_off",
+      "family": "neighbor",
+      "exact_retained_identity": true,
+      "actual_decisions_and_parameter_maps_identical": true,
+      "full_grammar_and_owned_RAM_suffix_proved": true,
+      "exact_predicted_post_ARG_identity": true,
+      "selected": [],
+      "totals": {
+        "selected": 0,
+        "final_words": 0,
+        "before_selected": 0,
+        "before_final_words": 0,
+        "calls": 2
+      }
+    },
+    {
+      "name": "neighbor_scratch",
+      "family": "neighbor",
+      "exact_retained_identity": true,
+      "actual_decisions_and_parameter_maps_identical": true,
+      "full_grammar_and_owned_RAM_suffix_proved": true,
+      "exact_predicted_post_ARG_identity": true,
+      "selected": [],
+      "totals": {
+        "selected": 0,
+        "final_words": 0,
+        "before_selected": 0,
+        "before_final_words": 0,
+        "calls": 2
+      }
+    },
+    {
+      "name": "neighbor_scalars",
+      "family": "neighbor",
+      "exact_retained_identity": true,
+      "actual_decisions_and_parameter_maps_identical": true,
+      "full_grammar_and_owned_RAM_suffix_proved": true,
+      "exact_predicted_post_ARG_identity": true,
+      "selected": [],
+      "totals": {
+        "selected": 0,
+        "final_words": 0,
+        "before_selected": 0,
+        "before_final_words": 0,
+        "calls": 2
+      }
+    },
+    {
+      "name": "core_default_core_control",
+      "family": "core",
+      "exact_retained_identity": true,
+      "actual_decisions_and_parameter_maps_identical": true,
+      "full_grammar_and_owned_RAM_suffix_proved": true,
+      "exact_predicted_post_ARG_identity": true,
+      "selected": [
+        {
+          "call": 1,
+          "callee": "applyMove",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "applyMove_game",
+          "final_word": false
+        },
+        {
+          "call": 2,
+          "callee": "applyMove",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "applyMove_game",
+          "final_word": false
+        },
+        {
+          "call": 3,
+          "callee": "applyMove",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "applyMove_game",
+          "final_word": false
+        },
+        {
+          "call": 5,
+          "callee": "applyMove",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "applyMove_game",
+          "final_word": false
+        },
+        {
+          "call": 6,
+          "callee": "applyMove",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "applyMove_game",
+          "final_word": false
+        },
+        {
+          "call": 7,
+          "callee": "applyMove",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "applyMove_game",
+          "final_word": false
+        },
+        {
+          "call": 8,
+          "callee": "applyMove",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "applyMove_game",
+          "final_word": false
+        },
+        {
+          "call": 9,
+          "callee": "applyMove",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "applyMove_game",
+          "final_word": false
+        },
+        {
+          "call": 11,
+          "callee": "applyMove",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "applyMove_game",
+          "final_word": false
+        },
+        {
+          "call": 12,
+          "callee": "applyMove",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "applyMove_game",
+          "final_word": false
+        },
+        {
+          "call": 13,
+          "callee": "applyMove",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "applyMove_game",
+          "final_word": false
+        },
+        {
+          "call": 14,
+          "callee": "applyMove",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "applyMove_game",
+          "final_word": false
+        },
+        {
+          "call": 15,
+          "callee": "applyMove",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "applyMove_game",
+          "final_word": false
+        },
+        {
+          "call": 16,
+          "callee": "applyMove",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "applyMove_game",
+          "final_word": false
+        },
+        {
+          "call": 18,
+          "callee": "applyMove",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "applyMove_game",
+          "final_word": false
+        },
+        {
+          "call": 19,
+          "callee": "applyMove",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "applyMove_game",
+          "final_word": false
+        },
+        {
+          "call": 20,
+          "callee": "applyMove",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "applyMove_game",
+          "final_word": false
+        },
+        {
+          "call": 21,
+          "callee": "applyMove",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "applyMove_game",
+          "final_word": false
+        },
+        {
+          "call": 22,
+          "callee": "applyMove",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "applyMove_game",
+          "final_word": false
+        },
+        {
+          "call": 23,
+          "callee": "applyMove",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "applyMove_game",
+          "final_word": false
+        },
+        {
+          "call": 24,
+          "callee": "applyMove",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "applyMove_game",
+          "final_word": false
+        },
+        {
+          "call": 25,
+          "callee": "applyMove",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "applyMove_game",
+          "final_word": false
+        },
+        {
+          "call": 26,
+          "callee": "applyMove",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "applyMove_game",
+          "final_word": false
+        },
+        {
+          "call": 28,
+          "callee": "applyMove",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "applyMove_game",
+          "final_word": false
+        },
+        {
+          "call": 29,
+          "callee": "applyMove",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "applyMove_game",
+          "final_word": false
+        },
+        {
+          "call": 30,
+          "callee": "applyMove",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "applyMove_game",
+          "final_word": false
+        },
+        {
+          "call": 31,
+          "callee": "applyMove",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "applyMove_game",
+          "final_word": false
+        },
+        {
+          "call": 32,
+          "callee": "applyMove",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "applyMove_game",
+          "final_word": false
+        },
+        {
+          "call": 33,
+          "callee": "applyMove",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "applyMove_game",
+          "final_word": false
+        },
+        {
+          "call": 34,
+          "callee": "applyMove",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "applyMove_game",
+          "final_word": false
+        },
+        {
+          "call": 35,
+          "callee": "applyMove",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "applyMove_game",
+          "final_word": false
+        },
+        {
+          "call": 37,
+          "callee": "applyHumanAiMove",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "applyHumanAiMove_game",
+          "final_word": false
+        },
+        {
+          "call": 38,
+          "callee": "applyHumanAiMove",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "applyHumanAiMove_game",
+          "final_word": false
+        },
+        {
+          "call": 39,
+          "callee": "applyHumanAiMove",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "applyHumanAiMove_game",
+          "final_word": false
+        },
+        {
+          "call": 40,
+          "callee": "applyHumanAiMove",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "applyHumanAiMove_game",
+          "final_word": false
+        },
+        {
+          "call": 42,
+          "callee": "applyHumanAiMove",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "applyHumanAiMove_game",
+          "final_word": false
+        },
+        {
+          "call": 43,
+          "callee": "applyHumanAiMove",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "applyHumanAiMove_game",
+          "final_word": false
+        },
+        {
+          "call": 44,
+          "callee": "applyHumanAiMove",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "applyHumanAiMove_game",
+          "final_word": false
+        },
+        {
+          "call": 46,
+          "callee": "applyHumanAiMove",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "applyHumanAiMove_game",
+          "final_word": false
+        },
+        {
+          "call": 47,
+          "callee": "applyHumanAiMove",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "applyHumanAiMove_game",
+          "final_word": false
+        },
+        {
+          "call": 48,
+          "callee": "applyHumanAiMove",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "applyHumanAiMove_game",
+          "final_word": false
+        },
+        {
+          "call": 49,
+          "callee": "applyHumanAiMove",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "applyHumanAiMove_game",
+          "final_word": false
+        },
+        {
+          "call": 50,
+          "callee": "applyHumanAiMove",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "applyHumanAiMove_game",
+          "final_word": false
+        },
+        {
+          "call": 52,
+          "callee": "applyHumanAiMove",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "applyHumanAiMove_game",
+          "final_word": false
+        },
+        {
+          "call": 53,
+          "callee": "applyHumanAiMove",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "applyHumanAiMove_game",
+          "final_word": false
+        },
+        {
+          "call": 54,
+          "callee": "applyHumanAiMove",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "applyHumanAiMove_game",
+          "final_word": false
+        },
+        {
+          "call": 55,
+          "callee": "applyHumanAiMove",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "applyHumanAiMove_game",
+          "final_word": false
+        },
+        {
+          "call": 56,
+          "callee": "moveCursor",
+          "index": 0,
+          "width": 1,
+          "temp": "zeropage_call_arg_0",
+          "target": "moveCursor_cursor",
+          "final_word": false
+        },
+        {
+          "call": 57,
+          "callee": "moveCursor",
+          "index": 0,
+          "width": 1,
+          "temp": "zeropage_call_arg_0",
+          "target": "moveCursor_cursor",
+          "final_word": false
+        },
+        {
+          "call": 58,
+          "callee": "moveCursor",
+          "index": 0,
+          "width": 1,
+          "temp": "zeropage_call_arg_0",
+          "target": "moveCursor_cursor",
+          "final_word": false
+        },
+        {
+          "call": 59,
+          "callee": "moveCursor",
+          "index": 0,
+          "width": 1,
+          "temp": "zeropage_call_arg_0",
+          "target": "moveCursor_cursor",
+          "final_word": false
+        },
+        {
+          "call": 62,
+          "callee": "blocksLine",
+          "index": 0,
+          "width": 1,
+          "temp": "zeropage_call_arg_0",
+          "target": "blocksLine_cell",
+          "final_word": false
+        },
+        {
+          "call": 63,
+          "callee": "blocksLine",
+          "index": 0,
+          "width": 1,
+          "temp": "zeropage_call_arg_0",
+          "target": "blocksLine_cell",
+          "final_word": false
+        },
+        {
+          "call": 64,
+          "callee": "blocksLine",
+          "index": 0,
+          "width": 1,
+          "temp": "zeropage_call_arg_0",
+          "target": "blocksLine_cell",
+          "final_word": false
+        },
+        {
+          "call": 65,
+          "callee": "hasPotentialWin",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "hasPotentialWin_board",
+          "final_word": false
+        },
+        {
+          "call": 66,
+          "callee": "hasPotentialWin",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "hasPotentialWin_board",
+          "final_word": false
+        },
+        {
+          "call": 67,
+          "callee": "winner",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "winner_board",
+          "final_word": true
+        },
+        {
+          "call": 68,
+          "callee": "boardFull",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "boardFull_board",
+          "final_word": true
+        },
+        {
+          "call": 69,
+          "callee": "deadBoard",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "deadBoard_board",
+          "final_word": true
+        },
+        {
+          "call": 70,
+          "callee": "maskFor",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "maskFor_board",
+          "final_word": false
+        },
+        {
+          "call": 71,
+          "callee": "maskFor",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "maskFor_board",
+          "final_word": false
+        },
+        {
+          "call": 72,
+          "callee": "recordSnapshot",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "recordSnapshot_game",
+          "final_word": true
+        },
+        {
+          "call": 73,
+          "callee": "classifyOutcome",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "classifyOutcome_game",
+          "final_word": true
+        },
+        {
+          "call": 76,
+          "callee": "winner",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "winner_board",
+          "final_word": true
+        },
+        {
+          "call": 77,
+          "callee": "findWinningMove",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "findWinningMove_board",
+          "final_word": false
+        },
+        {
+          "call": 78,
+          "callee": "findWinningMove",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "findWinningMove_board",
+          "final_word": false
+        },
+        {
+          "call": 79,
+          "callee": "firstPreferredEmpty",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "firstPreferredEmpty_board",
+          "final_word": true
+        },
+        {
+          "call": 80,
+          "callee": "chooseAiMove",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "chooseAiMove_game",
+          "final_word": true
+        },
+        {
+          "call": 81,
+          "callee": "applyMove",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "applyMove_game",
+          "final_word": false
+        },
+        {
+          "call": 82,
+          "callee": "applyMove",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "applyMove_game",
+          "final_word": false
+        },
+        {
+          "call": 83,
+          "callee": "applyAiIfNeeded",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "applyAiIfNeeded_game",
+          "final_word": true
+        }
+      ],
+      "totals": {
+        "selected": 71,
+        "final_words": 9,
+        "before_selected": 71,
+        "before_final_words": 9,
+        "calls": 82
+      }
+    },
+    {
+      "name": "core_scalars_core_control",
+      "family": "core",
+      "exact_retained_identity": true,
+      "actual_decisions_and_parameter_maps_identical": true,
+      "full_grammar_and_owned_RAM_suffix_proved": true,
+      "exact_predicted_post_ARG_identity": true,
+      "selected": [
+        {
+          "call": 1,
+          "callee": "applyMove",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "applyMove_game",
+          "final_word": false
+        },
+        {
+          "call": 2,
+          "callee": "applyMove",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "applyMove_game",
+          "final_word": false
+        },
+        {
+          "call": 3,
+          "callee": "applyMove",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "applyMove_game",
+          "final_word": false
+        },
+        {
+          "call": 5,
+          "callee": "applyMove",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "applyMove_game",
+          "final_word": false
+        },
+        {
+          "call": 6,
+          "callee": "applyMove",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "applyMove_game",
+          "final_word": false
+        },
+        {
+          "call": 7,
+          "callee": "applyMove",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "applyMove_game",
+          "final_word": false
+        },
+        {
+          "call": 8,
+          "callee": "applyMove",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "applyMove_game",
+          "final_word": false
+        },
+        {
+          "call": 9,
+          "callee": "applyMove",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "applyMove_game",
+          "final_word": false
+        },
+        {
+          "call": 11,
+          "callee": "applyMove",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "applyMove_game",
+          "final_word": false
+        },
+        {
+          "call": 12,
+          "callee": "applyMove",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "applyMove_game",
+          "final_word": false
+        },
+        {
+          "call": 13,
+          "callee": "applyMove",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "applyMove_game",
+          "final_word": false
+        },
+        {
+          "call": 14,
+          "callee": "applyMove",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "applyMove_game",
+          "final_word": false
+        },
+        {
+          "call": 15,
+          "callee": "applyMove",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "applyMove_game",
+          "final_word": false
+        },
+        {
+          "call": 16,
+          "callee": "applyMove",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "applyMove_game",
+          "final_word": false
+        },
+        {
+          "call": 18,
+          "callee": "applyMove",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "applyMove_game",
+          "final_word": false
+        },
+        {
+          "call": 19,
+          "callee": "applyMove",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "applyMove_game",
+          "final_word": false
+        },
+        {
+          "call": 20,
+          "callee": "applyMove",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "applyMove_game",
+          "final_word": false
+        },
+        {
+          "call": 21,
+          "callee": "applyMove",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "applyMove_game",
+          "final_word": false
+        },
+        {
+          "call": 22,
+          "callee": "applyMove",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "applyMove_game",
+          "final_word": false
+        },
+        {
+          "call": 23,
+          "callee": "applyMove",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "applyMove_game",
+          "final_word": false
+        },
+        {
+          "call": 24,
+          "callee": "applyMove",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "applyMove_game",
+          "final_word": false
+        },
+        {
+          "call": 25,
+          "callee": "applyMove",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "applyMove_game",
+          "final_word": false
+        },
+        {
+          "call": 26,
+          "callee": "applyMove",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "applyMove_game",
+          "final_word": false
+        },
+        {
+          "call": 28,
+          "callee": "applyMove",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "applyMove_game",
+          "final_word": false
+        },
+        {
+          "call": 29,
+          "callee": "applyMove",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "applyMove_game",
+          "final_word": false
+        },
+        {
+          "call": 30,
+          "callee": "applyMove",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "applyMove_game",
+          "final_word": false
+        },
+        {
+          "call": 31,
+          "callee": "applyMove",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "applyMove_game",
+          "final_word": false
+        },
+        {
+          "call": 32,
+          "callee": "applyMove",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "applyMove_game",
+          "final_word": false
+        },
+        {
+          "call": 33,
+          "callee": "applyMove",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "applyMove_game",
+          "final_word": false
+        },
+        {
+          "call": 34,
+          "callee": "applyMove",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "applyMove_game",
+          "final_word": false
+        },
+        {
+          "call": 35,
+          "callee": "applyMove",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "applyMove_game",
+          "final_word": false
+        },
+        {
+          "call": 37,
+          "callee": "applyHumanAiMove",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "applyHumanAiMove_game",
+          "final_word": false
+        },
+        {
+          "call": 38,
+          "callee": "applyHumanAiMove",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "applyHumanAiMove_game",
+          "final_word": false
+        },
+        {
+          "call": 39,
+          "callee": "applyHumanAiMove",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "applyHumanAiMove_game",
+          "final_word": false
+        },
+        {
+          "call": 40,
+          "callee": "applyHumanAiMove",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "applyHumanAiMove_game",
+          "final_word": false
+        },
+        {
+          "call": 42,
+          "callee": "applyHumanAiMove",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "applyHumanAiMove_game",
+          "final_word": false
+        },
+        {
+          "call": 43,
+          "callee": "applyHumanAiMove",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "applyHumanAiMove_game",
+          "final_word": false
+        },
+        {
+          "call": 44,
+          "callee": "applyHumanAiMove",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "applyHumanAiMove_game",
+          "final_word": false
+        },
+        {
+          "call": 46,
+          "callee": "applyHumanAiMove",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "applyHumanAiMove_game",
+          "final_word": false
+        },
+        {
+          "call": 47,
+          "callee": "applyHumanAiMove",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "applyHumanAiMove_game",
+          "final_word": false
+        },
+        {
+          "call": 48,
+          "callee": "applyHumanAiMove",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "applyHumanAiMove_game",
+          "final_word": false
+        },
+        {
+          "call": 49,
+          "callee": "applyHumanAiMove",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "applyHumanAiMove_game",
+          "final_word": false
+        },
+        {
+          "call": 50,
+          "callee": "applyHumanAiMove",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "applyHumanAiMove_game",
+          "final_word": false
+        },
+        {
+          "call": 52,
+          "callee": "applyHumanAiMove",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "applyHumanAiMove_game",
+          "final_word": false
+        },
+        {
+          "call": 53,
+          "callee": "applyHumanAiMove",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "applyHumanAiMove_game",
+          "final_word": false
+        },
+        {
+          "call": 54,
+          "callee": "applyHumanAiMove",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "applyHumanAiMove_game",
+          "final_word": false
+        },
+        {
+          "call": 55,
+          "callee": "applyHumanAiMove",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "applyHumanAiMove_game",
+          "final_word": false
+        },
+        {
+          "call": 56,
+          "callee": "moveCursor",
+          "index": 0,
+          "width": 1,
+          "temp": "zeropage_call_arg_0",
+          "target": "moveCursor_cursor",
+          "final_word": false
+        },
+        {
+          "call": 57,
+          "callee": "moveCursor",
+          "index": 0,
+          "width": 1,
+          "temp": "zeropage_call_arg_0",
+          "target": "moveCursor_cursor",
+          "final_word": false
+        },
+        {
+          "call": 58,
+          "callee": "moveCursor",
+          "index": 0,
+          "width": 1,
+          "temp": "zeropage_call_arg_0",
+          "target": "moveCursor_cursor",
+          "final_word": false
+        },
+        {
+          "call": 59,
+          "callee": "moveCursor",
+          "index": 0,
+          "width": 1,
+          "temp": "zeropage_call_arg_0",
+          "target": "moveCursor_cursor",
+          "final_word": false
+        },
+        {
+          "call": 62,
+          "callee": "blocksLine",
+          "index": 0,
+          "width": 1,
+          "temp": "zeropage_call_arg_0",
+          "target": "blocksLine_cell",
+          "final_word": false
+        },
+        {
+          "call": 63,
+          "callee": "blocksLine",
+          "index": 0,
+          "width": 1,
+          "temp": "zeropage_call_arg_0",
+          "target": "blocksLine_cell",
+          "final_word": false
+        },
+        {
+          "call": 64,
+          "callee": "blocksLine",
+          "index": 0,
+          "width": 1,
+          "temp": "zeropage_call_arg_0",
+          "target": "blocksLine_cell",
+          "final_word": false
+        },
+        {
+          "call": 65,
+          "callee": "hasPotentialWin",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "hasPotentialWin_board",
+          "final_word": false
+        },
+        {
+          "call": 66,
+          "callee": "hasPotentialWin",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "hasPotentialWin_board",
+          "final_word": false
+        },
+        {
+          "call": 67,
+          "callee": "winner",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "winner_board",
+          "final_word": true
+        },
+        {
+          "call": 68,
+          "callee": "boardFull",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "boardFull_board",
+          "final_word": true
+        },
+        {
+          "call": 69,
+          "callee": "deadBoard",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "deadBoard_board",
+          "final_word": true
+        },
+        {
+          "call": 70,
+          "callee": "maskFor",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "maskFor_board",
+          "final_word": false
+        },
+        {
+          "call": 71,
+          "callee": "maskFor",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "maskFor_board",
+          "final_word": false
+        },
+        {
+          "call": 72,
+          "callee": "recordSnapshot",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "recordSnapshot_game",
+          "final_word": true
+        },
+        {
+          "call": 73,
+          "callee": "classifyOutcome",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "classifyOutcome_game",
+          "final_word": true
+        },
+        {
+          "call": 76,
+          "callee": "winner",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "winner_board",
+          "final_word": true
+        },
+        {
+          "call": 77,
+          "callee": "findWinningMove",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "findWinningMove_board",
+          "final_word": false
+        },
+        {
+          "call": 78,
+          "callee": "findWinningMove",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "findWinningMove_board",
+          "final_word": false
+        },
+        {
+          "call": 79,
+          "callee": "firstPreferredEmpty",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "firstPreferredEmpty_board",
+          "final_word": true
+        },
+        {
+          "call": 80,
+          "callee": "chooseAiMove",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "chooseAiMove_game",
+          "final_word": true
+        },
+        {
+          "call": 81,
+          "callee": "applyMove",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "applyMove_game",
+          "final_word": false
+        },
+        {
+          "call": 82,
+          "callee": "applyMove",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "applyMove_game",
+          "final_word": false
+        },
+        {
+          "call": 83,
+          "callee": "applyAiIfNeeded",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "applyAiIfNeeded_game",
+          "final_word": true
+        }
+      ],
+      "totals": {
+        "selected": 71,
+        "final_words": 9,
+        "before_selected": 71,
+        "before_final_words": 9,
+        "calls": 82
+      }
+    },
+    {
+      "name": "core_scratch_core_control",
+      "family": "core",
+      "exact_retained_identity": true,
+      "actual_decisions_and_parameter_maps_identical": true,
+      "full_grammar_and_owned_RAM_suffix_proved": true,
+      "exact_predicted_post_ARG_identity": true,
+      "selected": [
+        {
+          "call": 1,
+          "callee": "applyMove",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "applyMove_game",
+          "final_word": false
+        },
+        {
+          "call": 2,
+          "callee": "applyMove",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "applyMove_game",
+          "final_word": false
+        },
+        {
+          "call": 3,
+          "callee": "applyMove",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "applyMove_game",
+          "final_word": false
+        },
+        {
+          "call": 5,
+          "callee": "applyMove",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "applyMove_game",
+          "final_word": false
+        },
+        {
+          "call": 6,
+          "callee": "applyMove",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "applyMove_game",
+          "final_word": false
+        },
+        {
+          "call": 7,
+          "callee": "applyMove",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "applyMove_game",
+          "final_word": false
+        },
+        {
+          "call": 8,
+          "callee": "applyMove",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "applyMove_game",
+          "final_word": false
+        },
+        {
+          "call": 9,
+          "callee": "applyMove",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "applyMove_game",
+          "final_word": false
+        },
+        {
+          "call": 11,
+          "callee": "applyMove",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "applyMove_game",
+          "final_word": false
+        },
+        {
+          "call": 12,
+          "callee": "applyMove",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "applyMove_game",
+          "final_word": false
+        },
+        {
+          "call": 13,
+          "callee": "applyMove",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "applyMove_game",
+          "final_word": false
+        },
+        {
+          "call": 14,
+          "callee": "applyMove",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "applyMove_game",
+          "final_word": false
+        },
+        {
+          "call": 15,
+          "callee": "applyMove",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "applyMove_game",
+          "final_word": false
+        },
+        {
+          "call": 16,
+          "callee": "applyMove",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "applyMove_game",
+          "final_word": false
+        },
+        {
+          "call": 18,
+          "callee": "applyMove",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "applyMove_game",
+          "final_word": false
+        },
+        {
+          "call": 19,
+          "callee": "applyMove",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "applyMove_game",
+          "final_word": false
+        },
+        {
+          "call": 20,
+          "callee": "applyMove",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "applyMove_game",
+          "final_word": false
+        },
+        {
+          "call": 21,
+          "callee": "applyMove",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "applyMove_game",
+          "final_word": false
+        },
+        {
+          "call": 22,
+          "callee": "applyMove",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "applyMove_game",
+          "final_word": false
+        },
+        {
+          "call": 23,
+          "callee": "applyMove",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "applyMove_game",
+          "final_word": false
+        },
+        {
+          "call": 24,
+          "callee": "applyMove",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "applyMove_game",
+          "final_word": false
+        },
+        {
+          "call": 25,
+          "callee": "applyMove",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "applyMove_game",
+          "final_word": false
+        },
+        {
+          "call": 26,
+          "callee": "applyMove",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "applyMove_game",
+          "final_word": false
+        },
+        {
+          "call": 28,
+          "callee": "applyMove",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "applyMove_game",
+          "final_word": false
+        },
+        {
+          "call": 29,
+          "callee": "applyMove",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "applyMove_game",
+          "final_word": false
+        },
+        {
+          "call": 30,
+          "callee": "applyMove",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "applyMove_game",
+          "final_word": false
+        },
+        {
+          "call": 31,
+          "callee": "applyMove",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "applyMove_game",
+          "final_word": false
+        },
+        {
+          "call": 32,
+          "callee": "applyMove",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "applyMove_game",
+          "final_word": false
+        },
+        {
+          "call": 33,
+          "callee": "applyMove",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "applyMove_game",
+          "final_word": false
+        },
+        {
+          "call": 34,
+          "callee": "applyMove",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "applyMove_game",
+          "final_word": false
+        },
+        {
+          "call": 35,
+          "callee": "applyMove",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "applyMove_game",
+          "final_word": false
+        },
+        {
+          "call": 37,
+          "callee": "applyHumanAiMove",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "applyHumanAiMove_game",
+          "final_word": false
+        },
+        {
+          "call": 38,
+          "callee": "applyHumanAiMove",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "applyHumanAiMove_game",
+          "final_word": false
+        },
+        {
+          "call": 39,
+          "callee": "applyHumanAiMove",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "applyHumanAiMove_game",
+          "final_word": false
+        },
+        {
+          "call": 40,
+          "callee": "applyHumanAiMove",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "applyHumanAiMove_game",
+          "final_word": false
+        },
+        {
+          "call": 42,
+          "callee": "applyHumanAiMove",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "applyHumanAiMove_game",
+          "final_word": false
+        },
+        {
+          "call": 43,
+          "callee": "applyHumanAiMove",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "applyHumanAiMove_game",
+          "final_word": false
+        },
+        {
+          "call": 44,
+          "callee": "applyHumanAiMove",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "applyHumanAiMove_game",
+          "final_word": false
+        },
+        {
+          "call": 46,
+          "callee": "applyHumanAiMove",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "applyHumanAiMove_game",
+          "final_word": false
+        },
+        {
+          "call": 47,
+          "callee": "applyHumanAiMove",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "applyHumanAiMove_game",
+          "final_word": false
+        },
+        {
+          "call": 48,
+          "callee": "applyHumanAiMove",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "applyHumanAiMove_game",
+          "final_word": false
+        },
+        {
+          "call": 49,
+          "callee": "applyHumanAiMove",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "applyHumanAiMove_game",
+          "final_word": false
+        },
+        {
+          "call": 50,
+          "callee": "applyHumanAiMove",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "applyHumanAiMove_game",
+          "final_word": false
+        },
+        {
+          "call": 52,
+          "callee": "applyHumanAiMove",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "applyHumanAiMove_game",
+          "final_word": false
+        },
+        {
+          "call": 53,
+          "callee": "applyHumanAiMove",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "applyHumanAiMove_game",
+          "final_word": false
+        },
+        {
+          "call": 54,
+          "callee": "applyHumanAiMove",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "applyHumanAiMove_game",
+          "final_word": false
+        },
+        {
+          "call": 55,
+          "callee": "applyHumanAiMove",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "applyHumanAiMove_game",
+          "final_word": false
+        },
+        {
+          "call": 56,
+          "callee": "moveCursor",
+          "index": 0,
+          "width": 1,
+          "temp": "zeropage_call_arg_0",
+          "target": "moveCursor_cursor",
+          "final_word": false
+        },
+        {
+          "call": 57,
+          "callee": "moveCursor",
+          "index": 0,
+          "width": 1,
+          "temp": "zeropage_call_arg_0",
+          "target": "moveCursor_cursor",
+          "final_word": false
+        },
+        {
+          "call": 58,
+          "callee": "moveCursor",
+          "index": 0,
+          "width": 1,
+          "temp": "zeropage_call_arg_0",
+          "target": "moveCursor_cursor",
+          "final_word": false
+        },
+        {
+          "call": 59,
+          "callee": "moveCursor",
+          "index": 0,
+          "width": 1,
+          "temp": "zeropage_call_arg_0",
+          "target": "moveCursor_cursor",
+          "final_word": false
+        },
+        {
+          "call": 62,
+          "callee": "blocksLine",
+          "index": 0,
+          "width": 1,
+          "temp": "zeropage_call_arg_0",
+          "target": "blocksLine_cell",
+          "final_word": false
+        },
+        {
+          "call": 63,
+          "callee": "blocksLine",
+          "index": 0,
+          "width": 1,
+          "temp": "zeropage_call_arg_0",
+          "target": "blocksLine_cell",
+          "final_word": false
+        },
+        {
+          "call": 64,
+          "callee": "blocksLine",
+          "index": 0,
+          "width": 1,
+          "temp": "zeropage_call_arg_0",
+          "target": "blocksLine_cell",
+          "final_word": false
+        },
+        {
+          "call": 65,
+          "callee": "hasPotentialWin",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "hasPotentialWin_board",
+          "final_word": false
+        },
+        {
+          "call": 66,
+          "callee": "hasPotentialWin",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "hasPotentialWin_board",
+          "final_word": false
+        },
+        {
+          "call": 67,
+          "callee": "winner",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "winner_board",
+          "final_word": true
+        },
+        {
+          "call": 68,
+          "callee": "boardFull",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "boardFull_board",
+          "final_word": true
+        },
+        {
+          "call": 69,
+          "callee": "deadBoard",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "deadBoard_board",
+          "final_word": true
+        },
+        {
+          "call": 70,
+          "callee": "maskFor",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "maskFor_board",
+          "final_word": false
+        },
+        {
+          "call": 71,
+          "callee": "maskFor",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "maskFor_board",
+          "final_word": false
+        },
+        {
+          "call": 72,
+          "callee": "recordSnapshot",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "recordSnapshot_game",
+          "final_word": true
+        },
+        {
+          "call": 73,
+          "callee": "classifyOutcome",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "classifyOutcome_game",
+          "final_word": true
+        },
+        {
+          "call": 76,
+          "callee": "winner",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "winner_board",
+          "final_word": true
+        },
+        {
+          "call": 77,
+          "callee": "findWinningMove",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "findWinningMove_board",
+          "final_word": false
+        },
+        {
+          "call": 78,
+          "callee": "findWinningMove",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "findWinningMove_board",
+          "final_word": false
+        },
+        {
+          "call": 79,
+          "callee": "firstPreferredEmpty",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "firstPreferredEmpty_board",
+          "final_word": true
+        },
+        {
+          "call": 80,
+          "callee": "chooseAiMove",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "chooseAiMove_game",
+          "final_word": true
+        },
+        {
+          "call": 81,
+          "callee": "applyMove",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "applyMove_game",
+          "final_word": false
+        },
+        {
+          "call": 82,
+          "callee": "applyMove",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "applyMove_game",
+          "final_word": false
+        },
+        {
+          "call": 83,
+          "callee": "applyAiIfNeeded",
+          "index": 0,
+          "width": 2,
+          "temp": "zeropage_call_arg_0",
+          "target": "applyAiIfNeeded_game",
+          "final_word": true
+        }
+      ],
+      "totals": {
+        "selected": 71,
+        "final_words": 9,
+        "before_selected": 71,
+        "before_final_words": 9,
+        "calls": 82
+      }
+    }
+  ],
+  "scope": "Actual integrated CLI retained/post-ARG/pre-ZP bound by complete PRG triple identities. Independent strict whole-batch emitter-marker grammar, actual consumed typed eligibility, exact store/copy suffix, canonical compiler capture ownership/unique/coalias-free two-byte definitions, real 64tass frame extents with unchanged PRG bytes, visibility/domain/disjointness and all suffix memory effects establish every selected rewrite. Exact whole post-ARG prediction, no opaque instruction/data masks. Source placement decisions and parameter map records remain identical to R32. Post-ARG to pre-ZP uses unchanged previously proved optimization composition and focused source entry execution, not a new complete static composer proof. Native fixed-origin full copy-suffix CPU evidence45,056 pairs/88regions is separately recorded by implementation worker and not recounted here."
+}

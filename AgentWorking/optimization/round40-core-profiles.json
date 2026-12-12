@@ -1,0 +1,989 @@
+{
+  "status": "green",
+  "rows": [
+    {
+      "source": "tests/fixtures/emu/lang/pass/integration/tictactoe_core.zp64",
+      "phases": [
+        {
+          "phase": "before",
+          "artifact": "build/opt-after/round39/final/artifacts/tests_fixtures_emu_lang_pass_integration_tictactoe_core_zp64.prg",
+          "prg_sha256": "0e5a17c34d7b032da14e0c72686e585a968e87c52d729b80226e9902f6458760",
+          "cycles": 551620,
+          "instructions": 160056,
+          "intercepted_calls": 43,
+          "assertions": [
+            "zeropage_test6502_expect_equal_u8_0001_0000",
+            "zeropage_test6502_expect_equal_u8_0002_0000",
+            "zeropage_test6502_expect_equal_u8_0003_0002",
+            "zeropage_test6502_expect_equal_u8_0004_0001",
+            "zeropage_test6502_expect_equal_u16_0005_0001",
+            "zeropage_test6502_expect_equal_u16_0006_0002",
+            "zeropage_test6502_expect_equal_u8_0007_0001",
+            "zeropage_test6502_expect_equal_u8_0008_0005",
+            "zeropage_test6502_expect_equal_u16_0009_0049",
+            "zeropage_test6502_expect_equal_u16_000a_0006",
+            "zeropage_test6502_expect_equal_u8_000b_0002",
+            "zeropage_test6502_expect_equal_u8_000c_0006",
+            "zeropage_test6502_expect_equal_u16_000d_000d",
+            "zeropage_test6502_expect_equal_u16_000e_0092",
+            "zeropage_test6502_expect_equal_u8_000f_0003",
+            "zeropage_test6502_expect_equal_u8_0010_0009",
+            "zeropage_test6502_expect_equal_u16_0011_00b5",
+            "zeropage_test6502_expect_equal_u16_0012_014a",
+            "zeropage_test6502_expect_equal_u8_0013_0004",
+            "zeropage_test6502_expect_equal_u8_0014_0008",
+            "zeropage_test6502_expect_equal_u16_0015_0095",
+            "zeropage_test6502_expect_equal_u16_0016_014a",
+            "zeropage_test6502_expect_equal_u8_0017_0001",
+            "zeropage_test6502_expect_equal_u8_0018_0007",
+            "zeropage_test6502_expect_equal_u16_0019_01c1",
+            "zeropage_test6502_expect_equal_u16_001a_001c",
+            "zeropage_test6502_expect_equal_u8_001b_0002",
+            "zeropage_test6502_expect_equal_u8_001c_0006",
+            "zeropage_test6502_expect_equal_u16_001d_000b",
+            "zeropage_test6502_expect_equal_u16_001e_0054",
+            "zeropage_test6502_expect_equal_u8_001f_0003",
+            "zeropage_test6502_expect_equal_u8_0020_0009",
+            "zeropage_test6502_expect_equal_u16_0021_018d",
+            "zeropage_test6502_expect_equal_u16_0022_0072",
+            "zeropage_test6502_expect_equal_u8_0023_0004",
+            "zeropage_test6502_expect_equal_u8_0024_0008",
+            "zeropage_test6502_expect_equal_u16_0025_0063",
+            "zeropage_test6502_expect_equal_u16_0026_011c",
+            "zeropage_test6502_expect_equal_u8_0027_0003",
+            "zeropage_test6502_expect_equal_u8_0028_0006",
+            "zeropage_test6502_expect_equal_u8_0029_0001",
+            "zeropage_test6502_expect_equal_u8_002a_0002"
+          ],
+          "owners": [
+            {
+              "owner": "function:winner",
+              "cycles": 166642,
+              "instructions": 46758
+            },
+            {
+              "owner": "function:findWinningMove",
+              "cycles": 122404,
+              "instructions": 35449
+            },
+            {
+              "owner": "function:hasPotentialWin",
+              "cycles": 68584,
+              "instructions": 20628
+            },
+            {
+              "owner": "function:maskFor",
+              "cycles": 57330,
+              "instructions": 16280
+            },
+            {
+              "owner": "function:applyMove",
+              "cycles": 28089,
+              "instructions": 8077
+            },
+            {
+              "owner": "function:blocksLine",
+              "cycles": 27876,
+              "instructions": 8948
+            },
+            {
+              "owner": "function:recordSnapshot",
+              "cycles": 13920,
+              "instructions": 3900
+            },
+            {
+              "owner": "function:boardFull",
+              "cycles": 10766,
+              "instructions": 3200
+            },
+            {
+              "owner": "function:main",
+              "cycles": 10757,
+              "instructions": 3321
+            },
+            {
+              "owner": "function:classifyOutcome",
+              "cycles": 10172,
+              "instructions": 3004
+            },
+            {
+              "owner": "function:emptyBoard",
+              "cycles": 8100,
+              "instructions": 2565
+            },
+            {
+              "owner": "function:bitFor",
+              "cycles": 7000,
+              "instructions": 2000
+            },
+            {
+              "owner": "function:newGame",
+              "cycles": 6201,
+              "instructions": 1962
+            },
+            {
+              "owner": "function:deadBoard",
+              "cycles": 5527,
+              "instructions": 1553
+            },
+            {
+              "owner": "function:applyAiIfNeeded",
+              "cycles": 3404,
+              "instructions": 1036
+            },
+            {
+              "owner": "function:chooseAiMove",
+              "cycles": 1727,
+              "instructions": 489
+            },
+            {
+              "owner": "function:nextTurn",
+              "cycles": 1016,
+              "instructions": 312
+            },
+            {
+              "owner": "function:applyHumanAiMove",
+              "cycles": 960,
+              "instructions": 224
+            },
+            {
+              "owner": "function:firstPreferredEmpty",
+              "cycles": 939,
+              "instructions": 280
+            },
+            {
+              "owner": "function:moveCursor",
+              "cycles": 206,
+              "instructions": 70
+            }
+          ]
+        },
+        {
+          "phase": "candidate",
+          "artifact": "build/opt-after/round40/cores/tests_fixtures_emu_lang_pass_integration_tictactoe_core_zp64.prg",
+          "prg_sha256": "3c8e1218341b594e61c5d4d973a0de48ad8f5364e6d98f33156cb3ad3f5759d6",
+          "cycles": 537218,
+          "instructions": 156192,
+          "intercepted_calls": 43,
+          "assertions": [
+            "zeropage_test6502_expect_equal_u8_0001_0000",
+            "zeropage_test6502_expect_equal_u8_0002_0000",
+            "zeropage_test6502_expect_equal_u8_0003_0002",
+            "zeropage_test6502_expect_equal_u8_0004_0001",
+            "zeropage_test6502_expect_equal_u16_0005_0001",
+            "zeropage_test6502_expect_equal_u16_0006_0002",
+            "zeropage_test6502_expect_equal_u8_0007_0001",
+            "zeropage_test6502_expect_equal_u8_0008_0005",
+            "zeropage_test6502_expect_equal_u16_0009_0049",
+            "zeropage_test6502_expect_equal_u16_000a_0006",
+            "zeropage_test6502_expect_equal_u8_000b_0002",
+            "zeropage_test6502_expect_equal_u8_000c_0006",
+            "zeropage_test6502_expect_equal_u16_000d_000d",
+            "zeropage_test6502_expect_equal_u16_000e_0092",
+            "zeropage_test6502_expect_equal_u8_000f_0003",
+            "zeropage_test6502_expect_equal_u8_0010_0009",
+            "zeropage_test6502_expect_equal_u16_0011_00b5",
+            "zeropage_test6502_expect_equal_u16_0012_014a",
+            "zeropage_test6502_expect_equal_u8_0013_0004",
+            "zeropage_test6502_expect_equal_u8_0014_0008",
+            "zeropage_test6502_expect_equal_u16_0015_0095",
+            "zeropage_test6502_expect_equal_u16_0016_014a",
+            "zeropage_test6502_expect_equal_u8_0017_0001",
+            "zeropage_test6502_expect_equal_u8_0018_0007",
+            "zeropage_test6502_expect_equal_u16_0019_01c1",
+            "zeropage_test6502_expect_equal_u16_001a_001c",
+            "zeropage_test6502_expect_equal_u8_001b_0002",
+            "zeropage_test6502_expect_equal_u8_001c_0006",
+            "zeropage_test6502_expect_equal_u16_001d_000b",
+            "zeropage_test6502_expect_equal_u16_001e_0054",
+            "zeropage_test6502_expect_equal_u8_001f_0003",
+            "zeropage_test6502_expect_equal_u8_0020_0009",
+            "zeropage_test6502_expect_equal_u16_0021_018d",
+            "zeropage_test6502_expect_equal_u16_0022_0072",
+            "zeropage_test6502_expect_equal_u8_0023_0004",
+            "zeropage_test6502_expect_equal_u8_0024_0008",
+            "zeropage_test6502_expect_equal_u16_0025_0063",
+            "zeropage_test6502_expect_equal_u16_0026_011c",
+            "zeropage_test6502_expect_equal_u8_0027_0003",
+            "zeropage_test6502_expect_equal_u8_0028_0006",
+            "zeropage_test6502_expect_equal_u8_0029_0001",
+            "zeropage_test6502_expect_equal_u8_002a_0002"
+          ],
+          "owners": [
+            {
+              "owner": "function:winner",
+              "cycles": 160898,
+              "instructions": 45149
+            },
+            {
+              "owner": "function:findWinningMove",
+              "cycles": 120481,
+              "instructions": 35121
+            },
+            {
+              "owner": "function:hasPotentialWin",
+              "cycles": 67609,
+              "instructions": 20375
+            },
+            {
+              "owner": "function:maskFor",
+              "cycles": 54100,
+              "instructions": 15330
+            },
+            {
+              "owner": "function:blocksLine",
+              "cycles": 27876,
+              "instructions": 8948
+            },
+            {
+              "owner": "function:applyMove",
+              "cycles": 27595,
+              "instructions": 7887
+            },
+            {
+              "owner": "function:recordSnapshot",
+              "cycles": 13920,
+              "instructions": 3900
+            },
+            {
+              "owner": "function:main",
+              "cycles": 10757,
+              "instructions": 3321
+            },
+            {
+              "owner": "function:boardFull",
+              "cycles": 9836,
+              "instructions": 3010
+            },
+            {
+              "owner": "function:classifyOutcome",
+              "cycles": 9724,
+              "instructions": 2784
+            },
+            {
+              "owner": "function:emptyBoard",
+              "cycles": 8100,
+              "instructions": 2565
+            },
+            {
+              "owner": "function:bitFor",
+              "cycles": 6750,
+              "instructions": 2000
+            },
+            {
+              "owner": "function:newGame",
+              "cycles": 6201,
+              "instructions": 1962
+            },
+            {
+              "owner": "function:deadBoard",
+              "cycles": 5404,
+              "instructions": 1497
+            },
+            {
+              "owner": "function:applyAiIfNeeded",
+              "cycles": 3308,
+              "instructions": 1030
+            },
+            {
+              "owner": "function:chooseAiMove",
+              "cycles": 1680,
+              "instructions": 469
+            },
+            {
+              "owner": "function:applyHumanAiMove",
+              "cycles": 960,
+              "instructions": 224
+            },
+            {
+              "owner": "function:nextTurn",
+              "cycles": 940,
+              "instructions": 288
+            },
+            {
+              "owner": "function:firstPreferredEmpty",
+              "cycles": 898,
+              "instructions": 271
+            },
+            {
+              "owner": "function:moveCursor",
+              "cycles": 181,
+              "instructions": 61
+            }
+          ]
+        }
+      ],
+      "delta_cycles": -14402
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/scalars_tictactoe_core.zp64",
+      "phases": [
+        {
+          "phase": "before",
+          "artifact": "build/opt-after/round39/final/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_scalars_tictactoe_core_zp64.prg",
+          "prg_sha256": "8466e31aabc9b4f6be2d84a01be914412bd8424758e869575b54972920e87427",
+          "cycles": 536273,
+          "instructions": 160452,
+          "intercepted_calls": 43,
+          "assertions": [
+            "zeropage_test6502_expect_equal_u8_0001_0000",
+            "zeropage_test6502_expect_equal_u8_0002_0000",
+            "zeropage_test6502_expect_equal_u8_0003_0002",
+            "zeropage_test6502_expect_equal_u8_0004_0001",
+            "zeropage_test6502_expect_equal_u16_0005_0001",
+            "zeropage_test6502_expect_equal_u16_0006_0002",
+            "zeropage_test6502_expect_equal_u8_0007_0001",
+            "zeropage_test6502_expect_equal_u8_0008_0005",
+            "zeropage_test6502_expect_equal_u16_0009_0049",
+            "zeropage_test6502_expect_equal_u16_000a_0006",
+            "zeropage_test6502_expect_equal_u8_000b_0002",
+            "zeropage_test6502_expect_equal_u8_000c_0006",
+            "zeropage_test6502_expect_equal_u16_000d_000d",
+            "zeropage_test6502_expect_equal_u16_000e_0092",
+            "zeropage_test6502_expect_equal_u8_000f_0003",
+            "zeropage_test6502_expect_equal_u8_0010_0009",
+            "zeropage_test6502_expect_equal_u16_0011_00b5",
+            "zeropage_test6502_expect_equal_u16_0012_014a",
+            "zeropage_test6502_expect_equal_u8_0013_0004",
+            "zeropage_test6502_expect_equal_u8_0014_0008",
+            "zeropage_test6502_expect_equal_u16_0015_0095",
+            "zeropage_test6502_expect_equal_u16_0016_014a",
+            "zeropage_test6502_expect_equal_u8_0017_0001",
+            "zeropage_test6502_expect_equal_u8_0018_0007",
+            "zeropage_test6502_expect_equal_u16_0019_01c1",
+            "zeropage_test6502_expect_equal_u16_001a_001c",
+            "zeropage_test6502_expect_equal_u8_001b_0002",
+            "zeropage_test6502_expect_equal_u8_001c_0006",
+            "zeropage_test6502_expect_equal_u16_001d_000b",
+            "zeropage_test6502_expect_equal_u16_001e_0054",
+            "zeropage_test6502_expect_equal_u8_001f_0003",
+            "zeropage_test6502_expect_equal_u8_0020_0009",
+            "zeropage_test6502_expect_equal_u16_0021_018d",
+            "zeropage_test6502_expect_equal_u16_0022_0072",
+            "zeropage_test6502_expect_equal_u8_0023_0004",
+            "zeropage_test6502_expect_equal_u8_0024_0008",
+            "zeropage_test6502_expect_equal_u16_0025_0063",
+            "zeropage_test6502_expect_equal_u16_0026_011c",
+            "zeropage_test6502_expect_equal_u8_0027_0003",
+            "zeropage_test6502_expect_equal_u8_0028_0006",
+            "zeropage_test6502_expect_equal_u8_0029_0001",
+            "zeropage_test6502_expect_equal_u8_002a_0002"
+          ],
+          "owners": [
+            {
+              "owner": "function:winner",
+              "cycles": 166624,
+              "instructions": 46758
+            },
+            {
+              "owner": "function:findWinningMove",
+              "cycles": 119214,
+              "instructions": 35449
+            },
+            {
+              "owner": "function:hasPotentialWin",
+              "cycles": 65130,
+              "instructions": 20628
+            },
+            {
+              "owner": "function:maskFor",
+              "cycles": 55760,
+              "instructions": 16280
+            },
+            {
+              "owner": "function:blocksLine",
+              "cycles": 26102,
+              "instructions": 8948
+            },
+            {
+              "owner": "function:applyMove",
+              "cycles": 25668,
+              "instructions": 8077
+            },
+            {
+              "owner": "function:recordSnapshot",
+              "cycles": 12480,
+              "instructions": 3900
+            },
+            {
+              "owner": "function:main",
+              "cycles": 10968,
+              "instructions": 3321
+            },
+            {
+              "owner": "function:boardFull",
+              "cycles": 10400,
+              "instructions": 3200
+            },
+            {
+              "owner": "function:classifyOutcome",
+              "cycles": 9454,
+              "instructions": 3004
+            },
+            {
+              "owner": "function:emptyBoard",
+              "cycles": 8100,
+              "instructions": 2565
+            },
+            {
+              "owner": "function:bitFor",
+              "cycles": 6750,
+              "instructions": 2000
+            },
+            {
+              "owner": "function:newGame",
+              "cycles": 5832,
+              "instructions": 1962
+            },
+            {
+              "owner": "function:deadBoard",
+              "cycles": 4927,
+              "instructions": 1553
+            },
+            {
+              "owner": "function:applyAiIfNeeded",
+              "cycles": 3230,
+              "instructions": 1036
+            },
+            {
+              "owner": "function:chooseAiMove",
+              "cycles": 1564,
+              "instructions": 489
+            },
+            {
+              "owner": "runtime",
+              "cycles": 1180,
+              "instructions": 394
+            },
+            {
+              "owner": "function:nextTurn",
+              "cycles": 964,
+              "instructions": 312
+            },
+            {
+              "owner": "function:firstPreferredEmpty",
+              "cycles": 925,
+              "instructions": 280
+            },
+            {
+              "owner": "function:applyHumanAiMove",
+              "cycles": 800,
+              "instructions": 224
+            },
+            {
+              "owner": "function:moveCursor",
+              "cycles": 189,
+              "instructions": 70
+            },
+            {
+              "owner": "unsectioned",
+              "cycles": 12,
+              "instructions": 2
+            }
+          ]
+        },
+        {
+          "phase": "candidate",
+          "artifact": "build/opt-after/round40/cores/tests_fixtures_emu_lang_pass_optimization_reference_scalars_tictactoe_core_zp64.prg",
+          "prg_sha256": "dd8e55b715e74b82862f3ac81b39eff590723aba40f45f56e5d9034bda7f410d",
+          "cycles": 523408,
+          "instructions": 156588,
+          "intercepted_calls": 43,
+          "assertions": [
+            "zeropage_test6502_expect_equal_u8_0001_0000",
+            "zeropage_test6502_expect_equal_u8_0002_0000",
+            "zeropage_test6502_expect_equal_u8_0003_0002",
+            "zeropage_test6502_expect_equal_u8_0004_0001",
+            "zeropage_test6502_expect_equal_u16_0005_0001",
+            "zeropage_test6502_expect_equal_u16_0006_0002",
+            "zeropage_test6502_expect_equal_u8_0007_0001",
+            "zeropage_test6502_expect_equal_u8_0008_0005",
+            "zeropage_test6502_expect_equal_u16_0009_0049",
+            "zeropage_test6502_expect_equal_u16_000a_0006",
+            "zeropage_test6502_expect_equal_u8_000b_0002",
+            "zeropage_test6502_expect_equal_u8_000c_0006",
+            "zeropage_test6502_expect_equal_u16_000d_000d",
+            "zeropage_test6502_expect_equal_u16_000e_0092",
+            "zeropage_test6502_expect_equal_u8_000f_0003",
+            "zeropage_test6502_expect_equal_u8_0010_0009",
+            "zeropage_test6502_expect_equal_u16_0011_00b5",
+            "zeropage_test6502_expect_equal_u16_0012_014a",
+            "zeropage_test6502_expect_equal_u8_0013_0004",
+            "zeropage_test6502_expect_equal_u8_0014_0008",
+            "zeropage_test6502_expect_equal_u16_0015_0095",
+            "zeropage_test6502_expect_equal_u16_0016_014a",
+            "zeropage_test6502_expect_equal_u8_0017_0001",
+            "zeropage_test6502_expect_equal_u8_0018_0007",
+            "zeropage_test6502_expect_equal_u16_0019_01c1",
+            "zeropage_test6502_expect_equal_u16_001a_001c",
+            "zeropage_test6502_expect_equal_u8_001b_0002",
+            "zeropage_test6502_expect_equal_u8_001c_0006",
+            "zeropage_test6502_expect_equal_u16_001d_000b",
+            "zeropage_test6502_expect_equal_u16_001e_0054",
+            "zeropage_test6502_expect_equal_u8_001f_0003",
+            "zeropage_test6502_expect_equal_u8_0020_0009",
+            "zeropage_test6502_expect_equal_u16_0021_018d",
+            "zeropage_test6502_expect_equal_u16_0022_0072",
+            "zeropage_test6502_expect_equal_u8_0023_0004",
+            "zeropage_test6502_expect_equal_u8_0024_0008",
+            "zeropage_test6502_expect_equal_u16_0025_0063",
+            "zeropage_test6502_expect_equal_u16_0026_011c",
+            "zeropage_test6502_expect_equal_u8_0027_0003",
+            "zeropage_test6502_expect_equal_u8_0028_0006",
+            "zeropage_test6502_expect_equal_u8_0029_0001",
+            "zeropage_test6502_expect_equal_u8_002a_0002"
+          ],
+          "owners": [
+            {
+              "owner": "function:winner",
+              "cycles": 161973,
+              "instructions": 45149
+            },
+            {
+              "owner": "function:findWinningMove",
+              "cycles": 117500,
+              "instructions": 35121
+            },
+            {
+              "owner": "function:hasPotentialWin",
+              "cycles": 64129,
+              "instructions": 20375
+            },
+            {
+              "owner": "function:maskFor",
+              "cycles": 52530,
+              "instructions": 15330
+            },
+            {
+              "owner": "function:blocksLine",
+              "cycles": 26102,
+              "instructions": 8948
+            },
+            {
+              "owner": "function:applyMove",
+              "cycles": 25174,
+              "instructions": 7887
+            },
+            {
+              "owner": "function:recordSnapshot",
+              "cycles": 12480,
+              "instructions": 3900
+            },
+            {
+              "owner": "function:main",
+              "cycles": 10968,
+              "instructions": 3321
+            },
+            {
+              "owner": "function:boardFull",
+              "cycles": 9718,
+              "instructions": 3010
+            },
+            {
+              "owner": "function:classifyOutcome",
+              "cycles": 9004,
+              "instructions": 2784
+            },
+            {
+              "owner": "function:emptyBoard",
+              "cycles": 8100,
+              "instructions": 2565
+            },
+            {
+              "owner": "function:bitFor",
+              "cycles": 6500,
+              "instructions": 2000
+            },
+            {
+              "owner": "function:newGame",
+              "cycles": 5832,
+              "instructions": 1962
+            },
+            {
+              "owner": "function:deadBoard",
+              "cycles": 4804,
+              "instructions": 1497
+            },
+            {
+              "owner": "function:applyAiIfNeeded",
+              "cycles": 3148,
+              "instructions": 1030
+            },
+            {
+              "owner": "function:chooseAiMove",
+              "cycles": 1517,
+              "instructions": 469
+            },
+            {
+              "owner": "runtime",
+              "cycles": 1180,
+              "instructions": 394
+            },
+            {
+              "owner": "function:nextTurn",
+              "cycles": 888,
+              "instructions": 288
+            },
+            {
+              "owner": "function:firstPreferredEmpty",
+              "cycles": 884,
+              "instructions": 271
+            },
+            {
+              "owner": "function:applyHumanAiMove",
+              "cycles": 800,
+              "instructions": 224
+            },
+            {
+              "owner": "function:moveCursor",
+              "cycles": 165,
+              "instructions": 61
+            },
+            {
+              "owner": "unsectioned",
+              "cycles": 12,
+              "instructions": 2
+            }
+          ]
+        }
+      ],
+      "delta_cycles": -12865
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/zero_page_tictactoe_core.zp64",
+      "phases": [
+        {
+          "phase": "before",
+          "artifact": "build/opt-after/round39/final/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_zero_page_tictactoe_core_zp64.prg",
+          "prg_sha256": "11acb842a0db57f812a979760f39d88e22cc0630bf529aa12b360439ba33f5e7",
+          "cycles": 550273,
+          "instructions": 160097,
+          "intercepted_calls": 43,
+          "assertions": [
+            "zeropage_test6502_expect_equal_u8_0001_0000",
+            "zeropage_test6502_expect_equal_u8_0002_0000",
+            "zeropage_test6502_expect_equal_u8_0003_0002",
+            "zeropage_test6502_expect_equal_u8_0004_0001",
+            "zeropage_test6502_expect_equal_u16_0005_0001",
+            "zeropage_test6502_expect_equal_u16_0006_0002",
+            "zeropage_test6502_expect_equal_u8_0007_0001",
+            "zeropage_test6502_expect_equal_u8_0008_0005",
+            "zeropage_test6502_expect_equal_u16_0009_0049",
+            "zeropage_test6502_expect_equal_u16_000a_0006",
+            "zeropage_test6502_expect_equal_u8_000b_0002",
+            "zeropage_test6502_expect_equal_u8_000c_0006",
+            "zeropage_test6502_expect_equal_u16_000d_000d",
+            "zeropage_test6502_expect_equal_u16_000e_0092",
+            "zeropage_test6502_expect_equal_u8_000f_0003",
+            "zeropage_test6502_expect_equal_u8_0010_0009",
+            "zeropage_test6502_expect_equal_u16_0011_00b5",
+            "zeropage_test6502_expect_equal_u16_0012_014a",
+            "zeropage_test6502_expect_equal_u8_0013_0004",
+            "zeropage_test6502_expect_equal_u8_0014_0008",
+            "zeropage_test6502_expect_equal_u16_0015_0095",
+            "zeropage_test6502_expect_equal_u16_0016_014a",
+            "zeropage_test6502_expect_equal_u8_0017_0001",
+            "zeropage_test6502_expect_equal_u8_0018_0007",
+            "zeropage_test6502_expect_equal_u16_0019_01c1",
+            "zeropage_test6502_expect_equal_u16_001a_001c",
+            "zeropage_test6502_expect_equal_u8_001b_0002",
+            "zeropage_test6502_expect_equal_u8_001c_0006",
+            "zeropage_test6502_expect_equal_u16_001d_000b",
+            "zeropage_test6502_expect_equal_u16_001e_0054",
+            "zeropage_test6502_expect_equal_u8_001f_0003",
+            "zeropage_test6502_expect_equal_u8_0020_0009",
+            "zeropage_test6502_expect_equal_u16_0021_018d",
+            "zeropage_test6502_expect_equal_u16_0022_0072",
+            "zeropage_test6502_expect_equal_u8_0023_0004",
+            "zeropage_test6502_expect_equal_u8_0024_0008",
+            "zeropage_test6502_expect_equal_u16_0025_0063",
+            "zeropage_test6502_expect_equal_u16_0026_011c",
+            "zeropage_test6502_expect_equal_u8_0027_0003",
+            "zeropage_test6502_expect_equal_u8_0028_0006",
+            "zeropage_test6502_expect_equal_u8_0029_0001",
+            "zeropage_test6502_expect_equal_u8_002a_0002"
+          ],
+          "owners": [
+            {
+              "owner": "function:winner",
+              "cycles": 166642,
+              "instructions": 46758
+            },
+            {
+              "owner": "function:findWinningMove",
+              "cycles": 122404,
+              "instructions": 35449
+            },
+            {
+              "owner": "function:hasPotentialWin",
+              "cycles": 68584,
+              "instructions": 20628
+            },
+            {
+              "owner": "function:maskFor",
+              "cycles": 57330,
+              "instructions": 16280
+            },
+            {
+              "owner": "function:blocksLine",
+              "cycles": 27876,
+              "instructions": 8948
+            },
+            {
+              "owner": "function:applyMove",
+              "cycles": 27623,
+              "instructions": 8077
+            },
+            {
+              "owner": "function:recordSnapshot",
+              "cycles": 13440,
+              "instructions": 3900
+            },
+            {
+              "owner": "function:main",
+              "cycles": 10757,
+              "instructions": 3321
+            },
+            {
+              "owner": "function:boardFull",
+              "cycles": 10520,
+              "instructions": 3200
+            },
+            {
+              "owner": "function:classifyOutcome",
+              "cycles": 10172,
+              "instructions": 3004
+            },
+            {
+              "owner": "function:emptyBoard",
+              "cycles": 8100,
+              "instructions": 2565
+            },
+            {
+              "owner": "function:bitFor",
+              "cycles": 7000,
+              "instructions": 2000
+            },
+            {
+              "owner": "function:newGame",
+              "cycles": 5913,
+              "instructions": 1962
+            },
+            {
+              "owner": "function:deadBoard",
+              "cycles": 5527,
+              "instructions": 1553
+            },
+            {
+              "owner": "function:applyAiIfNeeded",
+              "cycles": 3404,
+              "instructions": 1036
+            },
+            {
+              "owner": "function:chooseAiMove",
+              "cycles": 1727,
+              "instructions": 489
+            },
+            {
+              "owner": "function:nextTurn",
+              "cycles": 1016,
+              "instructions": 312
+            },
+            {
+              "owner": "function:applyHumanAiMove",
+              "cycles": 960,
+              "instructions": 224
+            },
+            {
+              "owner": "function:firstPreferredEmpty",
+              "cycles": 939,
+              "instructions": 280
+            },
+            {
+              "owner": "function:moveCursor",
+              "cycles": 206,
+              "instructions": 70
+            },
+            {
+              "owner": "runtime",
+              "cycles": 121,
+              "instructions": 39
+            },
+            {
+              "owner": "unsectioned",
+              "cycles": 12,
+              "instructions": 2
+            }
+          ]
+        },
+        {
+          "phase": "candidate",
+          "artifact": "build/opt-after/round40/cores/tests_fixtures_emu_lang_pass_optimization_reference_zero_page_tictactoe_core_zp64.prg",
+          "prg_sha256": "b96842126ecc82ecc577e76c0c1f21233ffd781ff1c98137fadadf321272e81c",
+          "cycles": 536347,
+          "instructions": 156233,
+          "intercepted_calls": 43,
+          "assertions": [
+            "zeropage_test6502_expect_equal_u8_0001_0000",
+            "zeropage_test6502_expect_equal_u8_0002_0000",
+            "zeropage_test6502_expect_equal_u8_0003_0002",
+            "zeropage_test6502_expect_equal_u8_0004_0001",
+            "zeropage_test6502_expect_equal_u16_0005_0001",
+            "zeropage_test6502_expect_equal_u16_0006_0002",
+            "zeropage_test6502_expect_equal_u8_0007_0001",
+            "zeropage_test6502_expect_equal_u8_0008_0005",
+            "zeropage_test6502_expect_equal_u16_0009_0049",
+            "zeropage_test6502_expect_equal_u16_000a_0006",
+            "zeropage_test6502_expect_equal_u8_000b_0002",
+            "zeropage_test6502_expect_equal_u8_000c_0006",
+            "zeropage_test6502_expect_equal_u16_000d_000d",
+            "zeropage_test6502_expect_equal_u16_000e_0092",
+            "zeropage_test6502_expect_equal_u8_000f_0003",
+            "zeropage_test6502_expect_equal_u8_0010_0009",
+            "zeropage_test6502_expect_equal_u16_0011_00b5",
+            "zeropage_test6502_expect_equal_u16_0012_014a",
+            "zeropage_test6502_expect_equal_u8_0013_0004",
+            "zeropage_test6502_expect_equal_u8_0014_0008",
+            "zeropage_test6502_expect_equal_u16_0015_0095",
+            "zeropage_test6502_expect_equal_u16_0016_014a",
+            "zeropage_test6502_expect_equal_u8_0017_0001",
+            "zeropage_test6502_expect_equal_u8_0018_0007",
+            "zeropage_test6502_expect_equal_u16_0019_01c1",
+            "zeropage_test6502_expect_equal_u16_001a_001c",
+            "zeropage_test6502_expect_equal_u8_001b_0002",
+            "zeropage_test6502_expect_equal_u8_001c_0006",
+            "zeropage_test6502_expect_equal_u16_001d_000b",
+            "zeropage_test6502_expect_equal_u16_001e_0054",
+            "zeropage_test6502_expect_equal_u8_001f_0003",
+            "zeropage_test6502_expect_equal_u8_0020_0009",
+            "zeropage_test6502_expect_equal_u16_0021_018d",
+            "zeropage_test6502_expect_equal_u16_0022_0072",
+            "zeropage_test6502_expect_equal_u8_0023_0004",
+            "zeropage_test6502_expect_equal_u8_0024_0008",
+            "zeropage_test6502_expect_equal_u16_0025_0063",
+            "zeropage_test6502_expect_equal_u16_0026_011c",
+            "zeropage_test6502_expect_equal_u8_0027_0003",
+            "zeropage_test6502_expect_equal_u8_0028_0006",
+            "zeropage_test6502_expect_equal_u8_0029_0001",
+            "zeropage_test6502_expect_equal_u8_002a_0002"
+          ],
+          "owners": [
+            {
+              "owner": "function:winner",
+              "cycles": 160898,
+              "instructions": 45149
+            },
+            {
+              "owner": "function:findWinningMove",
+              "cycles": 120564,
+              "instructions": 35121
+            },
+            {
+              "owner": "function:hasPotentialWin",
+              "cycles": 67609,
+              "instructions": 20375
+            },
+            {
+              "owner": "function:maskFor",
+              "cycles": 54100,
+              "instructions": 15330
+            },
+            {
+              "owner": "function:blocksLine",
+              "cycles": 27876,
+              "instructions": 8948
+            },
+            {
+              "owner": "function:applyMove",
+              "cycles": 27129,
+              "instructions": 7887
+            },
+            {
+              "owner": "function:recordSnapshot",
+              "cycles": 13440,
+              "instructions": 3900
+            },
+            {
+              "owner": "function:main",
+              "cycles": 10757,
+              "instructions": 3321
+            },
+            {
+              "owner": "function:boardFull",
+              "cycles": 9836,
+              "instructions": 3010
+            },
+            {
+              "owner": "function:classifyOutcome",
+              "cycles": 9724,
+              "instructions": 2784
+            },
+            {
+              "owner": "function:emptyBoard",
+              "cycles": 8100,
+              "instructions": 2565
+            },
+            {
+              "owner": "function:bitFor",
+              "cycles": 6899,
+              "instructions": 2000
+            },
+            {
+              "owner": "function:newGame",
+              "cycles": 5913,
+              "instructions": 1962
+            },
+            {
+              "owner": "function:deadBoard",
+              "cycles": 5404,
+              "instructions": 1497
+            },
+            {
+              "owner": "function:applyAiIfNeeded",
+              "cycles": 3306,
+              "instructions": 1030
+            },
+            {
+              "owner": "function:chooseAiMove",
+              "cycles": 1680,
+              "instructions": 469
+            },
+            {
+              "owner": "function:applyHumanAiMove",
+              "cycles": 960,
+              "instructions": 224
+            },
+            {
+              "owner": "function:nextTurn",
+              "cycles": 940,
+              "instructions": 288
+            },
+            {
+              "owner": "function:firstPreferredEmpty",
+              "cycles": 898,
+              "instructions": 271
+            },
+            {
+              "owner": "function:moveCursor",
+              "cycles": 181,
+              "instructions": 61
+            },
+            {
+              "owner": "runtime",
+              "cycles": 121,
+              "instructions": 39
+            },
+            {
+              "owner": "unsectioned",
+              "cycles": 12,
+              "instructions": 2
+            }
+          ]
+        }
+      ],
+      "delta_cycles": -13926
+    }
+  ],
+  "scope": "Three core source-pairs assertion/profile runs reused only after complete final main CLI PRG/ASM/label identity, accepted R39 byte-identical R38 baseline, and fresh host metric agreement. Each core has49 forward folds. These timings include page effects; no fresh ROM gate.",
+  "reuse_binding": "build/opt-after/round40/core-profile-binding-v2.json"
+}

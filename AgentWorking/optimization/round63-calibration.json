@@ -1,0 +1,102 @@
+{
+  "status": "green",
+  "prior_measurement_sha256": "dcafbed3ce9ce56e9b4e72dec83a056e362c8429c4a7854f15134d85e1e0a938",
+  "base_proof_sha256": "b1c6149561f5da878a97b6b3537c5a6ad80f3e71611571836b6ede3c98e93546",
+  "compiler_sha256": "ee5242ddb6d1ec3c3751def70d2783b0aff3e430be473b553cc0715c7f31a15b",
+  "measurement_sha256": "308a4aa8d97d977cc1ce97dadef99003c8ac730ec0e97d811925c0a4f986ae17",
+  "build_manifest_sha256": "aaf206c3142bdf7dc5411c9cde6ed5b8a137807ab85a834ca8915cad4af514b6",
+  "deltas": [
+    {
+      "workload": "odd_constant_multiply",
+      "cases": 262,
+      "prg_bytes": [
+        669,
+        579
+      ],
+      "cycles": [
+        294226,
+        265930
+      ],
+      "timed_zp": [
+        [
+          [
+            251,
+            253
+          ]
+        ],
+        [
+          [
+            251,
+            253
+          ]
+        ]
+      ],
+      "prg_sha256": [
+        "fa6b9fc181bb8a6462610a4111c4aa54fc3a78c591d6618e528d4fd024f1ccee",
+        "7f63f74f0b6f1307f0f93a82c26dc5b555e5caa5dc0bc1ef0413706c52c4bba6"
+      ]
+    },
+    {
+      "workload": "bounded_reduction",
+      "cases": 33,
+      "prg_bytes": [
+        676,
+        676
+      ],
+      "cycles": [
+        141810,
+        141810
+      ],
+      "timed_zp": [
+        [
+          [
+            251,
+            253
+          ]
+        ],
+        [
+          [
+            251,
+            253
+          ]
+        ]
+      ],
+      "prg_sha256": [
+        "0ab07fda53d22e62717478ba1bf4e3e9c99391cc8846d58008a931ea8d1b6471",
+        "0ab07fda53d22e62717478ba1bf4e3e9c99391cc8846d58008a931ea8d1b6471"
+      ]
+    },
+    {
+      "workload": "page_cross_copy",
+      "cases": 18,
+      "prg_bytes": [
+        509,
+        509
+      ],
+      "cycles": [
+        48989,
+        48989
+      ],
+      "timed_zp": [
+        [
+          [
+            251,
+            255
+          ]
+        ],
+        [
+          [
+            251,
+            255
+          ]
+        ]
+      ],
+      "prg_sha256": [
+        "6c4feef818335a79eee94869c40de1e3f10d16a24a1df91b2c03a49a82ebb17c",
+        "6c4feef818335a79eee94869c40de1e3f10d16a24a1df91b2c03a49a82ebb17c"
+      ]
+    }
+  ],
+  "proof": "build/opt-after/round63/calibration/proof.json",
+  "proof_sha256": "80e761e850fc636e320eb857a94ed358418b2000545dc2a0b1c6fe2e99fb0ddb"
+}

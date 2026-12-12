@@ -1,0 +1,29 @@
+{
+  "status": "green",
+  "mutation_cases": 2,
+  "rows": [
+    {
+      "name": "missing-owned-link",
+      "detected": true,
+      "exit_code": 5
+    },
+    {
+      "name": "wrong-frame-index",
+      "detected": true,
+      "exit_code": 4
+    }
+  ],
+  "method": "Removing the independently certified saved-FP bridge ownership descriptor rejects actual arena writes. A nonexistent source-frame index is rejected while reading the plan. No new range mask or fallback is allowed.",
+  "sha256": {
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round176/native/bridge-mutations.py": "18181df5000e7c4fb4625984355ae585045473dd037b2171669281dbb85899cb",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round176/native/public-shift-stack-0.txt": "c4b47f562cedf13886097962cc6778905688d5674ab57295bd75fb8539073ac5",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round176/native/compare-public.cpp": "f237fd172f289074dd2a8b277c695b73bb78643404410b8633ed8763c23a9a19",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round176/native/compare-public": "dd50621b83915269c140aa765fadb40181ff0069206407929e9cb615f5c71312",
+    "build/opt-after/round176/public/stack-before.prg": "f2b4b6a1b91790e2153ed05aa9f97d5f38c9d8c53224fd26408212184c7bd876",
+    "build/opt-after/round176/public/stack-after.prg": "2ff24fb71d173042aa8b7da4c23889a36f704f587b6d6b0b841160ed853a31c7",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round176/native/bridge-mutations/missing-owned-link.txt": "8f7421bf19fbfc79788796424bb2918debeccc492d226fc15ee516394df54c28",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round176/native/bridge-mutations/missing-owned-link.log": "eb5aa834dd378af20395f7133a3ded8e662fa4e967c40bee9f0df0cb0ca0c6b3",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round176/native/bridge-mutations/wrong-frame-index.txt": "7a37d20e23c276aec39296cbb01813cab5933f1fd28f241a64c36b6bb682453e",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round176/native/bridge-mutations/wrong-frame-index.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+}

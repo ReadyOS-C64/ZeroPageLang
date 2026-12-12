@@ -1,0 +1,2371 @@
+{
+  "status": "green",
+  "paired_cases": 12,
+  "rows": [
+    {
+      "capacity": 19,
+      "zp": 224,
+      "count": 0,
+      "observed": [
+        {
+          "trapped": false,
+          "cycles": 493,
+          "bytes": 731,
+          "software_peak": 0,
+          "state": {
+            "stop": "exit",
+            "registers": {
+              "a": 5,
+              "x": 193,
+              "y": 0,
+              "p": 33,
+              "sp": 255
+            },
+            "physical_ram_sha256": "e4c7aecd7b68933ab533ade09fafce614eb0bd863b594ac782a5a8c5ed6884ca",
+            "hardware_stack_sha256": "93bd7bba10f0c8a86ce001d04e411c06225bc77e791413c1b4c6d0a5d4def5d5",
+            "resident": [
+              {
+                "owner": "function:main",
+                "kind": "static_frame",
+                "size": 8,
+                "labels": [
+                  "main_seed",
+                  "main_count",
+                  "main_output",
+                  "main_status"
+                ],
+                "sha256": "8ac9eaedc79afefab6ddf6513ef08fd26c381d49f374536631a348e1cd7fbce5"
+              },
+              {
+                "owner": "function:workload_run",
+                "kind": "static_frame",
+                "size": 7,
+                "labels": [
+                  "workload_run_seed",
+                  "workload_run_count",
+                  "workload_run_state",
+                  "workload_run_i"
+                ],
+                "sha256": "f65fb72a08ba120b38113ede9121b306d831ce2a925b7b6d8bb368e4f7c1c212"
+              },
+              {
+                "owner": "function:benchmark",
+                "kind": "static_frame",
+                "size": 6,
+                "labels": [
+                  "benchmark_seed",
+                  "benchmark_count",
+                  "benchmark_output"
+                ],
+                "sha256": "0b45db1de508cf779eb7d0ad9f5738808f32e126ffc9a663f193278eaffdbe2b"
+              },
+              {
+                "owner": "compiler",
+                "kind": "scratch",
+                "size": 2,
+                "labels": [
+                  "zeropage_ptr_value"
+                ],
+                "sha256": "4e0ba7465816435344fd7436503d756017511462144238409e3e37af51c2a867"
+              },
+              {
+                "owner": "compiler",
+                "kind": "scratch",
+                "size": 4,
+                "labels": [
+                  "zeropage_call_arg_0",
+                  "zeropage_call_arg_1"
+                ],
+                "sha256": "08efea1c0957a5a1fe019e6edb21fdc9fbe5de2213487eab7a05e06eca1c9784"
+              }
+            ],
+            "call_count": 2,
+            "calls_sha256": "d67aaba93d56accc121a1ef772f3178cd137f913f4c61ab2f307f9043e2dec4a"
+          },
+          "timing": {
+            "other": 456,
+            "indexed_base": 25,
+            "indexed_page": 0,
+            "branch_base": 9,
+            "branch_page": 0,
+            "JMP_absolute": 3
+          },
+          "branch_pages": {},
+          "sha256": "3e03689deef0ca74cca0a474ecdbf0929f885459edc191f214134a198c1b5c6f"
+        },
+        {
+          "trapped": false,
+          "cycles": 494,
+          "bytes": 729,
+          "software_peak": 0,
+          "state": {
+            "stop": "exit",
+            "registers": {
+              "a": 5,
+              "x": 193,
+              "y": 0,
+              "p": 33,
+              "sp": 255
+            },
+            "physical_ram_sha256": "e4c7aecd7b68933ab533ade09fafce614eb0bd863b594ac782a5a8c5ed6884ca",
+            "hardware_stack_sha256": "93bd7bba10f0c8a86ce001d04e411c06225bc77e791413c1b4c6d0a5d4def5d5",
+            "resident": [
+              {
+                "owner": "function:main",
+                "kind": "static_frame",
+                "size": 8,
+                "labels": [
+                  "main_seed",
+                  "main_count",
+                  "main_output",
+                  "main_status"
+                ],
+                "sha256": "8ac9eaedc79afefab6ddf6513ef08fd26c381d49f374536631a348e1cd7fbce5"
+              },
+              {
+                "owner": "function:workload_run",
+                "kind": "static_frame",
+                "size": 7,
+                "labels": [
+                  "workload_run_seed",
+                  "workload_run_count",
+                  "workload_run_state",
+                  "workload_run_i"
+                ],
+                "sha256": "f65fb72a08ba120b38113ede9121b306d831ce2a925b7b6d8bb368e4f7c1c212"
+              },
+              {
+                "owner": "function:benchmark",
+                "kind": "static_frame",
+                "size": 6,
+                "labels": [
+                  "benchmark_seed",
+                  "benchmark_count",
+                  "benchmark_output"
+                ],
+                "sha256": "0b45db1de508cf779eb7d0ad9f5738808f32e126ffc9a663f193278eaffdbe2b"
+              },
+              {
+                "owner": "compiler",
+                "kind": "scratch",
+                "size": 2,
+                "labels": [
+                  "zeropage_ptr_value"
+                ],
+                "sha256": "4e0ba7465816435344fd7436503d756017511462144238409e3e37af51c2a867"
+              },
+              {
+                "owner": "compiler",
+                "kind": "scratch",
+                "size": 4,
+                "labels": [
+                  "zeropage_call_arg_0",
+                  "zeropage_call_arg_1"
+                ],
+                "sha256": "08efea1c0957a5a1fe019e6edb21fdc9fbe5de2213487eab7a05e06eca1c9784"
+              }
+            ],
+            "call_count": 2,
+            "calls_sha256": "d67aaba93d56accc121a1ef772f3178cd137f913f4c61ab2f307f9043e2dec4a"
+          },
+          "timing": {
+            "other": 456,
+            "indexed_base": 25,
+            "indexed_page": 0,
+            "branch_base": 9,
+            "branch_page": 1,
+            "JMP_absolute": 3
+          },
+          "branch_pages": {
+            "2557": 1
+          },
+          "sha256": "d805f691384bb0f464f1968227e0dfb6a8972be759048b37053540ff263b5194"
+        }
+      ],
+      "category_deltas": {
+        "branch_page": 1,
+        "branch_base": 0,
+        "JMP_absolute": 0,
+        "indexed_page": 0,
+        "indexed_base": 0,
+        "other": 0
+      }
+    },
+    {
+      "capacity": 19,
+      "zp": 224,
+      "count": 1,
+      "observed": [
+        {
+          "trapped": true,
+          "cycles": 503,
+          "bytes": 731,
+          "software_peak": 11,
+          "state": {
+            "stop": "trap",
+            "registers": {
+              "a": 201,
+              "x": 17,
+              "y": 255,
+              "p": 33,
+              "sp": 249
+            },
+            "physical_ram_sha256": "d5f4bcb6c8247f5b48da24ec65e415b1b92fbee5b9245f5afa521096bb478538",
+            "hardware_stack_sha256": "603deff0bdafc395df4185300a354064e977a28551d2547c59723871bcac0cd6",
+            "resident": [
+              {
+                "owner": "function:main",
+                "kind": "static_frame",
+                "size": 8,
+                "labels": [
+                  "main_seed",
+                  "main_count",
+                  "main_output",
+                  "main_status"
+                ],
+                "sha256": "8ac9eaedc79afefab6ddf6513ef08fd26c381d49f374536631a348e1cd7fbce5"
+              },
+              {
+                "owner": "function:workload_run",
+                "kind": "static_frame",
+                "size": 7,
+                "labels": [
+                  "workload_run_seed",
+                  "workload_run_count",
+                  "workload_run_state",
+                  "workload_run_i"
+                ],
+                "sha256": "7fbfb00023aad5dfb8240d1c9852708902f5d2a86cc8ea015c223466a7336ef9"
+              },
+              {
+                "owner": "function:benchmark",
+                "kind": "static_frame",
+                "size": 6,
+                "labels": [
+                  "benchmark_seed",
+                  "benchmark_count",
+                  "benchmark_output"
+                ],
+                "sha256": "0b45db1de508cf779eb7d0ad9f5738808f32e126ffc9a663f193278eaffdbe2b"
+              },
+              {
+                "owner": "compiler",
+                "kind": "scratch",
+                "size": 2,
+                "labels": [
+                  "zeropage_ptr_value"
+                ],
+                "sha256": "06eb7d6a69ee19e5fbdf749018d3d2abfa04bcbd1365db312eb86dc7169389b8"
+              },
+              {
+                "owner": "compiler",
+                "kind": "scratch",
+                "size": 4,
+                "labels": [
+                  "zeropage_call_arg_0",
+                  "zeropage_call_arg_1"
+                ],
+                "sha256": "d1b4ede8702023b7b353325b2d28ded7210728316c77107f44416aaf338adc45"
+              }
+            ],
+            "call_count": 3,
+            "calls_sha256": "de6facaff6d7bd8dc4b9124047dce3c80bb7735f01f0e3deacf3fae8a10df9d2"
+          },
+          "timing": {
+            "other": 473,
+            "indexed_base": 15,
+            "indexed_page": 0,
+            "branch_base": 12,
+            "branch_page": 0,
+            "JMP_absolute": 3
+          },
+          "branch_pages": {},
+          "sha256": "69a98347d5e962cecdb874ad8ced1fabb457e3562cb8296d52834e75b296f15d"
+        },
+        {
+          "trapped": true,
+          "cycles": 499,
+          "bytes": 729,
+          "software_peak": 11,
+          "state": {
+            "stop": "trap",
+            "registers": {
+              "a": 201,
+              "x": 17,
+              "y": 255,
+              "p": 33,
+              "sp": 249
+            },
+            "physical_ram_sha256": "d5f4bcb6c8247f5b48da24ec65e415b1b92fbee5b9245f5afa521096bb478538",
+            "hardware_stack_sha256": "603deff0bdafc395df4185300a354064e977a28551d2547c59723871bcac0cd6",
+            "resident": [
+              {
+                "owner": "function:main",
+                "kind": "static_frame",
+                "size": 8,
+                "labels": [
+                  "main_seed",
+                  "main_count",
+                  "main_output",
+                  "main_status"
+                ],
+                "sha256": "8ac9eaedc79afefab6ddf6513ef08fd26c381d49f374536631a348e1cd7fbce5"
+              },
+              {
+                "owner": "function:workload_run",
+                "kind": "static_frame",
+                "size": 7,
+                "labels": [
+                  "workload_run_seed",
+                  "workload_run_count",
+                  "workload_run_state",
+                  "workload_run_i"
+                ],
+                "sha256": "7fbfb00023aad5dfb8240d1c9852708902f5d2a86cc8ea015c223466a7336ef9"
+              },
+              {
+                "owner": "function:benchmark",
+                "kind": "static_frame",
+                "size": 6,
+                "labels": [
+                  "benchmark_seed",
+                  "benchmark_count",
+                  "benchmark_output"
+                ],
+                "sha256": "0b45db1de508cf779eb7d0ad9f5738808f32e126ffc9a663f193278eaffdbe2b"
+              },
+              {
+                "owner": "compiler",
+                "kind": "scratch",
+                "size": 2,
+                "labels": [
+                  "zeropage_ptr_value"
+                ],
+                "sha256": "06eb7d6a69ee19e5fbdf749018d3d2abfa04bcbd1365db312eb86dc7169389b8"
+              },
+              {
+                "owner": "compiler",
+                "kind": "scratch",
+                "size": 4,
+                "labels": [
+                  "zeropage_call_arg_0",
+                  "zeropage_call_arg_1"
+                ],
+                "sha256": "d1b4ede8702023b7b353325b2d28ded7210728316c77107f44416aaf338adc45"
+              }
+            ],
+            "call_count": 3,
+            "calls_sha256": "de6facaff6d7bd8dc4b9124047dce3c80bb7735f01f0e3deacf3fae8a10df9d2"
+          },
+          "timing": {
+            "other": 469,
+            "indexed_base": 15,
+            "indexed_page": 0,
+            "branch_base": 12,
+            "branch_page": 0,
+            "JMP_absolute": 3
+          },
+          "branch_pages": {},
+          "sha256": "8b057c1ef566de15dd185ffe017ec9e74455e19f926336bdb22908bea8dbface"
+        }
+      ],
+      "category_deltas": {
+        "branch_page": 0,
+        "branch_base": 0,
+        "JMP_absolute": 0,
+        "indexed_page": 0,
+        "indexed_base": 0,
+        "other": -4
+      }
+    },
+    {
+      "capacity": 19,
+      "zp": 224,
+      "count": 255,
+      "observed": [
+        {
+          "trapped": true,
+          "cycles": 503,
+          "bytes": 731,
+          "software_peak": 11,
+          "state": {
+            "stop": "trap",
+            "registers": {
+              "a": 201,
+              "x": 17,
+              "y": 255,
+              "p": 33,
+              "sp": 249
+            },
+            "physical_ram_sha256": "d22c904d6377620fbe32de6c80fdbc19acce8730dbce1bbff71efe02b54fc4e9",
+            "hardware_stack_sha256": "603deff0bdafc395df4185300a354064e977a28551d2547c59723871bcac0cd6",
+            "resident": [
+              {
+                "owner": "function:main",
+                "kind": "static_frame",
+                "size": 8,
+                "labels": [
+                  "main_seed",
+                  "main_count",
+                  "main_output",
+                  "main_status"
+                ],
+                "sha256": "8ac9eaedc79afefab6ddf6513ef08fd26c381d49f374536631a348e1cd7fbce5"
+              },
+              {
+                "owner": "function:workload_run",
+                "kind": "static_frame",
+                "size": 7,
+                "labels": [
+                  "workload_run_seed",
+                  "workload_run_count",
+                  "workload_run_state",
+                  "workload_run_i"
+                ],
+                "sha256": "be7c582b030aa4c8b869a4703265b06a9d356cb7d56f088d20a64b96dd7566f5"
+              },
+              {
+                "owner": "function:benchmark",
+                "kind": "static_frame",
+                "size": 6,
+                "labels": [
+                  "benchmark_seed",
+                  "benchmark_count",
+                  "benchmark_output"
+                ],
+                "sha256": "0b45db1de508cf779eb7d0ad9f5738808f32e126ffc9a663f193278eaffdbe2b"
+              },
+              {
+                "owner": "compiler",
+                "kind": "scratch",
+                "size": 2,
+                "labels": [
+                  "zeropage_ptr_value"
+                ],
+                "sha256": "06eb7d6a69ee19e5fbdf749018d3d2abfa04bcbd1365db312eb86dc7169389b8"
+              },
+              {
+                "owner": "compiler",
+                "kind": "scratch",
+                "size": 4,
+                "labels": [
+                  "zeropage_call_arg_0",
+                  "zeropage_call_arg_1"
+                ],
+                "sha256": "6fc6f4524161c3ae0d316812d7088e3fcd372023edaea2d7821093be40ae1060"
+              }
+            ],
+            "call_count": 3,
+            "calls_sha256": "de6facaff6d7bd8dc4b9124047dce3c80bb7735f01f0e3deacf3fae8a10df9d2"
+          },
+          "timing": {
+            "other": 473,
+            "indexed_base": 15,
+            "indexed_page": 0,
+            "branch_base": 12,
+            "branch_page": 0,
+            "JMP_absolute": 3
+          },
+          "branch_pages": {},
+          "sha256": "3211987f492755d64aa5fd02668fd41b7779d4aea016a2fe22e25cffb987c5c9"
+        },
+        {
+          "trapped": true,
+          "cycles": 499,
+          "bytes": 729,
+          "software_peak": 11,
+          "state": {
+            "stop": "trap",
+            "registers": {
+              "a": 201,
+              "x": 17,
+              "y": 255,
+              "p": 33,
+              "sp": 249
+            },
+            "physical_ram_sha256": "d22c904d6377620fbe32de6c80fdbc19acce8730dbce1bbff71efe02b54fc4e9",
+            "hardware_stack_sha256": "603deff0bdafc395df4185300a354064e977a28551d2547c59723871bcac0cd6",
+            "resident": [
+              {
+                "owner": "function:main",
+                "kind": "static_frame",
+                "size": 8,
+                "labels": [
+                  "main_seed",
+                  "main_count",
+                  "main_output",
+                  "main_status"
+                ],
+                "sha256": "8ac9eaedc79afefab6ddf6513ef08fd26c381d49f374536631a348e1cd7fbce5"
+              },
+              {
+                "owner": "function:workload_run",
+                "kind": "static_frame",
+                "size": 7,
+                "labels": [
+                  "workload_run_seed",
+                  "workload_run_count",
+                  "workload_run_state",
+                  "workload_run_i"
+                ],
+                "sha256": "be7c582b030aa4c8b869a4703265b06a9d356cb7d56f088d20a64b96dd7566f5"
+              },
+              {
+                "owner": "function:benchmark",
+                "kind": "static_frame",
+                "size": 6,
+                "labels": [
+                  "benchmark_seed",
+                  "benchmark_count",
+                  "benchmark_output"
+                ],
+                "sha256": "0b45db1de508cf779eb7d0ad9f5738808f32e126ffc9a663f193278eaffdbe2b"
+              },
+              {
+                "owner": "compiler",
+                "kind": "scratch",
+                "size": 2,
+                "labels": [
+                  "zeropage_ptr_value"
+                ],
+                "sha256": "06eb7d6a69ee19e5fbdf749018d3d2abfa04bcbd1365db312eb86dc7169389b8"
+              },
+              {
+                "owner": "compiler",
+                "kind": "scratch",
+                "size": 4,
+                "labels": [
+                  "zeropage_call_arg_0",
+                  "zeropage_call_arg_1"
+                ],
+                "sha256": "6fc6f4524161c3ae0d316812d7088e3fcd372023edaea2d7821093be40ae1060"
+              }
+            ],
+            "call_count": 3,
+            "calls_sha256": "de6facaff6d7bd8dc4b9124047dce3c80bb7735f01f0e3deacf3fae8a10df9d2"
+          },
+          "timing": {
+            "other": 469,
+            "indexed_base": 15,
+            "indexed_page": 0,
+            "branch_base": 12,
+            "branch_page": 0,
+            "JMP_absolute": 3
+          },
+          "branch_pages": {},
+          "sha256": "443f2eb36ca03ef7c47cda79347408d5c34c55652892ee4fc51deee5cf6eade7"
+        }
+      ],
+      "category_deltas": {
+        "branch_page": 0,
+        "branch_base": 0,
+        "JMP_absolute": 0,
+        "indexed_page": 0,
+        "indexed_base": 0,
+        "other": -4
+      }
+    },
+    {
+      "capacity": 19,
+      "zp": 247,
+      "count": 0,
+      "observed": [
+        {
+          "trapped": false,
+          "cycles": 493,
+          "bytes": 731,
+          "software_peak": 0,
+          "state": {
+            "stop": "exit",
+            "registers": {
+              "a": 5,
+              "x": 193,
+              "y": 0,
+              "p": 33,
+              "sp": 255
+            },
+            "physical_ram_sha256": "74091b4197cdf5a54dedd240782b9d02d04f559889008040e1c4d56a6d69cbb1",
+            "hardware_stack_sha256": "93bd7bba10f0c8a86ce001d04e411c06225bc77e791413c1b4c6d0a5d4def5d5",
+            "resident": [
+              {
+                "owner": "function:main",
+                "kind": "static_frame",
+                "size": 8,
+                "labels": [
+                  "main_seed",
+                  "main_count",
+                  "main_output",
+                  "main_status"
+                ],
+                "sha256": "8ac9eaedc79afefab6ddf6513ef08fd26c381d49f374536631a348e1cd7fbce5"
+              },
+              {
+                "owner": "function:workload_run",
+                "kind": "static_frame",
+                "size": 7,
+                "labels": [
+                  "workload_run_seed",
+                  "workload_run_count",
+                  "workload_run_state",
+                  "workload_run_i"
+                ],
+                "sha256": "f65fb72a08ba120b38113ede9121b306d831ce2a925b7b6d8bb368e4f7c1c212"
+              },
+              {
+                "owner": "function:benchmark",
+                "kind": "static_frame",
+                "size": 6,
+                "labels": [
+                  "benchmark_seed",
+                  "benchmark_count",
+                  "benchmark_output"
+                ],
+                "sha256": "0b45db1de508cf779eb7d0ad9f5738808f32e126ffc9a663f193278eaffdbe2b"
+              },
+              {
+                "owner": "compiler",
+                "kind": "scratch",
+                "size": 2,
+                "labels": [
+                  "zeropage_ptr_value"
+                ],
+                "sha256": "4e0ba7465816435344fd7436503d756017511462144238409e3e37af51c2a867"
+              },
+              {
+                "owner": "compiler",
+                "kind": "scratch",
+                "size": 4,
+                "labels": [
+                  "zeropage_call_arg_0",
+                  "zeropage_call_arg_1"
+                ],
+                "sha256": "08efea1c0957a5a1fe019e6edb21fdc9fbe5de2213487eab7a05e06eca1c9784"
+              }
+            ],
+            "call_count": 2,
+            "calls_sha256": "d67aaba93d56accc121a1ef772f3178cd137f913f4c61ab2f307f9043e2dec4a"
+          },
+          "timing": {
+            "other": 456,
+            "indexed_base": 25,
+            "indexed_page": 0,
+            "branch_base": 9,
+            "branch_page": 0,
+            "JMP_absolute": 3
+          },
+          "branch_pages": {},
+          "sha256": "3129eee610ff225a9ed22f898205b4841a02a3d38ab59a82aa96ebbc3608b5b2"
+        },
+        {
+          "trapped": false,
+          "cycles": 494,
+          "bytes": 729,
+          "software_peak": 0,
+          "state": {
+            "stop": "exit",
+            "registers": {
+              "a": 5,
+              "x": 193,
+              "y": 0,
+              "p": 33,
+              "sp": 255
+            },
+            "physical_ram_sha256": "74091b4197cdf5a54dedd240782b9d02d04f559889008040e1c4d56a6d69cbb1",
+            "hardware_stack_sha256": "93bd7bba10f0c8a86ce001d04e411c06225bc77e791413c1b4c6d0a5d4def5d5",
+            "resident": [
+              {
+                "owner": "function:main",
+                "kind": "static_frame",
+                "size": 8,
+                "labels": [
+                  "main_seed",
+                  "main_count",
+                  "main_output",
+                  "main_status"
+                ],
+                "sha256": "8ac9eaedc79afefab6ddf6513ef08fd26c381d49f374536631a348e1cd7fbce5"
+              },
+              {
+                "owner": "function:workload_run",
+                "kind": "static_frame",
+                "size": 7,
+                "labels": [
+                  "workload_run_seed",
+                  "workload_run_count",
+                  "workload_run_state",
+                  "workload_run_i"
+                ],
+                "sha256": "f65fb72a08ba120b38113ede9121b306d831ce2a925b7b6d8bb368e4f7c1c212"
+              },
+              {
+                "owner": "function:benchmark",
+                "kind": "static_frame",
+                "size": 6,
+                "labels": [
+                  "benchmark_seed",
+                  "benchmark_count",
+                  "benchmark_output"
+                ],
+                "sha256": "0b45db1de508cf779eb7d0ad9f5738808f32e126ffc9a663f193278eaffdbe2b"
+              },
+              {
+                "owner": "compiler",
+                "kind": "scratch",
+                "size": 2,
+                "labels": [
+                  "zeropage_ptr_value"
+                ],
+                "sha256": "4e0ba7465816435344fd7436503d756017511462144238409e3e37af51c2a867"
+              },
+              {
+                "owner": "compiler",
+                "kind": "scratch",
+                "size": 4,
+                "labels": [
+                  "zeropage_call_arg_0",
+                  "zeropage_call_arg_1"
+                ],
+                "sha256": "08efea1c0957a5a1fe019e6edb21fdc9fbe5de2213487eab7a05e06eca1c9784"
+              }
+            ],
+            "call_count": 2,
+            "calls_sha256": "d67aaba93d56accc121a1ef772f3178cd137f913f4c61ab2f307f9043e2dec4a"
+          },
+          "timing": {
+            "other": 456,
+            "indexed_base": 25,
+            "indexed_page": 0,
+            "branch_base": 9,
+            "branch_page": 1,
+            "JMP_absolute": 3
+          },
+          "branch_pages": {
+            "2557": 1
+          },
+          "sha256": "927dc79b05bf4862e0601c5c9156dadd21c43b049fd46f8c7c7dbb7fbe1c1ab8"
+        }
+      ],
+      "category_deltas": {
+        "branch_page": 1,
+        "branch_base": 0,
+        "JMP_absolute": 0,
+        "indexed_page": 0,
+        "indexed_base": 0,
+        "other": 0
+      }
+    },
+    {
+      "capacity": 19,
+      "zp": 247,
+      "count": 1,
+      "observed": [
+        {
+          "trapped": true,
+          "cycles": 503,
+          "bytes": 731,
+          "software_peak": 11,
+          "state": {
+            "stop": "trap",
+            "registers": {
+              "a": 201,
+              "x": 17,
+              "y": 255,
+              "p": 33,
+              "sp": 249
+            },
+            "physical_ram_sha256": "6c9ef63d01715b837be8a00854945b47de720ca857a1becec2087669b6df247c",
+            "hardware_stack_sha256": "603deff0bdafc395df4185300a354064e977a28551d2547c59723871bcac0cd6",
+            "resident": [
+              {
+                "owner": "function:main",
+                "kind": "static_frame",
+                "size": 8,
+                "labels": [
+                  "main_seed",
+                  "main_count",
+                  "main_output",
+                  "main_status"
+                ],
+                "sha256": "8ac9eaedc79afefab6ddf6513ef08fd26c381d49f374536631a348e1cd7fbce5"
+              },
+              {
+                "owner": "function:workload_run",
+                "kind": "static_frame",
+                "size": 7,
+                "labels": [
+                  "workload_run_seed",
+                  "workload_run_count",
+                  "workload_run_state",
+                  "workload_run_i"
+                ],
+                "sha256": "7fbfb00023aad5dfb8240d1c9852708902f5d2a86cc8ea015c223466a7336ef9"
+              },
+              {
+                "owner": "function:benchmark",
+                "kind": "static_frame",
+                "size": 6,
+                "labels": [
+                  "benchmark_seed",
+                  "benchmark_count",
+                  "benchmark_output"
+                ],
+                "sha256": "0b45db1de508cf779eb7d0ad9f5738808f32e126ffc9a663f193278eaffdbe2b"
+              },
+              {
+                "owner": "compiler",
+                "kind": "scratch",
+                "size": 2,
+                "labels": [
+                  "zeropage_ptr_value"
+                ],
+                "sha256": "06eb7d6a69ee19e5fbdf749018d3d2abfa04bcbd1365db312eb86dc7169389b8"
+              },
+              {
+                "owner": "compiler",
+                "kind": "scratch",
+                "size": 4,
+                "labels": [
+                  "zeropage_call_arg_0",
+                  "zeropage_call_arg_1"
+                ],
+                "sha256": "d1b4ede8702023b7b353325b2d28ded7210728316c77107f44416aaf338adc45"
+              }
+            ],
+            "call_count": 3,
+            "calls_sha256": "de6facaff6d7bd8dc4b9124047dce3c80bb7735f01f0e3deacf3fae8a10df9d2"
+          },
+          "timing": {
+            "other": 473,
+            "indexed_base": 15,
+            "indexed_page": 0,
+            "branch_base": 12,
+            "branch_page": 0,
+            "JMP_absolute": 3
+          },
+          "branch_pages": {},
+          "sha256": "51482e4d8cdac6da1ad4bb8081160cead92c83c3b1a53fe7f79104348ce8aa5e"
+        },
+        {
+          "trapped": true,
+          "cycles": 499,
+          "bytes": 729,
+          "software_peak": 11,
+          "state": {
+            "stop": "trap",
+            "registers": {
+              "a": 201,
+              "x": 17,
+              "y": 255,
+              "p": 33,
+              "sp": 249
+            },
+            "physical_ram_sha256": "6c9ef63d01715b837be8a00854945b47de720ca857a1becec2087669b6df247c",
+            "hardware_stack_sha256": "603deff0bdafc395df4185300a354064e977a28551d2547c59723871bcac0cd6",
+            "resident": [
+              {
+                "owner": "function:main",
+                "kind": "static_frame",
+                "size": 8,
+                "labels": [
+                  "main_seed",
+                  "main_count",
+                  "main_output",
+                  "main_status"
+                ],
+                "sha256": "8ac9eaedc79afefab6ddf6513ef08fd26c381d49f374536631a348e1cd7fbce5"
+              },
+              {
+                "owner": "function:workload_run",
+                "kind": "static_frame",
+                "size": 7,
+                "labels": [
+                  "workload_run_seed",
+                  "workload_run_count",
+                  "workload_run_state",
+                  "workload_run_i"
+                ],
+                "sha256": "7fbfb00023aad5dfb8240d1c9852708902f5d2a86cc8ea015c223466a7336ef9"
+              },
+              {
+                "owner": "function:benchmark",
+                "kind": "static_frame",
+                "size": 6,
+                "labels": [
+                  "benchmark_seed",
+                  "benchmark_count",
+                  "benchmark_output"
+                ],
+                "sha256": "0b45db1de508cf779eb7d0ad9f5738808f32e126ffc9a663f193278eaffdbe2b"
+              },
+              {
+                "owner": "compiler",
+                "kind": "scratch",
+                "size": 2,
+                "labels": [
+                  "zeropage_ptr_value"
+                ],
+                "sha256": "06eb7d6a69ee19e5fbdf749018d3d2abfa04bcbd1365db312eb86dc7169389b8"
+              },
+              {
+                "owner": "compiler",
+                "kind": "scratch",
+                "size": 4,
+                "labels": [
+                  "zeropage_call_arg_0",
+                  "zeropage_call_arg_1"
+                ],
+                "sha256": "d1b4ede8702023b7b353325b2d28ded7210728316c77107f44416aaf338adc45"
+              }
+            ],
+            "call_count": 3,
+            "calls_sha256": "de6facaff6d7bd8dc4b9124047dce3c80bb7735f01f0e3deacf3fae8a10df9d2"
+          },
+          "timing": {
+            "other": 469,
+            "indexed_base": 15,
+            "indexed_page": 0,
+            "branch_base": 12,
+            "branch_page": 0,
+            "JMP_absolute": 3
+          },
+          "branch_pages": {},
+          "sha256": "a9c9fd94971a7f97a7329039c161d5e0c1b95408b2c4fc1a5f8ce54e4f01f4db"
+        }
+      ],
+      "category_deltas": {
+        "branch_page": 0,
+        "branch_base": 0,
+        "JMP_absolute": 0,
+        "indexed_page": 0,
+        "indexed_base": 0,
+        "other": -4
+      }
+    },
+    {
+      "capacity": 19,
+      "zp": 247,
+      "count": 255,
+      "observed": [
+        {
+          "trapped": true,
+          "cycles": 503,
+          "bytes": 731,
+          "software_peak": 11,
+          "state": {
+            "stop": "trap",
+            "registers": {
+              "a": 201,
+              "x": 17,
+              "y": 255,
+              "p": 33,
+              "sp": 249
+            },
+            "physical_ram_sha256": "fcc0bf385d9b8f2c7c5a9b704343bed2f7162e3ea52744a9157b9abf9735f963",
+            "hardware_stack_sha256": "603deff0bdafc395df4185300a354064e977a28551d2547c59723871bcac0cd6",
+            "resident": [
+              {
+                "owner": "function:main",
+                "kind": "static_frame",
+                "size": 8,
+                "labels": [
+                  "main_seed",
+                  "main_count",
+                  "main_output",
+                  "main_status"
+                ],
+                "sha256": "8ac9eaedc79afefab6ddf6513ef08fd26c381d49f374536631a348e1cd7fbce5"
+              },
+              {
+                "owner": "function:workload_run",
+                "kind": "static_frame",
+                "size": 7,
+                "labels": [
+                  "workload_run_seed",
+                  "workload_run_count",
+                  "workload_run_state",
+                  "workload_run_i"
+                ],
+                "sha256": "be7c582b030aa4c8b869a4703265b06a9d356cb7d56f088d20a64b96dd7566f5"
+              },
+              {
+                "owner": "function:benchmark",
+                "kind": "static_frame",
+                "size": 6,
+                "labels": [
+                  "benchmark_seed",
+                  "benchmark_count",
+                  "benchmark_output"
+                ],
+                "sha256": "0b45db1de508cf779eb7d0ad9f5738808f32e126ffc9a663f193278eaffdbe2b"
+              },
+              {
+                "owner": "compiler",
+                "kind": "scratch",
+                "size": 2,
+                "labels": [
+                  "zeropage_ptr_value"
+                ],
+                "sha256": "06eb7d6a69ee19e5fbdf749018d3d2abfa04bcbd1365db312eb86dc7169389b8"
+              },
+              {
+                "owner": "compiler",
+                "kind": "scratch",
+                "size": 4,
+                "labels": [
+                  "zeropage_call_arg_0",
+                  "zeropage_call_arg_1"
+                ],
+                "sha256": "6fc6f4524161c3ae0d316812d7088e3fcd372023edaea2d7821093be40ae1060"
+              }
+            ],
+            "call_count": 3,
+            "calls_sha256": "de6facaff6d7bd8dc4b9124047dce3c80bb7735f01f0e3deacf3fae8a10df9d2"
+          },
+          "timing": {
+            "other": 473,
+            "indexed_base": 15,
+            "indexed_page": 0,
+            "branch_base": 12,
+            "branch_page": 0,
+            "JMP_absolute": 3
+          },
+          "branch_pages": {},
+          "sha256": "4e98a88603be51cade220feed7b040034eaeea790fa9f5264cc142592429a40e"
+        },
+        {
+          "trapped": true,
+          "cycles": 499,
+          "bytes": 729,
+          "software_peak": 11,
+          "state": {
+            "stop": "trap",
+            "registers": {
+              "a": 201,
+              "x": 17,
+              "y": 255,
+              "p": 33,
+              "sp": 249
+            },
+            "physical_ram_sha256": "fcc0bf385d9b8f2c7c5a9b704343bed2f7162e3ea52744a9157b9abf9735f963",
+            "hardware_stack_sha256": "603deff0bdafc395df4185300a354064e977a28551d2547c59723871bcac0cd6",
+            "resident": [
+              {
+                "owner": "function:main",
+                "kind": "static_frame",
+                "size": 8,
+                "labels": [
+                  "main_seed",
+                  "main_count",
+                  "main_output",
+                  "main_status"
+                ],
+                "sha256": "8ac9eaedc79afefab6ddf6513ef08fd26c381d49f374536631a348e1cd7fbce5"
+              },
+              {
+                "owner": "function:workload_run",
+                "kind": "static_frame",
+                "size": 7,
+                "labels": [
+                  "workload_run_seed",
+                  "workload_run_count",
+                  "workload_run_state",
+                  "workload_run_i"
+                ],
+                "sha256": "be7c582b030aa4c8b869a4703265b06a9d356cb7d56f088d20a64b96dd7566f5"
+              },
+              {
+                "owner": "function:benchmark",
+                "kind": "static_frame",
+                "size": 6,
+                "labels": [
+                  "benchmark_seed",
+                  "benchmark_count",
+                  "benchmark_output"
+                ],
+                "sha256": "0b45db1de508cf779eb7d0ad9f5738808f32e126ffc9a663f193278eaffdbe2b"
+              },
+              {
+                "owner": "compiler",
+                "kind": "scratch",
+                "size": 2,
+                "labels": [
+                  "zeropage_ptr_value"
+                ],
+                "sha256": "06eb7d6a69ee19e5fbdf749018d3d2abfa04bcbd1365db312eb86dc7169389b8"
+              },
+              {
+                "owner": "compiler",
+                "kind": "scratch",
+                "size": 4,
+                "labels": [
+                  "zeropage_call_arg_0",
+                  "zeropage_call_arg_1"
+                ],
+                "sha256": "6fc6f4524161c3ae0d316812d7088e3fcd372023edaea2d7821093be40ae1060"
+              }
+            ],
+            "call_count": 3,
+            "calls_sha256": "de6facaff6d7bd8dc4b9124047dce3c80bb7735f01f0e3deacf3fae8a10df9d2"
+          },
+          "timing": {
+            "other": 469,
+            "indexed_base": 15,
+            "indexed_page": 0,
+            "branch_base": 12,
+            "branch_page": 0,
+            "JMP_absolute": 3
+          },
+          "branch_pages": {},
+          "sha256": "8fdd855128e116558c949852fd1dcd1d6e604dbd52f377163f7ec029edcb36e7"
+        }
+      ],
+      "category_deltas": {
+        "branch_page": 0,
+        "branch_base": 0,
+        "JMP_absolute": 0,
+        "indexed_page": 0,
+        "indexed_base": 0,
+        "other": -4
+      }
+    },
+    {
+      "capacity": 20,
+      "zp": 224,
+      "count": 0,
+      "observed": [
+        {
+          "trapped": false,
+          "cycles": 485,
+          "bytes": 645,
+          "software_peak": 0,
+          "state": {
+            "stop": "exit",
+            "registers": {
+              "a": 5,
+              "x": 193,
+              "y": 0,
+              "p": 33,
+              "sp": 255
+            },
+            "physical_ram_sha256": "3a450ace8c2946b6d7adcd1299ef2d802d587cbbeaad5b16feccc4f7a21463ef",
+            "hardware_stack_sha256": "93bd7bba10f0c8a86ce001d04e411c06225bc77e791413c1b4c6d0a5d4def5d5",
+            "resident": [
+              {
+                "owner": "function:main",
+                "kind": "static_frame",
+                "size": 8,
+                "labels": [
+                  "main_seed",
+                  "main_count",
+                  "main_output",
+                  "main_status"
+                ],
+                "sha256": "8ac9eaedc79afefab6ddf6513ef08fd26c381d49f374536631a348e1cd7fbce5"
+              },
+              {
+                "owner": "function:workload_run",
+                "kind": "static_frame",
+                "size": 7,
+                "labels": [
+                  "workload_run_seed",
+                  "workload_run_count",
+                  "workload_run_state",
+                  "workload_run_i"
+                ],
+                "sha256": "f65fb72a08ba120b38113ede9121b306d831ce2a925b7b6d8bb368e4f7c1c212"
+              },
+              {
+                "owner": "function:benchmark",
+                "kind": "static_frame",
+                "size": 6,
+                "labels": [
+                  "benchmark_seed",
+                  "benchmark_count",
+                  "benchmark_output"
+                ],
+                "sha256": "0b45db1de508cf779eb7d0ad9f5738808f32e126ffc9a663f193278eaffdbe2b"
+              },
+              {
+                "owner": "compiler",
+                "kind": "scratch",
+                "size": 2,
+                "labels": [
+                  "zeropage_ptr_value"
+                ],
+                "sha256": "4e0ba7465816435344fd7436503d756017511462144238409e3e37af51c2a867"
+              },
+              {
+                "owner": "compiler",
+                "kind": "scratch",
+                "size": 4,
+                "labels": [
+                  "zeropage_call_arg_0",
+                  "zeropage_call_arg_1"
+                ],
+                "sha256": "08efea1c0957a5a1fe019e6edb21fdc9fbe5de2213487eab7a05e06eca1c9784"
+              }
+            ],
+            "call_count": 2,
+            "calls_sha256": "d67aaba93d56accc121a1ef772f3178cd137f913f4c61ab2f307f9043e2dec4a"
+          },
+          "timing": {
+            "other": 450,
+            "indexed_base": 25,
+            "indexed_page": 0,
+            "branch_base": 7,
+            "branch_page": 0,
+            "JMP_absolute": 3
+          },
+          "branch_pages": {},
+          "sha256": "7b30e60e42f7e1346e5fe2ab4ca68129cb4db73d73cc8600501504a656455ae8"
+        },
+        {
+          "trapped": false,
+          "cycles": 485,
+          "bytes": 640,
+          "software_peak": 0,
+          "state": {
+            "stop": "exit",
+            "registers": {
+              "a": 5,
+              "x": 193,
+              "y": 0,
+              "p": 33,
+              "sp": 255
+            },
+            "physical_ram_sha256": "3a450ace8c2946b6d7adcd1299ef2d802d587cbbeaad5b16feccc4f7a21463ef",
+            "hardware_stack_sha256": "93bd7bba10f0c8a86ce001d04e411c06225bc77e791413c1b4c6d0a5d4def5d5",
+            "resident": [
+              {
+                "owner": "function:main",
+                "kind": "static_frame",
+                "size": 8,
+                "labels": [
+                  "main_seed",
+                  "main_count",
+                  "main_output",
+                  "main_status"
+                ],
+                "sha256": "8ac9eaedc79afefab6ddf6513ef08fd26c381d49f374536631a348e1cd7fbce5"
+              },
+              {
+                "owner": "function:workload_run",
+                "kind": "static_frame",
+                "size": 7,
+                "labels": [
+                  "workload_run_seed",
+                  "workload_run_count",
+                  "workload_run_state",
+                  "workload_run_i"
+                ],
+                "sha256": "f65fb72a08ba120b38113ede9121b306d831ce2a925b7b6d8bb368e4f7c1c212"
+              },
+              {
+                "owner": "function:benchmark",
+                "kind": "static_frame",
+                "size": 6,
+                "labels": [
+                  "benchmark_seed",
+                  "benchmark_count",
+                  "benchmark_output"
+                ],
+                "sha256": "0b45db1de508cf779eb7d0ad9f5738808f32e126ffc9a663f193278eaffdbe2b"
+              },
+              {
+                "owner": "compiler",
+                "kind": "scratch",
+                "size": 2,
+                "labels": [
+                  "zeropage_ptr_value"
+                ],
+                "sha256": "4e0ba7465816435344fd7436503d756017511462144238409e3e37af51c2a867"
+              },
+              {
+                "owner": "compiler",
+                "kind": "scratch",
+                "size": 4,
+                "labels": [
+                  "zeropage_call_arg_0",
+                  "zeropage_call_arg_1"
+                ],
+                "sha256": "08efea1c0957a5a1fe019e6edb21fdc9fbe5de2213487eab7a05e06eca1c9784"
+              }
+            ],
+            "call_count": 2,
+            "calls_sha256": "d67aaba93d56accc121a1ef772f3178cd137f913f4c61ab2f307f9043e2dec4a"
+          },
+          "timing": {
+            "other": 450,
+            "indexed_base": 25,
+            "indexed_page": 0,
+            "branch_base": 7,
+            "branch_page": 0,
+            "JMP_absolute": 3
+          },
+          "branch_pages": {},
+          "sha256": "bba4624c9bbfa6cd3b8a4cb230e04535982ecaaff5aa7e95f27e9447673b853d"
+        }
+      ],
+      "category_deltas": {
+        "branch_page": 0,
+        "branch_base": 0,
+        "JMP_absolute": 0,
+        "indexed_page": 0,
+        "indexed_base": 0,
+        "other": 0
+      }
+    },
+    {
+      "capacity": 20,
+      "zp": 224,
+      "count": 1,
+      "observed": [
+        {
+          "trapped": false,
+          "cycles": 859,
+          "bytes": 645,
+          "software_peak": 20,
+          "state": {
+            "stop": "exit",
+            "registers": {
+              "a": 5,
+              "x": 193,
+              "y": 0,
+              "p": 33,
+              "sp": 255
+            },
+            "physical_ram_sha256": "7b421a3ab8fa0b8ee2ac87127fd7e7136517b6b01204c70f347dfbb6aa348144",
+            "hardware_stack_sha256": "486c7b97651f57995b1dc3ecfc6f79a645d3cf6246685fb74890b7d3bdf9e3ef",
+            "resident": [
+              {
+                "owner": "function:main",
+                "kind": "static_frame",
+                "size": 8,
+                "labels": [
+                  "main_seed",
+                  "main_count",
+                  "main_output",
+                  "main_status"
+                ],
+                "sha256": "8ac9eaedc79afefab6ddf6513ef08fd26c381d49f374536631a348e1cd7fbce5"
+              },
+              {
+                "owner": "function:workload_run",
+                "kind": "static_frame",
+                "size": 7,
+                "labels": [
+                  "workload_run_seed",
+                  "workload_run_count",
+                  "workload_run_state",
+                  "workload_run_i"
+                ],
+                "sha256": "1b598081b462dc56c6ba524a61ba541d8c63cc88f451ba0bc47e51b0af0f70d0"
+              },
+              {
+                "owner": "function:benchmark",
+                "kind": "static_frame",
+                "size": 6,
+                "labels": [
+                  "benchmark_seed",
+                  "benchmark_count",
+                  "benchmark_output"
+                ],
+                "sha256": "0b45db1de508cf779eb7d0ad9f5738808f32e126ffc9a663f193278eaffdbe2b"
+              },
+              {
+                "owner": "compiler",
+                "kind": "scratch",
+                "size": 2,
+                "labels": [
+                  "zeropage_ptr_value"
+                ],
+                "sha256": "88a570240d07fd1ed883b7b9088e175a70b2ea0dd11295678c248edcbeadea5e"
+              },
+              {
+                "owner": "compiler",
+                "kind": "scratch",
+                "size": 4,
+                "labels": [
+                  "zeropage_call_arg_0",
+                  "zeropage_call_arg_1"
+                ],
+                "sha256": "d1b4ede8702023b7b353325b2d28ded7210728316c77107f44416aaf338adc45"
+              }
+            ],
+            "call_count": 4,
+            "calls_sha256": "4a4f8fe0c60cc9b6ab1f639147721eaa95b0aaab03ef6cdd99af7cd9d5db00c9"
+          },
+          "timing": {
+            "other": 819,
+            "indexed_base": 25,
+            "indexed_page": 0,
+            "branch_base": 9,
+            "branch_page": 0,
+            "JMP_absolute": 6
+          },
+          "branch_pages": {},
+          "sha256": "61944ffd28434841079d87705a0c0dc365a16f8b728512aa26e80ee1e07c51b2"
+        },
+        {
+          "trapped": false,
+          "cycles": 849,
+          "bytes": 640,
+          "software_peak": 20,
+          "state": {
+            "stop": "exit",
+            "registers": {
+              "a": 5,
+              "x": 193,
+              "y": 0,
+              "p": 33,
+              "sp": 255
+            },
+            "physical_ram_sha256": "7b421a3ab8fa0b8ee2ac87127fd7e7136517b6b01204c70f347dfbb6aa348144",
+            "hardware_stack_sha256": "486c7b97651f57995b1dc3ecfc6f79a645d3cf6246685fb74890b7d3bdf9e3ef",
+            "resident": [
+              {
+                "owner": "function:main",
+                "kind": "static_frame",
+                "size": 8,
+                "labels": [
+                  "main_seed",
+                  "main_count",
+                  "main_output",
+                  "main_status"
+                ],
+                "sha256": "8ac9eaedc79afefab6ddf6513ef08fd26c381d49f374536631a348e1cd7fbce5"
+              },
+              {
+                "owner": "function:workload_run",
+                "kind": "static_frame",
+                "size": 7,
+                "labels": [
+                  "workload_run_seed",
+                  "workload_run_count",
+                  "workload_run_state",
+                  "workload_run_i"
+                ],
+                "sha256": "1b598081b462dc56c6ba524a61ba541d8c63cc88f451ba0bc47e51b0af0f70d0"
+              },
+              {
+                "owner": "function:benchmark",
+                "kind": "static_frame",
+                "size": 6,
+                "labels": [
+                  "benchmark_seed",
+                  "benchmark_count",
+                  "benchmark_output"
+                ],
+                "sha256": "0b45db1de508cf779eb7d0ad9f5738808f32e126ffc9a663f193278eaffdbe2b"
+              },
+              {
+                "owner": "compiler",
+                "kind": "scratch",
+                "size": 2,
+                "labels": [
+                  "zeropage_ptr_value"
+                ],
+                "sha256": "88a570240d07fd1ed883b7b9088e175a70b2ea0dd11295678c248edcbeadea5e"
+              },
+              {
+                "owner": "compiler",
+                "kind": "scratch",
+                "size": 4,
+                "labels": [
+                  "zeropage_call_arg_0",
+                  "zeropage_call_arg_1"
+                ],
+                "sha256": "d1b4ede8702023b7b353325b2d28ded7210728316c77107f44416aaf338adc45"
+              }
+            ],
+            "call_count": 4,
+            "calls_sha256": "4a4f8fe0c60cc9b6ab1f639147721eaa95b0aaab03ef6cdd99af7cd9d5db00c9"
+          },
+          "timing": {
+            "other": 809,
+            "indexed_base": 25,
+            "indexed_page": 0,
+            "branch_base": 9,
+            "branch_page": 0,
+            "JMP_absolute": 6
+          },
+          "branch_pages": {},
+          "sha256": "7bc94ba7f9555f20ab320f81ec58e7abeebe008640d920743d968a7e8ac52d9e"
+        }
+      ],
+      "category_deltas": {
+        "branch_page": 0,
+        "branch_base": 0,
+        "JMP_absolute": 0,
+        "indexed_page": 0,
+        "indexed_base": 0,
+        "other": -10
+      }
+    },
+    {
+      "capacity": 20,
+      "zp": 224,
+      "count": 255,
+      "observed": [
+        {
+          "trapped": false,
+          "cycles": 95855,
+          "bytes": 645,
+          "software_peak": 20,
+          "state": {
+            "stop": "exit",
+            "registers": {
+              "a": 5,
+              "x": 193,
+              "y": 0,
+              "p": 33,
+              "sp": 255
+            },
+            "physical_ram_sha256": "1caf93eb6d43ba1eac8847d3540f4b5ee3611e4c6aaf2910daf0badc59cc3185",
+            "hardware_stack_sha256": "dbc121a286e2aa484b8d540c07b9cba3d2b89911f9b3591008456b0971b0b368",
+            "resident": [
+              {
+                "owner": "function:main",
+                "kind": "static_frame",
+                "size": 8,
+                "labels": [
+                  "main_seed",
+                  "main_count",
+                  "main_output",
+                  "main_status"
+                ],
+                "sha256": "8ac9eaedc79afefab6ddf6513ef08fd26c381d49f374536631a348e1cd7fbce5"
+              },
+              {
+                "owner": "function:workload_run",
+                "kind": "static_frame",
+                "size": 7,
+                "labels": [
+                  "workload_run_seed",
+                  "workload_run_count",
+                  "workload_run_state",
+                  "workload_run_i"
+                ],
+                "sha256": "0588f1dbe91f3fa94959f3ffbd51b05771de7c16f9a83bb253f53df4ad6e3232"
+              },
+              {
+                "owner": "function:benchmark",
+                "kind": "static_frame",
+                "size": 6,
+                "labels": [
+                  "benchmark_seed",
+                  "benchmark_count",
+                  "benchmark_output"
+                ],
+                "sha256": "0b45db1de508cf779eb7d0ad9f5738808f32e126ffc9a663f193278eaffdbe2b"
+              },
+              {
+                "owner": "compiler",
+                "kind": "scratch",
+                "size": 2,
+                "labels": [
+                  "zeropage_ptr_value"
+                ],
+                "sha256": "cf75ddb563d30f05cb1813ffe3ee4b03322f5db3628f9de3b832ee55eb02c87d"
+              },
+              {
+                "owner": "compiler",
+                "kind": "scratch",
+                "size": 4,
+                "labels": [
+                  "zeropage_call_arg_0",
+                  "zeropage_call_arg_1"
+                ],
+                "sha256": "6fc6f4524161c3ae0d316812d7088e3fcd372023edaea2d7821093be40ae1060"
+              }
+            ],
+            "call_count": 512,
+            "calls_sha256": "c4364859cb3b872684ae4db41a4ebe4798903231c488d6337bfec00b85b96f2c"
+          },
+          "timing": {
+            "other": 94545,
+            "indexed_base": 25,
+            "indexed_page": 0,
+            "branch_base": 517,
+            "branch_page": 0,
+            "JMP_absolute": 768
+          },
+          "branch_pages": {},
+          "sha256": "595baac86b96d452d5f109ead64766296e2dee3f6b90bd74b9f7d0d042aed315"
+        },
+        {
+          "trapped": false,
+          "cycles": 93305,
+          "bytes": 640,
+          "software_peak": 20,
+          "state": {
+            "stop": "exit",
+            "registers": {
+              "a": 5,
+              "x": 193,
+              "y": 0,
+              "p": 33,
+              "sp": 255
+            },
+            "physical_ram_sha256": "1caf93eb6d43ba1eac8847d3540f4b5ee3611e4c6aaf2910daf0badc59cc3185",
+            "hardware_stack_sha256": "dbc121a286e2aa484b8d540c07b9cba3d2b89911f9b3591008456b0971b0b368",
+            "resident": [
+              {
+                "owner": "function:main",
+                "kind": "static_frame",
+                "size": 8,
+                "labels": [
+                  "main_seed",
+                  "main_count",
+                  "main_output",
+                  "main_status"
+                ],
+                "sha256": "8ac9eaedc79afefab6ddf6513ef08fd26c381d49f374536631a348e1cd7fbce5"
+              },
+              {
+                "owner": "function:workload_run",
+                "kind": "static_frame",
+                "size": 7,
+                "labels": [
+                  "workload_run_seed",
+                  "workload_run_count",
+                  "workload_run_state",
+                  "workload_run_i"
+                ],
+                "sha256": "0588f1dbe91f3fa94959f3ffbd51b05771de7c16f9a83bb253f53df4ad6e3232"
+              },
+              {
+                "owner": "function:benchmark",
+                "kind": "static_frame",
+                "size": 6,
+                "labels": [
+                  "benchmark_seed",
+                  "benchmark_count",
+                  "benchmark_output"
+                ],
+                "sha256": "0b45db1de508cf779eb7d0ad9f5738808f32e126ffc9a663f193278eaffdbe2b"
+              },
+              {
+                "owner": "compiler",
+                "kind": "scratch",
+                "size": 2,
+                "labels": [
+                  "zeropage_ptr_value"
+                ],
+                "sha256": "cf75ddb563d30f05cb1813ffe3ee4b03322f5db3628f9de3b832ee55eb02c87d"
+              },
+              {
+                "owner": "compiler",
+                "kind": "scratch",
+                "size": 4,
+                "labels": [
+                  "zeropage_call_arg_0",
+                  "zeropage_call_arg_1"
+                ],
+                "sha256": "6fc6f4524161c3ae0d316812d7088e3fcd372023edaea2d7821093be40ae1060"
+              }
+            ],
+            "call_count": 512,
+            "calls_sha256": "c4364859cb3b872684ae4db41a4ebe4798903231c488d6337bfec00b85b96f2c"
+          },
+          "timing": {
+            "other": 91995,
+            "indexed_base": 25,
+            "indexed_page": 0,
+            "branch_base": 517,
+            "branch_page": 0,
+            "JMP_absolute": 768
+          },
+          "branch_pages": {},
+          "sha256": "ebad6358923a4fd72e511c5554fad12468f3e9393c089d880e38bf32f0e85777"
+        }
+      ],
+      "category_deltas": {
+        "branch_page": 0,
+        "branch_base": 0,
+        "JMP_absolute": 0,
+        "indexed_page": 0,
+        "indexed_base": 0,
+        "other": -2550
+      }
+    },
+    {
+      "capacity": 20,
+      "zp": 247,
+      "count": 0,
+      "observed": [
+        {
+          "trapped": false,
+          "cycles": 485,
+          "bytes": 645,
+          "software_peak": 0,
+          "state": {
+            "stop": "exit",
+            "registers": {
+              "a": 5,
+              "x": 193,
+              "y": 0,
+              "p": 33,
+              "sp": 255
+            },
+            "physical_ram_sha256": "140182f2b581be32be61edeb41fb5afd67b8b0fffd716ca0d3071539732989bf",
+            "hardware_stack_sha256": "93bd7bba10f0c8a86ce001d04e411c06225bc77e791413c1b4c6d0a5d4def5d5",
+            "resident": [
+              {
+                "owner": "function:main",
+                "kind": "static_frame",
+                "size": 8,
+                "labels": [
+                  "main_seed",
+                  "main_count",
+                  "main_output",
+                  "main_status"
+                ],
+                "sha256": "8ac9eaedc79afefab6ddf6513ef08fd26c381d49f374536631a348e1cd7fbce5"
+              },
+              {
+                "owner": "function:workload_run",
+                "kind": "static_frame",
+                "size": 7,
+                "labels": [
+                  "workload_run_seed",
+                  "workload_run_count",
+                  "workload_run_state",
+                  "workload_run_i"
+                ],
+                "sha256": "f65fb72a08ba120b38113ede9121b306d831ce2a925b7b6d8bb368e4f7c1c212"
+              },
+              {
+                "owner": "function:benchmark",
+                "kind": "static_frame",
+                "size": 6,
+                "labels": [
+                  "benchmark_seed",
+                  "benchmark_count",
+                  "benchmark_output"
+                ],
+                "sha256": "0b45db1de508cf779eb7d0ad9f5738808f32e126ffc9a663f193278eaffdbe2b"
+              },
+              {
+                "owner": "compiler",
+                "kind": "scratch",
+                "size": 2,
+                "labels": [
+                  "zeropage_ptr_value"
+                ],
+                "sha256": "4e0ba7465816435344fd7436503d756017511462144238409e3e37af51c2a867"
+              },
+              {
+                "owner": "compiler",
+                "kind": "scratch",
+                "size": 4,
+                "labels": [
+                  "zeropage_call_arg_0",
+                  "zeropage_call_arg_1"
+                ],
+                "sha256": "08efea1c0957a5a1fe019e6edb21fdc9fbe5de2213487eab7a05e06eca1c9784"
+              }
+            ],
+            "call_count": 2,
+            "calls_sha256": "d67aaba93d56accc121a1ef772f3178cd137f913f4c61ab2f307f9043e2dec4a"
+          },
+          "timing": {
+            "other": 450,
+            "indexed_base": 25,
+            "indexed_page": 0,
+            "branch_base": 7,
+            "branch_page": 0,
+            "JMP_absolute": 3
+          },
+          "branch_pages": {},
+          "sha256": "3719ed327379d79ce35d711cea021a31f894ddf02f753f1cecbf14dbe8f85fb2"
+        },
+        {
+          "trapped": false,
+          "cycles": 485,
+          "bytes": 640,
+          "software_peak": 0,
+          "state": {
+            "stop": "exit",
+            "registers": {
+              "a": 5,
+              "x": 193,
+              "y": 0,
+              "p": 33,
+              "sp": 255
+            },
+            "physical_ram_sha256": "140182f2b581be32be61edeb41fb5afd67b8b0fffd716ca0d3071539732989bf",
+            "hardware_stack_sha256": "93bd7bba10f0c8a86ce001d04e411c06225bc77e791413c1b4c6d0a5d4def5d5",
+            "resident": [
+              {
+                "owner": "function:main",
+                "kind": "static_frame",
+                "size": 8,
+                "labels": [
+                  "main_seed",
+                  "main_count",
+                  "main_output",
+                  "main_status"
+                ],
+                "sha256": "8ac9eaedc79afefab6ddf6513ef08fd26c381d49f374536631a348e1cd7fbce5"
+              },
+              {
+                "owner": "function:workload_run",
+                "kind": "static_frame",
+                "size": 7,
+                "labels": [
+                  "workload_run_seed",
+                  "workload_run_count",
+                  "workload_run_state",
+                  "workload_run_i"
+                ],
+                "sha256": "f65fb72a08ba120b38113ede9121b306d831ce2a925b7b6d8bb368e4f7c1c212"
+              },
+              {
+                "owner": "function:benchmark",
+                "kind": "static_frame",
+                "size": 6,
+                "labels": [
+                  "benchmark_seed",
+                  "benchmark_count",
+                  "benchmark_output"
+                ],
+                "sha256": "0b45db1de508cf779eb7d0ad9f5738808f32e126ffc9a663f193278eaffdbe2b"
+              },
+              {
+                "owner": "compiler",
+                "kind": "scratch",
+                "size": 2,
+                "labels": [
+                  "zeropage_ptr_value"
+                ],
+                "sha256": "4e0ba7465816435344fd7436503d756017511462144238409e3e37af51c2a867"
+              },
+              {
+                "owner": "compiler",
+                "kind": "scratch",
+                "size": 4,
+                "labels": [
+                  "zeropage_call_arg_0",
+                  "zeropage_call_arg_1"
+                ],
+                "sha256": "08efea1c0957a5a1fe019e6edb21fdc9fbe5de2213487eab7a05e06eca1c9784"
+              }
+            ],
+            "call_count": 2,
+            "calls_sha256": "d67aaba93d56accc121a1ef772f3178cd137f913f4c61ab2f307f9043e2dec4a"
+          },
+          "timing": {
+            "other": 450,
+            "indexed_base": 25,
+            "indexed_page": 0,
+            "branch_base": 7,
+            "branch_page": 0,
+            "JMP_absolute": 3
+          },
+          "branch_pages": {},
+          "sha256": "3e8674bc7af4dcfe7b04d74d409ec900036b202da1238a6234102d6ddb8af840"
+        }
+      ],
+      "category_deltas": {
+        "branch_page": 0,
+        "branch_base": 0,
+        "JMP_absolute": 0,
+        "indexed_page": 0,
+        "indexed_base": 0,
+        "other": 0
+      }
+    },
+    {
+      "capacity": 20,
+      "zp": 247,
+      "count": 1,
+      "observed": [
+        {
+          "trapped": false,
+          "cycles": 859,
+          "bytes": 645,
+          "software_peak": 20,
+          "state": {
+            "stop": "exit",
+            "registers": {
+              "a": 5,
+              "x": 193,
+              "y": 0,
+              "p": 33,
+              "sp": 255
+            },
+            "physical_ram_sha256": "0365b92d2e30f7c5038ce2816a1170293c938ff1c3842c2d2dc8672635227315",
+            "hardware_stack_sha256": "486c7b97651f57995b1dc3ecfc6f79a645d3cf6246685fb74890b7d3bdf9e3ef",
+            "resident": [
+              {
+                "owner": "function:main",
+                "kind": "static_frame",
+                "size": 8,
+                "labels": [
+                  "main_seed",
+                  "main_count",
+                  "main_output",
+                  "main_status"
+                ],
+                "sha256": "8ac9eaedc79afefab6ddf6513ef08fd26c381d49f374536631a348e1cd7fbce5"
+              },
+              {
+                "owner": "function:workload_run",
+                "kind": "static_frame",
+                "size": 7,
+                "labels": [
+                  "workload_run_seed",
+                  "workload_run_count",
+                  "workload_run_state",
+                  "workload_run_i"
+                ],
+                "sha256": "1b598081b462dc56c6ba524a61ba541d8c63cc88f451ba0bc47e51b0af0f70d0"
+              },
+              {
+                "owner": "function:benchmark",
+                "kind": "static_frame",
+                "size": 6,
+                "labels": [
+                  "benchmark_seed",
+                  "benchmark_count",
+                  "benchmark_output"
+                ],
+                "sha256": "0b45db1de508cf779eb7d0ad9f5738808f32e126ffc9a663f193278eaffdbe2b"
+              },
+              {
+                "owner": "compiler",
+                "kind": "scratch",
+                "size": 2,
+                "labels": [
+                  "zeropage_ptr_value"
+                ],
+                "sha256": "88a570240d07fd1ed883b7b9088e175a70b2ea0dd11295678c248edcbeadea5e"
+              },
+              {
+                "owner": "compiler",
+                "kind": "scratch",
+                "size": 4,
+                "labels": [
+                  "zeropage_call_arg_0",
+                  "zeropage_call_arg_1"
+                ],
+                "sha256": "d1b4ede8702023b7b353325b2d28ded7210728316c77107f44416aaf338adc45"
+              }
+            ],
+            "call_count": 4,
+            "calls_sha256": "4a4f8fe0c60cc9b6ab1f639147721eaa95b0aaab03ef6cdd99af7cd9d5db00c9"
+          },
+          "timing": {
+            "other": 819,
+            "indexed_base": 25,
+            "indexed_page": 0,
+            "branch_base": 9,
+            "branch_page": 0,
+            "JMP_absolute": 6
+          },
+          "branch_pages": {},
+          "sha256": "0c2b9c13311567b79418b68c66e68a88bcd400bf67076835648c844c0b8c85e5"
+        },
+        {
+          "trapped": false,
+          "cycles": 849,
+          "bytes": 640,
+          "software_peak": 20,
+          "state": {
+            "stop": "exit",
+            "registers": {
+              "a": 5,
+              "x": 193,
+              "y": 0,
+              "p": 33,
+              "sp": 255
+            },
+            "physical_ram_sha256": "0365b92d2e30f7c5038ce2816a1170293c938ff1c3842c2d2dc8672635227315",
+            "hardware_stack_sha256": "486c7b97651f57995b1dc3ecfc6f79a645d3cf6246685fb74890b7d3bdf9e3ef",
+            "resident": [
+              {
+                "owner": "function:main",
+                "kind": "static_frame",
+                "size": 8,
+                "labels": [
+                  "main_seed",
+                  "main_count",
+                  "main_output",
+                  "main_status"
+                ],
+                "sha256": "8ac9eaedc79afefab6ddf6513ef08fd26c381d49f374536631a348e1cd7fbce5"
+              },
+              {
+                "owner": "function:workload_run",
+                "kind": "static_frame",
+                "size": 7,
+                "labels": [
+                  "workload_run_seed",
+                  "workload_run_count",
+                  "workload_run_state",
+                  "workload_run_i"
+                ],
+                "sha256": "1b598081b462dc56c6ba524a61ba541d8c63cc88f451ba0bc47e51b0af0f70d0"
+              },
+              {
+                "owner": "function:benchmark",
+                "kind": "static_frame",
+                "size": 6,
+                "labels": [
+                  "benchmark_seed",
+                  "benchmark_count",
+                  "benchmark_output"
+                ],
+                "sha256": "0b45db1de508cf779eb7d0ad9f5738808f32e126ffc9a663f193278eaffdbe2b"
+              },
+              {
+                "owner": "compiler",
+                "kind": "scratch",
+                "size": 2,
+                "labels": [
+                  "zeropage_ptr_value"
+                ],
+                "sha256": "88a570240d07fd1ed883b7b9088e175a70b2ea0dd11295678c248edcbeadea5e"
+              },
+              {
+                "owner": "compiler",
+                "kind": "scratch",
+                "size": 4,
+                "labels": [
+                  "zeropage_call_arg_0",
+                  "zeropage_call_arg_1"
+                ],
+                "sha256": "d1b4ede8702023b7b353325b2d28ded7210728316c77107f44416aaf338adc45"
+              }
+            ],
+            "call_count": 4,
+            "calls_sha256": "4a4f8fe0c60cc9b6ab1f639147721eaa95b0aaab03ef6cdd99af7cd9d5db00c9"
+          },
+          "timing": {
+            "other": 809,
+            "indexed_base": 25,
+            "indexed_page": 0,
+            "branch_base": 9,
+            "branch_page": 0,
+            "JMP_absolute": 6
+          },
+          "branch_pages": {},
+          "sha256": "9a03b1fadf9521817c4dba24e6272cff81bb6f2ce8da69b54c2aae4e1ebe83f8"
+        }
+      ],
+      "category_deltas": {
+        "branch_page": 0,
+        "branch_base": 0,
+        "JMP_absolute": 0,
+        "indexed_page": 0,
+        "indexed_base": 0,
+        "other": -10
+      }
+    },
+    {
+      "capacity": 20,
+      "zp": 247,
+      "count": 255,
+      "observed": [
+        {
+          "trapped": false,
+          "cycles": 95855,
+          "bytes": 645,
+          "software_peak": 20,
+          "state": {
+            "stop": "exit",
+            "registers": {
+              "a": 5,
+              "x": 193,
+              "y": 0,
+              "p": 33,
+              "sp": 255
+            },
+            "physical_ram_sha256": "58f1d06db6ee6d9bd1899f27a952b6814bbd4a528802c4355a6dfc3a28444091",
+            "hardware_stack_sha256": "dbc121a286e2aa484b8d540c07b9cba3d2b89911f9b3591008456b0971b0b368",
+            "resident": [
+              {
+                "owner": "function:main",
+                "kind": "static_frame",
+                "size": 8,
+                "labels": [
+                  "main_seed",
+                  "main_count",
+                  "main_output",
+                  "main_status"
+                ],
+                "sha256": "8ac9eaedc79afefab6ddf6513ef08fd26c381d49f374536631a348e1cd7fbce5"
+              },
+              {
+                "owner": "function:workload_run",
+                "kind": "static_frame",
+                "size": 7,
+                "labels": [
+                  "workload_run_seed",
+                  "workload_run_count",
+                  "workload_run_state",
+                  "workload_run_i"
+                ],
+                "sha256": "0588f1dbe91f3fa94959f3ffbd51b05771de7c16f9a83bb253f53df4ad6e3232"
+              },
+              {
+                "owner": "function:benchmark",
+                "kind": "static_frame",
+                "size": 6,
+                "labels": [
+                  "benchmark_seed",
+                  "benchmark_count",
+                  "benchmark_output"
+                ],
+                "sha256": "0b45db1de508cf779eb7d0ad9f5738808f32e126ffc9a663f193278eaffdbe2b"
+              },
+              {
+                "owner": "compiler",
+                "kind": "scratch",
+                "size": 2,
+                "labels": [
+                  "zeropage_ptr_value"
+                ],
+                "sha256": "cf75ddb563d30f05cb1813ffe3ee4b03322f5db3628f9de3b832ee55eb02c87d"
+              },
+              {
+                "owner": "compiler",
+                "kind": "scratch",
+                "size": 4,
+                "labels": [
+                  "zeropage_call_arg_0",
+                  "zeropage_call_arg_1"
+                ],
+                "sha256": "6fc6f4524161c3ae0d316812d7088e3fcd372023edaea2d7821093be40ae1060"
+              }
+            ],
+            "call_count": 512,
+            "calls_sha256": "c4364859cb3b872684ae4db41a4ebe4798903231c488d6337bfec00b85b96f2c"
+          },
+          "timing": {
+            "other": 94545,
+            "indexed_base": 25,
+            "indexed_page": 0,
+            "branch_base": 517,
+            "branch_page": 0,
+            "JMP_absolute": 768
+          },
+          "branch_pages": {},
+          "sha256": "1f250068f0b671e7ae136abb9ad8449ad1828f6ac9cba0f110ff83bdc0ca3343"
+        },
+        {
+          "trapped": false,
+          "cycles": 93305,
+          "bytes": 640,
+          "software_peak": 20,
+          "state": {
+            "stop": "exit",
+            "registers": {
+              "a": 5,
+              "x": 193,
+              "y": 0,
+              "p": 33,
+              "sp": 255
+            },
+            "physical_ram_sha256": "58f1d06db6ee6d9bd1899f27a952b6814bbd4a528802c4355a6dfc3a28444091",
+            "hardware_stack_sha256": "dbc121a286e2aa484b8d540c07b9cba3d2b89911f9b3591008456b0971b0b368",
+            "resident": [
+              {
+                "owner": "function:main",
+                "kind": "static_frame",
+                "size": 8,
+                "labels": [
+                  "main_seed",
+                  "main_count",
+                  "main_output",
+                  "main_status"
+                ],
+                "sha256": "8ac9eaedc79afefab6ddf6513ef08fd26c381d49f374536631a348e1cd7fbce5"
+              },
+              {
+                "owner": "function:workload_run",
+                "kind": "static_frame",
+                "size": 7,
+                "labels": [
+                  "workload_run_seed",
+                  "workload_run_count",
+                  "workload_run_state",
+                  "workload_run_i"
+                ],
+                "sha256": "0588f1dbe91f3fa94959f3ffbd51b05771de7c16f9a83bb253f53df4ad6e3232"
+              },
+              {
+                "owner": "function:benchmark",
+                "kind": "static_frame",
+                "size": 6,
+                "labels": [
+                  "benchmark_seed",
+                  "benchmark_count",
+                  "benchmark_output"
+                ],
+                "sha256": "0b45db1de508cf779eb7d0ad9f5738808f32e126ffc9a663f193278eaffdbe2b"
+              },
+              {
+                "owner": "compiler",
+                "kind": "scratch",
+                "size": 2,
+                "labels": [
+                  "zeropage_ptr_value"
+                ],
+                "sha256": "cf75ddb563d30f05cb1813ffe3ee4b03322f5db3628f9de3b832ee55eb02c87d"
+              },
+              {
+                "owner": "compiler",
+                "kind": "scratch",
+                "size": 4,
+                "labels": [
+                  "zeropage_call_arg_0",
+                  "zeropage_call_arg_1"
+                ],
+                "sha256": "6fc6f4524161c3ae0d316812d7088e3fcd372023edaea2d7821093be40ae1060"
+              }
+            ],
+            "call_count": 512,
+            "calls_sha256": "c4364859cb3b872684ae4db41a4ebe4798903231c488d6337bfec00b85b96f2c"
+          },
+          "timing": {
+            "other": 91995,
+            "indexed_base": 25,
+            "indexed_page": 0,
+            "branch_base": 517,
+            "branch_page": 0,
+            "JMP_absolute": 768
+          },
+          "branch_pages": {},
+          "sha256": "a3f80ec4a87ce87a612d364ec98c84afbdbc1783d2bea48126d59f9514159765"
+        }
+      ],
+      "category_deltas": {
+        "branch_page": 0,
+        "branch_base": 0,
+        "JMP_absolute": 0,
+        "indexed_page": 0,
+        "indexed_base": 0,
+        "other": -2550
+      }
+    }
+  ],
+  "method": "Complete original nested programs with runtime volatile inputs and independent integer oracle, seven-byte helper inside a larger active caller. Nineteen-byte arena must trap at nonzero counts; twenty-byte exact-fit arena must finish. Zero iterations allocate nothing. Count one and FF, both E0/E2 and F7/F9 at C8FD, actual callee allocation peaks, hardware restoration, result status and both arena canaries checked. Terminal A/X/Y/P/SP, semantic stop label, call sequence, fixed RAM, private arena and relocated resident data agree. Every hardware-stack byte is checked: only actual JSR return-byte cells are normalized to their call event; PHA/PHP overwrites restore exact data comparison. Image extents and return PCs may shrink/move; no data byte is guessed to be a code pointer. Proved pointer loads can specialize in a retained capacity guard even on a trapping path. Per-instruction categories retain and exactly attribute any zero-count one-cycle slowdown to branch page placement. Trap entry is observed before executing BRK; no claim about KERNAL BRK handler timing.",
+  "sha256": {
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round169/native/overflow.py": "377f3867876087217dfbe62535e5c67e2db2ad8a9ac3453929cd2094324fd24f",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round169/native/program_state.py": "c9d2b4ba7ee5738e1786fb39be275b2e0690801de9dd477d608a327c64123005",
+    "build/opt-after/round13/peddle-profile.dylib": "a16fc2bf1029caf7c2e4e8c75902e930780d722ff30029a4c170a6e1960ffe49",
+    "examples/benchmarks/calls/nested_stack.zp64": "c6007fc7936f1602456021e49ea709e64e0486c1a2b12f34cb44772983aae9b7",
+    "build/opt-after/round169/zp64c-before": "c777b02537ceaea82d8b4aa803074c621e85850e6239cceb8782d762d4d773b5",
+    "build/opt-after/round169/zp64c-after": "d62b736c55e3e06a688e17c356abb88434feadf8a987a30ad3013db35168b89f",
+    "build/opt-after/round169/native/overflow-19-e0-0.zp64": "18d580ab90d426d7b85509e60862db2f26d6643cb55e28655feba76baa1b1f0c",
+    "build/opt-after/round169/native/overflow-19-e0-0-before.prg": "3e03689deef0ca74cca0a474ecdbf0929f885459edc191f214134a198c1b5c6f",
+    "build/opt-after/round169/native/overflow-19-e0-0-before.prg.asm": "3a1c2c803a560041b6dd08d68e31e35091786a96184b3ba0681b986ca5f37374",
+    "build/opt-after/round169/native/overflow-19-e0-0-before.prg.labels": "547081b1e73ac76abd4c3ed7c25d01cd4b050be8e556794de47705cf0603cdf3",
+    "build/opt-after/round169/native/overflow-19-e0-0-before.prg.zpmap.json": "0880cbdfebefbc1224b438597c13e0c4dc3624e36cfa19053608891e36a2980b",
+    "build/opt-after/round169/native/overflow-19-e0-0-after.prg": "d805f691384bb0f464f1968227e0dfb6a8972be759048b37053540ff263b5194",
+    "build/opt-after/round169/native/overflow-19-e0-0-after.prg.asm": "0143d594a36523cf5aa3288fdb9be5357bc8c5e9987d83864a73efcd3cad5eb3",
+    "build/opt-after/round169/native/overflow-19-e0-0-after.prg.labels": "41945797e981436fa104c84be35b07307060905a0e017d1af2faf6a702021180",
+    "build/opt-after/round169/native/overflow-19-e0-0-after.prg.zpmap.json": "870976d449ecd75419c25a4b4f7dda8d20058955b760ed50a7af7f55e26efb8f",
+    "build/opt-after/round169/native/overflow-19-e0-1.zp64": "aac09cd95ca3f34bc1882ed4c177267e99f0650986731b5cbfb0748f721b1f8d",
+    "build/opt-after/round169/native/overflow-19-e0-1-before.prg": "69a98347d5e962cecdb874ad8ced1fabb457e3562cb8296d52834e75b296f15d",
+    "build/opt-after/round169/native/overflow-19-e0-1-before.prg.asm": "5a15c36be22bbeaa0324fc0eecca949ea67e456eba7b4db39f01d3556b3498ac",
+    "build/opt-after/round169/native/overflow-19-e0-1-before.prg.labels": "547081b1e73ac76abd4c3ed7c25d01cd4b050be8e556794de47705cf0603cdf3",
+    "build/opt-after/round169/native/overflow-19-e0-1-before.prg.zpmap.json": "e06310b8f470735e66624eaa58f553998d8938933f9ed1a0f86b067db21bf1e2",
+    "build/opt-after/round169/native/overflow-19-e0-1-after.prg": "8b057c1ef566de15dd185ffe017ec9e74455e19f926336bdb22908bea8dbface",
+    "build/opt-after/round169/native/overflow-19-e0-1-after.prg.asm": "92347200e661cc3dc98e9b2b78b51712b90b6dc93db21e3316a16119886abf90",
+    "build/opt-after/round169/native/overflow-19-e0-1-after.prg.labels": "41945797e981436fa104c84be35b07307060905a0e017d1af2faf6a702021180",
+    "build/opt-after/round169/native/overflow-19-e0-1-after.prg.zpmap.json": "a203ca5a981392df4a07e8d860c7843e0eb84c68fbb67c04640a0e4a78193971",
+    "build/opt-after/round169/native/overflow-19-e0-255.zp64": "c1d375ca93697229701c1b23a2a12a3578f3838af6f033801d604c753c633ac9",
+    "build/opt-after/round169/native/overflow-19-e0-255-before.prg": "3211987f492755d64aa5fd02668fd41b7779d4aea016a2fe22e25cffb987c5c9",
+    "build/opt-after/round169/native/overflow-19-e0-255-before.prg.asm": "00574203e96d89d8e491bf97b0fdaa113e1dbdd5cfb0c667a4d09c2c00ba1b4a",
+    "build/opt-after/round169/native/overflow-19-e0-255-before.prg.labels": "547081b1e73ac76abd4c3ed7c25d01cd4b050be8e556794de47705cf0603cdf3",
+    "build/opt-after/round169/native/overflow-19-e0-255-before.prg.zpmap.json": "c50a24449e65ad3af5c38bd1a150af69685afef4fcb01f73208127af0811265c",
+    "build/opt-after/round169/native/overflow-19-e0-255-after.prg": "443f2eb36ca03ef7c47cda79347408d5c34c55652892ee4fc51deee5cf6eade7",
+    "build/opt-after/round169/native/overflow-19-e0-255-after.prg.asm": "0e454c043fdf162b9cf1eafc240aeb9649e532cccfc8c808181cc204e0727f3b",
+    "build/opt-after/round169/native/overflow-19-e0-255-after.prg.labels": "41945797e981436fa104c84be35b07307060905a0e017d1af2faf6a702021180",
+    "build/opt-after/round169/native/overflow-19-e0-255-after.prg.zpmap.json": "86e019b877a7b6b9a19ade15eb5396b201786fbf8956f9890d9ce65006918f6c",
+    "build/opt-after/round169/native/overflow-19-f7-0.zp64": "7311267ec9c67169f402d603371817860351c72fcec5175a82611cf7d6249508",
+    "build/opt-after/round169/native/overflow-19-f7-0-before.prg": "3129eee610ff225a9ed22f898205b4841a02a3d38ab59a82aa96ebbc3608b5b2",
+    "build/opt-after/round169/native/overflow-19-f7-0-before.prg.asm": "e74639e40d1060baa4e5505e8083fc6627e97e40b45d7574e8ef059e64e3b906",
+    "build/opt-after/round169/native/overflow-19-f7-0-before.prg.labels": "547081b1e73ac76abd4c3ed7c25d01cd4b050be8e556794de47705cf0603cdf3",
+    "build/opt-after/round169/native/overflow-19-f7-0-before.prg.zpmap.json": "c8889d981ed06aaccaa7473a92cf1e8279cab06b7841987c6f55ab0180999ad6",
+    "build/opt-after/round169/native/overflow-19-f7-0-after.prg": "927dc79b05bf4862e0601c5c9156dadd21c43b049fd46f8c7c7dbb7fbe1c1ab8",
+    "build/opt-after/round169/native/overflow-19-f7-0-after.prg.asm": "215455f5cdfb51591f745017db68df1adce02fbc17c28f3cbc073b77f701ccec",
+    "build/opt-after/round169/native/overflow-19-f7-0-after.prg.labels": "41945797e981436fa104c84be35b07307060905a0e017d1af2faf6a702021180",
+    "build/opt-after/round169/native/overflow-19-f7-0-after.prg.zpmap.json": "5578dc865e1d2eb3e066e5c903b057706a09dc6b379728c1a4057dba5d029d11",
+    "build/opt-after/round169/native/overflow-19-f7-1.zp64": "7cae9aca0f46882d21134cde03f9bf5971aa2db6df9da010b921d03a3419f7a3",
+    "build/opt-after/round169/native/overflow-19-f7-1-before.prg": "51482e4d8cdac6da1ad4bb8081160cead92c83c3b1a53fe7f79104348ce8aa5e",
+    "build/opt-after/round169/native/overflow-19-f7-1-before.prg.asm": "536f41fcc5b2ef32afcae3d597fc11a9779a801954e5ce0880d0911896ac2963",
+    "build/opt-after/round169/native/overflow-19-f7-1-before.prg.labels": "547081b1e73ac76abd4c3ed7c25d01cd4b050be8e556794de47705cf0603cdf3",
+    "build/opt-after/round169/native/overflow-19-f7-1-before.prg.zpmap.json": "0b148502ecbbcd4dab1ca865a2168a3acf5fcad00e36bb4f3c4e51d990e0dd06",
+    "build/opt-after/round169/native/overflow-19-f7-1-after.prg": "a9c9fd94971a7f97a7329039c161d5e0c1b95408b2c4fc1a5f8ce54e4f01f4db",
+    "build/opt-after/round169/native/overflow-19-f7-1-after.prg.asm": "72186c4463984cf36c200d5e5ec071e0cda6029f2d82267024395351ece58897",
+    "build/opt-after/round169/native/overflow-19-f7-1-after.prg.labels": "41945797e981436fa104c84be35b07307060905a0e017d1af2faf6a702021180",
+    "build/opt-after/round169/native/overflow-19-f7-1-after.prg.zpmap.json": "83ce60b5b7561f7bc8b479f61813f6f3f04ec8ad5a5392d2b04cbaadd67f1814",
+    "build/opt-after/round169/native/overflow-19-f7-255.zp64": "a761a79b2bcd00386750025795654255a2e0010c721335d89ee1eb97197b21b4",
+    "build/opt-after/round169/native/overflow-19-f7-255-before.prg": "4e98a88603be51cade220feed7b040034eaeea790fa9f5264cc142592429a40e",
+    "build/opt-after/round169/native/overflow-19-f7-255-before.prg.asm": "7d18758bd8c3a3255c577748e852a74490064e07183e43458010b106a16055a0",
+    "build/opt-after/round169/native/overflow-19-f7-255-before.prg.labels": "547081b1e73ac76abd4c3ed7c25d01cd4b050be8e556794de47705cf0603cdf3",
+    "build/opt-after/round169/native/overflow-19-f7-255-before.prg.zpmap.json": "0ea18aa27024e92c895db561dc1e3337522ed39809619c85731d8486621d5f01",
+    "build/opt-after/round169/native/overflow-19-f7-255-after.prg": "8fdd855128e116558c949852fd1dcd1d6e604dbd52f377163f7ec029edcb36e7",
+    "build/opt-after/round169/native/overflow-19-f7-255-after.prg.asm": "1e1a9f2ae0bddaa730814336422f447425ca327bce295c22ad157af48a3fcbfe",
+    "build/opt-after/round169/native/overflow-19-f7-255-after.prg.labels": "41945797e981436fa104c84be35b07307060905a0e017d1af2faf6a702021180",
+    "build/opt-after/round169/native/overflow-19-f7-255-after.prg.zpmap.json": "832ba7bfa28b1a83a7d88aba09b41f22206e53f7fee252b4e1429175904e900f",
+    "build/opt-after/round169/native/overflow-20-e0-0.zp64": "b448865a10d0d1df30ae12191c11c7f8135a1f9924aed1c57b15994be6c18700",
+    "build/opt-after/round169/native/overflow-20-e0-0-before.prg": "7b30e60e42f7e1346e5fe2ab4ca68129cb4db73d73cc8600501504a656455ae8",
+    "build/opt-after/round169/native/overflow-20-e0-0-before.prg.asm": "c7ba37c7dc0881d495332c4d0a9e3a8357872b8ef2b4e3c230babe6d07d11789",
+    "build/opt-after/round169/native/overflow-20-e0-0-before.prg.labels": "7379ee54c3544980cb3d9516da68cd32fbdc2b1df8142ef9ab7228edf35220a8",
+    "build/opt-after/round169/native/overflow-20-e0-0-before.prg.zpmap.json": "1500c11c1231b324d1b8379888eac5dfaa6040188902b378f5362d2a9200cac8",
+    "build/opt-after/round169/native/overflow-20-e0-0-after.prg": "bba4624c9bbfa6cd3b8a4cb230e04535982ecaaff5aa7e95f27e9447673b853d",
+    "build/opt-after/round169/native/overflow-20-e0-0-after.prg.asm": "437b46700e9f22afe9a7585bb2dadd7a423037bde6b8c896ba335618e967da58",
+    "build/opt-after/round169/native/overflow-20-e0-0-after.prg.labels": "d69b40f6bc03c15211970e1c04bc39c7c5752ec0d2848f56bd6c71b0d1fc2eaa",
+    "build/opt-after/round169/native/overflow-20-e0-0-after.prg.zpmap.json": "f851430d2954f0bac9e433fd2f71a798dfa8ef2a2693327be928954afb91cb56",
+    "build/opt-after/round169/native/overflow-20-e0-1.zp64": "d4b83ec0453a239d6db0763eb12de80f5659076a93a7ec7116b5acf933527b4b",
+    "build/opt-after/round169/native/overflow-20-e0-1-before.prg": "61944ffd28434841079d87705a0c0dc365a16f8b728512aa26e80ee1e07c51b2",
+    "build/opt-after/round169/native/overflow-20-e0-1-before.prg.asm": "34ac9d1e0f6fae6d038990b125dd5b28442bd40aa3b831629a309ec2ccbc124e",
+    "build/opt-after/round169/native/overflow-20-e0-1-before.prg.labels": "7379ee54c3544980cb3d9516da68cd32fbdc2b1df8142ef9ab7228edf35220a8",
+    "build/opt-after/round169/native/overflow-20-e0-1-before.prg.zpmap.json": "29e4b1c9fe8faace177fe380c20d1af086f3096c6432bd3488e3b3e05aaf0318",
+    "build/opt-after/round169/native/overflow-20-e0-1-after.prg": "7bc94ba7f9555f20ab320f81ec58e7abeebe008640d920743d968a7e8ac52d9e",
+    "build/opt-after/round169/native/overflow-20-e0-1-after.prg.asm": "386dab9a478ba13df99e533aea1c78749f0eaf66d56ac094cf40d8a3c0db25b2",
+    "build/opt-after/round169/native/overflow-20-e0-1-after.prg.labels": "d69b40f6bc03c15211970e1c04bc39c7c5752ec0d2848f56bd6c71b0d1fc2eaa",
+    "build/opt-after/round169/native/overflow-20-e0-1-after.prg.zpmap.json": "3332acb245ed11fd6215b9ba569c4a95f1fda03db8afe3ca528abf5eaca9f371",
+    "build/opt-after/round169/native/overflow-20-e0-255.zp64": "e67eae8dd03ea6cba3849d36e86971908037250ce80b1574261a509d3dd25024",
+    "build/opt-after/round169/native/overflow-20-e0-255-before.prg": "595baac86b96d452d5f109ead64766296e2dee3f6b90bd74b9f7d0d042aed315",
+    "build/opt-after/round169/native/overflow-20-e0-255-before.prg.asm": "28caef653a07125d9442381c13201d644ec9723c815c91aab5aba1d4a70dac12",
+    "build/opt-after/round169/native/overflow-20-e0-255-before.prg.labels": "7379ee54c3544980cb3d9516da68cd32fbdc2b1df8142ef9ab7228edf35220a8",
+    "build/opt-after/round169/native/overflow-20-e0-255-before.prg.zpmap.json": "e9369649eadc2ce278da7130eeba36b5f3f2cd25c1827c097306b1802596ffd0",
+    "build/opt-after/round169/native/overflow-20-e0-255-after.prg": "ebad6358923a4fd72e511c5554fad12468f3e9393c089d880e38bf32f0e85777",
+    "build/opt-after/round169/native/overflow-20-e0-255-after.prg.asm": "c0753e769b66e09fffd64570c2dd9f51809e31107760f3d8a4a48170073ebcc6",
+    "build/opt-after/round169/native/overflow-20-e0-255-after.prg.labels": "d69b40f6bc03c15211970e1c04bc39c7c5752ec0d2848f56bd6c71b0d1fc2eaa",
+    "build/opt-after/round169/native/overflow-20-e0-255-after.prg.zpmap.json": "2d6efd4c90af41baea872d85c713d0364293b8723cc4b3238b91baffc221780b",
+    "build/opt-after/round169/native/overflow-20-f7-0.zp64": "378065de7eddf902531db7afb34339b236e4e72445b38406a93f7cf9ed4f2372",
+    "build/opt-after/round169/native/overflow-20-f7-0-before.prg": "3719ed327379d79ce35d711cea021a31f894ddf02f753f1cecbf14dbe8f85fb2",
+    "build/opt-after/round169/native/overflow-20-f7-0-before.prg.asm": "2a90f97e5631b9c275014374a18166c4b5e80b38de979623d018ed984742c84b",
+    "build/opt-after/round169/native/overflow-20-f7-0-before.prg.labels": "7379ee54c3544980cb3d9516da68cd32fbdc2b1df8142ef9ab7228edf35220a8",
+    "build/opt-after/round169/native/overflow-20-f7-0-before.prg.zpmap.json": "07f897df4ed0db2788c238d101e805db75f32c4c0d5d9a4d6870a9f3fe3c9332",
+    "build/opt-after/round169/native/overflow-20-f7-0-after.prg": "3e8674bc7af4dcfe7b04d74d409ec900036b202da1238a6234102d6ddb8af840",
+    "build/opt-after/round169/native/overflow-20-f7-0-after.prg.asm": "39ba25afb5351ae0f47b6386e2dd441bf623ebf7ed690c195b6cb25b3b6ebb69",
+    "build/opt-after/round169/native/overflow-20-f7-0-after.prg.labels": "d69b40f6bc03c15211970e1c04bc39c7c5752ec0d2848f56bd6c71b0d1fc2eaa",
+    "build/opt-after/round169/native/overflow-20-f7-0-after.prg.zpmap.json": "7a3cfc98bb590b3b0a24fd9ad3ca9dba596f8179c7e64a6729893c571ad15416",
+    "build/opt-after/round169/native/overflow-20-f7-1.zp64": "41fdc16bc519ff4e7169699cee6a1633e6dd63deea94e3a20b535e9cc16fa267",
+    "build/opt-after/round169/native/overflow-20-f7-1-before.prg": "0c2b9c13311567b79418b68c66e68a88bcd400bf67076835648c844c0b8c85e5",
+    "build/opt-after/round169/native/overflow-20-f7-1-before.prg.asm": "670da50d8b49c1f94baac3462fa33f8b7517cf45f58a12cdf36c35965d4e6980",
+    "build/opt-after/round169/native/overflow-20-f7-1-before.prg.labels": "7379ee54c3544980cb3d9516da68cd32fbdc2b1df8142ef9ab7228edf35220a8",
+    "build/opt-after/round169/native/overflow-20-f7-1-before.prg.zpmap.json": "b2f052f565fedb8f9bb7c250d0ae079c9c64fa5799a222789dff669cefbdd22b",
+    "build/opt-after/round169/native/overflow-20-f7-1-after.prg": "9a03b1fadf9521817c4dba24e6272cff81bb6f2ce8da69b54c2aae4e1ebe83f8",
+    "build/opt-after/round169/native/overflow-20-f7-1-after.prg.asm": "1a03fa111b266b67568c4aec839c929648b754361a74d340affc5cef74089315",
+    "build/opt-after/round169/native/overflow-20-f7-1-after.prg.labels": "d69b40f6bc03c15211970e1c04bc39c7c5752ec0d2848f56bd6c71b0d1fc2eaa",
+    "build/opt-after/round169/native/overflow-20-f7-1-after.prg.zpmap.json": "454e6ac26e1282d503bc44f1522d8bdc2b3d67f8d4bb231060d73eef0727ee27",
+    "build/opt-after/round169/native/overflow-20-f7-255.zp64": "8ebdec91f14f7c7288f121a641669fff3ee412cd5bf189b65ea5b88a900c21d2",
+    "build/opt-after/round169/native/overflow-20-f7-255-before.prg": "1f250068f0b671e7ae136abb9ad8449ad1828f6ac9cba0f110ff83bdc0ca3343",
+    "build/opt-after/round169/native/overflow-20-f7-255-before.prg.asm": "1fbe2f26d17719fc9292aeb803e54d10ba6f3438c1f78b8fad08ab43ff43fbb3",
+    "build/opt-after/round169/native/overflow-20-f7-255-before.prg.labels": "7379ee54c3544980cb3d9516da68cd32fbdc2b1df8142ef9ab7228edf35220a8",
+    "build/opt-after/round169/native/overflow-20-f7-255-before.prg.zpmap.json": "5f6ab8e6aacf8dd1c922a2320750405ca5b16eeec1100b08a87f4ac7b51514ba",
+    "build/opt-after/round169/native/overflow-20-f7-255-after.prg": "a3f80ec4a87ce87a612d364ec98c84afbdbc1783d2bea48126d59f9514159765",
+    "build/opt-after/round169/native/overflow-20-f7-255-after.prg.asm": "cff69f560281654763938cbfef421e4aa6963f2550a871bacf20e7e06e6a940c",
+    "build/opt-after/round169/native/overflow-20-f7-255-after.prg.labels": "d69b40f6bc03c15211970e1c04bc39c7c5752ec0d2848f56bd6c71b0d1fc2eaa",
+    "build/opt-after/round169/native/overflow-20-f7-255-after.prg.zpmap.json": "1efb3f8de7ade4b1e52660c6f6d290443c1f5272d785363c8f2134733ae21956"
+  }
+}

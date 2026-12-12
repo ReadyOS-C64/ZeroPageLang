@@ -1,0 +1,313 @@
+--- a/src/codegen/tass64/pipeline.zig
++++ b/src/codegen/tass64/pipeline.zig
+@@ -907,7 +907,43 @@
+         allocator.free(optimized);
+         optimized = text;
+     }
++    const biased_static = @import("stack_byte_bias.zig").rewriteStatic(allocator, program, optimized) catch |err| {
++        allocator.free(optimized);
++        return err;
++    };
++    if (biased_static) |text| {
++        allocator.free(optimized);
++        optimized = text;
++    }
+     return optimized;
++}
++
++test "R215 complete pipeline keeps explicit native helper calls and full parameter types" {
++    const a = std.testing.allocator;
++    for ([_][]const u8{ "static", "stack" }) |convention| {
++        const path = try std.fmt.allocPrint(a, "examples/benchmarks/calls/real_calls/nested_{s}.zp64", .{convention});
++        defer a.free(path);
++        const source = try std.Io.Dir.cwd().readFileAlloc(std.testing.io, path, a, .limited(65536));
++        defer a.free(source);
++        const parsed = try @import("../../parser.zig").parseSource(a, source);
++        defer parsed.deinit(a);
++        const assembly = try emitProgram(a, parsed.program);
++        defer a.free(assembly);
++        for ([_][]const u8{ "workload_mix", "workload_update" }) |name| {
++            const function = parsed.program.findFunction(name).?;
++            try std.testing.expect(function.return_type == .u16);
++            try std.testing.expectEqual(@as(usize, 2), function.params.len);
++            for (function.params) |param| try std.testing.expect(param.ty == .u16);
++            const call = try std.fmt.allocPrint(a, "    jsr {s}\n", .{name});
++            defer a.free(call);
++            try std.testing.expect(std.mem.indexOf(u8, assembly, call) != null);
++        }
++        if (std.mem.eql(u8, convention, "static")) {
++            try std.testing.expect(std.mem.indexOf(u8, assembly, "zeropage_stack_bias_carry_") != null);
++            try std.testing.expect(std.mem.indexOf(u8, assembly, "    rol\n    tax\n    pla\n") != null);
++            try std.testing.expect(std.mem.indexOf(u8, assembly, "adc workload_update_delta") == null);
++        }
++    }
+ }
+ 
+ fn shortenStackBranches(allocator: std.mem.Allocator, program: ast.Program, assembly: []const u8) !?[]u8 {
+--- a/src/codegen/tass64/stack_byte_bias.zig
++++ b/src/codegen/tass64/stack_byte_bias.zig
+@@ -7,6 +7,14 @@
+ const storage = @import("storage_model.zig");
+ const image = @import("unreachable_code.zig");
+ const Plan = struct { first: usize, low: u8, high: u8, keep_y: bool, clear_c: bool, clear_v: bool, refresh_nz: bool, label: usize };
++/// Same native identity, with an independent owned-RAM/static-image proof.
++/// No software-arena or pointer binding is fabricated for the static domain.
++pub fn rewriteStatic(a: std.mem.Allocator, program: ast.Program, assembly: []const u8) !?[]u8 {
++    if (program.zeropage_options.stack != null or program.zeropage_options.abi.default_frame != .static) return null;
++    for (program.zeropage_options.abi.functions) |policy| if (policy.frame != .static) return null;
++    for (program.functions) |function| if (function.exported and !same(function.name, "main")) return null;
++    return rewriteInternal(a, program, assembly, true);
++}
+ fn same(a: []const u8, b: []const u8) bool {
+     return std.mem.eql(u8, std.mem.trim(u8, a, " \t\r"), b);
+ }
+@@ -15,11 +23,11 @@
+     if (inst.op != op or inst.operand != .immediate) return null;
+     return std.math.cast(u8, machine.integer(inst.operand.immediate) orelse return null);
+ }
+-fn ordinary(inst: machine.Instruction, domain: private.Domain, model: storage.Model) bool {
++fn ordinary(inst: machine.Instruction, domain: ?private.Domain, model: storage.Model) bool {
+     if (inst.op != .lda) return false;
+     return switch (inst.operand) {
+         .immediate => (machine.integer(inst.operand.immediate) orelse return false) <= 255,
+-        .address => |address| address >= domain.start and address < domain.end,
++        .address => |address| if (domain) |arena| address >= arena.start and address < arena.end else false,
+         .direct => |ref| blk: {
+             const location = model.resolve(ref, 1) orelse break :blk false;
+             const frame = model.frames.items[location.frame];
+@@ -30,19 +38,29 @@
+ }
+ 
+ /// Form the actual high byte from a constant and the low ADC carry, rather
+-/// than spilling low A to execute a high ADC round trip. High constants0..8
+-/// preserve this identity even for NMOS decimal ADC and invalid low BCD bytes.
++/// than spilling low A to execute a high ADC round trip. Packed BCD high
++/// constants with low digit0..8 preserve it even for NMOS decimal ADC and
++/// invalid low input bytes. Both possible low carries leave high C/V zero.
+ /// Complete original AX values, live flags/Y and all memory/call/frame events
+ /// remain real. A small resident growth budget permits faster stack packets.
+ pub fn rewrite(a: std.mem.Allocator, program: ast.Program, assembly: []const u8) !?[]u8 {
++    if (program.zeropage_options.stack == null) return null;
++    return rewriteInternal(a, program, assembly, false);
++}
++
++fn permitted(a: std.mem.Allocator, program: ast.Program, graph: layout.Analysis, static_mode: bool) !bool {
++    return if (static_mode) image.permitsPrivateStackRewrite(a, graph, program) else image.permitsPrivateStackRewriteWithOverflowTrap(a, graph, program);
++}
++
++fn rewriteInternal(a: std.mem.Allocator, program: ast.Program, assembly: []const u8, static_mode: bool) !?[]u8 {
+     const options = program.zeropage_options;
+-    if (program.zeropage_module != null or options.modules != null or options.stack == null or options.memory.placements.len != 0 or
++    if (program.zeropage_module != null or options.modules != null or options.memory.placements.len != 0 or
+         std.mem.indexOf(u8, assembly, "zeropage_test6502_expect_stack_") != null) return null;
+     var graph = try layout.parseForSize(a, assembly);
+     defer graph.deinit(a);
+     if (!graph.complete) return null;
+-    const domain = (try private.prove(a, program, graph.raw.items)) orelse return null;
+-    if (!try image.permitsPrivateStackRewriteWithOverflowTrap(a, graph, program)) return null;
++    const domain: ?private.Domain = if (static_mode) null else (try private.prove(a, program, graph.raw.items)) orelse return null;
++    if (!try permitted(a, program, graph, static_mode)) return null;
+     var model = storage.Model.init(a);
+     defer model.deinit();
+     try model.collectWithPromotedParameters(assembly, graph.raw.items);
+@@ -64,7 +82,7 @@
+         if (!ordinary(load, domain, model) or !same(part[2], "clc") or !same(part[5], "txa") or !same(part[7], "tax")) continue;
+         const low = immediate(part[3], .adc) orelse continue;
+         const high = immediate(part[6], .adc) orelse continue;
+-        if (high > 8) continue;
++        if (high > 0x98 or high & 15 > 8) continue;
+         const stack = same(part[4], "pha") and same(part[8], "pla");
+         if (!stack and !(same(part[4], "tay") and same(part[8], "tya"))) continue;
+         const keep_y = !stack and !try query.deadAfterLine(first + 8, machine.y);
+@@ -119,7 +137,7 @@
+         a.free(result);
+         return null;
+     };
+-    if (!final.complete or after > before + 32 or after > options.image.address_limit or !try image.permitsPrivateStackRewriteWithOverflowTrap(a, final, program)) {
++    if (!final.complete or after > before + 32 or after > options.image.address_limit or !try permitted(a, program, final, static_mode)) {
+         a.free(result);
+         return null;
+     }
+@@ -184,3 +202,58 @@
+     defer ta.free(result);
+     try std.testing.expect(std.mem.indexOf(u8, result, "zeropage_stack_bias_carry_0:") != null);
+ }
++
++test "R215 byte bias admits exactly carry-stable packed BCD high constants" {
++    const parsed = try parser.parseSource(ta, source);
++    defer parsed.deinit(ta);
++    for (0..256) |high| {
++        const op = try std.fmt.allocPrint(ta, "adc #{d}", .{high});
++        defer ta.free(op);
++        const body = try std.mem.replaceOwned(u8, ta, packet, "adc #0", op);
++        defer ta.free(body);
++        const input = try std.mem.concat(ta, u8, &.{ prefix, body, suffix });
++        defer ta.free(input);
++        const result = try rewrite(ta, parsed.program, input);
++        defer if (result) |s| ta.free(s);
++        try std.testing.expectEqual(high <= 0x98 and high & 15 <= 8, result != null);
++    }
++    try check("    ldx #0\n    lda $c802\n    clc\n    adc #3\n    pha\n    txa\n    adc #129\n    tax\n    pla\n",
++        "    lda $c802\n    clc\n    adc #3\n    ldx #129\n    bcc zeropage_stack_bias_carry_0\n    inx\nzeropage_stack_bias_carry_0:\n    clc\n    clv\n    ora #0\n");
++}
++
++const static_head = "* = $2000\n; zeropage_section_begin owner=function:main kind=code\nmain:\n";
++const static_tail = suffix ++ "; zeropage_section_begin owner=function:main kind=static_frame\nmain_byte:\n    .byte 0\n; zeropage_section_end owner=function:main kind=static_frame\n";
++const static_source = "fn f()callconv(.static)void{}export fn main()void{f();}";
++const static_packet = "    ldx #0\n    lda main_byte\n    clc\n    adc #3\n    pha\n    txa\n    adc #3\n    tax\n    pla\n";
++
++test "R215 byte bias uses owned static RAM and preserves full live return flags" {
++    const parsed = try parser.parseSource(ta, static_source);
++    defer parsed.deinit(ta);
++    const input = static_head ++ static_packet ++ static_tail;
++    const result = (try rewriteStatic(ta, parsed.program, input)) orelse return error.ExpectedStaticBias;
++    defer ta.free(result);
++    try std.testing.expectEqualStrings(static_head ++ "    lda main_byte\n    clc\n    adc #3\n    ldx #3\n    bcc zeropage_stack_bias_carry_0\n    inx\nzeropage_stack_bias_carry_0:\n    clc\n    clv\n    ora #0\n" ++ static_tail, result);
++}
++
++test "R215 static bias protects exports hardware source consumers and addressing" {
++    for ([_][]const u8{
++        static_source ++ "export fn other()void{}",
++        "export fn main()void{const p:*volatile u8=@ptrFromInt(0x01ff);_=p.*;}",
++        "export fn main()void{const p:*volatile u8=@ptrFromInt(0x2000);_=p.*;}",
++        source,
++    }) |text| {
++        const parsed = try parser.parseSource(ta, text);
++        defer parsed.deinit(ta);
++        try std.testing.expect((try rewriteStatic(ta, parsed.program, static_head ++ static_packet ++ static_tail)) == null);
++    }
++    const parsed = try parser.parseSource(ta, static_source);
++    defer parsed.deinit(ta);
++    for ([_][]const u8{
++        "    ldx #0\n    lda main_byte,x\n    clc\n    adc #3\n    pha\n    txa\n    adc #3\n    tax\n    pla\n",
++        "    ldx #0\n    lda main_byte\n    clc\n    adc #3\n; zeropage_unknown_source_event\n    pha\n    txa\n    adc #3\n    tax\n    pla\n",
++    }) |body| {
++        const input = try std.mem.concat(ta, u8, &.{ static_head, body, static_tail });
++        defer ta.free(input);
++        try std.testing.expect((try rewriteStatic(ta, parsed.program, input)) == null);
++    }
++}
+--- a/src/codegen/tass64/word_add_packets.zig
++++ b/src/codegen/tass64/word_add_packets.zig
+@@ -9,7 +9,7 @@
+ 
+ const Word = union(enum) { owned: storage.Location, arena: u32, literal: u16 };
+ const Edit = union(enum) { keep, drop, adc: []const u8, asl, rol };
+-const Doubling = struct { first: usize };
++const Doubling = struct { first: usize, hardware: bool };
+ const Memory = struct {
+     model: *const storage.Model,
+     arena: ?private.Domain,
+@@ -83,12 +83,20 @@
+     return memory.word(low.operand, high.operand, false);
+ }
+ fn addTail(memory: Memory, part: []const layout.Line, saved: Word) bool {
+-    if (!implied(part[0], .clc) or !implied(part[2], .tay) or !implied(part[3], .txa) or
+-        !implied(part[5], .tax) or !implied(part[6], .tya)) return false;
++    const low_save = (implied(part[2], .tay) and implied(part[6], .tya)) or
++        (implied(part[2], .pha) and implied(part[6], .pla));
++    if (!implied(part[0], .clc) or !low_save or !implied(part[3], .txa) or !implied(part[5], .tax)) return false;
+     const low = instruction(part[1], .adc) orelse return false;
+     const high = instruction(part[4], .adc) orelse return false;
+     const operand = memory.word(low.operand, high.operand, false) orelse return false;
+     return std.meta.eql(saved, operand);
++}
++
++fn hardwarePacketSafe(a: std.mem.Allocator, program: ast.Program, graph: layout.Analysis, part: []const layout.Line, arena: ?private.Domain) !bool {
++    // No hidden source publications, labels, directives or alternate entries
++    // may observe the intermediate C/V change in the newly admitted form.
++    for (part, 0..) |node, i| if (node.index != part[0].index + i) return false;
++    return if (arena != null) image.permitsPrivateStackRewriteWithOverflowTrap(a, graph, program) else image.permitsPrivateStackRewrite(a, graph, program);
+ }
+ 
+ pub fn rewrite(a: std.mem.Allocator, program: ast.Program, assembly: []const u8) !?[]u8 {
+@@ -125,6 +133,7 @@
+             if (high != null and low != null and memory.readPair(low.?.operand, high.?.operand) and
+                 std.mem.startsWith(u8, part[2].text, "ldx ") and std.mem.startsWith(u8, part[3].text, "lda ") and addTail(memory, part[4..], saved))
+             {
++                if (implied(part[6], .pha) and !try hardwarePacketSafe(a, program, graph, part, arena)) continue;
+                 edits[part[2].index] = .drop;
+                 edits[part[3].index] = .drop;
+                 edits[part[5].index] = .{ .adc = part[3].text[4..] };
+@@ -135,7 +144,9 @@
+             }
+         }
+         if (packet(graph.nodes.items, first, 9)) |part| if (addTail(memory, part[2..], saved)) {
+-            try doubles.append(a, .{ .first = first });
++            const hardware = implied(part[4], .pha);
++            if (hardware and !try hardwarePacketSafe(a, program, graph, part, arena)) continue;
++            try doubles.append(a, .{ .first = first, .hardware = hardware });
+             first += 8;
+         };
+     }
+@@ -146,22 +157,29 @@
+     if (doubles.items.len != 0) {
+         var query = try cfg.OutputQuery.initWithLiteralIndex(a, assembly);
+         defer query.deinit();
++        var source_query = try cfg.OutputQuery.initWithSourceConsumers(a, assembly);
++        defer source_query.deinit();
+         // Both ADCs lose their V definitions. Prove against the maximally
+         // removed set, including through a loop; a disappearing ADC cannot
+         // certify another disappearing packet's overflow output.
+         for (doubles.items) |plan| {
+             query.markRemoved(graph.nodes.items[plan.first + 3].index);
+             query.markRemoved(graph.nodes.items[plan.first + 6].index);
++            source_query.markRemoved(graph.nodes.items[plan.first + 3].index);
++            source_query.markRemoved(graph.nodes.items[plan.first + 6].index);
+         }
+         var cursor = doubles.items.len;
+         while (cursor != 0) {
+             cursor -= 1;
+             const part = graph.nodes.items[doubles.items[cursor].first..][0..9];
+-            if (!try query.deadAfterLine(part[8].index, machine.v)) {
++            const dead = if (doubles.items[cursor].hardware) try source_query.deadAfterLine(part[8].index, machine.v) else try query.deadAfterLine(part[8].index, machine.v);
++            if (!dead) {
+                 // Restore later demanded definitions first. Restoring adds V
+                 // kills and cannot invalidate an already accepted dead proof.
+                 query.restoreLine(part[3].index);
+                 query.restoreLine(part[6].index);
++                source_query.restoreLine(part[3].index);
++                source_query.restoreLine(part[6].index);
+                 continue;
+             }
+             edits[part[2].index] = .drop;
+--- a/src/word_add_packet_tests.zig
++++ b/src/word_add_packet_tests.zig
+@@ -29,6 +29,37 @@
+ const commuted = "    sta $c820\n    stx $c821\n    clc\n    adc $c810\n    tay\n    txa\n    adc $c811\n    tax\n    tya\n";
+ const double = "    sta $c820\n    stx $c821\n    clc\n    adc $c820\n    tay\n    txa\n    adc $c821\n    tax\n    tya\n";
+ const doubled = "    sta $c820\n    stx $c821\n    asl\n    tay\n    txa\n    rol\n    tax\n    tya\n";
++const hardware_double = "    sta $c820\n    stx $c821\n    clc\n    adc $c820\n    pha\n    txa\n    adc $c821\n    tax\n    pla\n";
++const hardware_doubled = "    sta $c820\n    stx $c821\n    asl\n    pha\n    txa\n    rol\n    tax\n    pla\n";
++
++test "R215 word packets retain actual PHA PLA stores and binary low carry" {
++    try check(source, prefix, hardware_double ++ "    clv\n", hardware_doubled ++ "    clv\n");
++    try check(source, prefix, hardware_double ++ hardware_double, hardware_doubled ++ hardware_double);
++    const input = "    sta $c820\n    stx $c821\n    ldx $c811\n    lda $c810\n    clc\n    adc $c820\n    pha\n    txa\n    adc $c821\n    tax\n    pla\n";
++    try check(source, prefix, input, "    sta $c820\n    stx $c821\n    clc\n    adc $c810\n    pha\n    txa\n    adc $c811\n    tax\n    pla\n");
++}
++
++test "R215 hardware word packets reject live overflow and interior source events" {
++    try check(source, prefix, hardware_double, null);
++    try check(source, prefix, hardware_double ++ "    bvs done\ndone:\n", null);
++    try check(source, prefix, hardware_double ++ "; zeropage_unknown_source_event\n    clv\n", null);
++    const inside = try std.mem.replaceOwned(u8, a, hardware_double, "    pha\n", "; zeropage_private_parameter_store caller=f owner=f binding=v label=f_v byte=1 register=c\n    pha\n");
++    defer a.free(inside);
++    const inside_body = try std.mem.concat(a, u8, &.{ inside, "    clv\n" });
++    defer a.free(inside_body);
++    try check(source, prefix, inside_body, null);
++}
++
++test "R215 hardware word packets keep hardware observers and alternate entries protected" {
++    const observer = try std.mem.replaceOwned(u8, a, source, "f();", "f();const p:*volatile u8=@ptrFromInt(0x01ff);_=p.*;");
++    defer a.free(observer);
++    try check(observer, prefix, hardware_double ++ "    clv\n", null);
++    const alternate = try std.mem.replaceOwned(u8, a, hardware_double, "    pha\n", "inside:\n    pha\n");
++    defer a.free(alternate);
++    const alternate_body = try std.mem.concat(a, u8, &.{ alternate, "    clv\n" });
++    defer a.free(alternate_body);
++    try check(source, prefix, alternate_body, null);
++}
+ 
+ test "word addition packet commutes private words while retaining stores and all flags" {
+     try check(source, prefix, commute, commuted);

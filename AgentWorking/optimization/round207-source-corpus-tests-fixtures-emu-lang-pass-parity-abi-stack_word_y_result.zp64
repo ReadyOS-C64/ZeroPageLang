@@ -1,0 +1,36 @@
+const test6502 = @import("test6502");
+memory { region frames: c64 at 0xc8ff size 128; stack in frames zp sp 0xe0 fp 0xe2; }
+fn add_literal(n: u16) callconv(.stack) u16 { return n + 3; }
+fn sub_literal(n: u16) callconv(.stack) u16 { return n - 0x8101; }
+fn relay(n: u16) callconv(.stack) u16 { return add_literal(n); }
+fn sum(a: u16, b: u16) callconv(.stack) u16 { return a + b; }
+fn difference(a: u16, b: u16) callconv(.stack) u16 { return a - b; }
+fn mixed(a: u8, b: u8) callconv(.stack) u16 { return a + b; }
+fn calls(a: u16, b: u16) callconv(.stack) u16 { return add_literal(a) - sub_literal(b); }
+fn condition(a: u16, b: u16) callconv(.stack) u8 {
+    const value: u16 = a + b;
+    if (value == 0x0100) { return 1; }
+    if (value == 0) { return 2; }
+    return 3;
+}
+fn update(a: u16, b: u16) callconv(.stack) u16 {
+    var value: u16 = a;
+    value += b;
+    value -= 3;
+    value += value;
+    return value;
+}
+export fn main() void {
+    test6502.expectEqualU16(1, 0x0100, add_literal(253));
+    test6502.expectEqualU16(2, 2, relay(0xffff));
+    test6502.expectEqualU16(3, 0x7fff, sub_literal(0x0100));
+    test6502.expectEqualU16(4, 0, sum(0xffff, 1));
+    test6502.expectEqualU16(5, 0xffff, difference(0, 1));
+    test6502.expectEqualU16(6, 510, mixed(255, 255));
+    test6502.expectEqualU16(7, 0x8103, calls(0, 1));
+    test6502.expectEqualU8(8, 1, condition(255, 1));
+    test6502.expectEqualU8(9, 2, condition(0xffff, 1));
+    test6502.expectEqualU8(10, 3, condition(1, 2));
+    test6502.expectEqualU16(11, 0, update(1, 2));
+    test6502.expectEqualU16(12, 0xfffa, update(0xffff, 1));
+}

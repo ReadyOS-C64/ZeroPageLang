@@ -1,0 +1,1481 @@
+{
+  "format": "zeropage-r32-actual-stage-layout-guard-proof-v1",
+  "status": "success",
+  "totals": {
+    "source_pairs": 42,
+    "actual_stage_phase_programs": 84,
+    "new_decisions": 33,
+    "control_programs": 27,
+    "policy_map_phase_programs": 78,
+    "observer_programs": 15
+  },
+  "rows": [
+    {
+      "name": "pure",
+      "mode": "off",
+      "observer": false,
+      "remaining_frontier": false,
+      "retained_assembly_exact": true,
+      "actual_decisions_expected": true,
+      "new_layout_observer_decisions": 0,
+      "after_ARG_marker_strip_only": false,
+      "control_ARG_identity": true,
+      "phase_triple_PRG_identity": true,
+      "maps": [
+        {
+          "phase": "before",
+          "claims": 2,
+          "claimed_bytes": 4,
+          "parameter_claims": 0,
+          "actual_policy_and_aliases_verified": true,
+          "map": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/zp-layout-qa-agent/before/pure_off.prg.zpmap.json",
+            "sha256": "03f156935900d491d463e353e2e67a82465aef20fd86aa83d30f310081cc0e30"
+          }
+        },
+        {
+          "phase": "after",
+          "claims": 2,
+          "claimed_bytes": 4,
+          "parameter_claims": 0,
+          "actual_policy_and_aliases_verified": true,
+          "map": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/zp-layout-qa-agent/after/pure_off.prg.zpmap.json",
+            "sha256": "df76fd6d749a43f8e63f5c72ae48e992c9e82711291d0b12e1749fe900d80afa"
+          }
+        }
+      ]
+    },
+    {
+      "name": "pure",
+      "mode": "scratch",
+      "observer": false,
+      "remaining_frontier": false,
+      "retained_assembly_exact": true,
+      "actual_decisions_expected": true,
+      "new_layout_observer_decisions": 0,
+      "after_ARG_marker_strip_only": false,
+      "control_ARG_identity": true,
+      "phase_triple_PRG_identity": true,
+      "maps": [
+        {
+          "phase": "before",
+          "claims": 3,
+          "claimed_bytes": 6,
+          "parameter_claims": 0,
+          "actual_policy_and_aliases_verified": true,
+          "map": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/zp-layout-qa-agent/before/pure_scratch.prg.zpmap.json",
+            "sha256": "e807e94dbcf8bf07c0ef9960ac6fa8e05d60caadb20caf370c7db800b92d2b25"
+          }
+        },
+        {
+          "phase": "after",
+          "claims": 3,
+          "claimed_bytes": 6,
+          "parameter_claims": 0,
+          "actual_policy_and_aliases_verified": true,
+          "map": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/zp-layout-qa-agent/after/pure_scratch.prg.zpmap.json",
+            "sha256": "ad441deeaf21c5f2bc3b804d6985008c8299f6d939016908e7cd5238c6862c3d"
+          }
+        }
+      ]
+    },
+    {
+      "name": "pure",
+      "mode": "scalars",
+      "observer": false,
+      "remaining_frontier": false,
+      "retained_assembly_exact": true,
+      "actual_decisions_expected": true,
+      "new_layout_observer_decisions": 0,
+      "after_ARG_marker_strip_only": false,
+      "control_ARG_identity": true,
+      "phase_triple_PRG_identity": true,
+      "maps": [
+        {
+          "phase": "before",
+          "claims": 5,
+          "claimed_bytes": 8,
+          "parameter_claims": 2,
+          "actual_policy_and_aliases_verified": true,
+          "map": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/zp-layout-qa-agent/before/pure_scalars.prg.zpmap.json",
+            "sha256": "ef18b7c4a370fd7ed020371ac31584cb98565b84bfeb9b5759cfeaf4a397e6a3"
+          }
+        },
+        {
+          "phase": "after",
+          "claims": 5,
+          "claimed_bytes": 8,
+          "parameter_claims": 2,
+          "actual_policy_and_aliases_verified": true,
+          "map": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/zp-layout-qa-agent/after/pure_scalars.prg.zpmap.json",
+            "sha256": "0da21e2824710f6e24f9a8011b59535eabfa21f7f2246f56941978b8ff97b8e4"
+          }
+        }
+      ]
+    },
+    {
+      "name": "direct_parameter",
+      "mode": "off",
+      "observer": false,
+      "remaining_frontier": false,
+      "retained_assembly_exact": true,
+      "actual_decisions_expected": true,
+      "new_layout_observer_decisions": 0,
+      "after_ARG_marker_strip_only": false,
+      "control_ARG_identity": true,
+      "phase_triple_PRG_identity": true,
+      "maps": [
+        {
+          "phase": "before",
+          "claims": 2,
+          "claimed_bytes": 4,
+          "parameter_claims": 0,
+          "actual_policy_and_aliases_verified": true,
+          "map": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/zp-layout-qa-agent/before/direct_parameter_off.prg.zpmap.json",
+            "sha256": "bb5c30b9f95472af3fb3272e9bb87f7ab4e5f8221e61620721f31b5d12a9fee1"
+          }
+        },
+        {
+          "phase": "after",
+          "claims": 2,
+          "claimed_bytes": 4,
+          "parameter_claims": 0,
+          "actual_policy_and_aliases_verified": true,
+          "map": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/zp-layout-qa-agent/after/direct_parameter_off.prg.zpmap.json",
+            "sha256": "398bb982dc517ec4d167e52bd8ca116e69437f9d9a06af3b3b676436edae676b"
+          }
+        }
+      ]
+    },
+    {
+      "name": "direct_parameter",
+      "mode": "scratch",
+      "observer": false,
+      "remaining_frontier": false,
+      "retained_assembly_exact": true,
+      "actual_decisions_expected": true,
+      "new_layout_observer_decisions": 0,
+      "after_ARG_marker_strip_only": false,
+      "control_ARG_identity": true,
+      "phase_triple_PRG_identity": true,
+      "maps": [
+        {
+          "phase": "before",
+          "claims": 3,
+          "claimed_bytes": 6,
+          "parameter_claims": 0,
+          "actual_policy_and_aliases_verified": true,
+          "map": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/zp-layout-qa-agent/before/direct_parameter_scratch.prg.zpmap.json",
+            "sha256": "23a37b1117d9db894cb452450ca307122b2779d6c6c87363e63846d46a18ddf6"
+          }
+        },
+        {
+          "phase": "after",
+          "claims": 3,
+          "claimed_bytes": 6,
+          "parameter_claims": 0,
+          "actual_policy_and_aliases_verified": true,
+          "map": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/zp-layout-qa-agent/after/direct_parameter_scratch.prg.zpmap.json",
+            "sha256": "3dc22c641d8b64dbf42c04fa04830bd32aadf49419f41e27a4b6b9dbacacfc15"
+          }
+        }
+      ]
+    },
+    {
+      "name": "direct_parameter",
+      "mode": "scalars",
+      "observer": false,
+      "remaining_frontier": false,
+      "retained_assembly_exact": true,
+      "actual_decisions_expected": true,
+      "new_layout_observer_decisions": 0,
+      "after_ARG_marker_strip_only": false,
+      "control_ARG_identity": true,
+      "phase_triple_PRG_identity": true,
+      "maps": [
+        {
+          "phase": "before",
+          "claims": 4,
+          "claimed_bytes": 7,
+          "parameter_claims": 1,
+          "actual_policy_and_aliases_verified": true,
+          "map": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/zp-layout-qa-agent/before/direct_parameter_scalars.prg.zpmap.json",
+            "sha256": "e7bb4a53bc58bad6f9543c506b8ff0f581baa3ad7860a5fbb213cf19e2bf3222"
+          }
+        },
+        {
+          "phase": "after",
+          "claims": 4,
+          "claimed_bytes": 7,
+          "parameter_claims": 1,
+          "actual_policy_and_aliases_verified": true,
+          "map": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/zp-layout-qa-agent/after/direct_parameter_scalars.prg.zpmap.json",
+            "sha256": "395cb8fb4948f37a6a9c1a2849fdd0fbafa60365fd23130bdab66f0cc1753070"
+          }
+        }
+      ]
+    },
+    {
+      "name": "neighbor",
+      "mode": "off",
+      "observer": true,
+      "remaining_frontier": false,
+      "retained_assembly_exact": true,
+      "actual_decisions_expected": true,
+      "new_layout_observer_decisions": 2,
+      "after_ARG_marker_strip_only": true,
+      "control_ARG_identity": false,
+      "phase_triple_PRG_identity": true,
+      "maps": [
+        {
+          "phase": "before",
+          "claims": 2,
+          "claimed_bytes": 4,
+          "parameter_claims": 0,
+          "actual_policy_and_aliases_verified": true,
+          "map": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/zp-layout-qa-agent/before/neighbor_off.prg.zpmap.json",
+            "sha256": "c2a3142ad348685cd138235a0bd09441b69b1cabeeeef453d5389cb2923e377d"
+          }
+        },
+        {
+          "phase": "after",
+          "claims": 2,
+          "claimed_bytes": 4,
+          "parameter_claims": 0,
+          "actual_policy_and_aliases_verified": true,
+          "map": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/zp-layout-qa-agent/after/neighbor_off.prg.zpmap.json",
+            "sha256": "c4c6edf098d1dfd94ea9aaa2ad51a2eeff2d163b899f03ffc9fcd61402c4d1bc"
+          }
+        }
+      ]
+    },
+    {
+      "name": "neighbor",
+      "mode": "scratch",
+      "observer": true,
+      "remaining_frontier": false,
+      "retained_assembly_exact": true,
+      "actual_decisions_expected": true,
+      "new_layout_observer_decisions": 2,
+      "after_ARG_marker_strip_only": true,
+      "control_ARG_identity": false,
+      "phase_triple_PRG_identity": true,
+      "maps": [
+        {
+          "phase": "before",
+          "claims": 3,
+          "claimed_bytes": 6,
+          "parameter_claims": 0,
+          "actual_policy_and_aliases_verified": true,
+          "map": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/zp-layout-qa-agent/before/neighbor_scratch.prg.zpmap.json",
+            "sha256": "affa28de6e4a44164803b16ea6cb757b4b2367fc47a0b7d7c50c7cb8e533f4a7"
+          }
+        },
+        {
+          "phase": "after",
+          "claims": 3,
+          "claimed_bytes": 6,
+          "parameter_claims": 0,
+          "actual_policy_and_aliases_verified": true,
+          "map": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/zp-layout-qa-agent/after/neighbor_scratch.prg.zpmap.json",
+            "sha256": "042d01c61c0c6fc488182b8ad7aeaeb113d9ee8e023a07fb2d2a02de6016a092"
+          }
+        }
+      ]
+    },
+    {
+      "name": "neighbor",
+      "mode": "scalars",
+      "observer": true,
+      "remaining_frontier": false,
+      "retained_assembly_exact": true,
+      "actual_decisions_expected": true,
+      "new_layout_observer_decisions": 2,
+      "after_ARG_marker_strip_only": true,
+      "control_ARG_identity": false,
+      "phase_triple_PRG_identity": true,
+      "maps": [
+        {
+          "phase": "before",
+          "claims": 5,
+          "claimed_bytes": 8,
+          "parameter_claims": 2,
+          "actual_policy_and_aliases_verified": true,
+          "map": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/zp-layout-qa-agent/before/neighbor_scalars.prg.zpmap.json",
+            "sha256": "5972232982334b0db8f8255f757d0f64fcb7baceecbdd6de7176b2a017b9b240"
+          }
+        },
+        {
+          "phase": "after",
+          "claims": 3,
+          "claimed_bytes": 6,
+          "parameter_claims": 0,
+          "actual_policy_and_aliases_verified": true,
+          "map": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/zp-layout-qa-agent/after/neighbor_scalars.prg.zpmap.json",
+            "sha256": "60905c2ac65f7771e77a6c9554921fbf5e5be935b1e5b67bc70a00e1fdc01771"
+          }
+        }
+      ]
+    },
+    {
+      "name": "cross_function",
+      "mode": "off",
+      "observer": true,
+      "remaining_frontier": false,
+      "retained_assembly_exact": true,
+      "actual_decisions_expected": true,
+      "new_layout_observer_decisions": 4,
+      "after_ARG_marker_strip_only": true,
+      "control_ARG_identity": false,
+      "phase_triple_PRG_identity": true,
+      "maps": [
+        {
+          "phase": "before",
+          "claims": 2,
+          "claimed_bytes": 4,
+          "parameter_claims": 0,
+          "actual_policy_and_aliases_verified": true,
+          "map": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/zp-layout-qa-agent/before/cross_function_off.prg.zpmap.json",
+            "sha256": "e1a23de0140ec93a5565462bd55ba15b220f09c38b90998aeb7b004ade0d2b5f"
+          }
+        },
+        {
+          "phase": "after",
+          "claims": 2,
+          "claimed_bytes": 4,
+          "parameter_claims": 0,
+          "actual_policy_and_aliases_verified": true,
+          "map": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/zp-layout-qa-agent/after/cross_function_off.prg.zpmap.json",
+            "sha256": "0641fe33147d10087ac356739042f19e7e84f8e4a981af80cd8de555c07d066c"
+          }
+        }
+      ]
+    },
+    {
+      "name": "cross_function",
+      "mode": "scratch",
+      "observer": true,
+      "remaining_frontier": false,
+      "retained_assembly_exact": true,
+      "actual_decisions_expected": true,
+      "new_layout_observer_decisions": 4,
+      "after_ARG_marker_strip_only": true,
+      "control_ARG_identity": false,
+      "phase_triple_PRG_identity": true,
+      "maps": [
+        {
+          "phase": "before",
+          "claims": 4,
+          "claimed_bytes": 8,
+          "parameter_claims": 0,
+          "actual_policy_and_aliases_verified": true,
+          "map": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/zp-layout-qa-agent/before/cross_function_scratch.prg.zpmap.json",
+            "sha256": "cc93eb63fa0d0164789a6323fd4411574e5b235cc96f41771471a256fe142f2a"
+          }
+        },
+        {
+          "phase": "after",
+          "claims": 6,
+          "claimed_bytes": 12,
+          "parameter_claims": 0,
+          "actual_policy_and_aliases_verified": true,
+          "map": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/zp-layout-qa-agent/after/cross_function_scratch.prg.zpmap.json",
+            "sha256": "08897ce93e08ff2495ce48f68077b9fbdf54e9f1dcaedfc05b7d6ea84773c326"
+          }
+        }
+      ]
+    },
+    {
+      "name": "cross_function",
+      "mode": "scalars",
+      "observer": true,
+      "remaining_frontier": false,
+      "retained_assembly_exact": true,
+      "actual_decisions_expected": true,
+      "new_layout_observer_decisions": 4,
+      "after_ARG_marker_strip_only": true,
+      "control_ARG_identity": false,
+      "phase_triple_PRG_identity": true,
+      "maps": [
+        {
+          "phase": "before",
+          "claims": 8,
+          "claimed_bytes": 13,
+          "parameter_claims": 4,
+          "actual_policy_and_aliases_verified": true,
+          "map": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/zp-layout-qa-agent/before/cross_function_scalars.prg.zpmap.json",
+            "sha256": "2faa9f0ee7adbe4eaa3aa0c01c73a4c36b570b0c4afcdba8a82acf52b47b58c3"
+          }
+        },
+        {
+          "phase": "after",
+          "claims": 6,
+          "claimed_bytes": 12,
+          "parameter_claims": 0,
+          "actual_policy_and_aliases_verified": true,
+          "map": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/zp-layout-qa-agent/after/cross_function_scalars.prg.zpmap.json",
+            "sha256": "77474441abbac0165b405f36bd222fa7d29afd786d31fb7f6ea5394597dc983f"
+          }
+        }
+      ]
+    },
+    {
+      "name": "other_base_wrap",
+      "mode": "off",
+      "observer": true,
+      "remaining_frontier": false,
+      "retained_assembly_exact": true,
+      "actual_decisions_expected": true,
+      "new_layout_observer_decisions": 2,
+      "after_ARG_marker_strip_only": true,
+      "control_ARG_identity": false,
+      "phase_triple_PRG_identity": true,
+      "maps": [
+        {
+          "phase": "before",
+          "claims": 2,
+          "claimed_bytes": 4,
+          "parameter_claims": 0,
+          "actual_policy_and_aliases_verified": true,
+          "map": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/zp-layout-qa-agent/before/other_base_wrap_off.prg.zpmap.json",
+            "sha256": "53459590c2bda55ca10d0253606091823aead8bdab6895d20a5969c60c08b979"
+          }
+        },
+        {
+          "phase": "after",
+          "claims": 2,
+          "claimed_bytes": 4,
+          "parameter_claims": 0,
+          "actual_policy_and_aliases_verified": true,
+          "map": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/zp-layout-qa-agent/after/other_base_wrap_off.prg.zpmap.json",
+            "sha256": "09d91187319a0ca3e7214c00f4011586eb196c3c97631d5d2610ce1d23048ff9"
+          }
+        }
+      ]
+    },
+    {
+      "name": "other_base_wrap",
+      "mode": "scratch",
+      "observer": true,
+      "remaining_frontier": false,
+      "retained_assembly_exact": true,
+      "actual_decisions_expected": true,
+      "new_layout_observer_decisions": 2,
+      "after_ARG_marker_strip_only": true,
+      "control_ARG_identity": false,
+      "phase_triple_PRG_identity": true,
+      "maps": [
+        {
+          "phase": "before",
+          "claims": 3,
+          "claimed_bytes": 6,
+          "parameter_claims": 0,
+          "actual_policy_and_aliases_verified": true,
+          "map": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/zp-layout-qa-agent/before/other_base_wrap_scratch.prg.zpmap.json",
+            "sha256": "bba50fa3d0b0a42163a6fd1967b12d0133579ac7b27357ffdcd1b1bf0bccf6f1"
+          }
+        },
+        {
+          "phase": "after",
+          "claims": 3,
+          "claimed_bytes": 6,
+          "parameter_claims": 0,
+          "actual_policy_and_aliases_verified": true,
+          "map": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/zp-layout-qa-agent/after/other_base_wrap_scratch.prg.zpmap.json",
+            "sha256": "c68fe9de9618f69156993d549b12a335c3fb36a76efd497b817e701d2f4bfec7"
+          }
+        }
+      ]
+    },
+    {
+      "name": "other_base_wrap",
+      "mode": "scalars",
+      "observer": true,
+      "remaining_frontier": false,
+      "retained_assembly_exact": true,
+      "actual_decisions_expected": true,
+      "new_layout_observer_decisions": 2,
+      "after_ARG_marker_strip_only": true,
+      "control_ARG_identity": false,
+      "phase_triple_PRG_identity": true,
+      "maps": [
+        {
+          "phase": "before",
+          "claims": 5,
+          "claimed_bytes": 8,
+          "parameter_claims": 2,
+          "actual_policy_and_aliases_verified": true,
+          "map": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/zp-layout-qa-agent/before/other_base_wrap_scalars.prg.zpmap.json",
+            "sha256": "07f2c59e99e273bad6807cf18fd7d7436a4807dab6088eee7067c13473b120e4"
+          }
+        },
+        {
+          "phase": "after",
+          "claims": 3,
+          "claimed_bytes": 6,
+          "parameter_claims": 0,
+          "actual_policy_and_aliases_verified": true,
+          "map": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/zp-layout-qa-agent/after/other_base_wrap_scalars.prg.zpmap.json",
+            "sha256": "e5fe19cf1f724faafef2f72fc5082e971a7081e52f36060b3fcbc6cc2d566315"
+          }
+        }
+      ]
+    },
+    {
+      "name": "dynamic_pointer",
+      "mode": "off",
+      "observer": true,
+      "remaining_frontier": false,
+      "retained_assembly_exact": true,
+      "actual_decisions_expected": true,
+      "new_layout_observer_decisions": 3,
+      "after_ARG_marker_strip_only": true,
+      "control_ARG_identity": false,
+      "phase_triple_PRG_identity": true,
+      "maps": [
+        {
+          "phase": "before",
+          "claims": 2,
+          "claimed_bytes": 4,
+          "parameter_claims": 0,
+          "actual_policy_and_aliases_verified": true,
+          "map": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/zp-layout-qa-agent/before/dynamic_pointer_off.prg.zpmap.json",
+            "sha256": "dd617d478fbc65a939660c7fe0697e6473930ca79197d07b3fcc4b8ad7bd5a7a"
+          }
+        },
+        {
+          "phase": "after",
+          "claims": 2,
+          "claimed_bytes": 4,
+          "parameter_claims": 0,
+          "actual_policy_and_aliases_verified": true,
+          "map": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/zp-layout-qa-agent/after/dynamic_pointer_off.prg.zpmap.json",
+            "sha256": "092d4902e48f0ca51a98e54959b10bf99482a01f05f3e0507472291334c59f97"
+          }
+        }
+      ]
+    },
+    {
+      "name": "dynamic_pointer",
+      "mode": "scratch",
+      "observer": true,
+      "remaining_frontier": false,
+      "retained_assembly_exact": true,
+      "actual_decisions_expected": true,
+      "new_layout_observer_decisions": 3,
+      "after_ARG_marker_strip_only": true,
+      "control_ARG_identity": false,
+      "phase_triple_PRG_identity": true,
+      "maps": [
+        {
+          "phase": "before",
+          "claims": 4,
+          "claimed_bytes": 8,
+          "parameter_claims": 0,
+          "actual_policy_and_aliases_verified": true,
+          "map": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/zp-layout-qa-agent/before/dynamic_pointer_scratch.prg.zpmap.json",
+            "sha256": "c144228e374094be0b9f256596573bd6aa3f559dc349c76ffb23ed57f868ab51"
+          }
+        },
+        {
+          "phase": "after",
+          "claims": 6,
+          "claimed_bytes": 12,
+          "parameter_claims": 0,
+          "actual_policy_and_aliases_verified": true,
+          "map": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/zp-layout-qa-agent/after/dynamic_pointer_scratch.prg.zpmap.json",
+            "sha256": "db61743d209ab53e0a85bfbc6cce7aed46d97a4646f9a9789d5570dc3b9f0c1c"
+          }
+        }
+      ]
+    },
+    {
+      "name": "dynamic_pointer",
+      "mode": "scalars",
+      "observer": true,
+      "remaining_frontier": false,
+      "retained_assembly_exact": true,
+      "actual_decisions_expected": true,
+      "new_layout_observer_decisions": 3,
+      "after_ARG_marker_strip_only": true,
+      "control_ARG_identity": false,
+      "phase_triple_PRG_identity": true,
+      "maps": [
+        {
+          "phase": "before",
+          "claims": 7,
+          "claimed_bytes": 12,
+          "parameter_claims": 3,
+          "actual_policy_and_aliases_verified": true,
+          "map": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/zp-layout-qa-agent/before/dynamic_pointer_scalars.prg.zpmap.json",
+            "sha256": "7ae795e1e4c0afe2a0117c2fcdc51201066cd8afc9e68d088a9998195dcc8665"
+          }
+        },
+        {
+          "phase": "after",
+          "claims": 6,
+          "claimed_bytes": 12,
+          "parameter_claims": 0,
+          "actual_policy_and_aliases_verified": true,
+          "map": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/zp-layout-qa-agent/after/dynamic_pointer_scalars.prg.zpmap.json",
+            "sha256": "cab4b33c7368d4abdc3487d43de8c07377a0b2b0e851af0d6e3fa24e4fc7f58d"
+          }
+        }
+      ]
+    },
+    {
+      "name": "fixed_disjoint",
+      "mode": "off",
+      "observer": false,
+      "remaining_frontier": false,
+      "retained_assembly_exact": true,
+      "actual_decisions_expected": true,
+      "new_layout_observer_decisions": 0,
+      "after_ARG_marker_strip_only": false,
+      "control_ARG_identity": true,
+      "phase_triple_PRG_identity": true,
+      "maps": [
+        {
+          "phase": "before",
+          "claims": 2,
+          "claimed_bytes": 4,
+          "parameter_claims": 0,
+          "actual_policy_and_aliases_verified": true,
+          "map": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/zp-layout-qa-agent/before/fixed_disjoint_off.prg.zpmap.json",
+            "sha256": "3317698bc8cfc21c0934d4643e93646e8e03ddeabd4b7873634ea6373935782c"
+          }
+        },
+        {
+          "phase": "after",
+          "claims": 2,
+          "claimed_bytes": 4,
+          "parameter_claims": 0,
+          "actual_policy_and_aliases_verified": true,
+          "map": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/zp-layout-qa-agent/after/fixed_disjoint_off.prg.zpmap.json",
+            "sha256": "337b3fc166f4c69d055acaded4ec7d3bebf89ab69ccc6fe4819246e8772faa84"
+          }
+        }
+      ]
+    },
+    {
+      "name": "fixed_disjoint",
+      "mode": "scratch",
+      "observer": false,
+      "remaining_frontier": false,
+      "retained_assembly_exact": true,
+      "actual_decisions_expected": true,
+      "new_layout_observer_decisions": 0,
+      "after_ARG_marker_strip_only": false,
+      "control_ARG_identity": true,
+      "phase_triple_PRG_identity": true,
+      "maps": [
+        {
+          "phase": "before",
+          "claims": 4,
+          "claimed_bytes": 8,
+          "parameter_claims": 0,
+          "actual_policy_and_aliases_verified": true,
+          "map": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/zp-layout-qa-agent/before/fixed_disjoint_scratch.prg.zpmap.json",
+            "sha256": "82d24704b5e9134b5b2af2d0d58f470bbc610fc3392e96efb3326cc5f62cbada"
+          }
+        },
+        {
+          "phase": "after",
+          "claims": 4,
+          "claimed_bytes": 8,
+          "parameter_claims": 0,
+          "actual_policy_and_aliases_verified": true,
+          "map": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/zp-layout-qa-agent/after/fixed_disjoint_scratch.prg.zpmap.json",
+            "sha256": "7f7dd8f9671b398ee475312ded6ddf3ff4159d69b6bf7d2b2455f7f007334116"
+          }
+        }
+      ]
+    },
+    {
+      "name": "fixed_disjoint",
+      "mode": "scalars",
+      "observer": false,
+      "remaining_frontier": false,
+      "retained_assembly_exact": true,
+      "actual_decisions_expected": true,
+      "new_layout_observer_decisions": 0,
+      "after_ARG_marker_strip_only": false,
+      "control_ARG_identity": true,
+      "phase_triple_PRG_identity": true,
+      "maps": [
+        {
+          "phase": "before",
+          "claims": 6,
+          "claimed_bytes": 10,
+          "parameter_claims": 2,
+          "actual_policy_and_aliases_verified": true,
+          "map": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/zp-layout-qa-agent/before/fixed_disjoint_scalars.prg.zpmap.json",
+            "sha256": "2c37bcbf9d43d38fb7cb1de7476022fdd7aeb6701c50aa83225ef4fc18583019"
+          }
+        },
+        {
+          "phase": "after",
+          "claims": 6,
+          "claimed_bytes": 10,
+          "parameter_claims": 2,
+          "actual_policy_and_aliases_verified": true,
+          "map": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/zp-layout-qa-agent/after/fixed_disjoint_scalars.prg.zpmap.json",
+            "sha256": "015fa0a7e879e4011c7de93ce527ea8273242c5bf9db76670e32032c0638a028"
+          }
+        }
+      ]
+    },
+    {
+      "name": "reserved_pool",
+      "mode": "off",
+      "observer": false,
+      "remaining_frontier": false,
+      "retained_assembly_exact": true,
+      "actual_decisions_expected": true,
+      "new_layout_observer_decisions": 0,
+      "after_ARG_marker_strip_only": false,
+      "control_ARG_identity": true,
+      "phase_triple_PRG_identity": true,
+      "maps": [
+        {
+          "phase": "before",
+          "claims": 2,
+          "claimed_bytes": 4,
+          "parameter_claims": 0,
+          "actual_policy_and_aliases_verified": true,
+          "map": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/zp-layout-qa-agent/before/reserved_pool_off.prg.zpmap.json",
+            "sha256": "f585dc8061397c3eb18ddadc5dff18d67af2d97a2276bba56b14c07d4dedbc33"
+          }
+        },
+        {
+          "phase": "after",
+          "claims": 2,
+          "claimed_bytes": 4,
+          "parameter_claims": 0,
+          "actual_policy_and_aliases_verified": true,
+          "map": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/zp-layout-qa-agent/after/reserved_pool_off.prg.zpmap.json",
+            "sha256": "ec54a28d8a9161ad726103ae2a5df24e1e413c1c9fe3147bcecc49619abef5c7"
+          }
+        }
+      ]
+    },
+    {
+      "name": "reserved_pool",
+      "mode": "scratch",
+      "observer": false,
+      "remaining_frontier": false,
+      "retained_assembly_exact": true,
+      "actual_decisions_expected": true,
+      "new_layout_observer_decisions": 0,
+      "after_ARG_marker_strip_only": false,
+      "control_ARG_identity": true,
+      "phase_triple_PRG_identity": true,
+      "maps": [
+        {
+          "phase": "before",
+          "claims": 4,
+          "claimed_bytes": 8,
+          "parameter_claims": 0,
+          "actual_policy_and_aliases_verified": true,
+          "map": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/zp-layout-qa-agent/before/reserved_pool_scratch.prg.zpmap.json",
+            "sha256": "e7cd41ea329d43f02a9d339afe00447c94c103c84549aa91c4efe3094d99118c"
+          }
+        },
+        {
+          "phase": "after",
+          "claims": 4,
+          "claimed_bytes": 8,
+          "parameter_claims": 0,
+          "actual_policy_and_aliases_verified": true,
+          "map": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/zp-layout-qa-agent/after/reserved_pool_scratch.prg.zpmap.json",
+            "sha256": "2c1384ef3d59e6058f1d5a1c9fc6f41f6aaab77e47030a9e9d5f6b023dd7b431"
+          }
+        }
+      ]
+    },
+    {
+      "name": "reserved_pool",
+      "mode": "scalars",
+      "observer": false,
+      "remaining_frontier": false,
+      "retained_assembly_exact": true,
+      "actual_decisions_expected": true,
+      "new_layout_observer_decisions": 0,
+      "after_ARG_marker_strip_only": false,
+      "control_ARG_identity": true,
+      "phase_triple_PRG_identity": true,
+      "maps": [
+        {
+          "phase": "before",
+          "claims": 6,
+          "claimed_bytes": 10,
+          "parameter_claims": 2,
+          "actual_policy_and_aliases_verified": true,
+          "map": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/zp-layout-qa-agent/before/reserved_pool_scalars.prg.zpmap.json",
+            "sha256": "76d46d4f0dd7da0e5af81511486d1bdfa35deef482132aa8e51ed6412344fc7d"
+          }
+        },
+        {
+          "phase": "after",
+          "claims": 6,
+          "claimed_bytes": 10,
+          "parameter_claims": 2,
+          "actual_policy_and_aliases_verified": true,
+          "map": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/zp-layout-qa-agent/after/reserved_pool_scalars.prg.zpmap.json",
+            "sha256": "b8a92b6d992ab1f07a1f33c5951024c299824321d5677d49103742eb45fcb5b3"
+          }
+        }
+      ]
+    },
+    {
+      "name": "typed_pointer_value",
+      "mode": "off",
+      "observer": false,
+      "remaining_frontier": false,
+      "retained_assembly_exact": true,
+      "actual_decisions_expected": true,
+      "new_layout_observer_decisions": 0,
+      "after_ARG_marker_strip_only": false,
+      "control_ARG_identity": true,
+      "phase_triple_PRG_identity": true,
+      "maps": [
+        {
+          "phase": "before",
+          "claims": 2,
+          "claimed_bytes": 4,
+          "parameter_claims": 0,
+          "actual_policy_and_aliases_verified": true,
+          "map": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/zp-layout-qa-agent/before/typed_pointer_value_off.prg.zpmap.json",
+            "sha256": "819b19d89f306de582b75d9db175373bdf8f5ef971a746463edb14f6a23f4861"
+          }
+        },
+        {
+          "phase": "after",
+          "claims": 2,
+          "claimed_bytes": 4,
+          "parameter_claims": 0,
+          "actual_policy_and_aliases_verified": true,
+          "map": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/zp-layout-qa-agent/after/typed_pointer_value_off.prg.zpmap.json",
+            "sha256": "55f9b9ceed848d1e5dd09414ff9703f46244ba6fcdbe99e46b761d5318ff066b"
+          }
+        }
+      ]
+    },
+    {
+      "name": "typed_pointer_value",
+      "mode": "scratch",
+      "observer": false,
+      "remaining_frontier": false,
+      "retained_assembly_exact": true,
+      "actual_decisions_expected": true,
+      "new_layout_observer_decisions": 0,
+      "after_ARG_marker_strip_only": false,
+      "control_ARG_identity": true,
+      "phase_triple_PRG_identity": true,
+      "maps": [
+        {
+          "phase": "before",
+          "claims": 4,
+          "claimed_bytes": 8,
+          "parameter_claims": 0,
+          "actual_policy_and_aliases_verified": true,
+          "map": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/zp-layout-qa-agent/before/typed_pointer_value_scratch.prg.zpmap.json",
+            "sha256": "61c96feafcbe5926997fa5d2510be012c487f7c195ce85a176a7b46cde763192"
+          }
+        },
+        {
+          "phase": "after",
+          "claims": 4,
+          "claimed_bytes": 8,
+          "parameter_claims": 0,
+          "actual_policy_and_aliases_verified": true,
+          "map": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/zp-layout-qa-agent/after/typed_pointer_value_scratch.prg.zpmap.json",
+            "sha256": "d95e112c2dfa35adbf4800dd387ae58e6964195a50ced53525b0b1028c283e04"
+          }
+        }
+      ]
+    },
+    {
+      "name": "typed_pointer_value",
+      "mode": "scalars",
+      "observer": false,
+      "remaining_frontier": false,
+      "retained_assembly_exact": true,
+      "actual_decisions_expected": true,
+      "new_layout_observer_decisions": 0,
+      "after_ARG_marker_strip_only": false,
+      "control_ARG_identity": true,
+      "phase_triple_PRG_identity": true,
+      "maps": [
+        {
+          "phase": "before",
+          "claims": 7,
+          "claimed_bytes": 12,
+          "parameter_claims": 3,
+          "actual_policy_and_aliases_verified": true,
+          "map": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/zp-layout-qa-agent/before/typed_pointer_value_scalars.prg.zpmap.json",
+            "sha256": "9435f850a9b659ed079957984e72eab2318a3eb2801bad9e1837bdae9ddf2e43"
+          }
+        },
+        {
+          "phase": "after",
+          "claims": 7,
+          "claimed_bytes": 12,
+          "parameter_claims": 3,
+          "actual_policy_and_aliases_verified": true,
+          "map": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/zp-layout-qa-agent/after/typed_pointer_value_scalars.prg.zpmap.json",
+            "sha256": "d2e9f683756e81cbec950ae72d34e3aabefb458720ad6432d16dae15781dce79"
+          }
+        }
+      ]
+    },
+    {
+      "name": "unreachable_observer",
+      "mode": "off",
+      "observer": false,
+      "remaining_frontier": false,
+      "retained_assembly_exact": true,
+      "actual_decisions_expected": true,
+      "new_layout_observer_decisions": 0,
+      "after_ARG_marker_strip_only": false,
+      "control_ARG_identity": true,
+      "phase_triple_PRG_identity": true,
+      "maps": [
+        {
+          "phase": "before",
+          "claims": 2,
+          "claimed_bytes": 4,
+          "parameter_claims": 0,
+          "actual_policy_and_aliases_verified": true,
+          "map": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/zp-layout-qa-agent/before/unreachable_observer_off.prg.zpmap.json",
+            "sha256": "d9170bea7577d261481518081101b927d1f3d3ba8349436777563e4578dae235"
+          }
+        },
+        {
+          "phase": "after",
+          "claims": 2,
+          "claimed_bytes": 4,
+          "parameter_claims": 0,
+          "actual_policy_and_aliases_verified": true,
+          "map": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/zp-layout-qa-agent/after/unreachable_observer_off.prg.zpmap.json",
+            "sha256": "2c13802ff7eee36708d0d07a5173a1bd92117ae67b56d8a645e6710ea7edd2a9"
+          }
+        }
+      ]
+    },
+    {
+      "name": "unreachable_observer",
+      "mode": "scratch",
+      "observer": false,
+      "remaining_frontier": false,
+      "retained_assembly_exact": true,
+      "actual_decisions_expected": true,
+      "new_layout_observer_decisions": 0,
+      "after_ARG_marker_strip_only": false,
+      "control_ARG_identity": true,
+      "phase_triple_PRG_identity": true,
+      "maps": [
+        {
+          "phase": "before",
+          "claims": 3,
+          "claimed_bytes": 6,
+          "parameter_claims": 0,
+          "actual_policy_and_aliases_verified": true,
+          "map": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/zp-layout-qa-agent/before/unreachable_observer_scratch.prg.zpmap.json",
+            "sha256": "377f778848a28392fb089ee8db205e2fa78ea683feadd0c1d2fd96be31423f4b"
+          }
+        },
+        {
+          "phase": "after",
+          "claims": 3,
+          "claimed_bytes": 6,
+          "parameter_claims": 0,
+          "actual_policy_and_aliases_verified": true,
+          "map": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/zp-layout-qa-agent/after/unreachable_observer_scratch.prg.zpmap.json",
+            "sha256": "28b7ad4f0c9be48e50e48ab2cc7f462cc3a4c2f07629a95d4d7743979924e17c"
+          }
+        }
+      ]
+    },
+    {
+      "name": "unreachable_observer",
+      "mode": "scalars",
+      "observer": false,
+      "remaining_frontier": false,
+      "retained_assembly_exact": true,
+      "actual_decisions_expected": true,
+      "new_layout_observer_decisions": 0,
+      "after_ARG_marker_strip_only": false,
+      "control_ARG_identity": true,
+      "phase_triple_PRG_identity": true,
+      "maps": [
+        {
+          "phase": "before",
+          "claims": 5,
+          "claimed_bytes": 8,
+          "parameter_claims": 2,
+          "actual_policy_and_aliases_verified": true,
+          "map": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/zp-layout-qa-agent/before/unreachable_observer_scalars.prg.zpmap.json",
+            "sha256": "f79342d36bf51cb58134b2f86d85fe3441b973e98b9c1ddb0ea7bc84966903e7"
+          }
+        },
+        {
+          "phase": "after",
+          "claims": 5,
+          "claimed_bytes": 8,
+          "parameter_claims": 2,
+          "actual_policy_and_aliases_verified": true,
+          "map": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/zp-layout-qa-agent/after/unreachable_observer_scalars.prg.zpmap.json",
+            "sha256": "3314af73bb17fa25a90704e0406872ee81e0a8873fc726e0248a751ae3968cd4"
+          }
+        }
+      ]
+    },
+    {
+      "name": "asm_guard",
+      "mode": "off",
+      "observer": true,
+      "remaining_frontier": false,
+      "retained_assembly_exact": true,
+      "actual_decisions_expected": true,
+      "new_layout_observer_decisions": 0,
+      "after_ARG_marker_strip_only": true,
+      "control_ARG_identity": false,
+      "phase_triple_PRG_identity": true,
+      "maps": [
+        {
+          "phase": "before",
+          "claims": 2,
+          "claimed_bytes": 4,
+          "parameter_claims": 0,
+          "actual_policy_and_aliases_verified": true,
+          "map": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/zp-layout-qa-agent/before/asm_guard_off.prg.zpmap.json",
+            "sha256": "c6a0f55d02a028442b02c828a4287499276582ebd1058202a5c4be214bac207b"
+          }
+        },
+        {
+          "phase": "after",
+          "claims": 2,
+          "claimed_bytes": 4,
+          "parameter_claims": 0,
+          "actual_policy_and_aliases_verified": true,
+          "map": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/zp-layout-qa-agent/after/asm_guard_off.prg.zpmap.json",
+            "sha256": "2f4ac40041b1820b05ee14aa8c65f75a58c6465568888400beb49d233f682669"
+          }
+        }
+      ]
+    },
+    {
+      "name": "asm_guard",
+      "mode": "scratch",
+      "observer": true,
+      "remaining_frontier": false,
+      "retained_assembly_exact": true,
+      "actual_decisions_expected": true,
+      "new_layout_observer_decisions": 0,
+      "after_ARG_marker_strip_only": true,
+      "control_ARG_identity": false,
+      "phase_triple_PRG_identity": true,
+      "maps": [
+        {
+          "phase": "before",
+          "claims": 4,
+          "claimed_bytes": 8,
+          "parameter_claims": 0,
+          "actual_policy_and_aliases_verified": true,
+          "map": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/zp-layout-qa-agent/before/asm_guard_scratch.prg.zpmap.json",
+            "sha256": "dff4b634096f5e39f91968d2ccfec4244c1e0ce6f9e755122051a478323123bd"
+          }
+        },
+        {
+          "phase": "after",
+          "claims": 4,
+          "claimed_bytes": 8,
+          "parameter_claims": 0,
+          "actual_policy_and_aliases_verified": true,
+          "map": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/zp-layout-qa-agent/after/asm_guard_scratch.prg.zpmap.json",
+            "sha256": "48410d4388ac5aeb77ee73aad1d27131d648de540d743043f32826b5c9e5a921"
+          }
+        }
+      ]
+    },
+    {
+      "name": "asm_guard",
+      "mode": "scalars",
+      "observer": true,
+      "remaining_frontier": false,
+      "retained_assembly_exact": true,
+      "actual_decisions_expected": true,
+      "new_layout_observer_decisions": 0,
+      "after_ARG_marker_strip_only": true,
+      "control_ARG_identity": false,
+      "phase_triple_PRG_identity": true,
+      "maps": [
+        {
+          "phase": "before",
+          "claims": 4,
+          "claimed_bytes": 8,
+          "parameter_claims": 0,
+          "actual_policy_and_aliases_verified": true,
+          "map": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/zp-layout-qa-agent/before/asm_guard_scalars.prg.zpmap.json",
+            "sha256": "9ce4b792a895b38cbdaf2cfc0ef3e0a10caa5e16873a0af6c3677765afd1b9b6"
+          }
+        },
+        {
+          "phase": "after",
+          "claims": 4,
+          "claimed_bytes": 8,
+          "parameter_claims": 0,
+          "actual_policy_and_aliases_verified": true,
+          "map": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/zp-layout-qa-agent/after/asm_guard_scalars.prg.zpmap.json",
+            "sha256": "9f8858f8639c6d694047f02080038bfff229faaa990c7c554b7c99237a727c1a"
+          }
+        }
+      ]
+    },
+    {
+      "name": "public_unknown_frontier",
+      "mode": "off",
+      "observer": false,
+      "remaining_frontier": true,
+      "retained_assembly_exact": true,
+      "actual_decisions_expected": true,
+      "new_layout_observer_decisions": 0,
+      "after_ARG_marker_strip_only": false,
+      "control_ARG_identity": true,
+      "phase_triple_PRG_identity": true,
+      "maps": [
+        {
+          "phase": "before",
+          "claims": 2,
+          "claimed_bytes": 4,
+          "parameter_claims": 0,
+          "actual_policy_and_aliases_verified": true,
+          "map": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/zp-layout-qa-agent/before/public_unknown_frontier_off.prg.zpmap.json",
+            "sha256": "de9475fa4c59fdf679ab3d0a905e30ea9fafaada4cc24a6b87c5dbded9e6ce48"
+          }
+        },
+        {
+          "phase": "after",
+          "claims": 2,
+          "claimed_bytes": 4,
+          "parameter_claims": 0,
+          "actual_policy_and_aliases_verified": true,
+          "map": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/zp-layout-qa-agent/after/public_unknown_frontier_off.prg.zpmap.json",
+            "sha256": "7ff516bd00b612d4567d392e25b91bf157d25489f1fa132be17a76ac051e66d5"
+          }
+        }
+      ]
+    },
+    {
+      "name": "public_unknown_frontier",
+      "mode": "scratch",
+      "observer": false,
+      "remaining_frontier": true,
+      "retained_assembly_exact": true,
+      "actual_decisions_expected": true,
+      "new_layout_observer_decisions": 0,
+      "after_ARG_marker_strip_only": false,
+      "control_ARG_identity": true,
+      "phase_triple_PRG_identity": true,
+      "maps": [
+        {
+          "phase": "before",
+          "claims": 6,
+          "claimed_bytes": 12,
+          "parameter_claims": 0,
+          "actual_policy_and_aliases_verified": true,
+          "map": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/zp-layout-qa-agent/before/public_unknown_frontier_scratch.prg.zpmap.json",
+            "sha256": "7142c72b3923d4451ab10434519f9e7cc2b1766910897e7a8f05a063ae29927b"
+          }
+        },
+        {
+          "phase": "after",
+          "claims": 6,
+          "claimed_bytes": 12,
+          "parameter_claims": 0,
+          "actual_policy_and_aliases_verified": true,
+          "map": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/zp-layout-qa-agent/after/public_unknown_frontier_scratch.prg.zpmap.json",
+            "sha256": "5d94561e2e3a4802ccf3a956e79c1b5169c4d9cb09e2e79acfe5be3d29b26b84"
+          }
+        }
+      ]
+    },
+    {
+      "name": "public_unknown_frontier",
+      "mode": "scalars",
+      "observer": false,
+      "remaining_frontier": true,
+      "retained_assembly_exact": true,
+      "actual_decisions_expected": true,
+      "new_layout_observer_decisions": 0,
+      "after_ARG_marker_strip_only": false,
+      "control_ARG_identity": true,
+      "phase_triple_PRG_identity": true,
+      "maps": [
+        {
+          "phase": "before",
+          "claims": 9,
+          "claimed_bytes": 16,
+          "parameter_claims": 3,
+          "actual_policy_and_aliases_verified": true,
+          "map": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/zp-layout-qa-agent/before/public_unknown_frontier_scalars.prg.zpmap.json",
+            "sha256": "ee67105fc58ec2fd5a09a39bd119a2f3f7d7d549fcf0710636ba9318cc0b42cf"
+          }
+        },
+        {
+          "phase": "after",
+          "claims": 9,
+          "claimed_bytes": 16,
+          "parameter_claims": 3,
+          "actual_policy_and_aliases_verified": true,
+          "map": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/zp-layout-qa-agent/after/public_unknown_frontier_scalars.prg.zpmap.json",
+            "sha256": "dce08b3f885042c681ca11e833f2e28cdc347a2e48b1e68c56e4b40e18c146b6"
+          }
+        }
+      ]
+    },
+    {
+      "name": "literal_wrap_frontier",
+      "mode": "off",
+      "observer": false,
+      "remaining_frontier": true,
+      "retained_assembly_exact": true,
+      "actual_decisions_expected": true,
+      "new_layout_observer_decisions": 0,
+      "after_ARG_marker_strip_only": false,
+      "control_ARG_identity": true,
+      "phase_triple_PRG_identity": true,
+      "maps": [
+        {
+          "phase": "before",
+          "claims": 2,
+          "claimed_bytes": 4,
+          "parameter_claims": 0,
+          "actual_policy_and_aliases_verified": true,
+          "map": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/zp-layout-qa-agent/before/literal_wrap_frontier_off.prg.zpmap.json",
+            "sha256": "7390d60405aadfea99bff9c97e3c053052f22cb0986e958e3e7424db008ee770"
+          }
+        },
+        {
+          "phase": "after",
+          "claims": 2,
+          "claimed_bytes": 4,
+          "parameter_claims": 0,
+          "actual_policy_and_aliases_verified": true,
+          "map": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/zp-layout-qa-agent/after/literal_wrap_frontier_off.prg.zpmap.json",
+            "sha256": "f8265b2a1290e7c611269185db07163a4c40d5782b7de518c8800ae1eadebad4"
+          }
+        }
+      ]
+    },
+    {
+      "name": "literal_wrap_frontier",
+      "mode": "scratch",
+      "observer": false,
+      "remaining_frontier": true,
+      "retained_assembly_exact": true,
+      "actual_decisions_expected": true,
+      "new_layout_observer_decisions": 0,
+      "after_ARG_marker_strip_only": false,
+      "control_ARG_identity": true,
+      "phase_triple_PRG_identity": true,
+      "maps": [
+        {
+          "phase": "before",
+          "claims": 4,
+          "claimed_bytes": 8,
+          "parameter_claims": 0,
+          "actual_policy_and_aliases_verified": true,
+          "map": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/zp-layout-qa-agent/before/literal_wrap_frontier_scratch.prg.zpmap.json",
+            "sha256": "c4f66b99fcd7d4c3a8da56c10241f966e2aa706e13dd9853cda2de17123a85d8"
+          }
+        },
+        {
+          "phase": "after",
+          "claims": 4,
+          "claimed_bytes": 8,
+          "parameter_claims": 0,
+          "actual_policy_and_aliases_verified": true,
+          "map": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/zp-layout-qa-agent/after/literal_wrap_frontier_scratch.prg.zpmap.json",
+            "sha256": "27ffae1d0dddb940470ebe8418ad06ab2e3795a1a107559e340b815e334f54b3"
+          }
+        }
+      ]
+    },
+    {
+      "name": "literal_wrap_frontier",
+      "mode": "scalars",
+      "observer": false,
+      "remaining_frontier": true,
+      "retained_assembly_exact": true,
+      "actual_decisions_expected": true,
+      "new_layout_observer_decisions": 0,
+      "after_ARG_marker_strip_only": false,
+      "control_ARG_identity": true,
+      "phase_triple_PRG_identity": true,
+      "maps": [
+        {
+          "phase": "before",
+          "claims": 7,
+          "claimed_bytes": 12,
+          "parameter_claims": 3,
+          "actual_policy_and_aliases_verified": true,
+          "map": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/zp-layout-qa-agent/before/literal_wrap_frontier_scalars.prg.zpmap.json",
+            "sha256": "fb459203bcb5cd6a59a74e222b0c3a70f7a488f049ac9524ad1325682caec844"
+          }
+        },
+        {
+          "phase": "after",
+          "claims": 7,
+          "claimed_bytes": 12,
+          "parameter_claims": 3,
+          "actual_policy_and_aliases_verified": true,
+          "map": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/zp-layout-qa-agent/after/literal_wrap_frontier_scalars.prg.zpmap.json",
+            "sha256": "ce5d4ae7c90f817ed916c2d87560be4bcac8636d3c84f4d39aa0031529ef0832"
+          }
+        }
+      ]
+    },
+    {
+      "name": "core_default",
+      "mode": "core_control",
+      "observer": false,
+      "remaining_frontier": false,
+      "retained_assembly_exact": true,
+      "actual_decisions_expected": true,
+      "new_layout_observer_decisions": 0,
+      "after_ARG_marker_strip_only": false,
+      "control_ARG_identity": true,
+      "phase_triple_PRG_identity": true
+    },
+    {
+      "name": "core_scalars",
+      "mode": "core_control",
+      "observer": false,
+      "remaining_frontier": false,
+      "retained_assembly_exact": true,
+      "actual_decisions_expected": true,
+      "new_layout_observer_decisions": 0,
+      "after_ARG_marker_strip_only": false,
+      "control_ARG_identity": true,
+      "phase_triple_PRG_identity": true
+    },
+    {
+      "name": "core_scratch",
+      "mode": "core_control",
+      "observer": false,
+      "remaining_frontier": false,
+      "retained_assembly_exact": true,
+      "actual_decisions_expected": true,
+      "new_layout_observer_decisions": 0,
+      "after_ARG_marker_strip_only": false,
+      "control_ARG_identity": true,
+      "phase_triple_PRG_identity": true
+    }
+  ],
+  "checker_mocks": [
+    {
+      "name": "changed prior exclusion",
+      "rejected": true
+    },
+    {
+      "name": "changed width",
+      "rejected": true
+    },
+    {
+      "name": "changed identity",
+      "rejected": true
+    },
+    {
+      "name": "missed eligible",
+      "rejected": true
+    }
+  ],
+  "trace_manifest": {
+    "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/zp-layout-qa-agent/traces/manifest.json",
+    "sha256": "91d3dcfc4b19cde63752313c4f5dbfba0caac3dd8112e5ac5a2e5b59cd1b070c"
+  },
+  "instrumentation_provenance": {
+    "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/zp-layout-qa-agent/traces/build-provenance.json",
+    "sha256": "713c5c37abc44b8e9a28feb2d84d6b34bf5e9920de5f03afb4e5a5911cc5366a"
+  },
+  "scope": "Actual retained emission unchanged; actual ARG-consumed decisions exactly formerly eligible to layout_observer for retained observer programs, older exclusion reasons unchanged. Tainted after-ARG is exactly raw emission minus compiler-private call markers; controls retain exact old ARG result. Policy, full candidate/reservation ranges, claim widths/nonoverlap/actual label addresses and actual eligibility replay checked per map. Post-ARG to pre-ZP uses unchanged previously proved passes plus native composition; no claim of independent complete static composer proof. No generic code/data/flags masks. Unknown public pointer roots and indexed literal wrap remain recorded provenance frontiers, no locals promotion enabled."
+}

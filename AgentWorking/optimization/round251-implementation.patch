@@ -1,0 +1,480 @@
+--- a/src/codegen/tass64/pipeline.zig
++++ b/src/codegen/tass64/pipeline.zig
+@@ -98,7 +98,11 @@
+ 
+ // The final-only bypass is an internal test view of earlier value passes.
+ // Ordinary CLI emission always uses .final and includes structural recurrence.
+-const Stop = enum { before_unreachable, before_single_call_leaf, without_closed_recurrence, without_closed_affine, before_stack_affine, before_regional_pointer, before_selector_word_add, before_loop_stack, before_regional_control, without_regional_boolean, before_regional_ram, before_transient_stack, before_stack_prefix, before_loop_formals, before_loop_bytes, before_membership, before_capture_high, before_private_high, before_static_prefix, before_dead_scratch, before_return_tails, final };
++const Stop = enum { before_unreachable, before_single_call_leaf, without_closed_recurrence, without_closed_affine, before_stack_affine, before_regional_pointer, before_selector_word_add, before_loop_stack, before_regional_control, without_regional_boolean, before_regional_ram, before_transient_stack, before_stack_prefix, before_loop_formals, before_loop_bytes, before_membership, before_capture_high, before_private_high, before_static_prefix, before_dead_scratch, before_return_tails, before_regional_inline, final };
++
++pub fn emitBeforeRegionalInlineForTest(allocator: std.mem.Allocator, program: ast.Program) ![]u8 {
++    return emitProgramInternal(allocator, program, .{}, null, .before_regional_inline);
++}
+ 
+ pub fn emitBeforeReturnTailsForTest(allocator: std.mem.Allocator, program: ast.Program) ![]u8 {
+     return emitProgramInternal(allocator, program, .{}, null, .before_return_tails);
+@@ -1187,6 +1191,15 @@
+         return err;
+     };
+     if (return_tails) |text| {
++        allocator.free(optimized);
++        optimized = text;
++    }
++    if (@import("builtin").is_test and stop == .before_regional_inline) return optimized;
++    const regional_inline = @import("regional_leaf_inline.zig").rewrite(allocator, program, optimized) catch |err| {
++        allocator.free(optimized);
++        return err;
++    };
++    if (regional_inline) |text| {
+         allocator.free(optimized);
+         optimized = text;
+     }
+--- a/src/codegen/tass64/regional_leaf_inline.zig
++++ b/src/codegen/tass64/regional_leaf_inline.zig
+@@ -0,0 +1,207 @@
++const std = @import("std");
++const ast = @import("../../ast.zig");
++const machine = @import("instruction.zig");
++const layout = @import("branch_layout.zig");
++const storage = @import("storage_model.zig");
++const regions = @import("regional_control.zig");
++const calls = @import("single_call_leaf.zig");
++const roots = @import("reachability.zig");
++fn trim(s: []const u8) []const u8 {
++    return std.mem.trim(u8, s, " \t\r");
++}
++fn same(a: []const u8, b: []const u8) bool {
++    return std.mem.eql(u8, a, b);
++}
++const Region = struct { name: []const u8, first: usize, end: usize, graph: layout.Analysis };
++const Body = struct { live: []bool, last: usize };
++
++// Read-only, ordinary, non-SP native leaf. Both mode flags stay unchanged.
++// Match the exact encoded operand spelling: an effect parser may strip @b.
++fn width(context: regions.Context, node: layout.Line) ?usize {
++    if (layout.label(node.text) != null) return 0;
++    const inst = machine.Instruction.parse(node.text) orelse return null;
++    if (inst.op == .rts) return if (same(node.text, "rts")) 1 else null;
++    if (inst.op == .jmp or layout.conditional(inst.op)) return if (inst.operand == .direct and inst.operand.direct.offset == 0) (if (inst.op == .jmp) @as(usize, 3) else 2) else null;
++    const effect = inst.effects();
++    if (effect.barrier or (effect.reads | effect.writes) & machine.sp != 0 or effect.writes & (machine.d | machine.i) != 0 or
++        (effect.memory != .none and effect.memory != .read)) return null;
++    switch (inst.operand) {
++        .none => return if (same(node.text, @tagName(inst.op))) 1 else null,
++        .immediate => |value| return if ((machine.integer(value) orelse return null) <= 255) 2 else null,
++        .direct => |ref| {
++            if (ref.offset < 0) return null;
++            const loc = context.model.resolveObject(ref, 1) orelse return null;
++            const f = context.model.frames.items[loc.frame];
++            const span = context.bounds.frames[loc.frame] orelse return null;
++            if (!f.valid or !f.ordinary_ram or span.first < 0x200 or span.end >= 0x8000) return null;
++            var buffer: [512]u8 = undefined;
++            const operand = if (ref.offset == 0) ref.name else std.fmt.bufPrint(&buffer, "{s}+{d}", .{ ref.name, ref.offset }) catch return null;
++            const split = std.mem.indexOfAny(u8, node.text, " \t") orelse return null;
++            return if (same(trim(node.text[split..]), operand)) 3 else null;
++        },
++        else => return null,
++    }
++}
++
++fn body(a: std.mem.Allocator, context: regions.Context, r: Region) !?Body {
++    const ns = r.graph.nodes.items;
++    if (ns.len < 2 or ns.len > 4096 or !same(layout.label(ns[0].text) orelse return null, r.name)) return null;
++    for (r.graph.raw.items[1 .. r.graph.raw.items.len - 1]) |raw| {
++        const text = trim(raw);
++        if (std.mem.startsWith(u8, text, "; zeropage_") and !std.mem.startsWith(u8, text, "; zeropage_section_")) return null;
++    }
++    // Validate even unreachable code: nothing opaque or SP-sensitive is hidden
++    // by pruning. Every actual control stays forward and within the leaf.
++    for (ns, 0..) |n, i| {
++        _ = width(context, n) orelse return null;
++        const inst = machine.Instruction.parse(n.text) orelse continue;
++        if (inst.op == .jmp or layout.conditional(inst.op)) {
++            const target = r.graph.target(inst.operand.direct.name) orelse return null;
++            if (target <= i) return null;
++        }
++    }
++    const live = try a.alloc(bool, ns.len);
++    @memset(live, false);
++    var todo: std.ArrayList(usize) = .empty;
++    try todo.append(a, 0);
++    var last: usize = 0;
++    while (todo.pop()) |at| {
++        if (at >= ns.len) return null;
++        if (live[at]) continue;
++        live[at] = true;
++        last = @max(last, at);
++        if (machine.Instruction.parse(ns[at].text)) |inst| {
++            if (inst.op == .rts) continue;
++            if (inst.op == .jmp or layout.conditional(inst.op)) {
++                try todo.append(a, r.graph.target(inst.operand.direct.name) orelse return null);
++                if (inst.op == .jmp) continue;
++            }
++        }
++        try todo.append(a, at + 1);
++    }
++    if (!same(ns[last].text, "rts")) return null;
++    return .{ .live = live, .last = last };
++}
++
++fn branchesFit(graph: layout.Analysis) bool {
++    if (!graph.complete) return false;
++    for (graph.nodes.items, 0..) |node, at| {
++        const inst = machine.Instruction.parse(node.text) orelse continue;
++        if (!layout.conditional(inst.op) or inst.operand != .direct) continue;
++        const to = graph.target(inst.operand.direct.name) orelse return false;
++        const span = graph.maxBytes(if (to > at) at + 1 else to, if (to > at) to else at + 1) orelse return false;
++        if (span > (if (to > at) @as(usize, 127) else 128)) return false;
++    }
++    return true;
++}
++fn fill(raw: []const u8) ?usize {
++    const text = trim(raw);
++    if (!std.mem.startsWith(u8, text, ".fill ") or !std.mem.endsWith(u8, text, ",0")) return null;
++    const value = std.fmt.parseInt(usize, text[6 .. text.len - 2], 10) catch return null;
++    return if (value <= 65536) value else null;
++}
++
++/// One bounded private leaf clone into a unique caller's retired tail padding.
++/// Keep the original callable code/full frame, every following address and all
++/// other JSR PCs. No memory write, call, stack/SP/mode operation is duplicated.
++/// Logical inline cuts require explicit actual pre-call/AXYP/SP/HW accounting;
++/// an inlined call is never claimed as a physical JSR or original entry PC.
++pub fn rewrite(allocator: std.mem.Allocator, program: ast.Program, assembly: []const u8) !?[]u8 {
++    if (std.mem.indexOf(u8, assembly, "; regional leaf inline owner=") != null) return null;
++    var arena = std.heap.ArenaAllocator.init(allocator);
++    defer arena.deinit();
++    const a = arena.allocator();
++    const context = try regions.prepare(a, program, assembly) orelse return null;
++    var candidates: std.ArrayList(Region) = .empty;
++    var cursor: usize = 0;
++    while (cursor < context.lines.len) : (cursor += 1) {
++        const name = storage.sectionOwner(trim(context.lines[cursor]), "code") orelse continue;
++        var end = cursor + 1;
++        while (end < context.lines.len and !std.mem.startsWith(u8, trim(context.lines[end]), "; zeropage_section_end ")) : (end += 1) {}
++        if (end == context.lines.len) return null;
++        const graph = try layout.parseForSize(a, try std.mem.join(a, "\n", context.lines[cursor .. end + 1]));
++        if (context.admits(name, cursor, end, graph)) try candidates.append(a, .{ .name = name, .first = cursor, .end = end, .graph = graph });
++        cursor = end;
++    }
++    for (candidates.items) |callee| {
++        const f = program.findFunction(callee.name) orelse continue;
++        if (roots.rootReason(program, f) != null) continue;
++        const raw_call = calls.singleDirectCallLine(context.lines, callee.name) orelse continue;
++        const caller = for (candidates.items) |r| {
++            if (r.first < raw_call and raw_call < r.end and !same(r.name, callee.name)) break r;
++        } else continue;
++        var moved_call = false;
++        for (caller.graph.nodes.items) |node| {
++            if (node.index + caller.first <= raw_call) continue;
++            const inst = machine.Instruction.parse(node.text) orelse continue;
++            if (inst.op == .jsr) moved_call = true;
++        }
++        if (moved_call) continue;
++        const selected = try body(a, context, callee) orelse continue;
++        const prefix = try std.fmt.allocPrint(a, "zeropage_regional_inline_{s}_{s}_", .{ caller.name, callee.name });
++        var collision = false;
++        for (context.lines) |line| if (layout.label(trim(line))) |label| {
++            if (std.mem.startsWith(u8, label, prefix)) collision = true;
++        };
++        if (collision) continue;
++        var inserted: std.Io.Writer.Allocating = .init(a);
++        try inserted.writer.print("; regional leaf inline owner={s} callee={s}\n{s}entry:\n", .{ caller.name, callee.name, prefix });
++        var bytes: usize = 0;
++        for (callee.graph.nodes.items, selected.live, 0..) |node, live, at| {
++            if (!live or at == 0) continue;
++            if (layout.label(node.text)) |label| {
++                try inserted.writer.print("{s}{s}:\n", .{ prefix, label });
++                continue;
++            }
++            const inst = machine.Instruction.parse(node.text).?;
++            if (inst.op == .rts) {
++                if (at != selected.last) {
++                    try inserted.writer.print("    jmp {s}done\n", .{prefix});
++                    bytes += 3;
++                }
++            } else if (inst.op == .jmp or layout.conditional(inst.op)) {
++                try inserted.writer.print("    {s} {s}{s}\n", .{ @tagName(inst.op), prefix, inst.operand.direct.name });
++                bytes += width(context, node).?;
++            } else {
++                try inserted.writer.print("    {s}\n", .{node.text});
++                bytes += width(context, node).?;
++            }
++        }
++        try inserted.writer.print("{s}done:\n", .{prefix});
++        if (bytes <= 3 or bytes > 259) continue;
++        const growth = bytes - 3;
++        var tail_end = caller.end + 1;
++        var available: usize = 0;
++        while (tail_end < context.lines.len) : (tail_end += 1) {
++            const text = trim(context.lines[tail_end]);
++            if (text.len == 0 or (text[0] == ';' and !std.mem.startsWith(u8, text, "; zeropage_"))) continue;
++            available += fill(text) orelse break;
++        }
++        if (available < growth) continue;
++        var out: std.Io.Writer.Allocating = .init(a);
++        var remaining = growth;
++        for (context.lines, 0..) |raw, i| {
++            if (i == raw_call) try out.writer.writeAll(inserted.written()) else if (i > caller.end and i < tail_end and remaining != 0 and fill(raw) != null) {
++                const original = fill(raw).?;
++                const taken = @min(original, remaining);
++                remaining -= taken;
++                try out.writer.print("; inline padding original={d} consumed={d} remaining={d}\n    .fill {d},0\n", .{ original, taken, original - taken, original - taken });
++            } else try out.writer.print("{s}\n", .{raw});
++        }
++        if (remaining != 0) continue;
++        const verified = try regions.prepare(a, program, out.written()) orelse continue;
++        var first: ?usize = null;
++        var end: ?usize = null;
++        for (verified.lines, 0..) |raw, i| {
++            if (storage.sectionOwner(trim(raw), "code")) |owner| if (same(owner, caller.name)) {
++                first = i;
++            };
++            if (first != null and end == null and i > first.? and std.mem.startsWith(u8, trim(raw), "; zeropage_section_end ")) end = i;
++        }
++        if (first == null or end == null) continue;
++        const final_graph = try layout.parseForSize(a, try std.mem.join(a, "\n", verified.lines[first.? .. end.? + 1]));
++        if (!branchesFit(final_graph) or !verified.admits(caller.name, first.?, end.?, final_graph)) continue;
++        return try allocator.dupe(u8, out.written());
++    }
++    return null;
++}
+--- a/src/codegen/tass64/single_call_leaf.zig
++++ b/src/codegen/tass64/single_call_leaf.zig
+@@ -28,16 +28,25 @@
+     return std.mem.eql(u8, a, b);
+ }
+ 
+-fn onlyCall(graph: layout.Analysis, name: []const u8) ?usize {
++/// Shared exact native call census. Admission/section/control/observer proof
++/// remains the consumer's responsibility; this is never a size-only escape.
++pub fn singleDirectCallLine(lines: []const []const u8, name: []const u8) ?usize {
+     var call: ?usize = null;
+-    for (graph.nodes.items, 0..) |node, index| {
+-        const inst = machine.Instruction.parse(node.text) orelse continue;
++    for (lines, 0..) |raw, index| {
++        const text = trim(raw);
++        const inst = machine.Instruction.parse(text) orelse continue;
+         if (inst.op != .jsr and inst.op != .jmp and !layout.conditional(inst.op)) continue;
+         if (inst.operand != .direct or !std.ascii.eqlIgnoreCase(inst.operand.direct.name, name)) continue;
+-        if (call != null or node.zone != .code or !calls.exact(node.text, .jsr, name, 0)) return null;
++        if (call != null or !calls.exact(text, .jsr, name, 0)) return null;
+         call = index;
+     }
+     return call;
++}
++
++fn onlyCall(graph: layout.Analysis, name: []const u8) ?usize {
++    const raw = singleDirectCallLine(graph.raw.items, name) orelse return null;
++    for (graph.nodes.items, 0..) |node, index| if (node.index == raw) return if (node.zone == .code) index else null;
++    return null;
+ }
+ 
+ fn noFallthrough(nodes: []const layout.Line) bool {
+--- a/src/loop_capture_high_tests.zig
++++ b/src/loop_capture_high_tests.zig
+@@ -16,7 +16,8 @@
+         defer a.free(original);
+         const before = try pipeline.emitBeforeCaptureHighForTest(a, parsed.program);
+         defer a.free(before);
+-        const after = try pipeline.emitProgram(a, parsed.program);
++        // Verify this call-preserving pass before the separately tested private inliner.
++        const after = try pipeline.emitBeforeRegionalInlineForTest(a, parsed.program);
+         defer a.free(after);
+         try std.testing.expect(std.mem.indexOf(u8, after, "; invariant loop capture high owner=drawCell source=drawCell_pixel counter=drawCell_for_8_index count=9 width=2 high=1 dead_zero=1 padding=2") != null);
+         try std.testing.expectEqual(@as(usize, 1), std.mem.count(u8, after, "    sta drawCell_pixel+1\n"));
+--- a/src/loop_formal_byte_tests.zig
++++ b/src/loop_formal_byte_tests.zig
+@@ -16,7 +16,8 @@
+         defer a.free(original);
+         const before = try pipeline.emitBeforeLoopBytesForTest(a, parsed.program);
+         defer a.free(before);
+-        const after = try pipeline.emitProgram(a, parsed.program);
++        // Verify this call-preserving pass before the separately tested private inliner.
++        const after = try pipeline.emitBeforeRegionalInlineForTest(a, parsed.program);
+         defer a.free(after);
+         try std.testing.expect(std.mem.indexOf(u8, after, "; loop invariant byte formals owner=drawCell callee=glyphFilled") != null);
+         for ([_][]const u8{ "glyphFilled_cell", "glyphFilled_selected" }) |target| {
+--- a/src/loop_formal_invariant_tests.zig
++++ b/src/loop_formal_invariant_tests.zig
+@@ -16,7 +16,8 @@
+         defer a.free(ast_before);
+         const before = try pipeline.emitBeforeLoopFormalsForTest(a, parsed.program);
+         defer a.free(before);
+-        const after = try pipeline.emitProgram(a, parsed.program);
++        // Verify this call-preserving pass before the separately tested private inliner.
++        const after = try pipeline.emitBeforeRegionalInlineForTest(a, parsed.program);
+         defer a.free(after);
+         try std.testing.expect(std.mem.indexOf(u8, after, "; loop invariant formal owner=drawCell callee=pixelOffset source=drawCell_base target=pixelOffset_base width=2 count=9") != null);
+         try std.testing.expectEqual(@as(usize, 1), std.mem.count(u8, after, "    sta pixelOffset_base\n"));
+--- a/src/parity_membership_tests.zig
++++ b/src/parity_membership_tests.zig
+@@ -16,7 +16,8 @@
+         defer a.free(original);
+         const before = try pipeline.emitBeforeMembershipForTest(a, parsed.program);
+         defer a.free(before);
+-        const after = try pipeline.emitProgram(a, parsed.program);
++        // Verify this call-preserving pass before the separately tested private inliner.
++        const after = try pipeline.emitBeforeRegionalInlineForTest(a, parsed.program);
+         defer a.free(after);
+         try std.testing.expect(std.mem.indexOf(u8, after, "; bounded parity membership owner=glyphFilled source=glyphFilled_pixel last=8") != null);
+         for (parsed.program.functions) |f| {
+--- a/src/regional_boolean_tests.zig
++++ b/src/regional_boolean_tests.zig
+@@ -20,7 +20,8 @@
+         defer a.free(ast_before);
+         const before = try pipeline.emitWithoutRegionalBooleanForTest(a, parsed.program);
+         defer a.free(before);
+-        const after = try pipeline.emitProgram(a, parsed.program);
++        // Verify this call-preserving pass before the separately tested private inliner.
++        const after = try pipeline.emitBeforeRegionalInlineForTest(a, parsed.program);
+         defer a.free(after);
+         try std.testing.expect(std.mem.indexOf(u8, after, "; fixed-extent regional boolean retests owner=glyphFilled ") != null);
+         try std.testing.expect(std.mem.indexOf(u8, before, "; fixed-extent regional boolean retests ") == null);
+--- a/src/regional_control_tests.zig
++++ b/src/regional_control_tests.zig
+@@ -16,7 +16,8 @@
+         defer a.free(ast_before);
+         const before = try pipeline.emitBeforeRegionalControlForTest(a, parsed.program);
+         defer a.free(before);
+-        const after = try pipeline.emitProgram(a, parsed.program);
++        // Verify this call-preserving pass before the separately tested private inliner.
++        const after = try pipeline.emitBeforeRegionalInlineForTest(a, parsed.program);
+         defer a.free(after);
+         for ([_][]const u8{ "pixelOffset", "glyphFilled", "drawBoard" }) |owner| {
+             const marker = try std.fmt.allocPrint(a, "; fixed-extent regional control owner={s} ", .{owner});
+--- a/src/regional_leaf_inline_tests.zig
++++ b/src/regional_leaf_inline_tests.zig
+@@ -0,0 +1,112 @@
++const std = @import("std");
++const parser = @import("parser.zig");
++const pipeline = @import("codegen/tass64/pipeline.zig");
++const pass = @import("codegen/tass64/regional_leaf_inline.zig");
++const a = std.testing.allocator;
++fn read(path: []const u8) ![]u8 {
++    return std.Io.Dir.cwd().readFileAlloc(std.testing.io, path, a, .limited(65536));
++}
++fn section(text: []const u8, name: []const u8) ![]const u8 {
++    const begin = try std.fmt.allocPrint(a, "; zeropage_section_begin owner=function:{s} kind=code", .{name});
++    defer a.free(begin);
++    const end = try std.fmt.allocPrint(a, "; zeropage_section_end owner=function:{s} kind=code", .{name});
++    defer a.free(end);
++    const at = std.mem.indexOf(u8, text, begin) orelse return error.MissingSection;
++    const finish = std.mem.indexOfPos(u8, text, at, end) orelse return error.MissingSection;
++    return text[at..finish];
++}
++test "regional leaf inline copies complete original pure body into existing slack and keeps callable interface" {
++    for ([_][]const u8{ "sampleapps/tictactoe/tictactoe.zp64", "sampleapps/tictactoe/tictactoe_idiomatic.zp64" }) |path| {
++        const source = try read(path);
++        defer a.free(source);
++        const parsed = try parser.parseSource(a, source);
++        defer parsed.deinit(a);
++        const saved = try std.json.Stringify.valueAlloc(a, parsed.program, .{});
++        defer a.free(saved);
++        const before = try pipeline.emitBeforeRegionalInlineForTest(a, parsed.program);
++        defer a.free(before);
++        const after = try pass.rewrite(a, parsed.program, before) orelse return error.ExpectedRegionalInline;
++        defer a.free(after);
++        const final = try pipeline.emitProgram(a, parsed.program);
++        defer a.free(final);
++        try std.testing.expectEqualStrings(after, final);
++        try std.testing.expect(std.mem.indexOf(u8, after, "; regional leaf inline owner=drawCell callee=glyphFilled") != null);
++        try std.testing.expect(std.mem.indexOf(u8, after, "zeropage_regional_inline_drawCell_glyphFilled_entry:\n    lda glyphFilled_cell") != null);
++        try std.testing.expect(std.mem.indexOf(u8, after, "zeropage_regional_inline_drawCell_glyphFilled_done:\n    cmp #0") != null);
++        try std.testing.expectEqualStrings(try section(before, "glyphFilled"), try section(after, "glyphFilled"));
++        for (parsed.program.functions) |f| {
++            const call = try std.fmt.allocPrint(a, "    jsr {s}\n", .{f.name});
++            defer a.free(call);
++            try std.testing.expectEqual(std.mem.count(u8, before, call) - @intFromBool(std.mem.eql(u8, f.name, "glyphFilled")), std.mem.count(u8, after, call));
++        }
++        const current = try std.json.Stringify.valueAlloc(a, parsed.program, .{});
++        defer a.free(current);
++        try std.testing.expectEqualStrings(saved, current);
++        const again = try pass.rewrite(a, parsed.program, after);
++        defer if (again) |text| a.free(text);
++        try std.testing.expect(again == null);
++    }
++}
++test "regional leaf inline rejects stack memory writes indexed reads notes external entries later calls and collisions" {
++    const source = try read("sampleapps/tictactoe/tictactoe.zp64");
++    defer a.free(source);
++    const parsed = try parser.parseSource(a, source);
++    defer parsed.deinit(a);
++    const before = try pipeline.emitBeforeRegionalInlineForTest(a, parsed.program);
++    defer a.free(before);
++    for ([_][2][]const u8{
++        .{ "glyphFilled:\n", "glyphFilled:\n    pha\n    pla\n" },
++        .{ "glyphFilled:\n", "glyphFilled:\n    tsx\n" },
++        .{ "glyphFilled:\n", "glyphFilled:\n    sta glyphFilled_cell\n" },
++        .{ "glyphFilled:\n", "glyphFilled:\n    lda glyphFilled_cell,x\n" },
++        .{ "glyphFilled:\n", "glyphFilled:\n    lda @b glyphFilled_cell\n" },
++        .{ "glyphFilled:\n", "glyphFilled:\n; zeropage_future_consumer register=a\n" },
++        .{ "cellOffset:\n", "cellOffset:\n    jsr if_34_else\n" },
++        .{ "    jsr glyphFilled\n", "    jsr glyphFilled\n    jsr glyphColor\n" },
++        .{ "glyphFilled:\n", "glyphFilled:\nzeropage_regional_inline_drawCell_glyphFilled_entry:\n    nop\n" },
++    }) |pair| {
++        const changed = try std.mem.replaceOwned(u8, a, before, pair[0], pair[1]);
++        defer a.free(changed);
++        try std.testing.expect(!std.mem.eql(u8, before, changed));
++        const result = try pass.rewrite(a, parsed.program, changed);
++        defer if (result) |text| a.free(text);
++        try std.testing.expect(result == null);
++    }
++    var text: std.Io.Writer.Allocating = .init(a);
++    defer text.deinit();
++    var lines = std.mem.splitScalar(u8, before, '\n');
++    while (lines.next()) |line| {
++        if (std.mem.startsWith(u8, std.mem.trim(u8, line, " \t"), ".fill ") and std.mem.endsWith(u8, line, ",0")) try text.writer.writeAll("    .fill 0,0\n") else try text.writer.print("{s}\n", .{line});
++    }
++    const unavailable = try pass.rewrite(a, parsed.program, text.written());
++    defer if (unavailable) |r| a.free(r);
++    try std.testing.expect(unavailable == null);
++}
++
++test "regional leaf inline shares the exact original one-call census" {
++    const calls = @import("codegen/tass64/single_call_leaf.zig");
++    try std.testing.expectEqual(@as(?usize, 1), calls.singleDirectCallLine(&.{ "label:", "    jsr worker", "    rts" }, "worker"));
++    for ([_][]const u8{ "    jsr worker", "    jmp worker", "    beq worker", "    jsr worker+1", "    jsr @w worker" }) |other| {
++        try std.testing.expect(calls.singleDirectCallLine(&.{ "    jsr worker", other }, "worker") == null);
++    }
++}
++test "regional leaf inline keeps complete source public hardware code opaque and configured fallbacks" {
++    const source = try read("sampleapps/tictactoe/tictactoe.zp64");
++    defer a.free(source);
++    for ([_][2][]const u8{
++        .{ "fn glyphFilled(", "export fn glyphFilled(" },
++        .{ "    lda @color", "    lda $0100" },
++        .{ "    lda @color", "    nop" },
++        .{ "export fn main() void {", "export fn main() void {const watch:*volatile u8=@ptrFromInt(0x081c);_=watch.*;" },
++    }) |pair| {
++        const changed = try std.mem.replaceOwned(u8, a, source, pair[0], pair[1]);
++        defer a.free(changed);
++        const parsed = try parser.parseSource(a, changed);
++        defer parsed.deinit(a);
++        const before = try pipeline.emitBeforeRegionalInlineForTest(a, parsed.program);
++        defer a.free(before);
++        const result = try pass.rewrite(a, parsed.program, before);
++        defer if (result) |text| a.free(text);
++        try std.testing.expect(result == null);
++    }
++}
+--- a/src/regional_ram_availability_tests.zig
++++ b/src/regional_ram_availability_tests.zig
+@@ -19,7 +19,8 @@
+         defer a.free(original);
+         const before = try pipeline.emitBeforeRegionalRamForTest(a, parsed.program);
+         defer a.free(before);
+-        const after = try pipeline.emitProgram(a, parsed.program);
++        // Verify this call-preserving pass before the separately tested private inliner.
++        const after = try pipeline.emitBeforeRegionalInlineForTest(a, parsed.program);
+         defer a.free(after);
+         try std.testing.expectEqual(@as(usize, 4), countOffsets(before));
+         try std.testing.expectEqual(@as(usize, 2), countOffsets(after));
+--- a/src/root.zig
++++ b/src/root.zig
+@@ -113,4 +113,5 @@
+     _ = @import("codegen/tass64/tail_call.zig");
+     _ = @import("codegen/tass64/static_copy_span.zig");
+     _ = @import("regional_return_tail_tests.zig");
++    _ = @import("regional_leaf_inline_tests.zig");
+ }

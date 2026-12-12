@@ -1,0 +1,359 @@
+--- a/src/codegen/tass64/emitter.zig
++++ b/src/codegen/tass64/emitter.zig
+@@ -1910,6 +1910,7 @@
+                 const op: StackMathOp = if (tag == .add) .add else .sub;
+                 if (binary.lhs.* == .value and binary.lhs.value == .ident and
+                     try self.tryEmitSoftwareStackDirectWord(layout, binary.lhs.value.ident, binary.rhs.*, op)) return;
++                if (try self.tryEmitSoftwareStackLiteralMath(function_name, layout, binary, op, true)) return;
+                 const zero_low = if (exprIntLiteral(binary.rhs.*)) |literal|
+                     @as(u8, @truncate(literal)) == 0 and try self.canRewritePrivateStackBridge()
+                 else
+@@ -2015,6 +2016,7 @@
+     fn emitSoftwareStackBinaryMathA(self: *Emitter, function_name: []const u8, layout: frame_layout.FrameLayout, binary: ast.BinaryExpr, op: StackMathOp) !void {
+         if (binary.lhs.* == .value and binary.lhs.value == .ident and
+             try self.tryEmitSoftwareStackDirectByte(layout, binary.lhs.value.ident, binary.rhs.*, op)) return;
++        if (try self.tryEmitSoftwareStackLiteralMath(function_name, layout, binary, op, false)) return;
+         try self.emitSoftwareStackBinaryOperands(function_name, layout, binary, false);
+         const scratch = layout.findSlot("zeropage_math_tmp") orelse return error.MissingStackScratch;
+         try self.out.writer.print("    ldy #${x:0>2}\n", .{@as(u8, @truncate(scratch.offset))});
+@@ -2208,6 +2210,41 @@
+ 
+     fn loadSoftwareStackScratchA(self: *Emitter, layout: frame_layout.FrameLayout, name: []const u8) !void {
+         try self.loadSoftwareStackSlotA(layout, name);
++    }
++
++    fn tryEmitSoftwareStackLiteralMath(self: *Emitter, function_name: []const u8, layout: frame_layout.FrameLayout, binary: ast.BinaryExpr, op: StackMathOp, wide: bool) !bool {
++        const literal = exprIntLiteral(binary.rhs.*) orelse
++            (if (op == .add) exprIntLiteral(binary.lhs.*) else null) orelse return false;
++        const value = if (exprIntLiteral(binary.rhs.*) != null) binary.lhs.* else binary.rhs.*;
++        const scratch = layout.findSlot("zeropage_math_tmp") orelse return false;
++        const width: u16 = if (wide) 2 else 1;
++        if (scratch.kind != .compiler_scratch or scratch.size < width or
++            @as(u32, scratch.offset) + width > layout.byte_size or !try self.canSpillNestedStackReturn()) return false;
++        // The no-observer proof covers software frames, code and physical
++        // stack bytes. Only compiler scratch publication is omitted; the
++        // original frame size/offsets and all source cells remain allocated.
++        const absolute = try self.knownStackSlotAddress(layout, scratch, width) != null;
++        if (wide) try self.emitSoftwareStackExprAX(function_name, layout, value) else try self.emitSoftwareStackExpr(function_name, layout, value);
++        const w = &self.out.writer;
++        try w.print("; zeropage_stack_literal owner={s} offset={d} size={d} op={s} literal={d} mode={s}\n", .{ function_name, scratch.offset, width, @tagName(op), literal, if (absolute) "absolute" else "relative" });
++        const carry, const mnemonic = switch (op) {
++            .add => .{ "clc", "adc" },
++            .sub => .{ "sec", "sbc" },
++        };
++        if (!wide and !absolute) try w.print("    ldy #${x:0>2}\n", .{@as(u8, @intCast(scratch.offset))});
++        try w.print("    {s}\n", .{carry});
++        const low: u8 = @truncate(literal);
++        if (!wide or low != 0) try w.print("    {s} #${x:0>2}\n", .{ mnemonic, low });
++        if (wide) {
++            // Match the old scratch math's Y result as well as A/X/flags.
++            // Absolute scratch used Y for the low result; relative scratch
++            // returned its low offset in Y. PHA/PLA avoids losing that offset.
++            try w.writeAll(if (absolute) "    tay\n    txa\n" else "    pha\n    txa\n");
++            if (!absolute) try w.print("    ldy #${x:0>2}\n", .{@as(u8, @intCast(scratch.offset))});
++            try w.print("    {s} #${x:0>2}\n    tax\n", .{ mnemonic, @as(u8, @truncate(literal >> 8)) });
++            try w.writeAll(if (absolute) "    tya\n" else "    pla\n");
++        }
++        return true;
+     }
+ 
+     fn tryEmitSoftwareStackDirectByte(self: *Emitter, layout: frame_layout.FrameLayout, lhs: []const u8, rhs: ast.Expr, op: StackMathOp) !bool {
+--- a/src/root.zig
++++ b/src/root.zig
+@@ -61,6 +61,7 @@
+     _ = @import("codegen/tass64/byte_bound_induction.zig");
+     _ = @import("codegen/tass64/register_values.zig");
+     _ = @import("word_low_zero_tests.zig");
++    _ = @import("stack_literal_expression_tests.zig");
+     _ = @import("codegen/tass64/short_saves.zig");
+     _ = @import("codegen/tass64/literal_pointer_io.zig");
+     _ = @import("codegen/tass64/word_store.zig");
+--- a/src/codegen/tass64/backend_tests.zig
++++ b/src/codegen/tass64/backend_tests.zig
+@@ -1222,7 +1222,7 @@
+     defer parsed.deinit(a);
+     const assembly = try pipeline.emitUnoptimizedAssembly(a, parsed.program);
+     defer a.free(assembly);
+-    try expectContainsInOrder(assembly, &.{ "plus:", "clc\n    adc $c901\n    tay\n    txa\n    adc $c902\n    tax\n    tya", "minus:", "sec\n    sbc $c901\n    tay\n    txa\n    sbc $c902\n    tax\n    tya", "widen:", "clc\n    adc $c900\n    tay\n    txa\n    adc $c901\n    tax\n    tya" });
++    try expectContainsInOrder(assembly, &.{ "plus:", "clc\n    adc $c901\n    tay\n    txa\n    adc $c902\n    tax\n    tya", "minus:", "sec\n    sbc $c901\n    tay\n    txa\n    sbc $c902\n    tax\n    tya", "widen:", "clc\n    adc #$01\n    tay\n    txa\n    adc #$00\n    tax\n    tya" });
+     var layout = try frame_layout.planFunction(a, parsed.program, parsed.program.findFunction("plus").?, .stack);
+     defer layout.deinit(a);
+     try std.testing.expectEqual(@as(u16, 5), layout.byte_size);
+--- a/src/word_low_zero_tests.zig
++++ b/src/word_low_zero_tests.zig
+@@ -52,17 +52,18 @@
+ 
+ test "word low zero stack general expression retains staged scratch publication" {
+     const text = try emit(
++        \\const test6502 = @import("test6502");
+         \\memory { region frames:c64 at 0xc800 size 256; stack in frames; image prg { address_limit=0xc000; } }
+         \\fn identity(v:u16) callconv(.stack) u16 { return v; }
+         \\fn add(v:u16) callconv(.stack) u16 { return identity(v)+256; }
+         \\fn sub(v:u16) callconv(.stack) u16 { return identity(v)-0x8000; }
+-        \\export fn main() void { _=add(65535); _=sub(0); }
++        \\export fn main() void { _=add(65535); _=sub(0); test6502.expectMemU8(1,0x100,0); }
+     );
+     defer a.free(text);
+     try std.testing.expectEqual(@as(usize, 2), std.mem.count(u8, text, "; zeropage_word_low_zero scratch="));
+     try std.testing.expectEqual(@as(usize, 2), std.mem.count(u8, text, "jsr identity\n"));
+-    // RHS scratch publication remains in either proven absolute or FP-relative
+-    // frame addressing. Native checks compare its actual stored bytes.
++    // The physical-stack observer excludes later staging elimination, keeping
++    // this earlier phase's retained-publication proof independently exercised.
+     try std.testing.expect(std.mem.count(u8, text, "    sta $c8") +
+         std.mem.count(u8, text, "    sta (zeropage_stack_fp),y") >= 4);
+ }
+--- /dev/null
++++ b/src/stack_literal_expression_tests.zig
+@@ -0,0 +1,87 @@
++const std = @import("std");
++const parser = @import("parser.zig");
++const emitter = @import("codegen/tass64/emitter.zig");
++const frames = @import("codegen/tass64/frame_layout.zig");
++const a = std.testing.allocator;
++const prefix = "memory { region frames:c64 at 0xc800 size 256; stack in frames; image prg { address_limit=0xc000; } }\n";
++const functions =
++    \\fn word(v:u16) callconv(.stack) u16 { return v; }
++    \\fn byte(v:u8) callconv(.stack) u8 { return v; }
++    \\fn add(v:u16) callconv(.stack) u16 { return word(v)+0x8103; }
++    \\fn sub(v:u16) callconv(.stack) u16 { return word(v)-0x8103; }
++    \\fn left(v:u16) callconv(.stack) u16 { return 0x100+word(v); }
++    \\fn narrow(v:u8) callconv(.stack) u8 { return byte(v)+17; }
++    \\fn mixed(v:u8) callconv(.stack) u16 { return byte(v)+256; }
++;
++const main = "export fn main() void { _=add(65535); _=sub(0); _=left(255); _=narrow(255); _=mixed(255); }";
++
++fn emit(source: []const u8) ![]u8 {
++    const parsed = try parser.parseSource(a, source);
++    defer parsed.deinit(a);
++    return emitter.emitProgram(a, parsed.program);
++}
++
++test "stack literal expression selects word byte mixed and commuted immediate arithmetic" {
++    const text = try emit(prefix ++ functions ++ main);
++    defer a.free(text);
++    try std.testing.expectEqual(@as(usize, 5), std.mem.count(u8, text, "; zeropage_stack_literal owner="));
++    try std.testing.expect(std.mem.indexOf(u8, text, "    adc #$03\n    tay\n    txa\n    adc #$81\n    tax\n    tya\n") != null);
++    try std.testing.expect(std.mem.indexOf(u8, text, "    sbc #$03\n    tay\n    txa\n    sbc #$81\n    tax\n    tya\n") != null);
++    try std.testing.expectEqual(@as(usize, 3), std.mem.count(u8, text, "jsr word\n"));
++    try std.testing.expectEqual(@as(usize, 2), std.mem.count(u8, text, "jsr byte\n"));
++}
++
++test "stack literal expression retains allocated compiler scratch and parameter offsets" {
++    const parsed = try parser.parseSource(a, prefix ++ functions ++ main);
++    defer parsed.deinit(a);
++    for ([_]struct { name: []const u8, bytes: u16, scratch: u16 }{
++        .{ .name = "add", .bytes = 4, .scratch = 2 },
++        .{ .name = "left", .bytes = 4, .scratch = 2 },
++        .{ .name = "narrow", .bytes = 2, .scratch = 1 },
++        .{ .name = "mixed", .bytes = 3, .scratch = 2 },
++    }) |expected| {
++        var layout = try frames.planFunction(a, parsed.program, parsed.program.findFunction(expected.name).?, .stack);
++        defer layout.deinit(a);
++        try std.testing.expectEqual(expected.bytes, layout.byte_size);
++        try std.testing.expectEqual(@as(u16, 0), layout.findSlot("v").?.offset);
++        try std.testing.expectEqual(expected.scratch, layout.findSlot("zeropage_math_tmp").?.size);
++    }
++    const text = try emitter.emitProgram(a, parsed.program);
++    defer a.free(text);
++    try std.testing.expect(std.mem.indexOf(u8, text, "; zeropage_stack_literal owner=add") != null);
++}
++
++test "stack literal expression unknown recursive FP preserves relative result Y" {
++    const text = try emit(prefix ++
++        "fn rec(v:u16,n:u8) callconv(.stack) u16 { if(n==0){return v;} return rec(v,n-1)+0x8103; }" ++
++        "export fn main() void { _=rec(255,3); }");
++    defer a.free(text);
++    try std.testing.expect(std.mem.indexOf(u8, text, "; zeropage_stack_literal owner=rec") != null);
++    try std.testing.expect(std.mem.indexOf(u8, text, "    adc #$03\n    pha\n    txa\n    ldy #$07\n    adc #$81\n    tax\n    pla\n") != null);
++}
++
++test "stack literal expression keeps subtraction literal LHS and nonliteral RHS fallback" {
++    const text = try emit(prefix ++
++        "fn word(v:u16) callconv(.stack) u16 { return v; }" ++
++        "fn left(v:u16) callconv(.stack) u16 { return 256-word(v); }" ++
++        "fn other(v:u16) callconv(.stack) u16 { return word(v)+word(v); }" ++
++        "export fn main() void { _=left(7); _=other(7); }");
++    defer a.free(text);
++    try std.testing.expect(std.mem.indexOf(u8, text, "; zeropage_stack_literal owner=") == null);
++    try std.testing.expect(std.mem.indexOf(u8, text, "    pha\n    txa\n    pha\n") != null);
++}
++
++test "stack literal expression declines physical software and code observers" {
++    for ([_][]const u8{ "0x0100", "0xc800", "0x081c", "0x00f7" }) |address| {
++        const tail = try std.fmt.allocPrint(a, "export fn main() void {{ _=add(7);const p:*volatile u8=@ptrFromInt({s});_=p.*; }}", .{address});
++        defer a.free(tail);
++        const source = try std.mem.concat(a, u8, &.{ prefix, functions, tail });
++        defer a.free(source);
++        const text = try emit(source);
++        defer a.free(text);
++        try std.testing.expect(std.mem.indexOf(u8, text, "; zeropage_stack_literal owner=") == null);
++    }
++    const text = try emit(prefix ++ functions ++ "export fn main() void { _=add(7);\nasm {\n nop\n}\n}");
++    defer a.free(text);
++    try std.testing.expect(std.mem.indexOf(u8, text, "; zeropage_stack_literal owner=") == null);
++}
+--- /dev/null
++++ b/tests/fixtures/emu/lang/pass/optimization_reference/stack_literal_expressions.zp64
+@@ -0,0 +1,32 @@
++const test6502 = @import("test6502");
++
++memory {
++    region frames: c64 at 0xc800 size 256;
++    stack in frames;
++    image prg { address_limit = 0xc000; }
++}
++
++fn word(value: u16) callconv(.stack) u16 { test6502.hit(80); return value; }
++fn byte(value: u8) callconv(.stack) u8 { test6502.hit(81); return value; }
++fn add(value: u16) callconv(.stack) u16 { return word(value) + 0x8103; }
++fn sub(value: u16) callconv(.stack) u16 { return word(value) - 0x8103; }
++fn left(value: u16) callconv(.stack) u16 { return 256 + word(value); }
++fn opposite(value: u16) callconv(.stack) u16 { return 256 - word(value); }
++fn narrow(value: u8) callconv(.stack) u8 { return byte(value) + 17; }
++fn mixed(value: u8) callconv(.stack) u16 { return byte(value) + 256; }
++fn rec(value: u16, depth: u8) callconv(.stack) u16 {
++    if (depth == 0) { return value; }
++    return rec(value, depth - 1) + 0x8103;
++}
++
++export fn main() void {
++    test6502.expectEqualU16(1, 0x8102, add(65535));
++    test6502.expectEqualU16(2, 0x7efd, sub(0));
++    test6502.expectEqualU16(3, 255, left(65535));
++    test6502.expectEqualU16(4, 257, opposite(65535));
++    test6502.expectEqualU8(5, 16, narrow(255));
++    test6502.expectEqualU16(6, 511, mixed(255));
++    test6502.expectEqualU16(7, 0x8308, rec(65535, 3));
++    test6502.expectHitCount(80, 4);
++    test6502.expectHitCount(81, 2);
++}
+--- /dev/null
++++ b/examples/benchmarks/calls/expression_static.zp64
+@@ -0,0 +1,28 @@
++memory {
++    region inputs: c64 at 0xc100 size 4;
++    region outputs: c64 at 0xc110 size 2;
++    image prg { address_limit = 0xc000; }
++}
++
++fn workload_step(state: u16, input: u16) u16 {
++    return (state + input) + 0x8103;
++}
++
++fn workload_run(seed: u16, count: u8) u16 {
++    var state: u16 = seed;
++    var i: u16 = 0;
++    while (i < count) {
++        state = workload_step(state, i);
++        i += 1;
++    }
++    return state;
++}
++
++fn benchmark() callconv(.static) void {
++    const seed: *volatile u16 = @ptrFromInt(0xc100);
++    const count: *volatile u8 = @ptrFromInt(0xc102);
++    const output: *volatile u16 = @ptrFromInt(0xc110);
++    output.* = workload_run(seed.*, count.*);
++}
++
++export fn main() void { benchmark(); }
+--- /dev/null
++++ b/examples/benchmarks/calls/expression_stack.zp64
+@@ -0,0 +1,30 @@
++memory {
++    region inputs: c64 at 0xc100 size 4;
++    region outputs: c64 at 0xc110 size 2;
++    region frames: c64 at 0xc800 size 256;
++    stack in frames;
++    image prg { address_limit = 0xc000; }
++}
++
++fn workload_step(state: u16, input: u16) callconv(.stack) u16 {
++    return (state + input) + 0x8103;
++}
++
++fn workload_run(seed: u16, count: u8) u16 {
++    var state: u16 = seed;
++    var i: u16 = 0;
++    while (i < count) {
++        state = workload_step(state, i);
++        i += 1;
++    }
++    return state;
++}
++
++fn benchmark() callconv(.static) void {
++    const seed: *volatile u16 = @ptrFromInt(0xc100);
++    const count: *volatile u8 = @ptrFromInt(0xc102);
++    const output: *volatile u16 = @ptrFromInt(0xc110);
++    output.* = workload_run(seed.*, count.*);
++}
++
++export fn main() void { benchmark(); }
+--- /dev/null
++++ b/scripts/run_expression_calibration.py
+@@ -0,0 +1,62 @@
++"""Measure matched static/stack expression chains with the existing leaf oracle.
++
++This separate source profile exposes literal staging after a nontrivial LHS.
++It does not replace or redefine the original branch/leaf/nested benchmarks.
++"""
++import argparse
++import json
++import os
++from pathlib import Path
++import shutil
++import sys
++
++from run_call_calibration import ROOT, command_tool, run, sha
++
++
++def main():
++    if not __debug__:
++        raise SystemExit("Native calibration verification requires assertions; do not use Python -O.")
++    parser = argparse.ArgumentParser(description=__doc__)
++    parser.add_argument("--output", type=Path, default=ROOT / "build/expression-calibration")
++    parser.add_argument("--compiler", type=Path, default=Path(os.environ.get("ZEROPAGE_TEST_COMPILER", ROOT / "zig-out/bin/zp64c")))
++    parser.add_argument("--library", type=Path, default=Path(os.environ["ZEROPAGE_CALIBRATION_LIBRARY"]) if os.environ.get("ZEROPAGE_CALIBRATION_LIBRARY") else None)
++    args = parser.parse_args()
++    output = args.output.resolve()
++    output.mkdir(parents=True, exist_ok=True)
++    compiler = output / "zp64c-frozen"
++    if compiler.exists():
++        if sha(compiler) != sha(args.compiler):
++            raise RuntimeError("output belongs to a different compiler; use another directory")
++    else:
++        shutil.copy2(args.compiler.resolve(), compiler)
++    env = dict(os.environ, ZEROPAGE_64TASS=str(command_tool("ZEROPAGE_64TASS", "64tass", "64tass")))
++    library = args.library.resolve() if args.library else output / "calibration-peddle.dylib"
++    if not library.exists():
++        cxx = command_tool("CXX", "clang++", "clang++")
++        if sys.platform == "darwin" and "DEVELOPER_DIR" not in env and Path("/Library/Developer/CommandLineTools").exists():
++            env["DEVELOPER_DIR"] = "/Library/Developer/CommandLineTools"
++        command = [cxx, "-std=c++20", "-O2", "-dynamiclib" if sys.platform == "darwin" else "-shared", "-fPIC", "-I" + str(ROOT / "third_party/peddle"), ROOT / "tests/perf/call_calibration_peddle.cpp", *sorted((ROOT / "third_party/peddle/Peddle").glob("*.cpp")), "-o", library]
++        run(command, ROOT, output / "peddle-build.log", env)
++    rows = []
++    for variant in ("static", "stack"):
++        source = ROOT / f"examples/benchmarks/calls/expression_{variant}.zp64"
++        folder = output / variant
++        folder.mkdir(exist_ok=True)
++        artifact = folder / "workload.prg"
++        command = [compiler, "compile", source, "-o", artifact]
++        run(command, folder, folder / "compile.log", env)
++        rows.append(dict(compiler="zeropage-expression-" + variant, compiler_sha256=sha(compiler),
++                         workload="leaf", source_profile="expression-chain", source=str(source),
++                         source_sha256=sha(source), command=list(map(str, command)), artifact=str(artifact),
++                         software_stack=dict(base=0xC800, capacity=256, zp_sp=0xF7, zp_fp=0xF9) if variant == "stack" else None,
++                         files={"workload.prg": sha(artifact)}))
++    manifest = output / "expression-builds.json"
++    manifest.write_text(json.dumps(rows, indent=2) + "\n")
++    run([sys.executable, ROOT / "scripts/call_calibration_measure.py", manifest, output / "expression-measurements.json", "--library", library], ROOT, output / "measure.log", env)
++    data = json.loads((output / "expression-measurements.json").read_text())
++    assert data["status"] == "green" and len(data["rows"]) == 2 and sum(row["cases"] for row in data["rows"]) == 450
++    print("verified 450 expression-chain calls across matched static/stack images")
++
++
++if __name__ == "__main__":
++    main()

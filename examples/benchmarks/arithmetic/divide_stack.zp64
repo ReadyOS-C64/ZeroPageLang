@@ -1,0 +1,24 @@
+// Same source engine/inputs/outputs; full word parameters use a private software frame.
+const math = @import("../../../sampleapps/spreadsheet/numbers.zp64");
+memory {
+    region inputs: c64 at 0xc100 size 4;
+    region outputs: c64 at 0xc110 size 4;
+    region frames: c64 at 0xc8f9 size 256;
+    stack in frames zp sp 0xe0 fp 0xe2;
+    image prg { address_limit = 0xc000; }
+}
+fn divide(a: u16, b: u16) callconv(.stack) u16 {
+    const quotient = math.divide(a, b);
+    return quotient + 1;
+}
+fn benchmark() callconv(.static) void {
+    const numerator: *volatile u16 = @ptrFromInt(0xc100);
+    const denominator: *volatile u16 = @ptrFromInt(0xc102);
+    const first: *volatile u16 = @ptrFromInt(0xc110);
+    const second: *volatile u16 = @ptrFromInt(0xc112);
+    const a = numerator.*;
+    const b = denominator.*;
+    first.* = divide(a, b);
+    second.* = divide(b, a);
+}
+export fn main() callconv(.static) void { benchmark(); }

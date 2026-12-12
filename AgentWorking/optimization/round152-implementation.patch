@@ -1,0 +1,68 @@
+--- a/src/codegen/tass64/single_call_leaf.zig
++++ b/src/codegen/tass64/single_call_leaf.zig
+@@ -160,9 +160,14 @@
+ pub fn rewrite(a: std.mem.Allocator, program: ast.Program, assembly: []const u8) !?[]u8 {
+     const options = program.zeropage_options;
+     if (program.zeropage_module != null or options.modules != null or options.stack != null or
+-        options.memory.placements.len != 0 or options.abi.functions.len != 0 or program.functions.len < 2 or
++        options.memory.placements.len != 0 or options.abi.default_frame != .static or program.functions.len < 2 or
+         std.mem.indexOf(u8, assembly, "    jsr ") == null or
+         std.mem.indexOf(u8, assembly, "zeropage_test6502_expect_stack_") != null) return null;
++    // Explicit static entries remain roots below; they do not change the
++    // storage or call discipline of otherwise private static leaves.
++    for (options.abi.functions) |policy| {
++        if (policy.frame != .static) return null;
++    }
+     for (program.functions) |function| {
+         if (function.exported and !same(function.name, "main")) return null;
+     }
+@@ -312,3 +317,49 @@
+     defer exported.deinit(a);
+     try std.testing.expect((try rewrite(a, exported.program, caller ++ test_leaf)) == null);
+ }
++
++test "single call leaf keeps explicit static roots while optimizing their private leaves" {
++    const a = std.testing.allocator;
++    const parsed = try parser.parseSource(a, "fn leaf(value: u8) u8 { return value + 1; }\n" ++
++        "export fn main() callconv(.static) void { _ = leaf(4); }");
++    defer parsed.deinit(a);
++    const result = (try rewrite(a, parsed.program, caller ++ test_leaf)) orelse return error.ExpectedInline;
++    defer a.free(result);
++    try std.testing.expect(std.mem.indexOf(u8, result, "\nmain:\n") != null);
++    try std.testing.expect(std.mem.indexOf(u8, result, "\nleaf:\n") == null);
++    try std.testing.expect(std.mem.indexOf(u8, result, "\nleaf_value:\n    .byte 0\n") != null);
++
++    const root = try parser.parseSource(a, "fn leaf(value: u8) callconv(.static) u8 { return value + 1; }\n" ++
++        "export fn main() void { _ = leaf(4); }");
++    defer root.deinit(a);
++    try std.testing.expect((try rewrite(a, root.program, caller ++ test_leaf)) == null);
++
++    // A declaration is not evidence that stack/auto frames use static slots.
++    var program = parsed.program;
++    program.zeropage_options.abi.default_frame = .stack;
++    try std.testing.expect((try rewrite(a, program, caller ++ test_leaf)) == null);
++    program.zeropage_options.abi.default_frame = .static;
++    var policy = [_]ast.FunctionFramePolicy{.{ .name = "main", .frame = .stack }};
++    program.zeropage_options.abi.functions = &policy;
++    try std.testing.expect((try rewrite(a, program, caller ++ test_leaf)) == null);
++    policy[0].frame = .auto;
++    try std.testing.expect((try rewrite(a, program, caller ++ test_leaf)) == null);
++}
++
++test "single call leaf explicit static entries retain observer and alternate-entry barriers" {
++    const a = std.testing.allocator;
++    const parsed = try parser.parseSource(a, "fn leaf(value: u8) u8 { return value + 1; }\n" ++
++        "export fn main() callconv(.static) void { _ = leaf(4); }");
++    defer parsed.deinit(a);
++    for ([_][2][]const u8{
++        .{ "    lda #4", "    lda #<leaf" },
++        .{ "    ldx #7", "    tsx" },
++        .{ "    ldx #7", "    lda $0101" },
++        .{ "    ldx #7", "alternate:\n    ldx #7" },
++        .{ "    jsr leaf\n    rts", "    jsr leaf\n    nop" },
++    }) |edit| {
++        const text = try std.mem.replaceOwned(u8, a, caller ++ test_leaf, edit[0], edit[1]);
++        defer a.free(text);
++        try std.testing.expect((try rewrite(a, parsed.program, text)) == null);
++    }
++}

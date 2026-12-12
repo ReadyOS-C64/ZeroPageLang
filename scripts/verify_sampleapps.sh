@@ -12,9 +12,6 @@ if [[ -z "$VICE_TASKS" ]]; then
 fi
 
 ZIG="${ZEROPAGE_ZIG:-$TOOLING_DIR/bin/zig}"
-if [[ ! -x "$ZIG" && -z "${ZEROPAGE_ZIG:-}" ]]; then
-  ZIG="$(command -v zig || true)"
-fi
 RUN_VICE=0
 SKIP_BUILD=0
 

@@ -1,0 +1,100 @@
+# round28-before-exact-accepted-round27 → round28-measured
+
+| Source | PRG before | PRG after | Delta | CPU cycles before | CPU cycles after | Delta |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `examples/repeated_hello_buffered_balanced.zp64` | 1635 | 1629 | -6 | — | — | — |
+| `examples/repeated_hello_buffered_highlevel.zp64` | 1912 | 1906 | -6 | — | — | — |
+| `examples/small/15_array_lookup.zp64` | 997 | 991 | -6 | 11817 | 11811 | -6 |
+| `examples/small/21_pointer_mmio.zp64` | 1007 | 1005 | -2 | 9656 | 9654 | -2 |
+| `examples/small/34_near_heap_arena.zp64` | 998 | 981 | -17 | 10101 | 10094 | -7 |
+| `examples/small/35_fixed_heap_blocks.zp64` | 1247 | 1243 | -4 | 11281 | 11277 | -4 |
+| `examples/small/36_far_reu_arena.zp64` | 1339 | 1335 | -4 | 9866 | 9862 | -4 |
+| `sampleapps/tictactoe/tictactoe.zp64` | 7598 | 7518 | -80 | — | — | — |
+| `sampleapps/tictactoe/tictactoe_idiomatic.zp64` | 7763 | 7677 | -86 | — | — | — |
+| `tests/fixtures/emu/lang/pass/integration/tictactoe_core.zp64` | 4439 | 4381 | -58 | 579147 | 578022 | -1125 |
+| `tests/fixtures/emu/lang/pass/optimization_reference/oscar64_active_index_chain.zp64` | 974 | 936 | -38 | 12050 | 11980 | -70 |
+| `tests/fixtures/emu/lang/pass/optimization_reference/oscar64_bounded_reduction.zp64` | 1237 | 1215 | -22 | 146193 | 146087 | -106 |
+| `tests/fixtures/emu/lang/pass/optimization_reference/oscar64_bounded_relations.zp64` | 1978 | 1934 | -44 | 25639 | 25515 | -124 |
+| `tests/fixtures/emu/lang/pass/optimization_reference/oscar64_odd_constant_multiply.zp64` | 1733 | 1635 | -98 | 31622 | 31457 | -165 |
+| `tests/fixtures/emu/lang/pass/optimization_reference/oscar64_page_cross_copy.zp64` | 871 | 857 | -14 | 707643 | 707625 | -18 |
+| `tests/fixtures/emu/lang/pass/optimization_reference/oscar64_records_aos.zp64` | 1802 | 1770 | -32 | 51922 | 51898 | -24 |
+| `tests/fixtures/emu/lang/pass/optimization_reference/oscar64_records_soa.zp64` | 1580 | 1484 | -96 | 11885 | 11780 | -105 |
+| `tests/fixtures/emu/lang/pass/optimization_reference/oscar64_short_scalar_calls.zp64` | 526 | 502 | -24 | 1643 | 1605 | -38 |
+| `tests/fixtures/emu/lang/pass/optimization_reference/oscar64_wide_index_rebase.zp64` | 1316 | 1310 | -6 | 730988 | 730726 | -262 |
+| `tests/fixtures/emu/lang/pass/optimization_reference/scalars_oscar64_active_index_chain.zp64` | 954 | 935 | -19 | 12027 | 11992 | -35 |
+| `tests/fixtures/emu/lang/pass/optimization_reference/scalars_oscar64_bounded_reduction.zp64` | 1214 | 1203 | -11 | 129793 | 129759 | -34 |
+| `tests/fixtures/emu/lang/pass/optimization_reference/scalars_oscar64_bounded_relations.zp64` | 1916 | 1894 | -22 | 24743 | 24683 | -60 |
+| `tests/fixtures/emu/lang/pass/optimization_reference/scalars_oscar64_odd_constant_multiply.zp64` | 1562 | 1513 | -49 | 28239 | 28153 | -86 |
+| `tests/fixtures/emu/lang/pass/optimization_reference/scalars_oscar64_page_cross_copy.zp64` | 878 | 871 | -7 | 675915 | 675903 | -12 |
+| `tests/fixtures/emu/lang/pass/optimization_reference/scalars_oscar64_records_aos.zp64` | 1726 | 1710 | -16 | 45880 | 45860 | -20 |
+| `tests/fixtures/emu/lang/pass/optimization_reference/scalars_oscar64_records_soa.zp64` | 1467 | 1419 | -48 | 11248 | 11218 | -30 |
+| `tests/fixtures/emu/lang/pass/optimization_reference/scalars_oscar64_short_scalar_calls.zp64` | 503 | 491 | -12 | 2034 | 2015 | -19 |
+| `tests/fixtures/emu/lang/pass/optimization_reference/scalars_oscar64_wide_index_rebase.zp64` | 1301 | 1298 | -3 | 701641 | 701638 | -3 |
+| `tests/fixtures/emu/lang/pass/optimization_reference/scalars_private_aos.zp64` | 1721 | 1703 | -18 | 44163 | 44095 | -68 |
+| `tests/fixtures/emu/lang/pass/optimization_reference/scalars_tictactoe_core.zp64` | 4088 | 4059 | -29 | 562438 | 561739 | -699 |
+| `tests/fixtures/emu/lang/pass/optimization_reference/zero_page_oscar64_active_index_chain.zp64` | 976 | 955 | -21 | 11988 | 11935 | -53 |
+| `tests/fixtures/emu/lang/pass/optimization_reference/zero_page_oscar64_bounded_reduction.zp64` | 1237 | 1223 | -14 | 129925 | 129869 | -56 |
+| `tests/fixtures/emu/lang/pass/optimization_reference/zero_page_oscar64_bounded_relations.zp64` | 1937 | 1913 | -24 | 25384 | 25346 | -38 |
+| `tests/fixtures/emu/lang/pass/optimization_reference/zero_page_oscar64_odd_constant_multiply.zp64` | 1599 | 1543 | -56 | 28101 | 27985 | -116 |
+| `tests/fixtures/emu/lang/pass/optimization_reference/zero_page_oscar64_page_cross_copy.zp64` | 892 | 884 | -8 | 679900 | 679882 | -18 |
+| `tests/fixtures/emu/lang/pass/optimization_reference/zero_page_oscar64_records_aos.zp64` | 1726 | 1710 | -16 | 45880 | 45860 | -20 |
+| `tests/fixtures/emu/lang/pass/optimization_reference/zero_page_oscar64_records_soa.zp64` | 1467 | 1419 | -48 | 11248 | 11218 | -30 |
+| `tests/fixtures/emu/lang/pass/optimization_reference/zero_page_oscar64_short_scalar_calls.zp64` | 581 | 557 | -24 | 1746 | 1708 | -38 |
+| `tests/fixtures/emu/lang/pass/optimization_reference/zero_page_oscar64_wide_index_rebase.zp64` | 1317 | 1311 | -6 | 703654 | 703904 | 250 |
+| `tests/fixtures/emu/lang/pass/optimization_reference/zero_page_tictactoe_core.zp64` | 4430 | 4392 | -38 | 577834 | 576681 | -1153 |
+| `tests/fixtures/emu/lang/pass/parity/abi/fixed_heap_blocks.zp64` | 1073 | 1061 | -12 | 1856 | 1843 | -13 |
+| `tests/fixtures/emu/lang/pass/parity/abi/near_heap_arena.zp64` | 738 | 730 | -8 | 1131 | 1123 | -8 |
+| `tests/fixtures/emu/lang/pass/parity/arrays_for_switch/arrays.zp64` | 1167 | 1167 | +0 | 2371 | 2349 | -22 |
+| `tests/fixtures/emu/lang/pass/parity/arrays_for_switch/edge_cases_extra.zp64` | 649 | 643 | -6 | 1084 | 1072 | -12 |
+| `tests/fixtures/emu/lang/pass/parity/arrays_for_switch/for_loops.zp64` | 1812 | 1800 | -12 | 5782 | 5777 | -5 |
+| `tests/fixtures/emu/lang/pass/parity/arrays_for_switch/recent_arrays_for_switch_extra.zp64` | 2355 | 2335 | -20 | 6052 | 6033 | -19 |
+| `tests/fixtures/emu/lang/pass/parity/arrays_for_switch/switch_scalars.zp64` | 1416 | 1394 | -22 | 2279 | 2247 | -32 |
+| `tests/fixtures/emu/lang/pass/parity/calls/broad_language_parity_extra.zp64` | 1320 | 1316 | -4 | 2302 | 2298 | -4 |
+| `tests/fixtures/emu/lang/pass/parity/composites/struct_arrays.zp64` | 1141 | 1137 | -4 | 3736 | 3732 | -4 |
+| `tests/fixtures/emu/lang/pass/parity/composites/struct_params_returns.zp64` | 946 | 942 | -4 | 1714 | 1710 | -4 |
+| `tests/fixtures/emu/lang/pass/parity/control/block_expressions.zp64` | 759 | 755 | -4 | 1076 | 1072 | -4 |
+| `tests/fixtures/emu/lang/pass/parity/control/conditions.zp64` | 380 | 378 | -2 | 475 | 473 | -2 |
+| `tests/fixtures/emu/lang/pass/parity/control/else_if_short_circuit_extra.zp64` | 872 | 862 | -10 | 1172 | 1161 | -11 |
+| `tests/fixtures/emu/lang/pass/parity/control/else_if_syntax.zp64` | 582 | 574 | -8 | 1006 | 998 | -8 |
+| `tests/fixtures/emu/lang/pass/parity/control/loops_calls_conditions_extra.zp64` | 1237 | 1227 | -10 | 1957 | 1936 | -21 |
+| `tests/fixtures/emu/lang/pass/parity/control/scalar_if_expressions.zp64` | 1287 | 1279 | -8 | 1590 | 1583 | -7 |
+| `tests/fixtures/emu/lang/pass/parity/control/switch_payload_captures.zp64` | 436 | 428 | -8 | 752 | 740 | -12 |
+| `tests/fixtures/emu/lang/pass/parity/optionals/optional_pointers.zp64` | 848 | 840 | -8 | 1127 | 1119 | -8 |
+| `tests/fixtures/emu/lang/pass/parity/optionals/optionals_scalars.zp64` | 1118 | 1114 | -4 | 1437 | 1433 | -4 |
+| `tests/fixtures/emu/lang/pass/parity/pointers/many_item_pointers.zp64` | 2785 | 2767 | -18 | 4580 | 4562 | -18 |
+| `tests/fixtures/emu/lang/pass/parity/pointers/scalar_pointer_edges.zp64` | 841 | 827 | -14 | 1058 | 1044 | -14 |
+| `tests/fixtures/emu/lang/pass/parity/pointers/scalar_pointers.zp64` | 867 | 853 | -14 | 1072 | 1058 | -14 |
+| `tests/fixtures/emu/lang/pass/parity/pointers/struct_pointer_in_place_game.zp64` | 1538 | 1530 | -8 | 3049 | 3037 | -12 |
+| `tests/fixtures/emu/lang/pass/parity/pointers/struct_pointers.zp64` | 817 | 811 | -6 | 1099 | 1093 | -6 |
+| `tests/fixtures/emu/lang/pass/parity/pointers/volatile_mmio.zp64` | 208 | 206 | -2 | 238 | 236 | -2 |
+| `tests/fixtures/emu/lang/pass/parity/scalars/as_casts.zp64` | 649 | 647 | -2 | 697 | 695 | -2 |
+| `tests/fixtures/emu/lang/pass/parity/scalars/bitwise_shifts.zp64` | 1538 | 1534 | -4 | 2984 | 2980 | -4 |
+| `tests/fixtures/emu/lang/pass/parity/scalars/comparisons.zp64` | 1249 | 1235 | -14 | 1320 | 1306 | -14 |
+| `tests/fixtures/emu/lang/pass/parity/scalars/local_consts.zp64` | 629 | 627 | -2 | 714 | 712 | -2 |
+| `tests/fixtures/emu/lang/pass/parity/scalars/multiplication.zp64` | 1460 | 1448 | -12 | 12559 | 12547 | -12 |
+| `tests/fixtures/emu/lang/pass/parity/scalars/operator_precedence_extra.zp64` | 800 | 796 | -4 | 970 | 966 | -4 |
+| `tests/fixtures/emu/lang/pass/parity/scalars/u16_math.zp64` | 1038 | 1022 | -16 | 1437 | 1421 | -16 |
+| `tests/fixtures/emu/lang/pass/parity/unions/tagged_unions.zp64` | 828 | 824 | -4 | 1527 | 1524 | -3 |
+| `tests/fixtures/emu/lang/pass/parity/unit_lowering/for_switch_lowering.zp64` | 763 | 751 | -12 | 1289 | 1273 | -16 |
+| `tests/fixtures/emu/lang/pass/parity/unit_lowering/optimization_call_byte_widening.zp64` | 334 | 326 | -8 | 956 | 942 | -14 |
+| `tests/fixtures/emu/lang/pass/parity/unit_lowering/optimization_comparison_operands.zp64` | 1521 | 1495 | -26 | 4735 | 4695 | -40 |
+| `tests/fixtures/emu/lang/pass/parity/unit_lowering/optimization_condition_word_boundaries.zp64` | 902 | 882 | -20 | 37786 | 37578 | -208 |
+| `tests/fixtures/emu/lang/pass/parity/unit_lowering/optimization_constant_multiply_word.zp64` | 1350 | 1299 | -51 | 69662 | 69182 | -480 |
+| `tests/fixtures/emu/lang/pass/parity/unit_lowering/optimization_direct_operands.zp64` | 1386 | 1348 | -38 | 1914 | 1876 | -38 |
+| `tests/fixtures/emu/lang/pass/parity/unit_lowering/optimization_general_multiply.zp64` | 4004 | 3664 | -340 | 98123 | 97452 | -671 |
+| `tests/fixtures/emu/lang/pass/parity/unit_lowering/optimization_immediate_arithmetic.zp64` | 714 | 694 | -20 | 41317 | 41297 | -20 |
+| `tests/fixtures/emu/lang/pass/parity/unit_lowering/optimization_index_register.zp64` | 1436 | 1432 | -4 | 1650 | 1646 | -4 |
+| `tests/fixtures/emu/lang/pass/parity/unit_lowering/optimization_loop_invariants.zp64` | 1764 | 1726 | -38 | 5834 | 5784 | -50 |
+| `tests/fixtures/emu/lang/pass/parity/unit_lowering/optimization_loop_ranges.zp64` | 1950 | 1920 | -30 | 39246 | 39208 | -38 |
+| `tests/fixtures/emu/lang/pass/parity/unit_lowering/optimization_pointer_alias_barriers.zp64` | 421 | 415 | -6 | 545 | 539 | -6 |
+| `tests/fixtures/emu/lang/pass/parity/unit_lowering/optimization_pointer_base_reuse.zp64` | 1194 | 1168 | -26 | 2112 | 2095 | -17 |
+| `tests/fixtures/emu/lang/pass/parity/unit_lowering/optimization_shifts.zp64` | 3348 | 3250 | -98 | 12052 | 12024 | -28 |
+| `tests/fixtures/emu/lang/pass/parity/unit_lowering/optimization_stack_cleanup.zp64` | 489 | 467 | -22 | 43954 | 43890 | -64 |
+| `tests/fixtures/emu/lang/pass/parity/unit_lowering/optimization_switch_results.zp64` | 1719 | 1687 | -32 | 2085 | 2053 | -32 |
+| `tests/fixtures/emu/lang/pass/parity/unit_lowering/optimization_value_cleanup.zp64` | 844 | 822 | -22 | 128450 | 127904 | -546 |
+
+Common artifacts: 288; changed: 90; PRG delta: -2199 bytes.
+New artifacts (excluded from delta): none.
+Missing artifacts (excluded from delta): none.
+
+Peddle stepped CPU cycles; intercepted test/KERNAL calls excluded; no VIC/CIA/ROM timing.

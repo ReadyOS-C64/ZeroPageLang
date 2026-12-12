@@ -1,0 +1,2498 @@
+{
+  "format": "zeropage-r34-actual-pointer-stages-v1",
+  "status": "success",
+  "phase_programs": 30,
+  "sources": 15,
+  "rows": [
+    {
+      "name": "focused_default",
+      "family": "focused",
+      "phase": "before",
+      "source": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/sources/pointer_add_default.zp64",
+        "sha256": "4b15cac92cbc241508bf09c3550ffd829017c442bf75f544ee2398da7e92daf5"
+      },
+      "commands": [
+        {
+          "argv": [
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/before/zp64c-trace",
+            "compile",
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/sources/pointer_add_default.zp64",
+            "-o",
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/before/focused_default/trace.prg"
+          ],
+          "cwd": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/before/focused_default",
+          "exit_code": 0,
+          "environment": {
+            "ZEROPAGE_64TASS": "/opt/homebrew/Cellar/tass64/1.60.3243/bin/64tass"
+          },
+          "log": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/before/focused_default/trace.log",
+            "sha256": "4c59ff2502ea2141f8390e00af186976420adfa979d60df4e37e97c887902169"
+          }
+        },
+        {
+          "argv": [
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-baseline/round34/zp64c",
+            "compile",
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/sources/pointer_add_default.zp64",
+            "-o",
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/before/focused_default/fresh.prg"
+          ],
+          "cwd": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/before/focused_default",
+          "exit_code": 0,
+          "environment": {
+            "ZEROPAGE_64TASS": "/opt/homebrew/Cellar/tass64/1.60.3243/bin/64tass"
+          },
+          "log": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/before/focused_default/fresh.log",
+            "sha256": "596a89ebd1d3b493486b9e852ce1233b7e84d669ccadda9fff476fc2f395a264"
+          }
+        }
+      ],
+      "stages": {
+        "pre-pointer.asm": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/before/focused_default/pre-pointer.asm",
+          "sha256": "93518a4c8065972303da6fe28a36699f474248fb03bee3a76036c75e20dff990"
+        },
+        "post-pointer.asm": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/before/focused_default/post-pointer.asm",
+          "sha256": "93518a4c8065972303da6fe28a36699f474248fb03bee3a76036c75e20dff990"
+        },
+        "pre-zp.asm": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/before/focused_default/pre-zp.asm",
+          "sha256": "0d2b4ed0f870f432f0ffe1c167d34633b91fc5c861817dfaca83655d9ccbd3bf"
+        }
+      },
+      "actual_prg": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/before/focused_default.prg",
+        "sha256": "4a0097864691986668dbb4457276c72fcc453fb282551f99f1bd6253abdd05ae"
+      },
+      "trace_prg": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/before/focused_default/trace.prg",
+        "sha256": "4a0097864691986668dbb4457276c72fcc453fb282551f99f1bd6253abdd05ae"
+      },
+      "fresh_prg": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/before/focused_default/fresh.prg",
+        "sha256": "4a0097864691986668dbb4457276c72fcc453fb282551f99f1bd6253abdd05ae"
+      },
+      "exact_identity": true
+    },
+    {
+      "name": "focused_remap",
+      "family": "focused",
+      "phase": "before",
+      "source": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/sources/pointer_add_remap.zp64",
+        "sha256": "216114c65f8df6a3b17e9b570e3b97f571b22e4b249a345f48258c7733fc3be5"
+      },
+      "commands": [
+        {
+          "argv": [
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/before/zp64c-trace",
+            "compile",
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/sources/pointer_add_remap.zp64",
+            "-o",
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/before/focused_remap/trace.prg"
+          ],
+          "cwd": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/before/focused_remap",
+          "exit_code": 0,
+          "environment": {
+            "ZEROPAGE_64TASS": "/opt/homebrew/Cellar/tass64/1.60.3243/bin/64tass"
+          },
+          "log": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/before/focused_remap/trace.log",
+            "sha256": "0a5cb549730beb47dc2749e5ad09bcabecdad51dea07ea47dd63fffbd2743fdf"
+          }
+        },
+        {
+          "argv": [
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-baseline/round34/zp64c",
+            "compile",
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/sources/pointer_add_remap.zp64",
+            "-o",
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/before/focused_remap/fresh.prg"
+          ],
+          "cwd": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/before/focused_remap",
+          "exit_code": 0,
+          "environment": {
+            "ZEROPAGE_64TASS": "/opt/homebrew/Cellar/tass64/1.60.3243/bin/64tass"
+          },
+          "log": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/before/focused_remap/fresh.log",
+            "sha256": "145a736c10e184e121edc6531b846233290608678eb1c2cc8ad1465360be5516"
+          }
+        }
+      ],
+      "stages": {
+        "pre-pointer.asm": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/before/focused_remap/pre-pointer.asm",
+          "sha256": "93518a4c8065972303da6fe28a36699f474248fb03bee3a76036c75e20dff990"
+        },
+        "post-pointer.asm": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/before/focused_remap/post-pointer.asm",
+          "sha256": "93518a4c8065972303da6fe28a36699f474248fb03bee3a76036c75e20dff990"
+        },
+        "pre-zp.asm": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/before/focused_remap/pre-zp.asm",
+          "sha256": "0d2b4ed0f870f432f0ffe1c167d34633b91fc5c861817dfaca83655d9ccbd3bf"
+        }
+      },
+      "actual_prg": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/before/focused_remap.prg",
+        "sha256": "3121b763c5962998488f239471a611725441f6cb0122f16b1c0e7fbba5d91841"
+      },
+      "trace_prg": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/before/focused_remap/trace.prg",
+        "sha256": "3121b763c5962998488f239471a611725441f6cb0122f16b1c0e7fbba5d91841"
+      },
+      "fresh_prg": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/before/focused_remap/fresh.prg",
+        "sha256": "3121b763c5962998488f239471a611725441f6cb0122f16b1c0e7fbba5d91841"
+      },
+      "exact_identity": true
+    },
+    {
+      "name": "focused_tight",
+      "family": "focused",
+      "phase": "before",
+      "source": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/sources/pointer_add_tight.zp64",
+        "sha256": "3d7b607b87e006c4c310c4f2ddbf17cb277fa0202181f63b89f00a8afb015fa2"
+      },
+      "commands": [
+        {
+          "argv": [
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/before/zp64c-trace",
+            "compile",
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/sources/pointer_add_tight.zp64",
+            "-o",
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/before/focused_tight/trace.prg"
+          ],
+          "cwd": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/before/focused_tight",
+          "exit_code": 0,
+          "environment": {
+            "ZEROPAGE_64TASS": "/opt/homebrew/Cellar/tass64/1.60.3243/bin/64tass"
+          },
+          "log": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/before/focused_tight/trace.log",
+            "sha256": "eb98b8c83cebc40627a8c591c06e38fc1a0c06f9e0bd39cf75c4e5dcbd6a8386"
+          }
+        },
+        {
+          "argv": [
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-baseline/round34/zp64c",
+            "compile",
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/sources/pointer_add_tight.zp64",
+            "-o",
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/before/focused_tight/fresh.prg"
+          ],
+          "cwd": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/before/focused_tight",
+          "exit_code": 0,
+          "environment": {
+            "ZEROPAGE_64TASS": "/opt/homebrew/Cellar/tass64/1.60.3243/bin/64tass"
+          },
+          "log": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/before/focused_tight/fresh.log",
+            "sha256": "326a9de3e53bad863fe76479a57481094e5987099be7c63797306ed749b36ce0"
+          }
+        }
+      ],
+      "stages": {
+        "pre-pointer.asm": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/before/focused_tight/pre-pointer.asm",
+          "sha256": "93518a4c8065972303da6fe28a36699f474248fb03bee3a76036c75e20dff990"
+        },
+        "post-pointer.asm": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/before/focused_tight/post-pointer.asm",
+          "sha256": "93518a4c8065972303da6fe28a36699f474248fb03bee3a76036c75e20dff990"
+        },
+        "pre-zp.asm": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/before/focused_tight/pre-zp.asm",
+          "sha256": "0d2b4ed0f870f432f0ffe1c167d34633b91fc5c861817dfaca83655d9ccbd3bf"
+        }
+      },
+      "actual_prg": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/before/focused_tight.prg",
+        "sha256": "6f5e00874da91e3ca41c4495c11496b23c1843b7d903b6c1a1593318d82cb6b0"
+      },
+      "trace_prg": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/before/focused_tight/trace.prg",
+        "sha256": "6f5e00874da91e3ca41c4495c11496b23c1843b7d903b6c1a1593318d82cb6b0"
+      },
+      "fresh_prg": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/before/focused_tight/fresh.prg",
+        "sha256": "6f5e00874da91e3ca41c4495c11496b23c1843b7d903b6c1a1593318d82cb6b0"
+      },
+      "exact_identity": true
+    },
+    {
+      "name": "focused_reserved",
+      "family": "focused",
+      "phase": "before",
+      "source": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/sources/pointer_add_reserved.zp64",
+        "sha256": "c83c1dcfc4effcbf874172fa886f7547a2d69920853cdda94685144dc574d254"
+      },
+      "commands": [
+        {
+          "argv": [
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/before/zp64c-trace",
+            "compile",
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/sources/pointer_add_reserved.zp64",
+            "-o",
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/before/focused_reserved/trace.prg"
+          ],
+          "cwd": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/before/focused_reserved",
+          "exit_code": 0,
+          "environment": {
+            "ZEROPAGE_64TASS": "/opt/homebrew/Cellar/tass64/1.60.3243/bin/64tass"
+          },
+          "log": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/before/focused_reserved/trace.log",
+            "sha256": "3ff9261caf3fbfa2ec3cec2ca5b79d545765de8563fce65d9accd6a4573eb9ea"
+          }
+        },
+        {
+          "argv": [
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-baseline/round34/zp64c",
+            "compile",
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/sources/pointer_add_reserved.zp64",
+            "-o",
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/before/focused_reserved/fresh.prg"
+          ],
+          "cwd": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/before/focused_reserved",
+          "exit_code": 0,
+          "environment": {
+            "ZEROPAGE_64TASS": "/opt/homebrew/Cellar/tass64/1.60.3243/bin/64tass"
+          },
+          "log": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/before/focused_reserved/fresh.log",
+            "sha256": "c18109588afac72f8ffdea1a9fcc50f424dbad4e19702ec7961f01347eafa822"
+          }
+        }
+      ],
+      "stages": {
+        "pre-pointer.asm": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/before/focused_reserved/pre-pointer.asm",
+          "sha256": "11bda976a334c1a6e679ea7d5f167a8567958ffcf572aabfed92cc9de09aa38f"
+        },
+        "post-pointer.asm": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/before/focused_reserved/post-pointer.asm",
+          "sha256": "11bda976a334c1a6e679ea7d5f167a8567958ffcf572aabfed92cc9de09aa38f"
+        },
+        "pre-zp.asm": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/before/focused_reserved/pre-zp.asm",
+          "sha256": "5e0ab3e203b590efdb4783c39d6c82c71e5450bedb34e9a33668ecc6dc1c5b4a"
+        }
+      },
+      "actual_prg": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/before/focused_reserved.prg",
+        "sha256": "db7d7f05cf94bff1c005a6145e6c1d82a13cd3a7cef55c6eb010a8e014b67e6d"
+      },
+      "trace_prg": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/before/focused_reserved/trace.prg",
+        "sha256": "db7d7f05cf94bff1c005a6145e6c1d82a13cd3a7cef55c6eb010a8e014b67e6d"
+      },
+      "fresh_prg": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/before/focused_reserved/fresh.prg",
+        "sha256": "db7d7f05cf94bff1c005a6145e6c1d82a13cd3a7cef55c6eb010a8e014b67e6d"
+      },
+      "exact_identity": true
+    },
+    {
+      "name": "focused_scratch",
+      "family": "focused",
+      "phase": "before",
+      "source": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/sources/pointer_add_scratch.zp64",
+        "sha256": "035fc532ce89f3ef66833dab3eb95bf2f13c4c3f0329744abc4b5e1e539e3b6b"
+      },
+      "commands": [
+        {
+          "argv": [
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/before/zp64c-trace",
+            "compile",
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/sources/pointer_add_scratch.zp64",
+            "-o",
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/before/focused_scratch/trace.prg"
+          ],
+          "cwd": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/before/focused_scratch",
+          "exit_code": 0,
+          "environment": {
+            "ZEROPAGE_64TASS": "/opt/homebrew/Cellar/tass64/1.60.3243/bin/64tass"
+          },
+          "log": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/before/focused_scratch/trace.log",
+            "sha256": "63e7c3a11cdc11d277cc34632c2a10aab05aa15d79de0278ceb62bc56410d62f"
+          }
+        },
+        {
+          "argv": [
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-baseline/round34/zp64c",
+            "compile",
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/sources/pointer_add_scratch.zp64",
+            "-o",
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/before/focused_scratch/fresh.prg"
+          ],
+          "cwd": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/before/focused_scratch",
+          "exit_code": 0,
+          "environment": {
+            "ZEROPAGE_64TASS": "/opt/homebrew/Cellar/tass64/1.60.3243/bin/64tass"
+          },
+          "log": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/before/focused_scratch/fresh.log",
+            "sha256": "790beaf9b998b0a6ad38775bb961e55c690ba02e91e2e1397545dcd57f981751"
+          }
+        }
+      ],
+      "stages": {
+        "pre-pointer.asm": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/before/focused_scratch/pre-pointer.asm",
+          "sha256": "93518a4c8065972303da6fe28a36699f474248fb03bee3a76036c75e20dff990"
+        },
+        "post-pointer.asm": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/before/focused_scratch/post-pointer.asm",
+          "sha256": "93518a4c8065972303da6fe28a36699f474248fb03bee3a76036c75e20dff990"
+        },
+        "pre-zp.asm": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/before/focused_scratch/pre-zp.asm",
+          "sha256": "0d2b4ed0f870f432f0ffe1c167d34633b91fc5c861817dfaca83655d9ccbd3bf"
+        }
+      },
+      "actual_prg": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/before/focused_scratch.prg",
+        "sha256": "5e3ceb7aad46821f89b04e4256aca0af4cdf026a090a9e6b088e2f7930228ebe"
+      },
+      "trace_prg": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/before/focused_scratch/trace.prg",
+        "sha256": "5e3ceb7aad46821f89b04e4256aca0af4cdf026a090a9e6b088e2f7930228ebe"
+      },
+      "fresh_prg": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/before/focused_scratch/fresh.prg",
+        "sha256": "5e3ceb7aad46821f89b04e4256aca0af4cdf026a090a9e6b088e2f7930228ebe"
+      },
+      "exact_identity": true
+    },
+    {
+      "name": "focused_asm",
+      "family": "focused",
+      "phase": "before",
+      "source": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/sources/pointer_add_asm.zp64",
+        "sha256": "666fd52436b0d1215f87b9251a580b589d376b38b69457e426c7ca62c538ea56"
+      },
+      "commands": [
+        {
+          "argv": [
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/before/zp64c-trace",
+            "compile",
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/sources/pointer_add_asm.zp64",
+            "-o",
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/before/focused_asm/trace.prg"
+          ],
+          "cwd": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/before/focused_asm",
+          "exit_code": 0,
+          "environment": {
+            "ZEROPAGE_64TASS": "/opt/homebrew/Cellar/tass64/1.60.3243/bin/64tass"
+          },
+          "log": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/before/focused_asm/trace.log",
+            "sha256": "2c376437a41b36d5c6d99b75596b3161179981db1a03fab1c45aed5f2cf7c5f8"
+          }
+        },
+        {
+          "argv": [
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-baseline/round34/zp64c",
+            "compile",
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/sources/pointer_add_asm.zp64",
+            "-o",
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/before/focused_asm/fresh.prg"
+          ],
+          "cwd": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/before/focused_asm",
+          "exit_code": 0,
+          "environment": {
+            "ZEROPAGE_64TASS": "/opt/homebrew/Cellar/tass64/1.60.3243/bin/64tass"
+          },
+          "log": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/before/focused_asm/fresh.log",
+            "sha256": "6087db2bf662bd707f02621c52683c7195388e399b9224d7b50883e1eb5abee7"
+          }
+        }
+      ],
+      "stages": {
+        "pre-pointer.asm": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/before/focused_asm/pre-pointer.asm",
+          "sha256": "a6547e56f5267b926900f39731ffce1ed921691a210b16e86ee07a2d45db518f"
+        },
+        "post-pointer.asm": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/before/focused_asm/post-pointer.asm",
+          "sha256": "a6547e56f5267b926900f39731ffce1ed921691a210b16e86ee07a2d45db518f"
+        },
+        "pre-zp.asm": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/before/focused_asm/pre-zp.asm",
+          "sha256": "2263ab9d64ae5d7f406a8c1c43bd7018f9085a1e7a0a2b2e046d7bcd88e7f280"
+        }
+      },
+      "actual_prg": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/before/focused_asm.prg",
+        "sha256": "5e425f192cdad130d67e821d16de59095964e0c95948d24469d043ddd4a64c97"
+      },
+      "trace_prg": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/before/focused_asm/trace.prg",
+        "sha256": "5e425f192cdad130d67e821d16de59095964e0c95948d24469d043ddd4a64c97"
+      },
+      "fresh_prg": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/before/focused_asm/fresh.prg",
+        "sha256": "5e425f192cdad130d67e821d16de59095964e0c95948d24469d043ddd4a64c97"
+      },
+      "exact_identity": true
+    },
+    {
+      "name": "core_default",
+      "family": "corpus",
+      "phase": "before",
+      "source": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/tests/fixtures/emu/lang/pass/integration/tictactoe_core.zp64",
+        "sha256": "62b07a915cd303569bf1ca7bc8c61e03807a88f841913375acf03e346847e318"
+      },
+      "commands": [
+        {
+          "argv": [
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/before/zp64c-trace",
+            "compile",
+            "/Users/karlprosserpp/dev/c64projects/zig64/tests/fixtures/emu/lang/pass/integration/tictactoe_core.zp64",
+            "-o",
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/before/core_default/trace.prg"
+          ],
+          "cwd": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/before/core_default",
+          "exit_code": 0,
+          "environment": {
+            "ZEROPAGE_64TASS": "/opt/homebrew/Cellar/tass64/1.60.3243/bin/64tass"
+          },
+          "log": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/before/core_default/trace.log",
+            "sha256": "b2ec8150bca8c91a53a3a10677423a13fa40ccbf695811a5eb431005706555eb"
+          }
+        },
+        {
+          "argv": [
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-baseline/round34/zp64c",
+            "compile",
+            "/Users/karlprosserpp/dev/c64projects/zig64/tests/fixtures/emu/lang/pass/integration/tictactoe_core.zp64",
+            "-o",
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/before/core_default/fresh.prg"
+          ],
+          "cwd": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/before/core_default",
+          "exit_code": 0,
+          "environment": {
+            "ZEROPAGE_64TASS": "/opt/homebrew/Cellar/tass64/1.60.3243/bin/64tass"
+          },
+          "log": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/before/core_default/fresh.log",
+            "sha256": "f6c039d5f7b9105f22dae63f661a7f0dce27430f18db3970047c8efe98b662ee"
+          }
+        }
+      ],
+      "stages": {
+        "pre-pointer.asm": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/before/core_default/pre-pointer.asm",
+          "sha256": "d0530ae473572ba7f64976973b47c158eb6b279cc985b574ce7008c313efb9f9"
+        },
+        "post-pointer.asm": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/before/core_default/post-pointer.asm",
+          "sha256": "d0530ae473572ba7f64976973b47c158eb6b279cc985b574ce7008c313efb9f9"
+        },
+        "pre-zp.asm": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/before/core_default/pre-zp.asm",
+          "sha256": "520b083bc76aeba6eec663229a04489a0cbfdce0fde8472618b242608f8192ed"
+        }
+      },
+      "actual_prg": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/before/core_default.prg",
+        "sha256": "adbcde607ecbd3147414fb930d532904cc25de3f1844c7cfbede594e262da282"
+      },
+      "trace_prg": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/before/core_default/trace.prg",
+        "sha256": "adbcde607ecbd3147414fb930d532904cc25de3f1844c7cfbede594e262da282"
+      },
+      "fresh_prg": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/before/core_default/fresh.prg",
+        "sha256": "adbcde607ecbd3147414fb930d532904cc25de3f1844c7cfbede594e262da282"
+      },
+      "exact_identity": true
+    },
+    {
+      "name": "core_scalars",
+      "family": "corpus",
+      "phase": "before",
+      "source": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/tests/fixtures/emu/lang/pass/optimization_reference/scalars_tictactoe_core.zp64",
+        "sha256": "07e553047d323ad0a520176bd173501b5e561aa3d2e2957c855990db6e47e4b6"
+      },
+      "commands": [
+        {
+          "argv": [
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/before/zp64c-trace",
+            "compile",
+            "/Users/karlprosserpp/dev/c64projects/zig64/tests/fixtures/emu/lang/pass/optimization_reference/scalars_tictactoe_core.zp64",
+            "-o",
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/before/core_scalars/trace.prg"
+          ],
+          "cwd": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/before/core_scalars",
+          "exit_code": 0,
+          "environment": {
+            "ZEROPAGE_64TASS": "/opt/homebrew/Cellar/tass64/1.60.3243/bin/64tass"
+          },
+          "log": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/before/core_scalars/trace.log",
+            "sha256": "c79fe6991cf6ce20c6a58d90a89120f88b3d401b5c607997df35d4a4d47fd724"
+          }
+        },
+        {
+          "argv": [
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-baseline/round34/zp64c",
+            "compile",
+            "/Users/karlprosserpp/dev/c64projects/zig64/tests/fixtures/emu/lang/pass/optimization_reference/scalars_tictactoe_core.zp64",
+            "-o",
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/before/core_scalars/fresh.prg"
+          ],
+          "cwd": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/before/core_scalars",
+          "exit_code": 0,
+          "environment": {
+            "ZEROPAGE_64TASS": "/opt/homebrew/Cellar/tass64/1.60.3243/bin/64tass"
+          },
+          "log": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/before/core_scalars/fresh.log",
+            "sha256": "e27365614bced384a7fae4ab441bb6c6f57b71fa56b92ce049fc336b40a9c8cb"
+          }
+        }
+      ],
+      "stages": {
+        "pre-pointer.asm": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/before/core_scalars/pre-pointer.asm",
+          "sha256": "d0530ae473572ba7f64976973b47c158eb6b279cc985b574ce7008c313efb9f9"
+        },
+        "post-pointer.asm": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/before/core_scalars/post-pointer.asm",
+          "sha256": "d0530ae473572ba7f64976973b47c158eb6b279cc985b574ce7008c313efb9f9"
+        },
+        "pre-zp.asm": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/before/core_scalars/pre-zp.asm",
+          "sha256": "520b083bc76aeba6eec663229a04489a0cbfdce0fde8472618b242608f8192ed"
+        }
+      },
+      "actual_prg": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/before/core_scalars.prg",
+        "sha256": "2e82c9ebfcf6faf9eee9aa04aefda3a1a5492ceb48a253ce71860706917bd40a"
+      },
+      "trace_prg": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/before/core_scalars/trace.prg",
+        "sha256": "2e82c9ebfcf6faf9eee9aa04aefda3a1a5492ceb48a253ce71860706917bd40a"
+      },
+      "fresh_prg": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/before/core_scalars/fresh.prg",
+        "sha256": "2e82c9ebfcf6faf9eee9aa04aefda3a1a5492ceb48a253ce71860706917bd40a"
+      },
+      "exact_identity": true
+    },
+    {
+      "name": "core_scratch",
+      "family": "corpus",
+      "phase": "before",
+      "source": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/tests/fixtures/emu/lang/pass/optimization_reference/zero_page_tictactoe_core.zp64",
+        "sha256": "5bbe4e6ffddd58392a32600a72c34c6af3aaba575539857cfc10ac543f27403c"
+      },
+      "commands": [
+        {
+          "argv": [
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/before/zp64c-trace",
+            "compile",
+            "/Users/karlprosserpp/dev/c64projects/zig64/tests/fixtures/emu/lang/pass/optimization_reference/zero_page_tictactoe_core.zp64",
+            "-o",
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/before/core_scratch/trace.prg"
+          ],
+          "cwd": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/before/core_scratch",
+          "exit_code": 0,
+          "environment": {
+            "ZEROPAGE_64TASS": "/opt/homebrew/Cellar/tass64/1.60.3243/bin/64tass"
+          },
+          "log": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/before/core_scratch/trace.log",
+            "sha256": "bcf1971df84ba652d5554905017fbc0631df653b9e6c69c5188a6fac312bf76a"
+          }
+        },
+        {
+          "argv": [
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-baseline/round34/zp64c",
+            "compile",
+            "/Users/karlprosserpp/dev/c64projects/zig64/tests/fixtures/emu/lang/pass/optimization_reference/zero_page_tictactoe_core.zp64",
+            "-o",
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/before/core_scratch/fresh.prg"
+          ],
+          "cwd": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/before/core_scratch",
+          "exit_code": 0,
+          "environment": {
+            "ZEROPAGE_64TASS": "/opt/homebrew/Cellar/tass64/1.60.3243/bin/64tass"
+          },
+          "log": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/before/core_scratch/fresh.log",
+            "sha256": "4d89f5722a14f137808a9506b7b85da3a4ef12aa1453f0ba0b60afb5c73129a6"
+          }
+        }
+      ],
+      "stages": {
+        "pre-pointer.asm": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/before/core_scratch/pre-pointer.asm",
+          "sha256": "d0530ae473572ba7f64976973b47c158eb6b279cc985b574ce7008c313efb9f9"
+        },
+        "post-pointer.asm": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/before/core_scratch/post-pointer.asm",
+          "sha256": "d0530ae473572ba7f64976973b47c158eb6b279cc985b574ce7008c313efb9f9"
+        },
+        "pre-zp.asm": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/before/core_scratch/pre-zp.asm",
+          "sha256": "520b083bc76aeba6eec663229a04489a0cbfdce0fde8472618b242608f8192ed"
+        }
+      },
+      "actual_prg": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/before/core_scratch.prg",
+        "sha256": "e29e9e7710d2c17e7673983c57947d2ff79c95fcdc2fc20dabf45f02b0165c19"
+      },
+      "trace_prg": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/before/core_scratch/trace.prg",
+        "sha256": "e29e9e7710d2c17e7673983c57947d2ff79c95fcdc2fc20dabf45f02b0165c19"
+      },
+      "fresh_prg": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/before/core_scratch/fresh.prg",
+        "sha256": "e29e9e7710d2c17e7673983c57947d2ff79c95fcdc2fc20dabf45f02b0165c19"
+      },
+      "exact_identity": true
+    },
+    {
+      "name": "page_cross_copy_scalars",
+      "family": "corpus",
+      "phase": "before",
+      "source": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/tests/fixtures/emu/lang/pass/optimization_reference/scalars_oscar64_page_cross_copy.zp64",
+        "sha256": "78af5e670cedd8f07c93c5911270f98e1a1f38f70708d0dc164312ef8c17ac75"
+      },
+      "commands": [
+        {
+          "argv": [
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/before/zp64c-trace",
+            "compile",
+            "/Users/karlprosserpp/dev/c64projects/zig64/tests/fixtures/emu/lang/pass/optimization_reference/scalars_oscar64_page_cross_copy.zp64",
+            "-o",
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/before/page_cross_copy_scalars/trace.prg"
+          ],
+          "cwd": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/before/page_cross_copy_scalars",
+          "exit_code": 0,
+          "environment": {
+            "ZEROPAGE_64TASS": "/opt/homebrew/Cellar/tass64/1.60.3243/bin/64tass"
+          },
+          "log": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/before/page_cross_copy_scalars/trace.log",
+            "sha256": "8f7ce955a19b37869262f2179ea370db87b295af30f8b1d9e69d508f91bbbb20"
+          }
+        },
+        {
+          "argv": [
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-baseline/round34/zp64c",
+            "compile",
+            "/Users/karlprosserpp/dev/c64projects/zig64/tests/fixtures/emu/lang/pass/optimization_reference/scalars_oscar64_page_cross_copy.zp64",
+            "-o",
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/before/page_cross_copy_scalars/fresh.prg"
+          ],
+          "cwd": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/before/page_cross_copy_scalars",
+          "exit_code": 0,
+          "environment": {
+            "ZEROPAGE_64TASS": "/opt/homebrew/Cellar/tass64/1.60.3243/bin/64tass"
+          },
+          "log": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/before/page_cross_copy_scalars/fresh.log",
+            "sha256": "fa8a32be8ec97053c28b2cff109cf99aeb725e45ddd18b89a46359f120670086"
+          }
+        }
+      ],
+      "stages": {
+        "pre-pointer.asm": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/before/page_cross_copy_scalars/pre-pointer.asm",
+          "sha256": "842a8799eeba3e615119c70f4a0bfa5cc5ec8e5acb5a6fe6852b1e5b8a27d715"
+        },
+        "post-pointer.asm": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/before/page_cross_copy_scalars/post-pointer.asm",
+          "sha256": "842a8799eeba3e615119c70f4a0bfa5cc5ec8e5acb5a6fe6852b1e5b8a27d715"
+        },
+        "pre-zp.asm": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/before/page_cross_copy_scalars/pre-zp.asm",
+          "sha256": "27b8b40f24fbf9d9d65b90b7a5cf27f15bf48b4e03cb0c899ab4624652c73672"
+        }
+      },
+      "actual_prg": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/before/page_cross_copy_scalars.prg",
+        "sha256": "6c7d38f34c7c5e0a7c235ea20eea281e15f32d4880165a6b9e892b86ce47a518"
+      },
+      "trace_prg": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/before/page_cross_copy_scalars/trace.prg",
+        "sha256": "6c7d38f34c7c5e0a7c235ea20eea281e15f32d4880165a6b9e892b86ce47a518"
+      },
+      "fresh_prg": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/before/page_cross_copy_scalars/fresh.prg",
+        "sha256": "6c7d38f34c7c5e0a7c235ea20eea281e15f32d4880165a6b9e892b86ce47a518"
+      },
+      "exact_identity": true
+    },
+    {
+      "name": "page_cross_copy_scratch",
+      "family": "corpus",
+      "phase": "before",
+      "source": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/tests/fixtures/emu/lang/pass/optimization_reference/zero_page_oscar64_page_cross_copy.zp64",
+        "sha256": "ef0c4993aae4b815919c1cfab5e3db582dfeb9bd572a68a35ce122aed7b78767"
+      },
+      "commands": [
+        {
+          "argv": [
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/before/zp64c-trace",
+            "compile",
+            "/Users/karlprosserpp/dev/c64projects/zig64/tests/fixtures/emu/lang/pass/optimization_reference/zero_page_oscar64_page_cross_copy.zp64",
+            "-o",
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/before/page_cross_copy_scratch/trace.prg"
+          ],
+          "cwd": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/before/page_cross_copy_scratch",
+          "exit_code": 0,
+          "environment": {
+            "ZEROPAGE_64TASS": "/opt/homebrew/Cellar/tass64/1.60.3243/bin/64tass"
+          },
+          "log": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/before/page_cross_copy_scratch/trace.log",
+            "sha256": "74d2834afef6be762636e6e20816f6cd770d5b68084626e6b02f54165a2e7f55"
+          }
+        },
+        {
+          "argv": [
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-baseline/round34/zp64c",
+            "compile",
+            "/Users/karlprosserpp/dev/c64projects/zig64/tests/fixtures/emu/lang/pass/optimization_reference/zero_page_oscar64_page_cross_copy.zp64",
+            "-o",
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/before/page_cross_copy_scratch/fresh.prg"
+          ],
+          "cwd": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/before/page_cross_copy_scratch",
+          "exit_code": 0,
+          "environment": {
+            "ZEROPAGE_64TASS": "/opt/homebrew/Cellar/tass64/1.60.3243/bin/64tass"
+          },
+          "log": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/before/page_cross_copy_scratch/fresh.log",
+            "sha256": "4fe8d6d9128be2c18759a2fde6e0e80846ea1e80675eb44aa9706bd142f09bb1"
+          }
+        }
+      ],
+      "stages": {
+        "pre-pointer.asm": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/before/page_cross_copy_scratch/pre-pointer.asm",
+          "sha256": "842a8799eeba3e615119c70f4a0bfa5cc5ec8e5acb5a6fe6852b1e5b8a27d715"
+        },
+        "post-pointer.asm": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/before/page_cross_copy_scratch/post-pointer.asm",
+          "sha256": "842a8799eeba3e615119c70f4a0bfa5cc5ec8e5acb5a6fe6852b1e5b8a27d715"
+        },
+        "pre-zp.asm": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/before/page_cross_copy_scratch/pre-zp.asm",
+          "sha256": "27b8b40f24fbf9d9d65b90b7a5cf27f15bf48b4e03cb0c899ab4624652c73672"
+        }
+      },
+      "actual_prg": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/before/page_cross_copy_scratch.prg",
+        "sha256": "6c7d38f34c7c5e0a7c235ea20eea281e15f32d4880165a6b9e892b86ce47a518"
+      },
+      "trace_prg": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/before/page_cross_copy_scratch/trace.prg",
+        "sha256": "6c7d38f34c7c5e0a7c235ea20eea281e15f32d4880165a6b9e892b86ce47a518"
+      },
+      "fresh_prg": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/before/page_cross_copy_scratch/fresh.prg",
+        "sha256": "6c7d38f34c7c5e0a7c235ea20eea281e15f32d4880165a6b9e892b86ce47a518"
+      },
+      "exact_identity": true
+    },
+    {
+      "name": "wide_index_rebase_scalars",
+      "family": "corpus",
+      "phase": "before",
+      "source": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/tests/fixtures/emu/lang/pass/optimization_reference/scalars_oscar64_wide_index_rebase.zp64",
+        "sha256": "cddd9364caf4b176e5aba6d86fadebb66bc034ed2d1a83ec9af3b0ed6f805d4c"
+      },
+      "commands": [
+        {
+          "argv": [
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/before/zp64c-trace",
+            "compile",
+            "/Users/karlprosserpp/dev/c64projects/zig64/tests/fixtures/emu/lang/pass/optimization_reference/scalars_oscar64_wide_index_rebase.zp64",
+            "-o",
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/before/wide_index_rebase_scalars/trace.prg"
+          ],
+          "cwd": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/before/wide_index_rebase_scalars",
+          "exit_code": 0,
+          "environment": {
+            "ZEROPAGE_64TASS": "/opt/homebrew/Cellar/tass64/1.60.3243/bin/64tass"
+          },
+          "log": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/before/wide_index_rebase_scalars/trace.log",
+            "sha256": "d3e4a1a7e7e8ebaa3772c54e3f38f984318326ef362980456f93d0644bdd06f9"
+          }
+        },
+        {
+          "argv": [
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-baseline/round34/zp64c",
+            "compile",
+            "/Users/karlprosserpp/dev/c64projects/zig64/tests/fixtures/emu/lang/pass/optimization_reference/scalars_oscar64_wide_index_rebase.zp64",
+            "-o",
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/before/wide_index_rebase_scalars/fresh.prg"
+          ],
+          "cwd": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/before/wide_index_rebase_scalars",
+          "exit_code": 0,
+          "environment": {
+            "ZEROPAGE_64TASS": "/opt/homebrew/Cellar/tass64/1.60.3243/bin/64tass"
+          },
+          "log": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/before/wide_index_rebase_scalars/fresh.log",
+            "sha256": "312756a798248388f2ac729e223ad1ac567aebe5f6b48b8899818baa8d54076e"
+          }
+        }
+      ],
+      "stages": {
+        "pre-pointer.asm": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/before/wide_index_rebase_scalars/pre-pointer.asm",
+          "sha256": "0984bf6c37dd2bea2d83bc1a7665a07b31c79a49ce3e72a658232737bb7077a8"
+        },
+        "post-pointer.asm": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/before/wide_index_rebase_scalars/post-pointer.asm",
+          "sha256": "0984bf6c37dd2bea2d83bc1a7665a07b31c79a49ce3e72a658232737bb7077a8"
+        },
+        "pre-zp.asm": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/before/wide_index_rebase_scalars/pre-zp.asm",
+          "sha256": "078bd0998228b9132c552cd465a3d0e6280600fc836af0e9447c35a4ee19e1dd"
+        }
+      },
+      "actual_prg": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/before/wide_index_rebase_scalars.prg",
+        "sha256": "976612c47a974c0a6df6fcbbfc04f00131129bd0fb063e0aac74eca8033958b4"
+      },
+      "trace_prg": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/before/wide_index_rebase_scalars/trace.prg",
+        "sha256": "976612c47a974c0a6df6fcbbfc04f00131129bd0fb063e0aac74eca8033958b4"
+      },
+      "fresh_prg": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/before/wide_index_rebase_scalars/fresh.prg",
+        "sha256": "976612c47a974c0a6df6fcbbfc04f00131129bd0fb063e0aac74eca8033958b4"
+      },
+      "exact_identity": true
+    },
+    {
+      "name": "wide_index_rebase_scratch",
+      "family": "corpus",
+      "phase": "before",
+      "source": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/tests/fixtures/emu/lang/pass/optimization_reference/zero_page_oscar64_wide_index_rebase.zp64",
+        "sha256": "d026da9199219c9b694eabdb373d4c0ddaf6064bf2c9560a15deacd64db4b24c"
+      },
+      "commands": [
+        {
+          "argv": [
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/before/zp64c-trace",
+            "compile",
+            "/Users/karlprosserpp/dev/c64projects/zig64/tests/fixtures/emu/lang/pass/optimization_reference/zero_page_oscar64_wide_index_rebase.zp64",
+            "-o",
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/before/wide_index_rebase_scratch/trace.prg"
+          ],
+          "cwd": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/before/wide_index_rebase_scratch",
+          "exit_code": 0,
+          "environment": {
+            "ZEROPAGE_64TASS": "/opt/homebrew/Cellar/tass64/1.60.3243/bin/64tass"
+          },
+          "log": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/before/wide_index_rebase_scratch/trace.log",
+            "sha256": "74e8031ff8b13595aff6248ff3dcc2c74f58463ebfef0b021906335eea6641a4"
+          }
+        },
+        {
+          "argv": [
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-baseline/round34/zp64c",
+            "compile",
+            "/Users/karlprosserpp/dev/c64projects/zig64/tests/fixtures/emu/lang/pass/optimization_reference/zero_page_oscar64_wide_index_rebase.zp64",
+            "-o",
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/before/wide_index_rebase_scratch/fresh.prg"
+          ],
+          "cwd": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/before/wide_index_rebase_scratch",
+          "exit_code": 0,
+          "environment": {
+            "ZEROPAGE_64TASS": "/opt/homebrew/Cellar/tass64/1.60.3243/bin/64tass"
+          },
+          "log": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/before/wide_index_rebase_scratch/fresh.log",
+            "sha256": "14cc8884415d45b5eb94b6657960b472c766dd550703043b6067a4460718e5d1"
+          }
+        }
+      ],
+      "stages": {
+        "pre-pointer.asm": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/before/wide_index_rebase_scratch/pre-pointer.asm",
+          "sha256": "0984bf6c37dd2bea2d83bc1a7665a07b31c79a49ce3e72a658232737bb7077a8"
+        },
+        "post-pointer.asm": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/before/wide_index_rebase_scratch/post-pointer.asm",
+          "sha256": "0984bf6c37dd2bea2d83bc1a7665a07b31c79a49ce3e72a658232737bb7077a8"
+        },
+        "pre-zp.asm": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/before/wide_index_rebase_scratch/pre-zp.asm",
+          "sha256": "078bd0998228b9132c552cd465a3d0e6280600fc836af0e9447c35a4ee19e1dd"
+        }
+      },
+      "actual_prg": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/before/wide_index_rebase_scratch.prg",
+        "sha256": "976612c47a974c0a6df6fcbbfc04f00131129bd0fb063e0aac74eca8033958b4"
+      },
+      "trace_prg": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/before/wide_index_rebase_scratch/trace.prg",
+        "sha256": "976612c47a974c0a6df6fcbbfc04f00131129bd0fb063e0aac74eca8033958b4"
+      },
+      "fresh_prg": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/before/wide_index_rebase_scratch/fresh.prg",
+        "sha256": "976612c47a974c0a6df6fcbbfc04f00131129bd0fb063e0aac74eca8033958b4"
+      },
+      "exact_identity": true
+    },
+    {
+      "name": "page_cross_copy_default",
+      "family": "corpus",
+      "phase": "before",
+      "source": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/tests/fixtures/emu/lang/pass/optimization_reference/oscar64_page_cross_copy.zp64",
+        "sha256": "fb860e4dc808c3e2e5ac856b4b98831a22b481de33e4213b0435294418af9c44"
+      },
+      "commands": [
+        {
+          "argv": [
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/before/zp64c-trace",
+            "compile",
+            "/Users/karlprosserpp/dev/c64projects/zig64/tests/fixtures/emu/lang/pass/optimization_reference/oscar64_page_cross_copy.zp64",
+            "-o",
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/before/page_cross_copy_default/trace.prg"
+          ],
+          "cwd": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/before/page_cross_copy_default",
+          "exit_code": 0,
+          "environment": {
+            "ZEROPAGE_64TASS": "/opt/homebrew/Cellar/tass64/1.60.3243/bin/64tass"
+          },
+          "log": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/before/page_cross_copy_default/trace.log",
+            "sha256": "38e0bf870f3dac098ae6497ccff6f023f8d5a6660c632c4f32eb38ff2d10afb2"
+          }
+        },
+        {
+          "argv": [
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-baseline/round34/zp64c",
+            "compile",
+            "/Users/karlprosserpp/dev/c64projects/zig64/tests/fixtures/emu/lang/pass/optimization_reference/oscar64_page_cross_copy.zp64",
+            "-o",
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/before/page_cross_copy_default/fresh.prg"
+          ],
+          "cwd": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/before/page_cross_copy_default",
+          "exit_code": 0,
+          "environment": {
+            "ZEROPAGE_64TASS": "/opt/homebrew/Cellar/tass64/1.60.3243/bin/64tass"
+          },
+          "log": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/before/page_cross_copy_default/fresh.log",
+            "sha256": "f834232692b8a0519c4ad0ec48ea1381ceed9b078929fa589fce3cbb6707ab39"
+          }
+        }
+      ],
+      "stages": {
+        "pre-pointer.asm": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/before/page_cross_copy_default/pre-pointer.asm",
+          "sha256": "842a8799eeba3e615119c70f4a0bfa5cc5ec8e5acb5a6fe6852b1e5b8a27d715"
+        },
+        "post-pointer.asm": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/before/page_cross_copy_default/post-pointer.asm",
+          "sha256": "842a8799eeba3e615119c70f4a0bfa5cc5ec8e5acb5a6fe6852b1e5b8a27d715"
+        },
+        "pre-zp.asm": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/before/page_cross_copy_default/pre-zp.asm",
+          "sha256": "27b8b40f24fbf9d9d65b90b7a5cf27f15bf48b4e03cb0c899ab4624652c73672"
+        }
+      },
+      "actual_prg": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/before/page_cross_copy_default.prg",
+        "sha256": "359d135bddf230ae9ed0038626725e15f4ba0422637752ffdd961a7f2c7a7c96"
+      },
+      "trace_prg": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/before/page_cross_copy_default/trace.prg",
+        "sha256": "359d135bddf230ae9ed0038626725e15f4ba0422637752ffdd961a7f2c7a7c96"
+      },
+      "fresh_prg": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/before/page_cross_copy_default/fresh.prg",
+        "sha256": "359d135bddf230ae9ed0038626725e15f4ba0422637752ffdd961a7f2c7a7c96"
+      },
+      "exact_identity": true
+    },
+    {
+      "name": "wide_index_rebase_default",
+      "family": "corpus",
+      "phase": "before",
+      "source": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/tests/fixtures/emu/lang/pass/optimization_reference/oscar64_wide_index_rebase.zp64",
+        "sha256": "7c04b6d03b854c488fa48e46fe7190623248811d4ef411bdabe117cf31c3209a"
+      },
+      "commands": [
+        {
+          "argv": [
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/before/zp64c-trace",
+            "compile",
+            "/Users/karlprosserpp/dev/c64projects/zig64/tests/fixtures/emu/lang/pass/optimization_reference/oscar64_wide_index_rebase.zp64",
+            "-o",
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/before/wide_index_rebase_default/trace.prg"
+          ],
+          "cwd": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/before/wide_index_rebase_default",
+          "exit_code": 0,
+          "environment": {
+            "ZEROPAGE_64TASS": "/opt/homebrew/Cellar/tass64/1.60.3243/bin/64tass"
+          },
+          "log": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/before/wide_index_rebase_default/trace.log",
+            "sha256": "a2c80515afeaba844ecf39122120d9d28d746246da00a22fef4865c19131e42a"
+          }
+        },
+        {
+          "argv": [
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-baseline/round34/zp64c",
+            "compile",
+            "/Users/karlprosserpp/dev/c64projects/zig64/tests/fixtures/emu/lang/pass/optimization_reference/oscar64_wide_index_rebase.zp64",
+            "-o",
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/before/wide_index_rebase_default/fresh.prg"
+          ],
+          "cwd": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/before/wide_index_rebase_default",
+          "exit_code": 0,
+          "environment": {
+            "ZEROPAGE_64TASS": "/opt/homebrew/Cellar/tass64/1.60.3243/bin/64tass"
+          },
+          "log": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/before/wide_index_rebase_default/fresh.log",
+            "sha256": "421e6dfb096a8e547c387b039c4af5d9b25808f49a0ee0983bed8fc15e72057f"
+          }
+        }
+      ],
+      "stages": {
+        "pre-pointer.asm": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/before/wide_index_rebase_default/pre-pointer.asm",
+          "sha256": "0984bf6c37dd2bea2d83bc1a7665a07b31c79a49ce3e72a658232737bb7077a8"
+        },
+        "post-pointer.asm": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/before/wide_index_rebase_default/post-pointer.asm",
+          "sha256": "0984bf6c37dd2bea2d83bc1a7665a07b31c79a49ce3e72a658232737bb7077a8"
+        },
+        "pre-zp.asm": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/before/wide_index_rebase_default/pre-zp.asm",
+          "sha256": "078bd0998228b9132c552cd465a3d0e6280600fc836af0e9447c35a4ee19e1dd"
+        }
+      },
+      "actual_prg": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/before/wide_index_rebase_default.prg",
+        "sha256": "940cd13eac0cff15c37e358447f37c98628a7deaeaa6e0157432554d307519ad"
+      },
+      "trace_prg": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/before/wide_index_rebase_default/trace.prg",
+        "sha256": "940cd13eac0cff15c37e358447f37c98628a7deaeaa6e0157432554d307519ad"
+      },
+      "fresh_prg": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/before/wide_index_rebase_default/fresh.prg",
+        "sha256": "940cd13eac0cff15c37e358447f37c98628a7deaeaa6e0157432554d307519ad"
+      },
+      "exact_identity": true
+    },
+    {
+      "name": "focused_default",
+      "family": "focused",
+      "phase": "after",
+      "source": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/sources/pointer_add_default.zp64",
+        "sha256": "4b15cac92cbc241508bf09c3550ffd829017c442bf75f544ee2398da7e92daf5"
+      },
+      "commands": [
+        {
+          "argv": [
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round34/zp64c",
+            "compile",
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/sources/pointer_add_default.zp64",
+            "-o",
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/after/focused_default.prg"
+          ],
+          "cwd": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/after/focused_default",
+          "exit_code": 0,
+          "environment": {
+            "ZEROPAGE_64TASS": "/opt/homebrew/Cellar/tass64/1.60.3243/bin/64tass"
+          },
+          "log": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/after/focused_default/actual.log",
+            "sha256": "2072d6440cf7470a4343a287a1bca7a76599c038b4c556455633fe6d649c8de6"
+          }
+        },
+        {
+          "argv": [
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/after/zp64c-trace",
+            "compile",
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/sources/pointer_add_default.zp64",
+            "-o",
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/after/focused_default/trace.prg"
+          ],
+          "cwd": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/after/focused_default",
+          "exit_code": 0,
+          "environment": {
+            "ZEROPAGE_64TASS": "/opt/homebrew/Cellar/tass64/1.60.3243/bin/64tass"
+          },
+          "log": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/after/focused_default/trace.log",
+            "sha256": "4cc4e1fc050230ca44adf2171f76cad60bcb7b0448c04aff00ab34eea27daf1f"
+          }
+        },
+        {
+          "argv": [
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round34/zp64c",
+            "compile",
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/sources/pointer_add_default.zp64",
+            "-o",
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/after/focused_default/fresh.prg"
+          ],
+          "cwd": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/after/focused_default",
+          "exit_code": 0,
+          "environment": {
+            "ZEROPAGE_64TASS": "/opt/homebrew/Cellar/tass64/1.60.3243/bin/64tass"
+          },
+          "log": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/after/focused_default/fresh.log",
+            "sha256": "ab5a9f48058b8a091b782c36608682057c0b2b45cecfd621811972795cec1fc2"
+          }
+        }
+      ],
+      "stages": {
+        "pre-pointer.asm": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/after/focused_default/pre-pointer.asm",
+          "sha256": "93518a4c8065972303da6fe28a36699f474248fb03bee3a76036c75e20dff990"
+        },
+        "post-pointer.asm": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/after/focused_default/post-pointer.asm",
+          "sha256": "ce1680fa66fe34f635e3f40bbbcc7b1fd46e5d346e49698bc89b25e6fabe16ba"
+        },
+        "pre-zp.asm": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/after/focused_default/pre-zp.asm",
+          "sha256": "7b7be6c785cde10b2690400667b584e8702841914b6a39e7cab9f733d9d8981d"
+        }
+      },
+      "actual_prg": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/after/focused_default.prg",
+        "sha256": "0f0217f4c61dc6b4d2a65b6d8f24d1cb26347c460de6b56557b2ebe24122601d"
+      },
+      "trace_prg": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/after/focused_default/trace.prg",
+        "sha256": "0f0217f4c61dc6b4d2a65b6d8f24d1cb26347c460de6b56557b2ebe24122601d"
+      },
+      "fresh_prg": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/after/focused_default/fresh.prg",
+        "sha256": "0f0217f4c61dc6b4d2a65b6d8f24d1cb26347c460de6b56557b2ebe24122601d"
+      },
+      "exact_identity": true
+    },
+    {
+      "name": "focused_remap",
+      "family": "focused",
+      "phase": "after",
+      "source": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/sources/pointer_add_remap.zp64",
+        "sha256": "216114c65f8df6a3b17e9b570e3b97f571b22e4b249a345f48258c7733fc3be5"
+      },
+      "commands": [
+        {
+          "argv": [
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round34/zp64c",
+            "compile",
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/sources/pointer_add_remap.zp64",
+            "-o",
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/after/focused_remap.prg"
+          ],
+          "cwd": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/after/focused_remap",
+          "exit_code": 0,
+          "environment": {
+            "ZEROPAGE_64TASS": "/opt/homebrew/Cellar/tass64/1.60.3243/bin/64tass"
+          },
+          "log": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/after/focused_remap/actual.log",
+            "sha256": "330297f1d4edde1dcba22b78cd5a976e252d49d1cf15fde3ae46e20bb6763f1c"
+          }
+        },
+        {
+          "argv": [
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/after/zp64c-trace",
+            "compile",
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/sources/pointer_add_remap.zp64",
+            "-o",
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/after/focused_remap/trace.prg"
+          ],
+          "cwd": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/after/focused_remap",
+          "exit_code": 0,
+          "environment": {
+            "ZEROPAGE_64TASS": "/opt/homebrew/Cellar/tass64/1.60.3243/bin/64tass"
+          },
+          "log": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/after/focused_remap/trace.log",
+            "sha256": "9827af33de9e737c21f1a7cfaa1b58c2c18ce9f383e2dd043ef4801dbcbc0e93"
+          }
+        },
+        {
+          "argv": [
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round34/zp64c",
+            "compile",
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/sources/pointer_add_remap.zp64",
+            "-o",
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/after/focused_remap/fresh.prg"
+          ],
+          "cwd": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/after/focused_remap",
+          "exit_code": 0,
+          "environment": {
+            "ZEROPAGE_64TASS": "/opt/homebrew/Cellar/tass64/1.60.3243/bin/64tass"
+          },
+          "log": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/after/focused_remap/fresh.log",
+            "sha256": "6d74c00f602b1ea0ba045a37cd0a455db5340728c65d422e1fe648904b3b42c5"
+          }
+        }
+      ],
+      "stages": {
+        "pre-pointer.asm": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/after/focused_remap/pre-pointer.asm",
+          "sha256": "93518a4c8065972303da6fe28a36699f474248fb03bee3a76036c75e20dff990"
+        },
+        "post-pointer.asm": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/after/focused_remap/post-pointer.asm",
+          "sha256": "ce1680fa66fe34f635e3f40bbbcc7b1fd46e5d346e49698bc89b25e6fabe16ba"
+        },
+        "pre-zp.asm": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/after/focused_remap/pre-zp.asm",
+          "sha256": "7b7be6c785cde10b2690400667b584e8702841914b6a39e7cab9f733d9d8981d"
+        }
+      },
+      "actual_prg": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/after/focused_remap.prg",
+        "sha256": "6f002a83a336f02be4260c609f582d5991775fa99a71457e0f6448e5492ab041"
+      },
+      "trace_prg": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/after/focused_remap/trace.prg",
+        "sha256": "6f002a83a336f02be4260c609f582d5991775fa99a71457e0f6448e5492ab041"
+      },
+      "fresh_prg": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/after/focused_remap/fresh.prg",
+        "sha256": "6f002a83a336f02be4260c609f582d5991775fa99a71457e0f6448e5492ab041"
+      },
+      "exact_identity": true
+    },
+    {
+      "name": "focused_tight",
+      "family": "focused",
+      "phase": "after",
+      "source": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/sources/pointer_add_tight.zp64",
+        "sha256": "3d7b607b87e006c4c310c4f2ddbf17cb277fa0202181f63b89f00a8afb015fa2"
+      },
+      "commands": [
+        {
+          "argv": [
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round34/zp64c",
+            "compile",
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/sources/pointer_add_tight.zp64",
+            "-o",
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/after/focused_tight.prg"
+          ],
+          "cwd": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/after/focused_tight",
+          "exit_code": 0,
+          "environment": {
+            "ZEROPAGE_64TASS": "/opt/homebrew/Cellar/tass64/1.60.3243/bin/64tass"
+          },
+          "log": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/after/focused_tight/actual.log",
+            "sha256": "caa88d6eb9127f04fd351fecf63c56c97a4263e6428484ac78e565047e5a6d1e"
+          }
+        },
+        {
+          "argv": [
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/after/zp64c-trace",
+            "compile",
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/sources/pointer_add_tight.zp64",
+            "-o",
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/after/focused_tight/trace.prg"
+          ],
+          "cwd": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/after/focused_tight",
+          "exit_code": 0,
+          "environment": {
+            "ZEROPAGE_64TASS": "/opt/homebrew/Cellar/tass64/1.60.3243/bin/64tass"
+          },
+          "log": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/after/focused_tight/trace.log",
+            "sha256": "5ca69b95f57ea9c787b035e509511994cde948bce240fcc43b8e23f8eb8d2516"
+          }
+        },
+        {
+          "argv": [
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round34/zp64c",
+            "compile",
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/sources/pointer_add_tight.zp64",
+            "-o",
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/after/focused_tight/fresh.prg"
+          ],
+          "cwd": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/after/focused_tight",
+          "exit_code": 0,
+          "environment": {
+            "ZEROPAGE_64TASS": "/opt/homebrew/Cellar/tass64/1.60.3243/bin/64tass"
+          },
+          "log": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/after/focused_tight/fresh.log",
+            "sha256": "5d0c6c473adb03e3a31e9973d5bcf3272d89a8a5992ee10d15f0634b92b5af5b"
+          }
+        }
+      ],
+      "stages": {
+        "pre-pointer.asm": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/after/focused_tight/pre-pointer.asm",
+          "sha256": "93518a4c8065972303da6fe28a36699f474248fb03bee3a76036c75e20dff990"
+        },
+        "post-pointer.asm": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/after/focused_tight/post-pointer.asm",
+          "sha256": "ce1680fa66fe34f635e3f40bbbcc7b1fd46e5d346e49698bc89b25e6fabe16ba"
+        },
+        "pre-zp.asm": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/after/focused_tight/pre-zp.asm",
+          "sha256": "7b7be6c785cde10b2690400667b584e8702841914b6a39e7cab9f733d9d8981d"
+        }
+      },
+      "actual_prg": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/after/focused_tight.prg",
+        "sha256": "cb4f053728622cdd9e3e03a7c6d819a86d186d73b2613306f10ca3a7774e14d6"
+      },
+      "trace_prg": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/after/focused_tight/trace.prg",
+        "sha256": "cb4f053728622cdd9e3e03a7c6d819a86d186d73b2613306f10ca3a7774e14d6"
+      },
+      "fresh_prg": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/after/focused_tight/fresh.prg",
+        "sha256": "cb4f053728622cdd9e3e03a7c6d819a86d186d73b2613306f10ca3a7774e14d6"
+      },
+      "exact_identity": true
+    },
+    {
+      "name": "focused_reserved",
+      "family": "focused",
+      "phase": "after",
+      "source": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/sources/pointer_add_reserved.zp64",
+        "sha256": "c83c1dcfc4effcbf874172fa886f7547a2d69920853cdda94685144dc574d254"
+      },
+      "commands": [
+        {
+          "argv": [
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round34/zp64c",
+            "compile",
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/sources/pointer_add_reserved.zp64",
+            "-o",
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/after/focused_reserved.prg"
+          ],
+          "cwd": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/after/focused_reserved",
+          "exit_code": 0,
+          "environment": {
+            "ZEROPAGE_64TASS": "/opt/homebrew/Cellar/tass64/1.60.3243/bin/64tass"
+          },
+          "log": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/after/focused_reserved/actual.log",
+            "sha256": "75c082820c86da94432e479c7cbc84dd43dd62b6068ebc794f7ff32571b28bb0"
+          }
+        },
+        {
+          "argv": [
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/after/zp64c-trace",
+            "compile",
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/sources/pointer_add_reserved.zp64",
+            "-o",
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/after/focused_reserved/trace.prg"
+          ],
+          "cwd": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/after/focused_reserved",
+          "exit_code": 0,
+          "environment": {
+            "ZEROPAGE_64TASS": "/opt/homebrew/Cellar/tass64/1.60.3243/bin/64tass"
+          },
+          "log": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/after/focused_reserved/trace.log",
+            "sha256": "a820e38a55b0a49a6cd5a3ebaa836c49ef6bb58687c7073374bfc663f9bc10c7"
+          }
+        },
+        {
+          "argv": [
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round34/zp64c",
+            "compile",
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/sources/pointer_add_reserved.zp64",
+            "-o",
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/after/focused_reserved/fresh.prg"
+          ],
+          "cwd": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/after/focused_reserved",
+          "exit_code": 0,
+          "environment": {
+            "ZEROPAGE_64TASS": "/opt/homebrew/Cellar/tass64/1.60.3243/bin/64tass"
+          },
+          "log": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/after/focused_reserved/fresh.log",
+            "sha256": "861d135dfdbadcb60098b7671e1776fae80abe4082deb80a6c9a21949b9acff1"
+          }
+        }
+      ],
+      "stages": {
+        "pre-pointer.asm": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/after/focused_reserved/pre-pointer.asm",
+          "sha256": "11bda976a334c1a6e679ea7d5f167a8567958ffcf572aabfed92cc9de09aa38f"
+        },
+        "post-pointer.asm": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/after/focused_reserved/post-pointer.asm",
+          "sha256": "8bb2a1f2b186a5d0731bd3fafa8ae5d84b04eeb1168cea20df53a010234cd7c4"
+        },
+        "pre-zp.asm": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/after/focused_reserved/pre-zp.asm",
+          "sha256": "9d4a5d6fd60efedfe8e1870d4c62514eace60561297b2d55c40b92846b542b9f"
+        }
+      },
+      "actual_prg": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/after/focused_reserved.prg",
+        "sha256": "453e6522ff18df038a13118e7e3146e3380bdd6370952ffb24734db22b2c5955"
+      },
+      "trace_prg": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/after/focused_reserved/trace.prg",
+        "sha256": "453e6522ff18df038a13118e7e3146e3380bdd6370952ffb24734db22b2c5955"
+      },
+      "fresh_prg": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/after/focused_reserved/fresh.prg",
+        "sha256": "453e6522ff18df038a13118e7e3146e3380bdd6370952ffb24734db22b2c5955"
+      },
+      "exact_identity": true
+    },
+    {
+      "name": "focused_scratch",
+      "family": "focused",
+      "phase": "after",
+      "source": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/sources/pointer_add_scratch.zp64",
+        "sha256": "035fc532ce89f3ef66833dab3eb95bf2f13c4c3f0329744abc4b5e1e539e3b6b"
+      },
+      "commands": [
+        {
+          "argv": [
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round34/zp64c",
+            "compile",
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/sources/pointer_add_scratch.zp64",
+            "-o",
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/after/focused_scratch.prg"
+          ],
+          "cwd": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/after/focused_scratch",
+          "exit_code": 0,
+          "environment": {
+            "ZEROPAGE_64TASS": "/opt/homebrew/Cellar/tass64/1.60.3243/bin/64tass"
+          },
+          "log": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/after/focused_scratch/actual.log",
+            "sha256": "3351e292f61a66f8ce393c3d6f2d24f93a8c1c429715085f324af5bd38f7d19c"
+          }
+        },
+        {
+          "argv": [
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/after/zp64c-trace",
+            "compile",
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/sources/pointer_add_scratch.zp64",
+            "-o",
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/after/focused_scratch/trace.prg"
+          ],
+          "cwd": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/after/focused_scratch",
+          "exit_code": 0,
+          "environment": {
+            "ZEROPAGE_64TASS": "/opt/homebrew/Cellar/tass64/1.60.3243/bin/64tass"
+          },
+          "log": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/after/focused_scratch/trace.log",
+            "sha256": "c867d0b1aff6a4b73fd9baf17b9f1e8ab5340919f9987bdd0ca0c3883419557a"
+          }
+        },
+        {
+          "argv": [
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round34/zp64c",
+            "compile",
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/sources/pointer_add_scratch.zp64",
+            "-o",
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/after/focused_scratch/fresh.prg"
+          ],
+          "cwd": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/after/focused_scratch",
+          "exit_code": 0,
+          "environment": {
+            "ZEROPAGE_64TASS": "/opt/homebrew/Cellar/tass64/1.60.3243/bin/64tass"
+          },
+          "log": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/after/focused_scratch/fresh.log",
+            "sha256": "e4a6646ee05b2af36fd5335884ba92509f24195e4a953baf1c6d17cabc54ecda"
+          }
+        }
+      ],
+      "stages": {
+        "pre-pointer.asm": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/after/focused_scratch/pre-pointer.asm",
+          "sha256": "93518a4c8065972303da6fe28a36699f474248fb03bee3a76036c75e20dff990"
+        },
+        "post-pointer.asm": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/after/focused_scratch/post-pointer.asm",
+          "sha256": "ce1680fa66fe34f635e3f40bbbcc7b1fd46e5d346e49698bc89b25e6fabe16ba"
+        },
+        "pre-zp.asm": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/after/focused_scratch/pre-zp.asm",
+          "sha256": "7b7be6c785cde10b2690400667b584e8702841914b6a39e7cab9f733d9d8981d"
+        }
+      },
+      "actual_prg": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/after/focused_scratch.prg",
+        "sha256": "eec55c36e4dba4305c192b1e7a8d15bce3e39febe6a44b1d68c17e4d7f267c53"
+      },
+      "trace_prg": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/after/focused_scratch/trace.prg",
+        "sha256": "eec55c36e4dba4305c192b1e7a8d15bce3e39febe6a44b1d68c17e4d7f267c53"
+      },
+      "fresh_prg": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/after/focused_scratch/fresh.prg",
+        "sha256": "eec55c36e4dba4305c192b1e7a8d15bce3e39febe6a44b1d68c17e4d7f267c53"
+      },
+      "exact_identity": true
+    },
+    {
+      "name": "focused_asm",
+      "family": "focused",
+      "phase": "after",
+      "source": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/sources/pointer_add_asm.zp64",
+        "sha256": "666fd52436b0d1215f87b9251a580b589d376b38b69457e426c7ca62c538ea56"
+      },
+      "commands": [
+        {
+          "argv": [
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round34/zp64c",
+            "compile",
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/sources/pointer_add_asm.zp64",
+            "-o",
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/after/focused_asm.prg"
+          ],
+          "cwd": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/after/focused_asm",
+          "exit_code": 0,
+          "environment": {
+            "ZEROPAGE_64TASS": "/opt/homebrew/Cellar/tass64/1.60.3243/bin/64tass"
+          },
+          "log": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/after/focused_asm/actual.log",
+            "sha256": "feea4fb1e13443a94b00f1528f062ba818fac0dd77f216562251775dd3b56d30"
+          }
+        },
+        {
+          "argv": [
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/after/zp64c-trace",
+            "compile",
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/sources/pointer_add_asm.zp64",
+            "-o",
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/after/focused_asm/trace.prg"
+          ],
+          "cwd": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/after/focused_asm",
+          "exit_code": 0,
+          "environment": {
+            "ZEROPAGE_64TASS": "/opt/homebrew/Cellar/tass64/1.60.3243/bin/64tass"
+          },
+          "log": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/after/focused_asm/trace.log",
+            "sha256": "b7842e2a2b502b713ed32726679386091dcb438b8cfad063b97bdac2d17f0075"
+          }
+        },
+        {
+          "argv": [
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round34/zp64c",
+            "compile",
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/sources/pointer_add_asm.zp64",
+            "-o",
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/after/focused_asm/fresh.prg"
+          ],
+          "cwd": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/after/focused_asm",
+          "exit_code": 0,
+          "environment": {
+            "ZEROPAGE_64TASS": "/opt/homebrew/Cellar/tass64/1.60.3243/bin/64tass"
+          },
+          "log": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/after/focused_asm/fresh.log",
+            "sha256": "f04316bb33b14b978ada758a007f2304d6968fe95b4f8b3039048ddf2c437d7c"
+          }
+        }
+      ],
+      "stages": {
+        "pre-pointer.asm": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/after/focused_asm/pre-pointer.asm",
+          "sha256": "a6547e56f5267b926900f39731ffce1ed921691a210b16e86ee07a2d45db518f"
+        },
+        "post-pointer.asm": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/after/focused_asm/post-pointer.asm",
+          "sha256": "a6547e56f5267b926900f39731ffce1ed921691a210b16e86ee07a2d45db518f"
+        },
+        "pre-zp.asm": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/after/focused_asm/pre-zp.asm",
+          "sha256": "2263ab9d64ae5d7f406a8c1c43bd7018f9085a1e7a0a2b2e046d7bcd88e7f280"
+        }
+      },
+      "actual_prg": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/after/focused_asm.prg",
+        "sha256": "5e425f192cdad130d67e821d16de59095964e0c95948d24469d043ddd4a64c97"
+      },
+      "trace_prg": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/after/focused_asm/trace.prg",
+        "sha256": "5e425f192cdad130d67e821d16de59095964e0c95948d24469d043ddd4a64c97"
+      },
+      "fresh_prg": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/after/focused_asm/fresh.prg",
+        "sha256": "5e425f192cdad130d67e821d16de59095964e0c95948d24469d043ddd4a64c97"
+      },
+      "exact_identity": true
+    },
+    {
+      "name": "core_default",
+      "family": "corpus",
+      "phase": "after",
+      "source": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/tests/fixtures/emu/lang/pass/integration/tictactoe_core.zp64",
+        "sha256": "62b07a915cd303569bf1ca7bc8c61e03807a88f841913375acf03e346847e318"
+      },
+      "commands": [
+        {
+          "argv": [
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round34/zp64c",
+            "compile",
+            "/Users/karlprosserpp/dev/c64projects/zig64/tests/fixtures/emu/lang/pass/integration/tictactoe_core.zp64",
+            "-o",
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/after/core_default.prg"
+          ],
+          "cwd": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/after/core_default",
+          "exit_code": 0,
+          "environment": {
+            "ZEROPAGE_64TASS": "/opt/homebrew/Cellar/tass64/1.60.3243/bin/64tass"
+          },
+          "log": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/after/core_default/actual.log",
+            "sha256": "d51b13f5ba654be90d8004cf1e80ed19b88057fee0bebd5178725ee532501894"
+          }
+        },
+        {
+          "argv": [
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/after/zp64c-trace",
+            "compile",
+            "/Users/karlprosserpp/dev/c64projects/zig64/tests/fixtures/emu/lang/pass/integration/tictactoe_core.zp64",
+            "-o",
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/after/core_default/trace.prg"
+          ],
+          "cwd": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/after/core_default",
+          "exit_code": 0,
+          "environment": {
+            "ZEROPAGE_64TASS": "/opt/homebrew/Cellar/tass64/1.60.3243/bin/64tass"
+          },
+          "log": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/after/core_default/trace.log",
+            "sha256": "7669fa81e0901521500fb7a79c1f57b57207df003a0fd9d8eddb78c831cee317"
+          }
+        },
+        {
+          "argv": [
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round34/zp64c",
+            "compile",
+            "/Users/karlprosserpp/dev/c64projects/zig64/tests/fixtures/emu/lang/pass/integration/tictactoe_core.zp64",
+            "-o",
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/after/core_default/fresh.prg"
+          ],
+          "cwd": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/after/core_default",
+          "exit_code": 0,
+          "environment": {
+            "ZEROPAGE_64TASS": "/opt/homebrew/Cellar/tass64/1.60.3243/bin/64tass"
+          },
+          "log": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/after/core_default/fresh.log",
+            "sha256": "ceecfd50678cbfcd7fad479aace2401f17f5d8208f619a1f0e2b9731a22782e3"
+          }
+        }
+      ],
+      "stages": {
+        "pre-pointer.asm": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/after/core_default/pre-pointer.asm",
+          "sha256": "d0530ae473572ba7f64976973b47c158eb6b279cc985b574ce7008c313efb9f9"
+        },
+        "post-pointer.asm": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/after/core_default/post-pointer.asm",
+          "sha256": "d0530ae473572ba7f64976973b47c158eb6b279cc985b574ce7008c313efb9f9"
+        },
+        "pre-zp.asm": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/after/core_default/pre-zp.asm",
+          "sha256": "520b083bc76aeba6eec663229a04489a0cbfdce0fde8472618b242608f8192ed"
+        }
+      },
+      "actual_prg": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/after/core_default.prg",
+        "sha256": "adbcde607ecbd3147414fb930d532904cc25de3f1844c7cfbede594e262da282"
+      },
+      "trace_prg": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/after/core_default/trace.prg",
+        "sha256": "adbcde607ecbd3147414fb930d532904cc25de3f1844c7cfbede594e262da282"
+      },
+      "fresh_prg": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/after/core_default/fresh.prg",
+        "sha256": "adbcde607ecbd3147414fb930d532904cc25de3f1844c7cfbede594e262da282"
+      },
+      "exact_identity": true
+    },
+    {
+      "name": "core_scalars",
+      "family": "corpus",
+      "phase": "after",
+      "source": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/tests/fixtures/emu/lang/pass/optimization_reference/scalars_tictactoe_core.zp64",
+        "sha256": "07e553047d323ad0a520176bd173501b5e561aa3d2e2957c855990db6e47e4b6"
+      },
+      "commands": [
+        {
+          "argv": [
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round34/zp64c",
+            "compile",
+            "/Users/karlprosserpp/dev/c64projects/zig64/tests/fixtures/emu/lang/pass/optimization_reference/scalars_tictactoe_core.zp64",
+            "-o",
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/after/core_scalars.prg"
+          ],
+          "cwd": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/after/core_scalars",
+          "exit_code": 0,
+          "environment": {
+            "ZEROPAGE_64TASS": "/opt/homebrew/Cellar/tass64/1.60.3243/bin/64tass"
+          },
+          "log": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/after/core_scalars/actual.log",
+            "sha256": "d04c14bca33d58bafa221e827ff4ce499efd3dfbcc9f65a4b28c170cdc3ea035"
+          }
+        },
+        {
+          "argv": [
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/after/zp64c-trace",
+            "compile",
+            "/Users/karlprosserpp/dev/c64projects/zig64/tests/fixtures/emu/lang/pass/optimization_reference/scalars_tictactoe_core.zp64",
+            "-o",
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/after/core_scalars/trace.prg"
+          ],
+          "cwd": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/after/core_scalars",
+          "exit_code": 0,
+          "environment": {
+            "ZEROPAGE_64TASS": "/opt/homebrew/Cellar/tass64/1.60.3243/bin/64tass"
+          },
+          "log": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/after/core_scalars/trace.log",
+            "sha256": "ac6d65bbea82a03e818c3df22d7d7f7a42d2b1dc38d146cbb7a408924c4fba49"
+          }
+        },
+        {
+          "argv": [
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round34/zp64c",
+            "compile",
+            "/Users/karlprosserpp/dev/c64projects/zig64/tests/fixtures/emu/lang/pass/optimization_reference/scalars_tictactoe_core.zp64",
+            "-o",
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/after/core_scalars/fresh.prg"
+          ],
+          "cwd": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/after/core_scalars",
+          "exit_code": 0,
+          "environment": {
+            "ZEROPAGE_64TASS": "/opt/homebrew/Cellar/tass64/1.60.3243/bin/64tass"
+          },
+          "log": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/after/core_scalars/fresh.log",
+            "sha256": "54b2549716becd5996742a384decac87989a4cfab7cf8553c21b27a8f75ad8fc"
+          }
+        }
+      ],
+      "stages": {
+        "pre-pointer.asm": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/after/core_scalars/pre-pointer.asm",
+          "sha256": "d0530ae473572ba7f64976973b47c158eb6b279cc985b574ce7008c313efb9f9"
+        },
+        "post-pointer.asm": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/after/core_scalars/post-pointer.asm",
+          "sha256": "d0530ae473572ba7f64976973b47c158eb6b279cc985b574ce7008c313efb9f9"
+        },
+        "pre-zp.asm": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/after/core_scalars/pre-zp.asm",
+          "sha256": "520b083bc76aeba6eec663229a04489a0cbfdce0fde8472618b242608f8192ed"
+        }
+      },
+      "actual_prg": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/after/core_scalars.prg",
+        "sha256": "2e82c9ebfcf6faf9eee9aa04aefda3a1a5492ceb48a253ce71860706917bd40a"
+      },
+      "trace_prg": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/after/core_scalars/trace.prg",
+        "sha256": "2e82c9ebfcf6faf9eee9aa04aefda3a1a5492ceb48a253ce71860706917bd40a"
+      },
+      "fresh_prg": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/after/core_scalars/fresh.prg",
+        "sha256": "2e82c9ebfcf6faf9eee9aa04aefda3a1a5492ceb48a253ce71860706917bd40a"
+      },
+      "exact_identity": true
+    },
+    {
+      "name": "core_scratch",
+      "family": "corpus",
+      "phase": "after",
+      "source": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/tests/fixtures/emu/lang/pass/optimization_reference/zero_page_tictactoe_core.zp64",
+        "sha256": "5bbe4e6ffddd58392a32600a72c34c6af3aaba575539857cfc10ac543f27403c"
+      },
+      "commands": [
+        {
+          "argv": [
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round34/zp64c",
+            "compile",
+            "/Users/karlprosserpp/dev/c64projects/zig64/tests/fixtures/emu/lang/pass/optimization_reference/zero_page_tictactoe_core.zp64",
+            "-o",
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/after/core_scratch.prg"
+          ],
+          "cwd": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/after/core_scratch",
+          "exit_code": 0,
+          "environment": {
+            "ZEROPAGE_64TASS": "/opt/homebrew/Cellar/tass64/1.60.3243/bin/64tass"
+          },
+          "log": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/after/core_scratch/actual.log",
+            "sha256": "b79030f7cb6f857ca59d95af1c76b860c912760d667508529e8ea5178246a96c"
+          }
+        },
+        {
+          "argv": [
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/after/zp64c-trace",
+            "compile",
+            "/Users/karlprosserpp/dev/c64projects/zig64/tests/fixtures/emu/lang/pass/optimization_reference/zero_page_tictactoe_core.zp64",
+            "-o",
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/after/core_scratch/trace.prg"
+          ],
+          "cwd": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/after/core_scratch",
+          "exit_code": 0,
+          "environment": {
+            "ZEROPAGE_64TASS": "/opt/homebrew/Cellar/tass64/1.60.3243/bin/64tass"
+          },
+          "log": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/after/core_scratch/trace.log",
+            "sha256": "19ca3db9237e38c5edbd14ee0bbf06623c70f11889c9b7915080f26c1568aa08"
+          }
+        },
+        {
+          "argv": [
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round34/zp64c",
+            "compile",
+            "/Users/karlprosserpp/dev/c64projects/zig64/tests/fixtures/emu/lang/pass/optimization_reference/zero_page_tictactoe_core.zp64",
+            "-o",
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/after/core_scratch/fresh.prg"
+          ],
+          "cwd": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/after/core_scratch",
+          "exit_code": 0,
+          "environment": {
+            "ZEROPAGE_64TASS": "/opt/homebrew/Cellar/tass64/1.60.3243/bin/64tass"
+          },
+          "log": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/after/core_scratch/fresh.log",
+            "sha256": "aa50b5a1d4084878b0afb96d03743c846512f1e03d94ff4f8e380977afbb951e"
+          }
+        }
+      ],
+      "stages": {
+        "pre-pointer.asm": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/after/core_scratch/pre-pointer.asm",
+          "sha256": "d0530ae473572ba7f64976973b47c158eb6b279cc985b574ce7008c313efb9f9"
+        },
+        "post-pointer.asm": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/after/core_scratch/post-pointer.asm",
+          "sha256": "d0530ae473572ba7f64976973b47c158eb6b279cc985b574ce7008c313efb9f9"
+        },
+        "pre-zp.asm": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/after/core_scratch/pre-zp.asm",
+          "sha256": "520b083bc76aeba6eec663229a04489a0cbfdce0fde8472618b242608f8192ed"
+        }
+      },
+      "actual_prg": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/after/core_scratch.prg",
+        "sha256": "e29e9e7710d2c17e7673983c57947d2ff79c95fcdc2fc20dabf45f02b0165c19"
+      },
+      "trace_prg": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/after/core_scratch/trace.prg",
+        "sha256": "e29e9e7710d2c17e7673983c57947d2ff79c95fcdc2fc20dabf45f02b0165c19"
+      },
+      "fresh_prg": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/after/core_scratch/fresh.prg",
+        "sha256": "e29e9e7710d2c17e7673983c57947d2ff79c95fcdc2fc20dabf45f02b0165c19"
+      },
+      "exact_identity": true
+    },
+    {
+      "name": "page_cross_copy_scalars",
+      "family": "corpus",
+      "phase": "after",
+      "source": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/tests/fixtures/emu/lang/pass/optimization_reference/scalars_oscar64_page_cross_copy.zp64",
+        "sha256": "78af5e670cedd8f07c93c5911270f98e1a1f38f70708d0dc164312ef8c17ac75"
+      },
+      "commands": [
+        {
+          "argv": [
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round34/zp64c",
+            "compile",
+            "/Users/karlprosserpp/dev/c64projects/zig64/tests/fixtures/emu/lang/pass/optimization_reference/scalars_oscar64_page_cross_copy.zp64",
+            "-o",
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/after/page_cross_copy_scalars.prg"
+          ],
+          "cwd": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/after/page_cross_copy_scalars",
+          "exit_code": 0,
+          "environment": {
+            "ZEROPAGE_64TASS": "/opt/homebrew/Cellar/tass64/1.60.3243/bin/64tass"
+          },
+          "log": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/after/page_cross_copy_scalars/actual.log",
+            "sha256": "745f3a0d48bcf088898a76e761b3d58a8a21219df7575553a358571b32336a24"
+          }
+        },
+        {
+          "argv": [
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/after/zp64c-trace",
+            "compile",
+            "/Users/karlprosserpp/dev/c64projects/zig64/tests/fixtures/emu/lang/pass/optimization_reference/scalars_oscar64_page_cross_copy.zp64",
+            "-o",
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/after/page_cross_copy_scalars/trace.prg"
+          ],
+          "cwd": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/after/page_cross_copy_scalars",
+          "exit_code": 0,
+          "environment": {
+            "ZEROPAGE_64TASS": "/opt/homebrew/Cellar/tass64/1.60.3243/bin/64tass"
+          },
+          "log": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/after/page_cross_copy_scalars/trace.log",
+            "sha256": "2729190bd0a6c88e557fd32c06923c0ea065aed2b4635795c01b95e8d6ba0244"
+          }
+        },
+        {
+          "argv": [
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round34/zp64c",
+            "compile",
+            "/Users/karlprosserpp/dev/c64projects/zig64/tests/fixtures/emu/lang/pass/optimization_reference/scalars_oscar64_page_cross_copy.zp64",
+            "-o",
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/after/page_cross_copy_scalars/fresh.prg"
+          ],
+          "cwd": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/after/page_cross_copy_scalars",
+          "exit_code": 0,
+          "environment": {
+            "ZEROPAGE_64TASS": "/opt/homebrew/Cellar/tass64/1.60.3243/bin/64tass"
+          },
+          "log": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/after/page_cross_copy_scalars/fresh.log",
+            "sha256": "beb695ef6f2e5a7a0b68a11afa979d72216dde90f3b875a8aefcf94e408823fa"
+          }
+        }
+      ],
+      "stages": {
+        "pre-pointer.asm": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/after/page_cross_copy_scalars/pre-pointer.asm",
+          "sha256": "842a8799eeba3e615119c70f4a0bfa5cc5ec8e5acb5a6fe6852b1e5b8a27d715"
+        },
+        "post-pointer.asm": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/after/page_cross_copy_scalars/post-pointer.asm",
+          "sha256": "aa7ba418977e398e0f3b29920723c36340b9d24981636e8a617027d809b18197"
+        },
+        "pre-zp.asm": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/after/page_cross_copy_scalars/pre-zp.asm",
+          "sha256": "eba32719f37157a9abd3b63784310113e85f83f45732eb74a27bacf6e2c60a51"
+        }
+      },
+      "actual_prg": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/after/page_cross_copy_scalars.prg",
+        "sha256": "50775ad4e545bdda7615b4d1d3d2e70e861f4f38fe8c0daabe2c81fdcfa91b40"
+      },
+      "trace_prg": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/after/page_cross_copy_scalars/trace.prg",
+        "sha256": "50775ad4e545bdda7615b4d1d3d2e70e861f4f38fe8c0daabe2c81fdcfa91b40"
+      },
+      "fresh_prg": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/after/page_cross_copy_scalars/fresh.prg",
+        "sha256": "50775ad4e545bdda7615b4d1d3d2e70e861f4f38fe8c0daabe2c81fdcfa91b40"
+      },
+      "exact_identity": true
+    },
+    {
+      "name": "page_cross_copy_scratch",
+      "family": "corpus",
+      "phase": "after",
+      "source": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/tests/fixtures/emu/lang/pass/optimization_reference/zero_page_oscar64_page_cross_copy.zp64",
+        "sha256": "ef0c4993aae4b815919c1cfab5e3db582dfeb9bd572a68a35ce122aed7b78767"
+      },
+      "commands": [
+        {
+          "argv": [
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round34/zp64c",
+            "compile",
+            "/Users/karlprosserpp/dev/c64projects/zig64/tests/fixtures/emu/lang/pass/optimization_reference/zero_page_oscar64_page_cross_copy.zp64",
+            "-o",
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/after/page_cross_copy_scratch.prg"
+          ],
+          "cwd": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/after/page_cross_copy_scratch",
+          "exit_code": 0,
+          "environment": {
+            "ZEROPAGE_64TASS": "/opt/homebrew/Cellar/tass64/1.60.3243/bin/64tass"
+          },
+          "log": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/after/page_cross_copy_scratch/actual.log",
+            "sha256": "bc80f089afefd7cc4a64009a169269e932156930c452116ea706e542909b6cc4"
+          }
+        },
+        {
+          "argv": [
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/after/zp64c-trace",
+            "compile",
+            "/Users/karlprosserpp/dev/c64projects/zig64/tests/fixtures/emu/lang/pass/optimization_reference/zero_page_oscar64_page_cross_copy.zp64",
+            "-o",
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/after/page_cross_copy_scratch/trace.prg"
+          ],
+          "cwd": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/after/page_cross_copy_scratch",
+          "exit_code": 0,
+          "environment": {
+            "ZEROPAGE_64TASS": "/opt/homebrew/Cellar/tass64/1.60.3243/bin/64tass"
+          },
+          "log": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/after/page_cross_copy_scratch/trace.log",
+            "sha256": "62571d3c2db78f5f40d0614f14df39e6c2a5949f6c2aebe83a8d83b37c0633e9"
+          }
+        },
+        {
+          "argv": [
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round34/zp64c",
+            "compile",
+            "/Users/karlprosserpp/dev/c64projects/zig64/tests/fixtures/emu/lang/pass/optimization_reference/zero_page_oscar64_page_cross_copy.zp64",
+            "-o",
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/after/page_cross_copy_scratch/fresh.prg"
+          ],
+          "cwd": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/after/page_cross_copy_scratch",
+          "exit_code": 0,
+          "environment": {
+            "ZEROPAGE_64TASS": "/opt/homebrew/Cellar/tass64/1.60.3243/bin/64tass"
+          },
+          "log": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/after/page_cross_copy_scratch/fresh.log",
+            "sha256": "6127d9252b3231c2b7c636b7185bc849a7976588a52c7eef35b2ecd6a2731d79"
+          }
+        }
+      ],
+      "stages": {
+        "pre-pointer.asm": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/after/page_cross_copy_scratch/pre-pointer.asm",
+          "sha256": "842a8799eeba3e615119c70f4a0bfa5cc5ec8e5acb5a6fe6852b1e5b8a27d715"
+        },
+        "post-pointer.asm": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/after/page_cross_copy_scratch/post-pointer.asm",
+          "sha256": "aa7ba418977e398e0f3b29920723c36340b9d24981636e8a617027d809b18197"
+        },
+        "pre-zp.asm": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/after/page_cross_copy_scratch/pre-zp.asm",
+          "sha256": "eba32719f37157a9abd3b63784310113e85f83f45732eb74a27bacf6e2c60a51"
+        }
+      },
+      "actual_prg": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/after/page_cross_copy_scratch.prg",
+        "sha256": "50775ad4e545bdda7615b4d1d3d2e70e861f4f38fe8c0daabe2c81fdcfa91b40"
+      },
+      "trace_prg": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/after/page_cross_copy_scratch/trace.prg",
+        "sha256": "50775ad4e545bdda7615b4d1d3d2e70e861f4f38fe8c0daabe2c81fdcfa91b40"
+      },
+      "fresh_prg": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/after/page_cross_copy_scratch/fresh.prg",
+        "sha256": "50775ad4e545bdda7615b4d1d3d2e70e861f4f38fe8c0daabe2c81fdcfa91b40"
+      },
+      "exact_identity": true
+    },
+    {
+      "name": "wide_index_rebase_scalars",
+      "family": "corpus",
+      "phase": "after",
+      "source": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/tests/fixtures/emu/lang/pass/optimization_reference/scalars_oscar64_wide_index_rebase.zp64",
+        "sha256": "cddd9364caf4b176e5aba6d86fadebb66bc034ed2d1a83ec9af3b0ed6f805d4c"
+      },
+      "commands": [
+        {
+          "argv": [
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round34/zp64c",
+            "compile",
+            "/Users/karlprosserpp/dev/c64projects/zig64/tests/fixtures/emu/lang/pass/optimization_reference/scalars_oscar64_wide_index_rebase.zp64",
+            "-o",
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/after/wide_index_rebase_scalars.prg"
+          ],
+          "cwd": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/after/wide_index_rebase_scalars",
+          "exit_code": 0,
+          "environment": {
+            "ZEROPAGE_64TASS": "/opt/homebrew/Cellar/tass64/1.60.3243/bin/64tass"
+          },
+          "log": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/after/wide_index_rebase_scalars/actual.log",
+            "sha256": "451eb46d672df1e25ac87275b13ebbb1bdd85c15e08910112df7e17f3cddb58a"
+          }
+        },
+        {
+          "argv": [
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/after/zp64c-trace",
+            "compile",
+            "/Users/karlprosserpp/dev/c64projects/zig64/tests/fixtures/emu/lang/pass/optimization_reference/scalars_oscar64_wide_index_rebase.zp64",
+            "-o",
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/after/wide_index_rebase_scalars/trace.prg"
+          ],
+          "cwd": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/after/wide_index_rebase_scalars",
+          "exit_code": 0,
+          "environment": {
+            "ZEROPAGE_64TASS": "/opt/homebrew/Cellar/tass64/1.60.3243/bin/64tass"
+          },
+          "log": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/after/wide_index_rebase_scalars/trace.log",
+            "sha256": "e1a3964795f5909fb454298902c0b005ca36138b3e3dd2d0f462ce249f2d3b73"
+          }
+        },
+        {
+          "argv": [
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round34/zp64c",
+            "compile",
+            "/Users/karlprosserpp/dev/c64projects/zig64/tests/fixtures/emu/lang/pass/optimization_reference/scalars_oscar64_wide_index_rebase.zp64",
+            "-o",
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/after/wide_index_rebase_scalars/fresh.prg"
+          ],
+          "cwd": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/after/wide_index_rebase_scalars",
+          "exit_code": 0,
+          "environment": {
+            "ZEROPAGE_64TASS": "/opt/homebrew/Cellar/tass64/1.60.3243/bin/64tass"
+          },
+          "log": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/after/wide_index_rebase_scalars/fresh.log",
+            "sha256": "a7993598cc2d98e1919d8bb054e0003e476cb4a1aafe938bbc7de4ade923a63a"
+          }
+        }
+      ],
+      "stages": {
+        "pre-pointer.asm": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/after/wide_index_rebase_scalars/pre-pointer.asm",
+          "sha256": "0984bf6c37dd2bea2d83bc1a7665a07b31c79a49ce3e72a658232737bb7077a8"
+        },
+        "post-pointer.asm": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/after/wide_index_rebase_scalars/post-pointer.asm",
+          "sha256": "c9d8635defdfd9798387dcd479a83246577fe7910c719280f1c187faa5640a21"
+        },
+        "pre-zp.asm": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/after/wide_index_rebase_scalars/pre-zp.asm",
+          "sha256": "c688af084561de35e6bbedd8fd36a3c6e5ccfbf014d88d78bb02255c1e720d9f"
+        }
+      },
+      "actual_prg": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/after/wide_index_rebase_scalars.prg",
+        "sha256": "b00039cd141db5cb987b62ec1c68da423c7310dd7140b8e9229712e522f6e737"
+      },
+      "trace_prg": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/after/wide_index_rebase_scalars/trace.prg",
+        "sha256": "b00039cd141db5cb987b62ec1c68da423c7310dd7140b8e9229712e522f6e737"
+      },
+      "fresh_prg": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/after/wide_index_rebase_scalars/fresh.prg",
+        "sha256": "b00039cd141db5cb987b62ec1c68da423c7310dd7140b8e9229712e522f6e737"
+      },
+      "exact_identity": true
+    },
+    {
+      "name": "wide_index_rebase_scratch",
+      "family": "corpus",
+      "phase": "after",
+      "source": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/tests/fixtures/emu/lang/pass/optimization_reference/zero_page_oscar64_wide_index_rebase.zp64",
+        "sha256": "d026da9199219c9b694eabdb373d4c0ddaf6064bf2c9560a15deacd64db4b24c"
+      },
+      "commands": [
+        {
+          "argv": [
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round34/zp64c",
+            "compile",
+            "/Users/karlprosserpp/dev/c64projects/zig64/tests/fixtures/emu/lang/pass/optimization_reference/zero_page_oscar64_wide_index_rebase.zp64",
+            "-o",
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/after/wide_index_rebase_scratch.prg"
+          ],
+          "cwd": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/after/wide_index_rebase_scratch",
+          "exit_code": 0,
+          "environment": {
+            "ZEROPAGE_64TASS": "/opt/homebrew/Cellar/tass64/1.60.3243/bin/64tass"
+          },
+          "log": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/after/wide_index_rebase_scratch/actual.log",
+            "sha256": "e840711e426bb671aba540553f505678f6caf8a94cecea13d49bdf91aa0f615e"
+          }
+        },
+        {
+          "argv": [
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/after/zp64c-trace",
+            "compile",
+            "/Users/karlprosserpp/dev/c64projects/zig64/tests/fixtures/emu/lang/pass/optimization_reference/zero_page_oscar64_wide_index_rebase.zp64",
+            "-o",
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/after/wide_index_rebase_scratch/trace.prg"
+          ],
+          "cwd": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/after/wide_index_rebase_scratch",
+          "exit_code": 0,
+          "environment": {
+            "ZEROPAGE_64TASS": "/opt/homebrew/Cellar/tass64/1.60.3243/bin/64tass"
+          },
+          "log": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/after/wide_index_rebase_scratch/trace.log",
+            "sha256": "7ceca61b4f5f07c159c92c3856e2f45b711d091191d46839e8bc0937118c0969"
+          }
+        },
+        {
+          "argv": [
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round34/zp64c",
+            "compile",
+            "/Users/karlprosserpp/dev/c64projects/zig64/tests/fixtures/emu/lang/pass/optimization_reference/zero_page_oscar64_wide_index_rebase.zp64",
+            "-o",
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/after/wide_index_rebase_scratch/fresh.prg"
+          ],
+          "cwd": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/after/wide_index_rebase_scratch",
+          "exit_code": 0,
+          "environment": {
+            "ZEROPAGE_64TASS": "/opt/homebrew/Cellar/tass64/1.60.3243/bin/64tass"
+          },
+          "log": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/after/wide_index_rebase_scratch/fresh.log",
+            "sha256": "fc77d0e95a13f95c59516412edb03b0d2159adb113c9d61f07219a4d0f695a4c"
+          }
+        }
+      ],
+      "stages": {
+        "pre-pointer.asm": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/after/wide_index_rebase_scratch/pre-pointer.asm",
+          "sha256": "0984bf6c37dd2bea2d83bc1a7665a07b31c79a49ce3e72a658232737bb7077a8"
+        },
+        "post-pointer.asm": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/after/wide_index_rebase_scratch/post-pointer.asm",
+          "sha256": "c9d8635defdfd9798387dcd479a83246577fe7910c719280f1c187faa5640a21"
+        },
+        "pre-zp.asm": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/after/wide_index_rebase_scratch/pre-zp.asm",
+          "sha256": "c688af084561de35e6bbedd8fd36a3c6e5ccfbf014d88d78bb02255c1e720d9f"
+        }
+      },
+      "actual_prg": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/after/wide_index_rebase_scratch.prg",
+        "sha256": "b00039cd141db5cb987b62ec1c68da423c7310dd7140b8e9229712e522f6e737"
+      },
+      "trace_prg": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/after/wide_index_rebase_scratch/trace.prg",
+        "sha256": "b00039cd141db5cb987b62ec1c68da423c7310dd7140b8e9229712e522f6e737"
+      },
+      "fresh_prg": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/after/wide_index_rebase_scratch/fresh.prg",
+        "sha256": "b00039cd141db5cb987b62ec1c68da423c7310dd7140b8e9229712e522f6e737"
+      },
+      "exact_identity": true
+    },
+    {
+      "name": "page_cross_copy_default",
+      "family": "corpus",
+      "phase": "after",
+      "source": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/tests/fixtures/emu/lang/pass/optimization_reference/oscar64_page_cross_copy.zp64",
+        "sha256": "fb860e4dc808c3e2e5ac856b4b98831a22b481de33e4213b0435294418af9c44"
+      },
+      "commands": [
+        {
+          "argv": [
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round34/zp64c",
+            "compile",
+            "/Users/karlprosserpp/dev/c64projects/zig64/tests/fixtures/emu/lang/pass/optimization_reference/oscar64_page_cross_copy.zp64",
+            "-o",
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/after/page_cross_copy_default.prg"
+          ],
+          "cwd": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/after/page_cross_copy_default",
+          "exit_code": 0,
+          "environment": {
+            "ZEROPAGE_64TASS": "/opt/homebrew/Cellar/tass64/1.60.3243/bin/64tass"
+          },
+          "log": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/after/page_cross_copy_default/actual.log",
+            "sha256": "6d4dd2409b5829cedfea31b523672e2bc1a8a1a72a73b56ad8cbe00c35befb8e"
+          }
+        },
+        {
+          "argv": [
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/after/zp64c-trace",
+            "compile",
+            "/Users/karlprosserpp/dev/c64projects/zig64/tests/fixtures/emu/lang/pass/optimization_reference/oscar64_page_cross_copy.zp64",
+            "-o",
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/after/page_cross_copy_default/trace.prg"
+          ],
+          "cwd": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/after/page_cross_copy_default",
+          "exit_code": 0,
+          "environment": {
+            "ZEROPAGE_64TASS": "/opt/homebrew/Cellar/tass64/1.60.3243/bin/64tass"
+          },
+          "log": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/after/page_cross_copy_default/trace.log",
+            "sha256": "17ccfb3db38787a20c9dfbb42319489e26ce22613997ec85f9cfbba1209f2b36"
+          }
+        },
+        {
+          "argv": [
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round34/zp64c",
+            "compile",
+            "/Users/karlprosserpp/dev/c64projects/zig64/tests/fixtures/emu/lang/pass/optimization_reference/oscar64_page_cross_copy.zp64",
+            "-o",
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/after/page_cross_copy_default/fresh.prg"
+          ],
+          "cwd": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/after/page_cross_copy_default",
+          "exit_code": 0,
+          "environment": {
+            "ZEROPAGE_64TASS": "/opt/homebrew/Cellar/tass64/1.60.3243/bin/64tass"
+          },
+          "log": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/after/page_cross_copy_default/fresh.log",
+            "sha256": "ebdcbf1e9affd4e8c6730209197f731898ed2cc195916a978ca65249195958c0"
+          }
+        }
+      ],
+      "stages": {
+        "pre-pointer.asm": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/after/page_cross_copy_default/pre-pointer.asm",
+          "sha256": "842a8799eeba3e615119c70f4a0bfa5cc5ec8e5acb5a6fe6852b1e5b8a27d715"
+        },
+        "post-pointer.asm": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/after/page_cross_copy_default/post-pointer.asm",
+          "sha256": "aa7ba418977e398e0f3b29920723c36340b9d24981636e8a617027d809b18197"
+        },
+        "pre-zp.asm": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/after/page_cross_copy_default/pre-zp.asm",
+          "sha256": "eba32719f37157a9abd3b63784310113e85f83f45732eb74a27bacf6e2c60a51"
+        }
+      },
+      "actual_prg": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/after/page_cross_copy_default.prg",
+        "sha256": "8ff659558ce4c942dc65fce05429677d887a8a9453ef426b1547a82ad03396fd"
+      },
+      "trace_prg": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/after/page_cross_copy_default/trace.prg",
+        "sha256": "8ff659558ce4c942dc65fce05429677d887a8a9453ef426b1547a82ad03396fd"
+      },
+      "fresh_prg": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/after/page_cross_copy_default/fresh.prg",
+        "sha256": "8ff659558ce4c942dc65fce05429677d887a8a9453ef426b1547a82ad03396fd"
+      },
+      "exact_identity": true
+    },
+    {
+      "name": "wide_index_rebase_default",
+      "family": "corpus",
+      "phase": "after",
+      "source": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/tests/fixtures/emu/lang/pass/optimization_reference/oscar64_wide_index_rebase.zp64",
+        "sha256": "7c04b6d03b854c488fa48e46fe7190623248811d4ef411bdabe117cf31c3209a"
+      },
+      "commands": [
+        {
+          "argv": [
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round34/zp64c",
+            "compile",
+            "/Users/karlprosserpp/dev/c64projects/zig64/tests/fixtures/emu/lang/pass/optimization_reference/oscar64_wide_index_rebase.zp64",
+            "-o",
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/after/wide_index_rebase_default.prg"
+          ],
+          "cwd": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/after/wide_index_rebase_default",
+          "exit_code": 0,
+          "environment": {
+            "ZEROPAGE_64TASS": "/opt/homebrew/Cellar/tass64/1.60.3243/bin/64tass"
+          },
+          "log": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/after/wide_index_rebase_default/actual.log",
+            "sha256": "9b49869c92efbba26e982d38caf7daeecd0b2dcffa5689772b38a9bb50056069"
+          }
+        },
+        {
+          "argv": [
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/after/zp64c-trace",
+            "compile",
+            "/Users/karlprosserpp/dev/c64projects/zig64/tests/fixtures/emu/lang/pass/optimization_reference/oscar64_wide_index_rebase.zp64",
+            "-o",
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/after/wide_index_rebase_default/trace.prg"
+          ],
+          "cwd": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/after/wide_index_rebase_default",
+          "exit_code": 0,
+          "environment": {
+            "ZEROPAGE_64TASS": "/opt/homebrew/Cellar/tass64/1.60.3243/bin/64tass"
+          },
+          "log": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/after/wide_index_rebase_default/trace.log",
+            "sha256": "55263974ea010921caa9964f6f5678f7fddf328381886d7d9a307ecd4857fbab"
+          }
+        },
+        {
+          "argv": [
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round34/zp64c",
+            "compile",
+            "/Users/karlprosserpp/dev/c64projects/zig64/tests/fixtures/emu/lang/pass/optimization_reference/oscar64_wide_index_rebase.zp64",
+            "-o",
+            "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/after/wide_index_rebase_default/fresh.prg"
+          ],
+          "cwd": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/after/wide_index_rebase_default",
+          "exit_code": 0,
+          "environment": {
+            "ZEROPAGE_64TASS": "/opt/homebrew/Cellar/tass64/1.60.3243/bin/64tass"
+          },
+          "log": {
+            "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/after/wide_index_rebase_default/fresh.log",
+            "sha256": "6d08c8d5071816bc2db48385572961fe20fd8a0f3791dcec51197bc839507144"
+          }
+        }
+      ],
+      "stages": {
+        "pre-pointer.asm": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/after/wide_index_rebase_default/pre-pointer.asm",
+          "sha256": "0984bf6c37dd2bea2d83bc1a7665a07b31c79a49ce3e72a658232737bb7077a8"
+        },
+        "post-pointer.asm": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/after/wide_index_rebase_default/post-pointer.asm",
+          "sha256": "c9d8635defdfd9798387dcd479a83246577fe7910c719280f1c187faa5640a21"
+        },
+        "pre-zp.asm": {
+          "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/after/wide_index_rebase_default/pre-zp.asm",
+          "sha256": "c688af084561de35e6bbedd8fd36a3c6e5ccfbf014d88d78bb02255c1e720d9f"
+        }
+      },
+      "actual_prg": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/after/wide_index_rebase_default.prg",
+        "sha256": "076d4d20b42b9c1dcc0f231a11e2be74fa95b93bc54be54b22d216d91d5f25bc"
+      },
+      "trace_prg": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/after/wide_index_rebase_default/trace.prg",
+        "sha256": "076d4d20b42b9c1dcc0f231a11e2be74fa95b93bc54be54b22d216d91d5f25bc"
+      },
+      "fresh_prg": {
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-qa-agent/traces/runs/after/wide_index_rebase_default/fresh.prg",
+        "sha256": "076d4d20b42b9c1dcc0f231a11e2be74fa95b93bc54be54b22d216d91d5f25bc"
+      },
+      "exact_identity": true
+    }
+  ]
+}

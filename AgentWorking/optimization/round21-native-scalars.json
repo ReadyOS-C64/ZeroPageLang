@@ -1,0 +1,889 @@
+{
+  "format": "zeropage-private-scalar-proof-v2",
+  "status": "success",
+  "pairs": 357952,
+  "decimal_pairs": 178464,
+  "functions": {
+    "values:byteMix": {
+      "cases": 16384,
+      "decimal_cases": 8192,
+      "before_cycles": 966656,
+      "after_cycles": 933888,
+      "slower_cases": 0
+    },
+    "values:readPair": {
+      "cases": 16384,
+      "decimal_cases": 8192,
+      "before_cycles": 1114176,
+      "after_cycles": 1048640,
+      "slower_cases": 0
+    },
+    "values:identityPointer": {
+      "cases": 16384,
+      "decimal_cases": 8192,
+      "before_cycles": 131072,
+      "after_cycles": 98304,
+      "slower_cases": 0
+    },
+    "values:wordMix": {
+      "cases": 4096,
+      "decimal_cases": 2048,
+      "before_cycles": 569344,
+      "after_cycles": 552960,
+      "slower_cases": 0
+    },
+    "values:nonleaf": {
+      "cases": 4096,
+      "decimal_cases": 2048,
+      "before_cycles": 1871872,
+      "after_cycles": 1773568,
+      "slower_cases": 0
+    },
+    "values:enumMask": {
+      "cases": 3072,
+      "decimal_cases": 1536,
+      "before_cycles": 176128,
+      "after_cycles": 166912,
+      "slower_cases": 0
+    },
+    "values:boolean": {
+      "cases": 256,
+      "decimal_cases": 128,
+      "before_cycles": 8000,
+      "after_cycles": 7616,
+      "slower_cases": 0
+    },
+    "scratch_control:byteMix": {
+      "cases": 16384,
+      "decimal_cases": 8192,
+      "before_cycles": 966656,
+      "after_cycles": 966656,
+      "slower_cases": 0
+    },
+    "scratch_control:readPair": {
+      "cases": 16384,
+      "decimal_cases": 8192,
+      "before_cycles": 1114176,
+      "after_cycles": 1114176,
+      "slower_cases": 0
+    },
+    "scratch_control:identityPointer": {
+      "cases": 16384,
+      "decimal_cases": 8192,
+      "before_cycles": 131072,
+      "after_cycles": 131072,
+      "slower_cases": 0
+    },
+    "scratch_control:wordMix": {
+      "cases": 4096,
+      "decimal_cases": 2048,
+      "before_cycles": 569344,
+      "after_cycles": 569344,
+      "slower_cases": 0
+    },
+    "scratch_control:nonleaf": {
+      "cases": 4096,
+      "decimal_cases": 2048,
+      "before_cycles": 1871872,
+      "after_cycles": 1871872,
+      "slower_cases": 0
+    },
+    "scratch_control:enumMask": {
+      "cases": 3072,
+      "decimal_cases": 1536,
+      "before_cycles": 176128,
+      "after_cycles": 176128,
+      "slower_cases": 0
+    },
+    "scratch_control:boolean": {
+      "cases": 256,
+      "decimal_cases": 128,
+      "before_cycles": 8000,
+      "after_cycles": 8000,
+      "slower_cases": 0
+    },
+    "alias:aliasByte:alias": {
+      "cases": 16384,
+      "decimal_cases": 8192,
+      "before_cycles": 2211840,
+      "after_cycles": 2113536,
+      "slower_cases": 0
+    },
+    "alias:aliasByte": {
+      "cases": 16384,
+      "decimal_cases": 8192,
+      "before_cycles": 2211840,
+      "after_cycles": 2113536,
+      "slower_cases": 0
+    },
+    "alias:aliasWord:alias": {
+      "cases": 131072,
+      "decimal_cases": 65536,
+      "before_cycles": 16384000,
+      "after_cycles": 15335424,
+      "slower_cases": 0
+    },
+    "barriers:eligible": {
+      "cases": 1024,
+      "decimal_cases": 512,
+      "before_cycles": 23552,
+      "after_cycles": 21504,
+      "slower_cases": 0
+    },
+    "barriers:publicValue": {
+      "cases": 1024,
+      "decimal_cases": 512,
+      "before_cycles": 23552,
+      "after_cycles": 23552,
+      "slower_cases": 0
+    },
+    "barriers:configured": {
+      "cases": 1024,
+      "decimal_cases": 512,
+      "before_cycles": 39936,
+      "after_cycles": 39936,
+      "slower_cases": 0
+    },
+    "barriers:placed": {
+      "cases": 1024,
+      "decimal_cases": 512,
+      "before_cycles": 23552,
+      "after_cycles": 23552,
+      "slower_cases": 0
+    },
+    "barriers:stackCall": {
+      "cases": 512,
+      "decimal_cases": 0,
+      "before_cycles": 120832,
+      "after_cycles": 120832,
+      "slower_cases": 0
+    },
+    "asm:otherwiseEligible": {
+      "cases": 1024,
+      "decimal_cases": 512,
+      "before_cycles": 23552,
+      "after_cycles": 23552,
+      "slower_cases": 0
+    },
+    "barriers:escaped": {
+      "cases": 16384,
+      "decimal_cases": 8192,
+      "before_cycles": 1310720,
+      "after_cycles": 1310720,
+      "slower_cases": 0
+    },
+    "asm:asmBarrier": {
+      "cases": 16384,
+      "decimal_cases": 8192,
+      "before_cycles": 458752,
+      "after_cycles": 458752,
+      "slower_cases": 0
+    },
+    "main_export:main": {
+      "cases": 16384,
+      "decimal_cases": 8192,
+      "before_cycles": 344064,
+      "after_cycles": 344064,
+      "slower_cases": 0
+    },
+    "barriers:cycle": {
+      "cases": 64,
+      "decimal_cases": 32,
+      "before_cycles": 704,
+      "after_cycles": 704,
+      "slower_cases": 0
+    },
+    "stack_bridge:leaf": {
+      "cases": 1024,
+      "decimal_cases": 512,
+      "before_cycles": 56320,
+      "after_cycles": 53248,
+      "slower_cases": 0
+    },
+    "stack_bridge:invoke": {
+      "cases": 512,
+      "decimal_cases": 0,
+      "before_cycles": 190976,
+      "after_cycles": 186880,
+      "slower_cases": 0
+    },
+    "reserved:reservedStore": {
+      "cases": 16384,
+      "decimal_cases": 8192,
+      "before_cycles": 2473984,
+      "after_cycles": 2424832,
+      "slower_cases": 0
+    }
+  },
+  "entry": [
+    {
+      "variant": "values",
+      "phase": "before",
+      "artifact": "build/scalar-qa-agent/before/zero_page_scalar_values.prg",
+      "cycles": 1833,
+      "instructions": 559,
+      "hooks": 10,
+      "restored_bytes": 8,
+      "enter_cycles": 274,
+      "body_cycles": 1393,
+      "leave_cycles": 166
+    },
+    {
+      "variant": "values",
+      "phase": "after",
+      "artifact": "build/scalar-qa-agent/after/zero_page_scalar_values.prg",
+      "cycles": 2665,
+      "instructions": 853,
+      "hooks": 10,
+      "restored_bytes": 29,
+      "enter_cycles": 841,
+      "body_cycles": 1322,
+      "leave_cycles": 502
+    },
+    {
+      "variant": "scratch_control",
+      "phase": "before",
+      "artifact": "build/scalar-qa-agent/before/zero_page_scalar_scratch_control.prg",
+      "cycles": 1833,
+      "instructions": 559,
+      "hooks": 10,
+      "restored_bytes": 8,
+      "enter_cycles": 274,
+      "body_cycles": 1393,
+      "leave_cycles": 166
+    },
+    {
+      "variant": "scratch_control",
+      "phase": "after",
+      "artifact": "build/scalar-qa-agent/after/zero_page_scalar_scratch_control.prg",
+      "cycles": 1833,
+      "instructions": 559,
+      "hooks": 10,
+      "restored_bytes": 8,
+      "enter_cycles": 274,
+      "body_cycles": 1393,
+      "leave_cycles": 166
+    },
+    {
+      "variant": "alias",
+      "phase": "before",
+      "artifact": "build/scalar-qa-agent/before/zero_page_scalar_alias.prg",
+      "cycles": 900,
+      "instructions": 282,
+      "hooks": 5,
+      "restored_bytes": 8,
+      "enter_cycles": 274,
+      "body_cycles": 460,
+      "leave_cycles": 166
+    },
+    {
+      "variant": "alias",
+      "phase": "after",
+      "artifact": "build/scalar-qa-agent/after/zero_page_scalar_alias.prg",
+      "cycles": 1173,
+      "instructions": 380,
+      "hooks": 5,
+      "restored_bytes": 15,
+      "enter_cycles": 463,
+      "body_cycles": 439,
+      "leave_cycles": 271
+    },
+    {
+      "variant": "barriers",
+      "phase": "before",
+      "artifact": "build/scalar-qa-agent/before/zero_page_scalar_barriers.prg",
+      "cycles": 2121,
+      "instructions": 601,
+      "hooks": 8,
+      "restored_bytes": 10,
+      "enter_cycles": 1266,
+      "body_cycles": 658,
+      "leave_cycles": 197
+    },
+    {
+      "variant": "barriers",
+      "phase": "after",
+      "artifact": "build/scalar-qa-agent/after/zero_page_scalar_barriers.prg",
+      "cycles": 2201,
+      "instructions": 629,
+      "hooks": 8,
+      "restored_bytes": 12,
+      "enter_cycles": 1320,
+      "body_cycles": 654,
+      "leave_cycles": 227
+    },
+    {
+      "variant": "asm",
+      "phase": "before",
+      "artifact": "build/scalar-qa-agent/before/zero_page_scalar_asm.prg",
+      "cycles": 240,
+      "instructions": 70,
+      "hooks": 3,
+      "restored_bytes": 2,
+      "enter_cycles": 76,
+      "body_cycles": 105,
+      "leave_cycles": 59
+    },
+    {
+      "variant": "asm",
+      "phase": "after",
+      "artifact": "build/scalar-qa-agent/after/zero_page_scalar_asm.prg",
+      "cycles": 240,
+      "instructions": 70,
+      "hooks": 3,
+      "restored_bytes": 2,
+      "enter_cycles": 76,
+      "body_cycles": 105,
+      "leave_cycles": 59
+    },
+    {
+      "variant": "main_export",
+      "phase": "before",
+      "artifact": "build/scalar-qa-agent/before/zero_page_scalar_main_export.prg",
+      "cycles": 21,
+      "instructions": 8,
+      "hooks": 0,
+      "restored_bytes": 0,
+      "enter_cycles": 0,
+      "body_cycles": 21,
+      "leave_cycles": 0
+    },
+    {
+      "variant": "main_export",
+      "phase": "after",
+      "artifact": "build/scalar-qa-agent/after/zero_page_scalar_main_export.prg",
+      "cycles": 21,
+      "instructions": 8,
+      "hooks": 0,
+      "restored_bytes": 0,
+      "enter_cycles": 0,
+      "body_cycles": 21,
+      "leave_cycles": 0
+    },
+    {
+      "variant": "stack_bridge",
+      "phase": "before",
+      "artifact": "build/scalar-qa-agent/before/zero_page_scalar_stack_bridge.prg",
+      "cycles": 1716,
+      "instructions": 555,
+      "hooks": 4,
+      "restored_bytes": 10,
+      "enter_cycles": 285,
+      "body_cycles": 1234,
+      "leave_cycles": 197
+    },
+    {
+      "variant": "stack_bridge",
+      "phase": "after",
+      "artifact": "build/scalar-qa-agent/after/zero_page_scalar_stack_bridge.prg",
+      "cycles": 1896,
+      "instructions": 625,
+      "hooks": 4,
+      "restored_bytes": 15,
+      "enter_cycles": 420,
+      "body_cycles": 1204,
+      "leave_cycles": 272
+    },
+    {
+      "variant": "reserved",
+      "phase": "before",
+      "artifact": "build/scalar-qa-agent/before/zero_page_scalar_reserved.prg",
+      "cycles": 845,
+      "instructions": 271,
+      "hooks": 5,
+      "restored_bytes": 8,
+      "enter_cycles": 274,
+      "body_cycles": 398,
+      "leave_cycles": 173
+    },
+    {
+      "variant": "reserved",
+      "phase": "after",
+      "artifact": "build/scalar-qa-agent/after/zero_page_scalar_reserved.prg",
+      "cycles": 872,
+      "instructions": 285,
+      "hooks": 5,
+      "restored_bytes": 9,
+      "enter_cycles": 301,
+      "body_cycles": 390,
+      "leave_cycles": 181
+    }
+  ],
+  "objects": {
+    "values": [
+      {
+        "label": "byteMix_left",
+        "width": 1,
+        "parameter": true,
+        "pointer": false
+      },
+      {
+        "label": "byteMix_right",
+        "width": 1,
+        "parameter": true,
+        "pointer": false
+      },
+      {
+        "label": "byteMix_saved",
+        "width": 1,
+        "parameter": false,
+        "pointer": false
+      },
+      {
+        "label": "wordMix_left",
+        "width": 2,
+        "parameter": true,
+        "pointer": false
+      },
+      {
+        "label": "wordMix_right",
+        "width": 2,
+        "parameter": true,
+        "pointer": false
+      },
+      {
+        "label": "wordMix_saved",
+        "width": 2,
+        "parameter": false,
+        "pointer": false
+      },
+      {
+        "label": "boolean_left",
+        "width": 1,
+        "parameter": true,
+        "pointer": false
+      },
+      {
+        "label": "boolean_right",
+        "width": 1,
+        "parameter": true,
+        "pointer": false
+      },
+      {
+        "label": "boolean_saved",
+        "width": 1,
+        "parameter": false,
+        "pointer": false
+      },
+      {
+        "label": "enumMask_state",
+        "width": 1,
+        "parameter": true,
+        "pointer": false
+      },
+      {
+        "label": "enumMask_value",
+        "width": 2,
+        "parameter": true,
+        "pointer": false
+      },
+      {
+        "label": "enumMask_result",
+        "width": 2,
+        "parameter": false,
+        "pointer": false
+      },
+      {
+        "label": "readPair_location",
+        "width": 2,
+        "parameter": true,
+        "pointer": true
+      },
+      {
+        "label": "readPair_mask",
+        "width": 2,
+        "parameter": true,
+        "pointer": false
+      },
+      {
+        "label": "readPair_loaded",
+        "width": 2,
+        "parameter": false,
+        "pointer": false
+      },
+      {
+        "label": "identityPointer_location",
+        "width": 2,
+        "parameter": true,
+        "pointer": true
+      },
+      {
+        "label": "nonleaf_value",
+        "width": 2,
+        "parameter": true,
+        "pointer": false
+      },
+      {
+        "label": "nonleaf_mask",
+        "width": 2,
+        "parameter": true,
+        "pointer": false
+      },
+      {
+        "label": "nonleaf_first",
+        "width": 2,
+        "parameter": false,
+        "pointer": false
+      },
+      {
+        "label": "nonleaf_second",
+        "width": 2,
+        "parameter": false,
+        "pointer": false
+      },
+      {
+        "label": "main_location",
+        "width": 2,
+        "parameter": false,
+        "pointer": true
+      }
+    ],
+    "scratch_control": [
+      {
+        "label": "byteMix_left",
+        "width": 1,
+        "parameter": true,
+        "pointer": false
+      },
+      {
+        "label": "byteMix_right",
+        "width": 1,
+        "parameter": true,
+        "pointer": false
+      },
+      {
+        "label": "byteMix_saved",
+        "width": 1,
+        "parameter": false,
+        "pointer": false
+      },
+      {
+        "label": "wordMix_left",
+        "width": 2,
+        "parameter": true,
+        "pointer": false
+      },
+      {
+        "label": "wordMix_right",
+        "width": 2,
+        "parameter": true,
+        "pointer": false
+      },
+      {
+        "label": "wordMix_saved",
+        "width": 2,
+        "parameter": false,
+        "pointer": false
+      },
+      {
+        "label": "boolean_left",
+        "width": 1,
+        "parameter": true,
+        "pointer": false
+      },
+      {
+        "label": "boolean_right",
+        "width": 1,
+        "parameter": true,
+        "pointer": false
+      },
+      {
+        "label": "boolean_saved",
+        "width": 1,
+        "parameter": false,
+        "pointer": false
+      },
+      {
+        "label": "enumMask_state",
+        "width": 1,
+        "parameter": true,
+        "pointer": false
+      },
+      {
+        "label": "enumMask_value",
+        "width": 2,
+        "parameter": true,
+        "pointer": false
+      },
+      {
+        "label": "enumMask_result",
+        "width": 2,
+        "parameter": false,
+        "pointer": false
+      },
+      {
+        "label": "readPair_location",
+        "width": 2,
+        "parameter": true,
+        "pointer": true
+      },
+      {
+        "label": "readPair_mask",
+        "width": 2,
+        "parameter": true,
+        "pointer": false
+      },
+      {
+        "label": "readPair_loaded",
+        "width": 2,
+        "parameter": false,
+        "pointer": false
+      },
+      {
+        "label": "identityPointer_location",
+        "width": 2,
+        "parameter": true,
+        "pointer": true
+      },
+      {
+        "label": "nonleaf_value",
+        "width": 2,
+        "parameter": true,
+        "pointer": false
+      },
+      {
+        "label": "nonleaf_mask",
+        "width": 2,
+        "parameter": true,
+        "pointer": false
+      },
+      {
+        "label": "nonleaf_first",
+        "width": 2,
+        "parameter": false,
+        "pointer": false
+      },
+      {
+        "label": "nonleaf_second",
+        "width": 2,
+        "parameter": false,
+        "pointer": false
+      },
+      {
+        "label": "main_location",
+        "width": 2,
+        "parameter": false,
+        "pointer": true
+      }
+    ],
+    "alias": [
+      {
+        "label": "aliasByte_value",
+        "width": 1,
+        "parameter": true,
+        "pointer": false
+      },
+      {
+        "label": "aliasByte_location",
+        "width": 2,
+        "parameter": true,
+        "pointer": true
+      },
+      {
+        "label": "aliasByte_before",
+        "width": 1,
+        "parameter": false,
+        "pointer": false
+      },
+      {
+        "label": "aliasByte_reread",
+        "width": 1,
+        "parameter": false,
+        "pointer": false
+      },
+      {
+        "label": "aliasWord_value",
+        "width": 2,
+        "parameter": true,
+        "pointer": false
+      },
+      {
+        "label": "aliasWord_location",
+        "width": 2,
+        "parameter": true,
+        "pointer": true
+      },
+      {
+        "label": "aliasWord_before",
+        "width": 2,
+        "parameter": false,
+        "pointer": false
+      },
+      {
+        "label": "aliasWord_reread",
+        "width": 2,
+        "parameter": false,
+        "pointer": false
+      },
+      {
+        "label": "main_location",
+        "width": 2,
+        "parameter": false,
+        "pointer": true
+      }
+    ],
+    "barriers": [
+      {
+        "label": "eligible_value",
+        "width": 2,
+        "parameter": true,
+        "pointer": false
+      },
+      {
+        "label": "publicValue_value",
+        "width": 2,
+        "parameter": true,
+        "pointer": false
+      },
+      {
+        "label": "configured_value",
+        "width": 2,
+        "parameter": true,
+        "pointer": false
+      },
+      {
+        "label": "configured_saved",
+        "width": 2,
+        "parameter": false,
+        "pointer": false
+      },
+      {
+        "label": "placed_value",
+        "width": 2,
+        "parameter": true,
+        "pointer": false
+      },
+      {
+        "label": "escaped_value",
+        "width": 1,
+        "parameter": true,
+        "pointer": false
+      },
+      {
+        "label": "escaped_location",
+        "width": 2,
+        "parameter": false,
+        "pointer": true
+      },
+      {
+        "label": "cycle_value",
+        "width": 1,
+        "parameter": true,
+        "pointer": false
+      },
+      {
+        "label": "stackCall_value",
+        "width": 2,
+        "parameter": true,
+        "pointer": false
+      }
+    ],
+    "asm": [
+      {
+        "label": "otherwiseEligible_value",
+        "width": 2,
+        "parameter": true,
+        "pointer": false
+      },
+      {
+        "label": "asmBarrier_value",
+        "width": 1,
+        "parameter": true,
+        "pointer": false
+      }
+    ],
+    "main_export": [
+      {
+        "label": "main_value",
+        "width": 1,
+        "parameter": true,
+        "pointer": false
+      }
+    ],
+    "stack_bridge": [
+      {
+        "label": "leaf_value",
+        "width": 2,
+        "parameter": true,
+        "pointer": false
+      },
+      {
+        "label": "leaf_mask",
+        "width": 1,
+        "parameter": true,
+        "pointer": false
+      },
+      {
+        "label": "invoke_value",
+        "width": 2,
+        "parameter": true,
+        "pointer": false
+      }
+    ],
+    "reserved": [
+      {
+        "label": "reservedStore_value",
+        "width": 1,
+        "parameter": true,
+        "pointer": false
+      },
+      {
+        "label": "reservedStore_saved",
+        "width": 1,
+        "parameter": false,
+        "pointer": false
+      },
+      {
+        "label": "reservedStore_app",
+        "width": 2,
+        "parameter": false,
+        "pointer": true
+      },
+      {
+        "label": "reservedStore_reread",
+        "width": 1,
+        "parameter": false,
+        "pointer": false
+      },
+      {
+        "label": "main_app",
+        "width": 2,
+        "parameter": false,
+        "pointer": true
+      }
+    ]
+  },
+  "checks": [
+    "actual entry/return restoration including promoted parameters",
+    "all byte/64-flag combinations",
+    "all word values at both byte aliases",
+    "complete A/X/Y/P/SP",
+    "every individually named source parameter/local",
+    "explicit app-owned low-byte reservation and persistent source store",
+    "explicit pointer object identity",
+    "export/main/ABI/placement/address/ASM/SCC/stack exclusions",
+    "fixed external word page crossings",
+    "known nonleaf calls",
+    "live caller stack canaries",
+    "software-stack caller to promoted static callee",
+    "source-object label/claim/static-frame coverage",
+    "typed bool/enum/word/pointer arguments",
+    "unchanged scratch-control binary"
+  ],
+  "normalization": "Pointer-typed object values and compiler pointer scratch compare verified named source-object identity/byte offset; all nonpointer object bytes compare exactly. No frame-relative masking.",
+  "decimal_scope": "Pure ALU and fixed-address dereference cases test exact CPU state and independent results with D set; software-stack bridge runs binary mode only because decimal stack-address arithmetic is outside this pass.",
+  "cycle_scope": "Direct kernel CPU cycles excluding final top-level RTS; full entry rows include lifecycle and exclude intercepted test hooks.",
+  "selected_variants": [
+    "alias",
+    "asm",
+    "barriers",
+    "main_export",
+    "reserved",
+    "scratch_control",
+    "stack_bridge",
+    "values"
+  ],
+  "provenance": "build/scalar-qa-agent/provenance.json",
+  "composition": "Six original frozen fixtures full matrix plus independent stack-bridge/reservation supplement; same pinned compilers and exact verified inputs/PRGs. All eight complete entry partitions were additionally rechecked.",
+  "reserved_contract": "Ranges select compiler-exclusive candidate bytes, reservations remove app-owned bytes. The reserved $02 source store is expected to persist; $03 remains a canary. An unreserved known-low literal is outside this ownership contract, not a valid differential case."
+}

@@ -1,0 +1,64 @@
+const test6502 = @import("test6502");
+
+memory {
+    region inputs: c64 at 0xc100 size 3;
+    region frames: c64 at 0xc800 size 256;
+    stack in frames;
+    image prg { address_limit = 0xc000; }
+}
+
+fn step(state: u8, input: u8) callconv(.stack) u8 {
+    var delta: u8 = 0xe3;
+    if (input < 64) { delta = 0x83; } else if (input < 160) { delta = 0x7f; }
+    return state + delta;
+}
+
+fn run(seed: u8, sample: u8, count: u8) callconv(.static) u8 {
+    var state: u8 = seed;
+    var next: u8 = sample;
+    var i: u16 = 0;
+    while (i < count) {
+        state = step(state, next);
+        next += 9;
+        i += 1;
+    }
+    return state;
+}
+
+export fn main() void {
+    const seed: *volatile u8 = @ptrFromInt(0xc100);
+    const sample: *volatile u8 = @ptrFromInt(0xc101);
+    const count: *volatile u8 = @ptrFromInt(0xc102);
+    seed.* = 0; sample.* = 0; count.* = 0;
+    test6502.expectEqualU8(1, 0, run(seed.*, sample.*, count.*));
+    seed.* = 255; sample.* = 63; count.* = 1;
+    test6502.expectEqualU8(2, 130, run(seed.*, sample.*, count.*));
+    seed.* = 128; sample.* = 64; count.* = 1;
+    test6502.expectEqualU8(3, 255, run(seed.*, sample.*, count.*));
+    seed.* = 127; sample.* = 159; count.* = 1;
+    test6502.expectEqualU8(4, 254, run(seed.*, sample.*, count.*));
+    seed.* = 128; sample.* = 160; count.* = 1;
+    test6502.expectEqualU8(5, 99, run(seed.*, sample.*, count.*));
+    seed.* = 255; sample.* = 255; count.* = 1;
+    test6502.expectEqualU8(6, 226, run(seed.*, sample.*, count.*));
+    seed.* = 0; sample.* = 0; count.* = 2;
+    test6502.expectEqualU8(7, 6, run(seed.*, sample.*, count.*));
+    seed.* = 1; sample.* = 63; count.* = 2;
+    test6502.expectEqualU8(8, 3, run(seed.*, sample.*, count.*));
+    seed.* = 127; sample.* = 159; count.* = 3;
+    test6502.expectEqualU8(9, 196, run(seed.*, sample.*, count.*));
+    seed.* = 128; sample.* = 160; count.* = 7;
+    test6502.expectEqualU8(10, 181, run(seed.*, sample.*, count.*));
+    seed.* = 250; sample.* = 255; count.* = 17;
+    test6502.expectEqualU8(11, 233, run(seed.*, sample.*, count.*));
+    seed.* = 255; sample.* = 0; count.* = 31;
+    test6502.expectEqualU8(12, 212, run(seed.*, sample.*, count.*));
+    seed.* = 128; sample.* = 63; count.* = 127;
+    test6502.expectEqualU8(13, 37, run(seed.*, sample.*, count.*));
+    seed.* = 0; sample.* = 64; count.* = 128;
+    test6502.expectEqualU8(14, 232, run(seed.*, sample.*, count.*));
+    seed.* = 1; sample.* = 159; count.* = 254;
+    test6502.expectEqualU8(15, 131, run(seed.*, sample.*, count.*));
+    seed.* = 255; sample.* = 160; count.* = 255;
+    test6502.expectEqualU8(16, 0, run(seed.*, sample.*, count.*));
+}

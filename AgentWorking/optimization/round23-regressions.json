@@ -1,0 +1,59 @@
+{
+  "format": "zeropage-round23-regressions-v1",
+  "status": "success",
+  "source": "tests/fixtures/emu/lang/pass/parity/arrays_for_switch/recent_arrays_for_switch_extra.zp64",
+  "artifacts": [
+    {
+      "phase": "before",
+      "path": "build/cfg-qa-agent/r23-regression-artifacts/before.prg",
+      "original_path": "build/opt-after/round22/artifacts/tests_fixtures_emu_lang_pass_parity_arrays_for_switch_recent_arrays_for_switch_extra_zp64.prg",
+      "sha256": "d7584d695442ffdc6174823b408246d86ab6d424959fef65a80fb54dcb7c1cc2",
+      "bytes": 2443,
+      "mul16_entry": 4350,
+      "mul16_loop": 4360,
+      "mul16_prefix_hex": "a9008d62118d6311a210",
+      "sidecar_hashes": {
+        ".asm": "87a72feb95edcdd81cfe939ad914ef2877517e57e3d98149db79ff466bd8136e",
+        ".labels": "d173996ad27e9305ef1750c70c60b7aab0d306b17d35090bd0f01409c00b95fb",
+        ".zpmap.json": "960520b1c349010b3d6d967900573281e1c67976fe201f23f8877be6ba8326ac"
+      }
+    },
+    {
+      "phase": "after",
+      "path": "build/cfg-qa-agent/r23-regression-artifacts/after.prg",
+      "original_path": "build/opt-after/round23/artifacts/tests_fixtures_emu_lang_pass_parity_arrays_for_switch_recent_arrays_for_switch_extra_zp64.prg",
+      "sha256": "9879f42e0a62a26abaf7bf54d52f6b45f420d4afa9a6aa3965fe278162bfcdd1",
+      "bytes": 2435,
+      "mul16_entry": 4338,
+      "mul16_loop": 4352,
+      "mul16_prefix_hex": "a9008d5a118d5b11a2104c001100",
+      "sidecar_hashes": {
+        ".asm": "cc66e5f2079e80be4d6c45823b8c708e78198a6a13494f8f77c51f5d3e11e35f",
+        ".labels": "60f40d608062447db6ba4114945e36a3eb41d1a1a99328d29c4c2fa593802e13",
+        ".zpmap.json": "f5c91f5b312c23d14066bd0592f5b8521793b0fc1d373f097f56a04d262db577"
+      }
+    }
+  ],
+  "cycles_before": 6146,
+  "cycles_after": 6147,
+  "instructions_before": 1753,
+  "instructions_after": 1753,
+  "intercepted_calls_each": 40,
+  "independently_asserted_hooks_each": 35,
+  "decomposition": {
+    "main_boolean_folds": -8,
+    "mul16_alignment_entry_jmp": 9,
+    "net": 1
+  },
+  "cause": "Existing conditional alignment for the36-byte multiply loop activates after upstream shrinkage. Before: mul16 entry$10FE, loop$1108, no entryJMP. After: entry$10F2; unaligned loop would start$10FC, so existing guard emits JMP$1100 at$10FC plus1 padding byte. Actual loop is$1100. Three helper invocations each execute the extra3-cycle JMP, costing9cycles; main saves8, net+1. No taken branch-page penalties in either run and no change to multiplication algorithm.",
+  "layout_bytes": "Main code shrinks12bytes; conditional helper alignment adds4bytes (3-byteJMP+1 padding), yielding2443\u21922435PRG bytes. Instruction totals stay1753 because3 removed main instructions are offset by3 executed helper entryJMPs.",
+  "proof": {
+    "raw_profile": "build/cfg-qa-agent/round23-regression-profile.json",
+    "sha256": "3b2897467b1e1f335d8d47fe4fe32fd52180f42666cab877320e55147a29d7ef",
+    "driver": "build/cfg-qa-agent/profile-r23-regression.py",
+    "driver_sha256": "4d5254b6da30842bb9b75d2409d8215259dae42a90679b714c6a447d9f76c7c4",
+    "log": "build/cfg-qa-agent/round23-regression-profile.log",
+    "scope": "Read-only replay of two frozen PRGs, matching both host cycle/instruction/hook totals exactly. All equality, hit-count and string hooks independently asserted. No recompilation or shared output changes."
+  },
+  "followup": "Retain measured+1cycle regression. It is the existing alignment tradeoff from changed code position; removing the guard without evaluating multiply-loop page crossings would not establish an improvement."
+}

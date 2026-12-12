@@ -1,0 +1,7 @@
+const std=@import("std");const parser=@import("parser.zig");const pipeline=@import("codegen/tass64/pipeline.zig");
+test "r211 regression complete carry argument retains original word type"{
+ const a=std.testing.allocator;const src=try std.Io.Dir.cwd().readFileAlloc(std.testing.io,"examples/benchmarks/calls/leaf_static.zp64",a,.limited(1024*1024));defer a.free(src);const p=try parser.parseSource(a,src);defer p.deinit(a);const text=try pipeline.emitProgram(a,p.program);defer a.free(text);try std.testing.expect(std.mem.indexOf(u8,text,"label=workload_step_input byte=1 register=c")!=null);try std.testing.expect(p.program.findFunction("workload_step").?.params[1].ty==.u16);
+}
+test "r211 regression all three real mutable local assignments retain actual publications"{
+ const a=std.testing.allocator;const raw=try std.Io.Dir.cwd().readFileAlloc(std.testing.io,"examples/benchmarks/calls/nested_static.zp64",a,.limited(1024*1024));defer a.free(raw);const src=try std.mem.replaceOwned(u8,a,raw,"fn benchmark() callconv(.static)","fn benchmark()");defer a.free(src);const p=try parser.parseSource(a,src);defer p.deinit(a);const text=try pipeline.emitProgram(a,p.program);defer a.free(text);try std.testing.expect(std.mem.indexOf(u8,text,"\nworkload_update_delta:\n")==null);try std.testing.expectEqual(@as(usize,3),std.mem.count(u8,text,"owner=workload_update binding=delta label=workload_update_delta byte=1 register=x"));try std.testing.expect(p.program.findFunction("workload_update").?.body[0].var_decl.mutable);
+}

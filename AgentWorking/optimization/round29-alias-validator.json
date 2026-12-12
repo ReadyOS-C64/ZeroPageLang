@@ -1,0 +1,143 @@
+{
+  "format": "zeropage-branch-a-independent-validator-mocks-v1",
+  "status": "success",
+  "cases": 27,
+  "rows": [
+    {
+      "name": "body_fallthrough",
+      "rejected": true,
+      "reason": ""
+    },
+    {
+      "name": "header_bypass",
+      "rejected": true,
+      "reason": ""
+    },
+    {
+      "name": "branch_bypass",
+      "rejected": true,
+      "reason": ""
+    },
+    {
+      "name": "body_extra_jump",
+      "rejected": true,
+      "reason": ""
+    },
+    {
+      "name": "body_extra_call",
+      "rejected": true,
+      "reason": ""
+    },
+    {
+      "name": "body_address_reference",
+      "rejected": true,
+      "reason": ""
+    },
+    {
+      "name": "body_data_reference",
+      "rejected": true,
+      "reason": ""
+    },
+    {
+      "name": "body_control_alias",
+      "rejected": true,
+      "reason": ""
+    },
+    {
+      "name": "colabel_incoming",
+      "rejected": true,
+      "reason": ""
+    },
+    {
+      "name": "colabel_address",
+      "rejected": true,
+      "reason": ""
+    },
+    {
+      "name": "body_first_operation",
+      "rejected": true,
+      "reason": ""
+    },
+    {
+      "name": "wrong_byte",
+      "rejected": true,
+      "reason": ""
+    },
+    {
+      "name": "nonliteral_compare",
+      "rejected": true,
+      "reason": ""
+    },
+    {
+      "name": "numeric_control",
+      "rejected": true,
+      "reason": ""
+    },
+    {
+      "name": "offset_control",
+      "rejected": true,
+      "reason": ""
+    },
+    {
+      "name": "indirect_control",
+      "rejected": true,
+      "reason": ""
+    },
+    {
+      "name": "unknown_code_directive",
+      "rejected": true,
+      "reason": "('unknown source code', '.byte $ea')"
+    },
+    {
+      "name": "global_asm",
+      "rejected": true,
+      "reason": ""
+    },
+    {
+      "name": "ordinary_counter",
+      "rejected": true,
+      "reason": "('not privatecounter', 'external_counter')"
+    },
+    {
+      "name": "ordinary_body",
+      "rejected": true,
+      "reason": ""
+    },
+    {
+      "name": "basic_rom",
+      "rejected": true,
+      "reason": ""
+    },
+    {
+      "name": "kernal_rom",
+      "rejected": true,
+      "reason": ""
+    },
+    {
+      "name": "frame_cross_io",
+      "rejected": true,
+      "reason": ""
+    },
+    {
+      "name": "opcode_mutation",
+      "rejected": true,
+      "reason": "(7, 'cmp #129', 'ora #0')"
+    },
+    {
+      "name": "label_mutation",
+      "rejected": true,
+      "reason": "(15, 'done:', 'done_changed:')"
+    },
+    {
+      "name": "unsectioned_raw_target",
+      "rejected": true,
+      "reason": "('unsectioned control reaches raw data', '.byte $ea')"
+    },
+    {
+      "name": "static_frame_target",
+      "rejected": true,
+      "reason": "('control enters data', 'f_for_1_index')"
+    }
+  ],
+  "scope": "Counterfactual textual mutations only, separate from exhaustive nativepairs. Rejects nonunique body entries, aliases, header bypass, fallthrough, unknown/ASM/control/ROM guards and non-LDA/label changes."
+}

@@ -1,0 +1,10 @@
+# round18-after → round19-after
+
+| Source | PRG before | PRG after | Delta | CPU cycles before | CPU cycles after | Delta |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+
+Common artifacts: 257; changed: 0; PRG delta: +0 bytes.
+New artifacts (excluded from delta): tests/fixtures/emu/lang/pass/optimization_reference/oscar64_active_index_chain.zp64, tests/fixtures/emu/lang/pass/optimization_reference/oscar64_bounded_reduction.zp64, tests/fixtures/emu/lang/pass/optimization_reference/oscar64_bounded_relations.zp64, tests/fixtures/emu/lang/pass/optimization_reference/oscar64_odd_constant_multiply.zp64, tests/fixtures/emu/lang/pass/optimization_reference/oscar64_page_cross_copy.zp64, tests/fixtures/emu/lang/pass/optimization_reference/oscar64_records_aos.zp64, tests/fixtures/emu/lang/pass/optimization_reference/oscar64_records_soa.zp64, tests/fixtures/emu/lang/pass/optimization_reference/oscar64_short_scalar_calls.zp64, tests/fixtures/emu/lang/pass/optimization_reference/oscar64_wide_index_rebase.zp64, tests/fixtures/emu/lang/pass/optimization_reference/zero_page_oscar64_active_index_chain.zp64, tests/fixtures/emu/lang/pass/optimization_reference/zero_page_oscar64_bounded_reduction.zp64, tests/fixtures/emu/lang/pass/optimization_reference/zero_page_oscar64_bounded_relations.zp64, tests/fixtures/emu/lang/pass/optimization_reference/zero_page_oscar64_odd_constant_multiply.zp64, tests/fixtures/emu/lang/pass/optimization_reference/zero_page_oscar64_page_cross_copy.zp64, tests/fixtures/emu/lang/pass/optimization_reference/zero_page_oscar64_records_aos.zp64, tests/fixtures/emu/lang/pass/optimization_reference/zero_page_oscar64_records_soa.zp64, tests/fixtures/emu/lang/pass/optimization_reference/zero_page_oscar64_short_scalar_calls.zp64, tests/fixtures/emu/lang/pass/optimization_reference/zero_page_oscar64_wide_index_rebase.zp64, tests/fixtures/emu/lang/pass/optimization_reference/zero_page_tictactoe_core.zp64.
+Missing artifacts (excluded from delta): none.
+
+Peddle stepped CPU cycles; intercepted test/KERNAL calls excluded; no VIC/CIA/ROM timing.

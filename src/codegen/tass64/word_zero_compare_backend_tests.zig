@@ -126,11 +126,53 @@ fn finish(program: ast.Program, assembly: []const u8) ![]u8 {
     defer allocator.free(eliminated.assembly);
     const pruned = try storage.rewrite(allocator, eliminated.assembly);
     defer allocator.free(pruned.assembly);
-    const laid_out = try late_layout.finish(allocator, program, pruned.assembly);
+    var laid_out = try late_layout.finish(allocator, program, pruned.assembly);
     errdefer allocator.free(laid_out);
     if (try cfg.rewriteLate(allocator, program, laid_out)) |cleaned| {
         allocator.free(laid_out);
-        return cleaned;
+        laid_out = cleaned;
+    }
+    if (try @import("register_values.zig").rewrite(allocator, program, laid_out)) |forwarded| {
+        allocator.free(laid_out);
+        laid_out = forwarded;
+    }
+    // Keep the earlier pass-specific instruction/label proof independent;
+    // compose the later managed-value phase for the final pipeline check.
+    if (try @import("stack_pointer_constants.zig").rewrite(allocator, program, laid_out)) |forwarded| {
+        allocator.free(laid_out);
+        laid_out = forwarded;
+    }
+    if (try @import("private_entry_loads.zig").rewrite(allocator, program, laid_out)) |forwarded| {
+        allocator.free(laid_out);
+        laid_out = forwarded;
+    }
+    if (try @import("private_entry_loads.zig").rewriteWithPaths(allocator, program, laid_out)) |forwarded| {
+        allocator.free(laid_out);
+        laid_out = forwarded;
+    }
+    if (try @import("private_entry_loads.zig").rewriteTransfers(allocator, program, laid_out)) |forwarded| {
+        allocator.free(laid_out);
+        laid_out = forwarded;
+    }
+    if (try @import("stack_available_loads.zig").rewriteWithStores(allocator, program, laid_out)) |forwarded| {
+        allocator.free(laid_out);
+        laid_out = forwarded;
+    }
+    if (try @import("register_values.zig").rewriteDeadTransfers(allocator, program, laid_out)) |forwarded| {
+        allocator.free(laid_out);
+        laid_out = forwarded;
+    }
+    if (try @import("readonly_parameter_alias.zig").rewrite(allocator, program, laid_out)) |forwarded| {
+        allocator.free(laid_out);
+        laid_out = forwarded;
+    }
+    if (try @import("byte_constant_masks.zig").rewrite(allocator, program, laid_out)) |forwarded| {
+        allocator.free(laid_out);
+        laid_out = forwarded;
+    }
+    if (try @import("call_input_dead_values.zig").rewrite(allocator, program, laid_out)) |cleaned| {
+        allocator.free(laid_out);
+        laid_out = cleaned;
     }
     return laid_out;
 }

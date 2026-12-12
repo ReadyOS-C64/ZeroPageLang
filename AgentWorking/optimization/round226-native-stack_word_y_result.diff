@@ -1,0 +1,37 @@
+--- before/tests/fixtures/emu/lang/pass/parity/abi/stack_word_y_result.zp64
++++ after/tests/fixtures/emu/lang/pass/parity/abi/stack_word_y_result.zp64
+@@ -465,13 +465,11 @@
+ stack_cmp_1_flags:
+     beq stack_cmp_1_true
+ stack_cmp_1_false:
+-    lda #0
+-    jmp stack_cmp_1_done
++    jmp if_0_else
+ stack_cmp_1_true:
+-    lda #1
+ stack_cmp_1_done:
+-    cmp #0
+-    beq if_0_else
++    sec
++zeropage_stack_cond_0_body:
+     lda #$01
+     rts
+     jmp if_0_end
+@@ -485,13 +483,12 @@
+ stack_cmp_3_flags:
+     beq stack_cmp_3_true
+ stack_cmp_3_false:
+-    lda #0
+-    jmp stack_cmp_3_done
++    sec
++    jmp if_2_else
+ stack_cmp_3_true:
+-    lda #1
+ stack_cmp_3_done:
+-    cmp #0
+-    beq if_2_else
++    sec
++zeropage_stack_cond_1_body:
+     lda #$02
+     rts
+     jmp if_2_end

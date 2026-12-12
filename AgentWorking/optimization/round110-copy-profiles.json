@@ -1,0 +1,5987 @@
+{
+  "status": "green",
+  "profiles": 9,
+  "paired_cases": 392,
+  "rows": [
+    {
+      "profile": "implicit",
+      "source_sha256": "128ed390780c32003e255bded6a45d7aa2e7d488495db59d033b86b204845bba",
+      "case_count": 40,
+      "cases": [
+        {
+          "flags": 32,
+          "source": 24829,
+          "target": 26881,
+          "count": 2,
+          "mode": 55,
+          "function": "replicate",
+          "cycles": [
+            255,
+            255
+          ],
+          "fast": true,
+          "events": 6,
+          "trace_sha256": "fc3de4c46b439881000eb4e36e64847e616bbab4a95969f6f9452c188a125db2"
+        },
+        {
+          "flags": 32,
+          "source": 24829,
+          "target": 26881,
+          "count": 2,
+          "mode": 55,
+          "function": "byteExit",
+          "cycles": [
+            230,
+            231
+          ],
+          "fast": true,
+          "events": 6,
+          "trace_sha256": "fc3de4c46b439881000eb4e36e64847e616bbab4a95969f6f9452c188a125db2"
+        },
+        {
+          "flags": 32,
+          "source": 24829,
+          "target": 24830,
+          "count": 255,
+          "mode": 55,
+          "function": "replicate",
+          "cycles": [
+            5065,
+            5065
+          ],
+          "fast": true,
+          "events": 1017,
+          "trace_sha256": "15be923a55bee7912783168df88f574b30421b2873a155d4e49ebe99226b10aa"
+        },
+        {
+          "flags": 32,
+          "source": 24829,
+          "target": 24830,
+          "count": 255,
+          "mode": 55,
+          "function": "byteExit",
+          "cycles": [
+            5040,
+            5040
+          ],
+          "fast": true,
+          "events": 1017,
+          "trace_sha256": "15be923a55bee7912783168df88f574b30421b2873a155d4e49ebe99226b10aa"
+        },
+        {
+          "flags": 32,
+          "source": 24830,
+          "target": 24829,
+          "count": 256,
+          "mode": 55,
+          "function": "replicate",
+          "cycles": [
+            4582,
+            4198
+          ],
+          "fast": true,
+          "events": 1022,
+          "trace_sha256": "a6d7eb3ddabbd4e0896dc1f31ec2f94ded54f3008abad36f619876b832c51d3e"
+        },
+        {
+          "flags": 32,
+          "source": 24830,
+          "target": 24829,
+          "count": 256,
+          "mode": 55,
+          "function": "byteExit",
+          "cycles": [
+            4557,
+            4173
+          ],
+          "fast": true,
+          "events": 1022,
+          "trace_sha256": "a6d7eb3ddabbd4e0896dc1f31ec2f94ded54f3008abad36f619876b832c51d3e"
+        },
+        {
+          "flags": 32,
+          "source": 24829,
+          "target": 26881,
+          "count": 257,
+          "mode": 55,
+          "function": "replicate",
+          "cycles": [
+            4591,
+            4207
+          ],
+          "fast": true,
+          "events": 1024,
+          "trace_sha256": "21a30b0da4329e3c18536e337141bc906dcef7cf222bcca29b773f8b533f489b"
+        },
+        {
+          "flags": 32,
+          "source": 24829,
+          "target": 26881,
+          "count": 257,
+          "mode": 55,
+          "function": "byteExit",
+          "cycles": [
+            4566,
+            4183
+          ],
+          "fast": true,
+          "events": 1024,
+          "trace_sha256": "21a30b0da4329e3c18536e337141bc906dcef7cf222bcca29b773f8b533f489b"
+        },
+        {
+          "flags": 32,
+          "source": 24829,
+          "target": 26881,
+          "count": 512,
+          "mode": 48,
+          "function": "replicate",
+          "cycles": [
+            8944,
+            8176
+          ],
+          "fast": true,
+          "events": 2042,
+          "trace_sha256": "35769217ad3716c16481474b9a787712b3def0fabc0d31b77cf6f6117524b707"
+        },
+        {
+          "flags": 32,
+          "source": 24829,
+          "target": 26881,
+          "count": 512,
+          "mode": 48,
+          "function": "byteExit",
+          "cycles": [
+            8919,
+            8151
+          ],
+          "fast": true,
+          "events": 2042,
+          "trace_sha256": "35769217ad3716c16481474b9a787712b3def0fabc0d31b77cf6f6117524b707"
+        },
+        {
+          "flags": 36,
+          "source": 24829,
+          "target": 26881,
+          "count": 2,
+          "mode": 55,
+          "function": "replicate",
+          "cycles": [
+            255,
+            255
+          ],
+          "fast": true,
+          "events": 6,
+          "trace_sha256": "fc3de4c46b439881000eb4e36e64847e616bbab4a95969f6f9452c188a125db2"
+        },
+        {
+          "flags": 36,
+          "source": 24829,
+          "target": 26881,
+          "count": 2,
+          "mode": 55,
+          "function": "byteExit",
+          "cycles": [
+            230,
+            231
+          ],
+          "fast": true,
+          "events": 6,
+          "trace_sha256": "fc3de4c46b439881000eb4e36e64847e616bbab4a95969f6f9452c188a125db2"
+        },
+        {
+          "flags": 36,
+          "source": 24829,
+          "target": 24830,
+          "count": 255,
+          "mode": 55,
+          "function": "replicate",
+          "cycles": [
+            5065,
+            5065
+          ],
+          "fast": true,
+          "events": 1017,
+          "trace_sha256": "15be923a55bee7912783168df88f574b30421b2873a155d4e49ebe99226b10aa"
+        },
+        {
+          "flags": 36,
+          "source": 24829,
+          "target": 24830,
+          "count": 255,
+          "mode": 55,
+          "function": "byteExit",
+          "cycles": [
+            5040,
+            5040
+          ],
+          "fast": true,
+          "events": 1017,
+          "trace_sha256": "15be923a55bee7912783168df88f574b30421b2873a155d4e49ebe99226b10aa"
+        },
+        {
+          "flags": 36,
+          "source": 24830,
+          "target": 24829,
+          "count": 256,
+          "mode": 55,
+          "function": "replicate",
+          "cycles": [
+            4582,
+            4198
+          ],
+          "fast": true,
+          "events": 1022,
+          "trace_sha256": "a6d7eb3ddabbd4e0896dc1f31ec2f94ded54f3008abad36f619876b832c51d3e"
+        },
+        {
+          "flags": 36,
+          "source": 24830,
+          "target": 24829,
+          "count": 256,
+          "mode": 55,
+          "function": "byteExit",
+          "cycles": [
+            4557,
+            4173
+          ],
+          "fast": true,
+          "events": 1022,
+          "trace_sha256": "a6d7eb3ddabbd4e0896dc1f31ec2f94ded54f3008abad36f619876b832c51d3e"
+        },
+        {
+          "flags": 36,
+          "source": 24829,
+          "target": 26881,
+          "count": 257,
+          "mode": 55,
+          "function": "replicate",
+          "cycles": [
+            4591,
+            4207
+          ],
+          "fast": true,
+          "events": 1024,
+          "trace_sha256": "21a30b0da4329e3c18536e337141bc906dcef7cf222bcca29b773f8b533f489b"
+        },
+        {
+          "flags": 36,
+          "source": 24829,
+          "target": 26881,
+          "count": 257,
+          "mode": 55,
+          "function": "byteExit",
+          "cycles": [
+            4566,
+            4183
+          ],
+          "fast": true,
+          "events": 1024,
+          "trace_sha256": "21a30b0da4329e3c18536e337141bc906dcef7cf222bcca29b773f8b533f489b"
+        },
+        {
+          "flags": 36,
+          "source": 24829,
+          "target": 26881,
+          "count": 512,
+          "mode": 48,
+          "function": "replicate",
+          "cycles": [
+            8944,
+            8176
+          ],
+          "fast": true,
+          "events": 2042,
+          "trace_sha256": "35769217ad3716c16481474b9a787712b3def0fabc0d31b77cf6f6117524b707"
+        },
+        {
+          "flags": 36,
+          "source": 24829,
+          "target": 26881,
+          "count": 512,
+          "mode": 48,
+          "function": "byteExit",
+          "cycles": [
+            8919,
+            8151
+          ],
+          "fast": true,
+          "events": 2042,
+          "trace_sha256": "35769217ad3716c16481474b9a787712b3def0fabc0d31b77cf6f6117524b707"
+        },
+        {
+          "flags": 163,
+          "source": 24829,
+          "target": 26881,
+          "count": 2,
+          "mode": 55,
+          "function": "replicate",
+          "cycles": [
+            255,
+            255
+          ],
+          "fast": true,
+          "events": 6,
+          "trace_sha256": "fc3de4c46b439881000eb4e36e64847e616bbab4a95969f6f9452c188a125db2"
+        },
+        {
+          "flags": 163,
+          "source": 24829,
+          "target": 26881,
+          "count": 2,
+          "mode": 55,
+          "function": "byteExit",
+          "cycles": [
+            230,
+            231
+          ],
+          "fast": true,
+          "events": 6,
+          "trace_sha256": "fc3de4c46b439881000eb4e36e64847e616bbab4a95969f6f9452c188a125db2"
+        },
+        {
+          "flags": 163,
+          "source": 24829,
+          "target": 24830,
+          "count": 255,
+          "mode": 55,
+          "function": "replicate",
+          "cycles": [
+            5065,
+            5065
+          ],
+          "fast": true,
+          "events": 1017,
+          "trace_sha256": "15be923a55bee7912783168df88f574b30421b2873a155d4e49ebe99226b10aa"
+        },
+        {
+          "flags": 163,
+          "source": 24829,
+          "target": 24830,
+          "count": 255,
+          "mode": 55,
+          "function": "byteExit",
+          "cycles": [
+            5040,
+            5040
+          ],
+          "fast": true,
+          "events": 1017,
+          "trace_sha256": "15be923a55bee7912783168df88f574b30421b2873a155d4e49ebe99226b10aa"
+        },
+        {
+          "flags": 163,
+          "source": 24830,
+          "target": 24829,
+          "count": 256,
+          "mode": 55,
+          "function": "replicate",
+          "cycles": [
+            4582,
+            4198
+          ],
+          "fast": true,
+          "events": 1022,
+          "trace_sha256": "a6d7eb3ddabbd4e0896dc1f31ec2f94ded54f3008abad36f619876b832c51d3e"
+        },
+        {
+          "flags": 163,
+          "source": 24830,
+          "target": 24829,
+          "count": 256,
+          "mode": 55,
+          "function": "byteExit",
+          "cycles": [
+            4557,
+            4173
+          ],
+          "fast": true,
+          "events": 1022,
+          "trace_sha256": "a6d7eb3ddabbd4e0896dc1f31ec2f94ded54f3008abad36f619876b832c51d3e"
+        },
+        {
+          "flags": 163,
+          "source": 24829,
+          "target": 26881,
+          "count": 257,
+          "mode": 55,
+          "function": "replicate",
+          "cycles": [
+            4591,
+            4207
+          ],
+          "fast": true,
+          "events": 1024,
+          "trace_sha256": "21a30b0da4329e3c18536e337141bc906dcef7cf222bcca29b773f8b533f489b"
+        },
+        {
+          "flags": 163,
+          "source": 24829,
+          "target": 26881,
+          "count": 257,
+          "mode": 55,
+          "function": "byteExit",
+          "cycles": [
+            4566,
+            4183
+          ],
+          "fast": true,
+          "events": 1024,
+          "trace_sha256": "21a30b0da4329e3c18536e337141bc906dcef7cf222bcca29b773f8b533f489b"
+        },
+        {
+          "flags": 163,
+          "source": 24829,
+          "target": 26881,
+          "count": 512,
+          "mode": 48,
+          "function": "replicate",
+          "cycles": [
+            8944,
+            8176
+          ],
+          "fast": true,
+          "events": 2042,
+          "trace_sha256": "35769217ad3716c16481474b9a787712b3def0fabc0d31b77cf6f6117524b707"
+        },
+        {
+          "flags": 163,
+          "source": 24829,
+          "target": 26881,
+          "count": 512,
+          "mode": 48,
+          "function": "byteExit",
+          "cycles": [
+            8919,
+            8151
+          ],
+          "fast": true,
+          "events": 2042,
+          "trace_sha256": "35769217ad3716c16481474b9a787712b3def0fabc0d31b77cf6f6117524b707"
+        },
+        {
+          "flags": 231,
+          "source": 24829,
+          "target": 26881,
+          "count": 2,
+          "mode": 55,
+          "function": "replicate",
+          "cycles": [
+            255,
+            255
+          ],
+          "fast": true,
+          "events": 6,
+          "trace_sha256": "fc3de4c46b439881000eb4e36e64847e616bbab4a95969f6f9452c188a125db2"
+        },
+        {
+          "flags": 231,
+          "source": 24829,
+          "target": 26881,
+          "count": 2,
+          "mode": 55,
+          "function": "byteExit",
+          "cycles": [
+            230,
+            231
+          ],
+          "fast": true,
+          "events": 6,
+          "trace_sha256": "fc3de4c46b439881000eb4e36e64847e616bbab4a95969f6f9452c188a125db2"
+        },
+        {
+          "flags": 231,
+          "source": 24829,
+          "target": 24830,
+          "count": 255,
+          "mode": 55,
+          "function": "replicate",
+          "cycles": [
+            5065,
+            5065
+          ],
+          "fast": true,
+          "events": 1017,
+          "trace_sha256": "15be923a55bee7912783168df88f574b30421b2873a155d4e49ebe99226b10aa"
+        },
+        {
+          "flags": 231,
+          "source": 24829,
+          "target": 24830,
+          "count": 255,
+          "mode": 55,
+          "function": "byteExit",
+          "cycles": [
+            5040,
+            5040
+          ],
+          "fast": true,
+          "events": 1017,
+          "trace_sha256": "15be923a55bee7912783168df88f574b30421b2873a155d4e49ebe99226b10aa"
+        },
+        {
+          "flags": 231,
+          "source": 24830,
+          "target": 24829,
+          "count": 256,
+          "mode": 55,
+          "function": "replicate",
+          "cycles": [
+            4582,
+            4198
+          ],
+          "fast": true,
+          "events": 1022,
+          "trace_sha256": "a6d7eb3ddabbd4e0896dc1f31ec2f94ded54f3008abad36f619876b832c51d3e"
+        },
+        {
+          "flags": 231,
+          "source": 24830,
+          "target": 24829,
+          "count": 256,
+          "mode": 55,
+          "function": "byteExit",
+          "cycles": [
+            4557,
+            4173
+          ],
+          "fast": true,
+          "events": 1022,
+          "trace_sha256": "a6d7eb3ddabbd4e0896dc1f31ec2f94ded54f3008abad36f619876b832c51d3e"
+        },
+        {
+          "flags": 231,
+          "source": 24829,
+          "target": 26881,
+          "count": 257,
+          "mode": 55,
+          "function": "replicate",
+          "cycles": [
+            4591,
+            4207
+          ],
+          "fast": true,
+          "events": 1024,
+          "trace_sha256": "21a30b0da4329e3c18536e337141bc906dcef7cf222bcca29b773f8b533f489b"
+        },
+        {
+          "flags": 231,
+          "source": 24829,
+          "target": 26881,
+          "count": 257,
+          "mode": 55,
+          "function": "byteExit",
+          "cycles": [
+            4566,
+            4183
+          ],
+          "fast": true,
+          "events": 1024,
+          "trace_sha256": "21a30b0da4329e3c18536e337141bc906dcef7cf222bcca29b773f8b533f489b"
+        },
+        {
+          "flags": 231,
+          "source": 24829,
+          "target": 26881,
+          "count": 512,
+          "mode": 48,
+          "function": "replicate",
+          "cycles": [
+            8944,
+            8176
+          ],
+          "fast": true,
+          "events": 2042,
+          "trace_sha256": "35769217ad3716c16481474b9a787712b3def0fabc0d31b77cf6f6117524b707"
+        },
+        {
+          "flags": 231,
+          "source": 24829,
+          "target": 26881,
+          "count": 512,
+          "mode": 48,
+          "function": "byteExit",
+          "cycles": [
+            8919,
+            8151
+          ],
+          "fast": true,
+          "events": 2042,
+          "trace_sha256": "35769217ad3716c16481474b9a787712b3def0fabc0d31b77cf6f6117524b707"
+        }
+      ],
+      "files": {
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round110/native/implicit/before.prg": "d2e4570283d4dcf42d1e814d1963c1e69d702405b18be6d6f843866783b1e417",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round110/native/implicit/after.prg": "d43a313b1b2516f2f1dee888b36d914a4dd735d383f73c5df3528e7d7eaf3d73"
+      }
+    },
+    {
+      "profile": "compatibility",
+      "source_sha256": "1e33661a43f0217ec3a5f2ae01342cd3d9d458e246e8e4a90840ebae27a8792c",
+      "case_count": 40,
+      "cases": [
+        {
+          "flags": 32,
+          "source": 24829,
+          "target": 26881,
+          "count": 2,
+          "mode": 55,
+          "function": "replicate",
+          "cycles": [
+            255,
+            255
+          ],
+          "fast": true,
+          "events": 6,
+          "trace_sha256": "fc3de4c46b439881000eb4e36e64847e616bbab4a95969f6f9452c188a125db2"
+        },
+        {
+          "flags": 32,
+          "source": 24829,
+          "target": 26881,
+          "count": 2,
+          "mode": 55,
+          "function": "byteExit",
+          "cycles": [
+            230,
+            231
+          ],
+          "fast": true,
+          "events": 6,
+          "trace_sha256": "fc3de4c46b439881000eb4e36e64847e616bbab4a95969f6f9452c188a125db2"
+        },
+        {
+          "flags": 32,
+          "source": 24829,
+          "target": 24830,
+          "count": 255,
+          "mode": 55,
+          "function": "replicate",
+          "cycles": [
+            5065,
+            5065
+          ],
+          "fast": true,
+          "events": 1017,
+          "trace_sha256": "15be923a55bee7912783168df88f574b30421b2873a155d4e49ebe99226b10aa"
+        },
+        {
+          "flags": 32,
+          "source": 24829,
+          "target": 24830,
+          "count": 255,
+          "mode": 55,
+          "function": "byteExit",
+          "cycles": [
+            5040,
+            5040
+          ],
+          "fast": true,
+          "events": 1017,
+          "trace_sha256": "15be923a55bee7912783168df88f574b30421b2873a155d4e49ebe99226b10aa"
+        },
+        {
+          "flags": 32,
+          "source": 24830,
+          "target": 24829,
+          "count": 256,
+          "mode": 55,
+          "function": "replicate",
+          "cycles": [
+            4582,
+            4198
+          ],
+          "fast": true,
+          "events": 1022,
+          "trace_sha256": "a6d7eb3ddabbd4e0896dc1f31ec2f94ded54f3008abad36f619876b832c51d3e"
+        },
+        {
+          "flags": 32,
+          "source": 24830,
+          "target": 24829,
+          "count": 256,
+          "mode": 55,
+          "function": "byteExit",
+          "cycles": [
+            4557,
+            4173
+          ],
+          "fast": true,
+          "events": 1022,
+          "trace_sha256": "a6d7eb3ddabbd4e0896dc1f31ec2f94ded54f3008abad36f619876b832c51d3e"
+        },
+        {
+          "flags": 32,
+          "source": 24829,
+          "target": 26881,
+          "count": 257,
+          "mode": 55,
+          "function": "replicate",
+          "cycles": [
+            4591,
+            4207
+          ],
+          "fast": true,
+          "events": 1024,
+          "trace_sha256": "21a30b0da4329e3c18536e337141bc906dcef7cf222bcca29b773f8b533f489b"
+        },
+        {
+          "flags": 32,
+          "source": 24829,
+          "target": 26881,
+          "count": 257,
+          "mode": 55,
+          "function": "byteExit",
+          "cycles": [
+            4566,
+            4183
+          ],
+          "fast": true,
+          "events": 1024,
+          "trace_sha256": "21a30b0da4329e3c18536e337141bc906dcef7cf222bcca29b773f8b533f489b"
+        },
+        {
+          "flags": 32,
+          "source": 24829,
+          "target": 26881,
+          "count": 512,
+          "mode": 48,
+          "function": "replicate",
+          "cycles": [
+            8944,
+            8176
+          ],
+          "fast": true,
+          "events": 2042,
+          "trace_sha256": "35769217ad3716c16481474b9a787712b3def0fabc0d31b77cf6f6117524b707"
+        },
+        {
+          "flags": 32,
+          "source": 24829,
+          "target": 26881,
+          "count": 512,
+          "mode": 48,
+          "function": "byteExit",
+          "cycles": [
+            8919,
+            8151
+          ],
+          "fast": true,
+          "events": 2042,
+          "trace_sha256": "35769217ad3716c16481474b9a787712b3def0fabc0d31b77cf6f6117524b707"
+        },
+        {
+          "flags": 36,
+          "source": 24829,
+          "target": 26881,
+          "count": 2,
+          "mode": 55,
+          "function": "replicate",
+          "cycles": [
+            255,
+            255
+          ],
+          "fast": true,
+          "events": 6,
+          "trace_sha256": "fc3de4c46b439881000eb4e36e64847e616bbab4a95969f6f9452c188a125db2"
+        },
+        {
+          "flags": 36,
+          "source": 24829,
+          "target": 26881,
+          "count": 2,
+          "mode": 55,
+          "function": "byteExit",
+          "cycles": [
+            230,
+            231
+          ],
+          "fast": true,
+          "events": 6,
+          "trace_sha256": "fc3de4c46b439881000eb4e36e64847e616bbab4a95969f6f9452c188a125db2"
+        },
+        {
+          "flags": 36,
+          "source": 24829,
+          "target": 24830,
+          "count": 255,
+          "mode": 55,
+          "function": "replicate",
+          "cycles": [
+            5065,
+            5065
+          ],
+          "fast": true,
+          "events": 1017,
+          "trace_sha256": "15be923a55bee7912783168df88f574b30421b2873a155d4e49ebe99226b10aa"
+        },
+        {
+          "flags": 36,
+          "source": 24829,
+          "target": 24830,
+          "count": 255,
+          "mode": 55,
+          "function": "byteExit",
+          "cycles": [
+            5040,
+            5040
+          ],
+          "fast": true,
+          "events": 1017,
+          "trace_sha256": "15be923a55bee7912783168df88f574b30421b2873a155d4e49ebe99226b10aa"
+        },
+        {
+          "flags": 36,
+          "source": 24830,
+          "target": 24829,
+          "count": 256,
+          "mode": 55,
+          "function": "replicate",
+          "cycles": [
+            4582,
+            4198
+          ],
+          "fast": true,
+          "events": 1022,
+          "trace_sha256": "a6d7eb3ddabbd4e0896dc1f31ec2f94ded54f3008abad36f619876b832c51d3e"
+        },
+        {
+          "flags": 36,
+          "source": 24830,
+          "target": 24829,
+          "count": 256,
+          "mode": 55,
+          "function": "byteExit",
+          "cycles": [
+            4557,
+            4173
+          ],
+          "fast": true,
+          "events": 1022,
+          "trace_sha256": "a6d7eb3ddabbd4e0896dc1f31ec2f94ded54f3008abad36f619876b832c51d3e"
+        },
+        {
+          "flags": 36,
+          "source": 24829,
+          "target": 26881,
+          "count": 257,
+          "mode": 55,
+          "function": "replicate",
+          "cycles": [
+            4591,
+            4207
+          ],
+          "fast": true,
+          "events": 1024,
+          "trace_sha256": "21a30b0da4329e3c18536e337141bc906dcef7cf222bcca29b773f8b533f489b"
+        },
+        {
+          "flags": 36,
+          "source": 24829,
+          "target": 26881,
+          "count": 257,
+          "mode": 55,
+          "function": "byteExit",
+          "cycles": [
+            4566,
+            4183
+          ],
+          "fast": true,
+          "events": 1024,
+          "trace_sha256": "21a30b0da4329e3c18536e337141bc906dcef7cf222bcca29b773f8b533f489b"
+        },
+        {
+          "flags": 36,
+          "source": 24829,
+          "target": 26881,
+          "count": 512,
+          "mode": 48,
+          "function": "replicate",
+          "cycles": [
+            8944,
+            8176
+          ],
+          "fast": true,
+          "events": 2042,
+          "trace_sha256": "35769217ad3716c16481474b9a787712b3def0fabc0d31b77cf6f6117524b707"
+        },
+        {
+          "flags": 36,
+          "source": 24829,
+          "target": 26881,
+          "count": 512,
+          "mode": 48,
+          "function": "byteExit",
+          "cycles": [
+            8919,
+            8151
+          ],
+          "fast": true,
+          "events": 2042,
+          "trace_sha256": "35769217ad3716c16481474b9a787712b3def0fabc0d31b77cf6f6117524b707"
+        },
+        {
+          "flags": 163,
+          "source": 24829,
+          "target": 26881,
+          "count": 2,
+          "mode": 55,
+          "function": "replicate",
+          "cycles": [
+            255,
+            255
+          ],
+          "fast": true,
+          "events": 6,
+          "trace_sha256": "fc3de4c46b439881000eb4e36e64847e616bbab4a95969f6f9452c188a125db2"
+        },
+        {
+          "flags": 163,
+          "source": 24829,
+          "target": 26881,
+          "count": 2,
+          "mode": 55,
+          "function": "byteExit",
+          "cycles": [
+            230,
+            231
+          ],
+          "fast": true,
+          "events": 6,
+          "trace_sha256": "fc3de4c46b439881000eb4e36e64847e616bbab4a95969f6f9452c188a125db2"
+        },
+        {
+          "flags": 163,
+          "source": 24829,
+          "target": 24830,
+          "count": 255,
+          "mode": 55,
+          "function": "replicate",
+          "cycles": [
+            5065,
+            5065
+          ],
+          "fast": true,
+          "events": 1017,
+          "trace_sha256": "15be923a55bee7912783168df88f574b30421b2873a155d4e49ebe99226b10aa"
+        },
+        {
+          "flags": 163,
+          "source": 24829,
+          "target": 24830,
+          "count": 255,
+          "mode": 55,
+          "function": "byteExit",
+          "cycles": [
+            5040,
+            5040
+          ],
+          "fast": true,
+          "events": 1017,
+          "trace_sha256": "15be923a55bee7912783168df88f574b30421b2873a155d4e49ebe99226b10aa"
+        },
+        {
+          "flags": 163,
+          "source": 24830,
+          "target": 24829,
+          "count": 256,
+          "mode": 55,
+          "function": "replicate",
+          "cycles": [
+            4582,
+            4198
+          ],
+          "fast": true,
+          "events": 1022,
+          "trace_sha256": "a6d7eb3ddabbd4e0896dc1f31ec2f94ded54f3008abad36f619876b832c51d3e"
+        },
+        {
+          "flags": 163,
+          "source": 24830,
+          "target": 24829,
+          "count": 256,
+          "mode": 55,
+          "function": "byteExit",
+          "cycles": [
+            4557,
+            4173
+          ],
+          "fast": true,
+          "events": 1022,
+          "trace_sha256": "a6d7eb3ddabbd4e0896dc1f31ec2f94ded54f3008abad36f619876b832c51d3e"
+        },
+        {
+          "flags": 163,
+          "source": 24829,
+          "target": 26881,
+          "count": 257,
+          "mode": 55,
+          "function": "replicate",
+          "cycles": [
+            4591,
+            4207
+          ],
+          "fast": true,
+          "events": 1024,
+          "trace_sha256": "21a30b0da4329e3c18536e337141bc906dcef7cf222bcca29b773f8b533f489b"
+        },
+        {
+          "flags": 163,
+          "source": 24829,
+          "target": 26881,
+          "count": 257,
+          "mode": 55,
+          "function": "byteExit",
+          "cycles": [
+            4566,
+            4183
+          ],
+          "fast": true,
+          "events": 1024,
+          "trace_sha256": "21a30b0da4329e3c18536e337141bc906dcef7cf222bcca29b773f8b533f489b"
+        },
+        {
+          "flags": 163,
+          "source": 24829,
+          "target": 26881,
+          "count": 512,
+          "mode": 48,
+          "function": "replicate",
+          "cycles": [
+            8944,
+            8176
+          ],
+          "fast": true,
+          "events": 2042,
+          "trace_sha256": "35769217ad3716c16481474b9a787712b3def0fabc0d31b77cf6f6117524b707"
+        },
+        {
+          "flags": 163,
+          "source": 24829,
+          "target": 26881,
+          "count": 512,
+          "mode": 48,
+          "function": "byteExit",
+          "cycles": [
+            8919,
+            8151
+          ],
+          "fast": true,
+          "events": 2042,
+          "trace_sha256": "35769217ad3716c16481474b9a787712b3def0fabc0d31b77cf6f6117524b707"
+        },
+        {
+          "flags": 231,
+          "source": 24829,
+          "target": 26881,
+          "count": 2,
+          "mode": 55,
+          "function": "replicate",
+          "cycles": [
+            255,
+            255
+          ],
+          "fast": true,
+          "events": 6,
+          "trace_sha256": "fc3de4c46b439881000eb4e36e64847e616bbab4a95969f6f9452c188a125db2"
+        },
+        {
+          "flags": 231,
+          "source": 24829,
+          "target": 26881,
+          "count": 2,
+          "mode": 55,
+          "function": "byteExit",
+          "cycles": [
+            230,
+            231
+          ],
+          "fast": true,
+          "events": 6,
+          "trace_sha256": "fc3de4c46b439881000eb4e36e64847e616bbab4a95969f6f9452c188a125db2"
+        },
+        {
+          "flags": 231,
+          "source": 24829,
+          "target": 24830,
+          "count": 255,
+          "mode": 55,
+          "function": "replicate",
+          "cycles": [
+            5065,
+            5065
+          ],
+          "fast": true,
+          "events": 1017,
+          "trace_sha256": "15be923a55bee7912783168df88f574b30421b2873a155d4e49ebe99226b10aa"
+        },
+        {
+          "flags": 231,
+          "source": 24829,
+          "target": 24830,
+          "count": 255,
+          "mode": 55,
+          "function": "byteExit",
+          "cycles": [
+            5040,
+            5040
+          ],
+          "fast": true,
+          "events": 1017,
+          "trace_sha256": "15be923a55bee7912783168df88f574b30421b2873a155d4e49ebe99226b10aa"
+        },
+        {
+          "flags": 231,
+          "source": 24830,
+          "target": 24829,
+          "count": 256,
+          "mode": 55,
+          "function": "replicate",
+          "cycles": [
+            4582,
+            4198
+          ],
+          "fast": true,
+          "events": 1022,
+          "trace_sha256": "a6d7eb3ddabbd4e0896dc1f31ec2f94ded54f3008abad36f619876b832c51d3e"
+        },
+        {
+          "flags": 231,
+          "source": 24830,
+          "target": 24829,
+          "count": 256,
+          "mode": 55,
+          "function": "byteExit",
+          "cycles": [
+            4557,
+            4173
+          ],
+          "fast": true,
+          "events": 1022,
+          "trace_sha256": "a6d7eb3ddabbd4e0896dc1f31ec2f94ded54f3008abad36f619876b832c51d3e"
+        },
+        {
+          "flags": 231,
+          "source": 24829,
+          "target": 26881,
+          "count": 257,
+          "mode": 55,
+          "function": "replicate",
+          "cycles": [
+            4591,
+            4207
+          ],
+          "fast": true,
+          "events": 1024,
+          "trace_sha256": "21a30b0da4329e3c18536e337141bc906dcef7cf222bcca29b773f8b533f489b"
+        },
+        {
+          "flags": 231,
+          "source": 24829,
+          "target": 26881,
+          "count": 257,
+          "mode": 55,
+          "function": "byteExit",
+          "cycles": [
+            4566,
+            4183
+          ],
+          "fast": true,
+          "events": 1024,
+          "trace_sha256": "21a30b0da4329e3c18536e337141bc906dcef7cf222bcca29b773f8b533f489b"
+        },
+        {
+          "flags": 231,
+          "source": 24829,
+          "target": 26881,
+          "count": 512,
+          "mode": 48,
+          "function": "replicate",
+          "cycles": [
+            8944,
+            8176
+          ],
+          "fast": true,
+          "events": 2042,
+          "trace_sha256": "35769217ad3716c16481474b9a787712b3def0fabc0d31b77cf6f6117524b707"
+        },
+        {
+          "flags": 231,
+          "source": 24829,
+          "target": 26881,
+          "count": 512,
+          "mode": 48,
+          "function": "byteExit",
+          "cycles": [
+            8919,
+            8151
+          ],
+          "fast": true,
+          "events": 2042,
+          "trace_sha256": "35769217ad3716c16481474b9a787712b3def0fabc0d31b77cf6f6117524b707"
+        }
+      ],
+      "files": {
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round110/native/compatibility/before.prg": "d2e4570283d4dcf42d1e814d1963c1e69d702405b18be6d6f843866783b1e417",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round110/native/compatibility/after.prg": "d43a313b1b2516f2f1dee888b36d914a4dd735d383f73c5df3528e7d7eaf3d73"
+      }
+    },
+    {
+      "profile": "basic",
+      "source_sha256": "b1220b7794b38ef38f726d0e240edb291aa6e9643d0bf99a4641bc3ffbe39857",
+      "case_count": 40,
+      "cases": [
+        {
+          "flags": 32,
+          "source": 24829,
+          "target": 26881,
+          "count": 2,
+          "mode": 55,
+          "function": "replicate",
+          "cycles": [
+            255,
+            255
+          ],
+          "fast": true,
+          "events": 6,
+          "trace_sha256": "fc3de4c46b439881000eb4e36e64847e616bbab4a95969f6f9452c188a125db2"
+        },
+        {
+          "flags": 32,
+          "source": 24829,
+          "target": 26881,
+          "count": 2,
+          "mode": 55,
+          "function": "byteExit",
+          "cycles": [
+            230,
+            231
+          ],
+          "fast": true,
+          "events": 6,
+          "trace_sha256": "fc3de4c46b439881000eb4e36e64847e616bbab4a95969f6f9452c188a125db2"
+        },
+        {
+          "flags": 32,
+          "source": 24829,
+          "target": 24830,
+          "count": 255,
+          "mode": 55,
+          "function": "replicate",
+          "cycles": [
+            5065,
+            5065
+          ],
+          "fast": true,
+          "events": 1017,
+          "trace_sha256": "15be923a55bee7912783168df88f574b30421b2873a155d4e49ebe99226b10aa"
+        },
+        {
+          "flags": 32,
+          "source": 24829,
+          "target": 24830,
+          "count": 255,
+          "mode": 55,
+          "function": "byteExit",
+          "cycles": [
+            5040,
+            5040
+          ],
+          "fast": true,
+          "events": 1017,
+          "trace_sha256": "15be923a55bee7912783168df88f574b30421b2873a155d4e49ebe99226b10aa"
+        },
+        {
+          "flags": 32,
+          "source": 24830,
+          "target": 24829,
+          "count": 256,
+          "mode": 55,
+          "function": "replicate",
+          "cycles": [
+            4582,
+            4198
+          ],
+          "fast": true,
+          "events": 1022,
+          "trace_sha256": "a6d7eb3ddabbd4e0896dc1f31ec2f94ded54f3008abad36f619876b832c51d3e"
+        },
+        {
+          "flags": 32,
+          "source": 24830,
+          "target": 24829,
+          "count": 256,
+          "mode": 55,
+          "function": "byteExit",
+          "cycles": [
+            4557,
+            4173
+          ],
+          "fast": true,
+          "events": 1022,
+          "trace_sha256": "a6d7eb3ddabbd4e0896dc1f31ec2f94ded54f3008abad36f619876b832c51d3e"
+        },
+        {
+          "flags": 32,
+          "source": 24829,
+          "target": 26881,
+          "count": 257,
+          "mode": 55,
+          "function": "replicate",
+          "cycles": [
+            4591,
+            4207
+          ],
+          "fast": true,
+          "events": 1024,
+          "trace_sha256": "21a30b0da4329e3c18536e337141bc906dcef7cf222bcca29b773f8b533f489b"
+        },
+        {
+          "flags": 32,
+          "source": 24829,
+          "target": 26881,
+          "count": 257,
+          "mode": 55,
+          "function": "byteExit",
+          "cycles": [
+            4566,
+            4183
+          ],
+          "fast": true,
+          "events": 1024,
+          "trace_sha256": "21a30b0da4329e3c18536e337141bc906dcef7cf222bcca29b773f8b533f489b"
+        },
+        {
+          "flags": 32,
+          "source": 24829,
+          "target": 26881,
+          "count": 512,
+          "mode": 48,
+          "function": "replicate",
+          "cycles": [
+            8944,
+            8176
+          ],
+          "fast": true,
+          "events": 2042,
+          "trace_sha256": "35769217ad3716c16481474b9a787712b3def0fabc0d31b77cf6f6117524b707"
+        },
+        {
+          "flags": 32,
+          "source": 24829,
+          "target": 26881,
+          "count": 512,
+          "mode": 48,
+          "function": "byteExit",
+          "cycles": [
+            8919,
+            8151
+          ],
+          "fast": true,
+          "events": 2042,
+          "trace_sha256": "35769217ad3716c16481474b9a787712b3def0fabc0d31b77cf6f6117524b707"
+        },
+        {
+          "flags": 36,
+          "source": 24829,
+          "target": 26881,
+          "count": 2,
+          "mode": 55,
+          "function": "replicate",
+          "cycles": [
+            255,
+            255
+          ],
+          "fast": true,
+          "events": 6,
+          "trace_sha256": "fc3de4c46b439881000eb4e36e64847e616bbab4a95969f6f9452c188a125db2"
+        },
+        {
+          "flags": 36,
+          "source": 24829,
+          "target": 26881,
+          "count": 2,
+          "mode": 55,
+          "function": "byteExit",
+          "cycles": [
+            230,
+            231
+          ],
+          "fast": true,
+          "events": 6,
+          "trace_sha256": "fc3de4c46b439881000eb4e36e64847e616bbab4a95969f6f9452c188a125db2"
+        },
+        {
+          "flags": 36,
+          "source": 24829,
+          "target": 24830,
+          "count": 255,
+          "mode": 55,
+          "function": "replicate",
+          "cycles": [
+            5065,
+            5065
+          ],
+          "fast": true,
+          "events": 1017,
+          "trace_sha256": "15be923a55bee7912783168df88f574b30421b2873a155d4e49ebe99226b10aa"
+        },
+        {
+          "flags": 36,
+          "source": 24829,
+          "target": 24830,
+          "count": 255,
+          "mode": 55,
+          "function": "byteExit",
+          "cycles": [
+            5040,
+            5040
+          ],
+          "fast": true,
+          "events": 1017,
+          "trace_sha256": "15be923a55bee7912783168df88f574b30421b2873a155d4e49ebe99226b10aa"
+        },
+        {
+          "flags": 36,
+          "source": 24830,
+          "target": 24829,
+          "count": 256,
+          "mode": 55,
+          "function": "replicate",
+          "cycles": [
+            4582,
+            4198
+          ],
+          "fast": true,
+          "events": 1022,
+          "trace_sha256": "a6d7eb3ddabbd4e0896dc1f31ec2f94ded54f3008abad36f619876b832c51d3e"
+        },
+        {
+          "flags": 36,
+          "source": 24830,
+          "target": 24829,
+          "count": 256,
+          "mode": 55,
+          "function": "byteExit",
+          "cycles": [
+            4557,
+            4173
+          ],
+          "fast": true,
+          "events": 1022,
+          "trace_sha256": "a6d7eb3ddabbd4e0896dc1f31ec2f94ded54f3008abad36f619876b832c51d3e"
+        },
+        {
+          "flags": 36,
+          "source": 24829,
+          "target": 26881,
+          "count": 257,
+          "mode": 55,
+          "function": "replicate",
+          "cycles": [
+            4591,
+            4207
+          ],
+          "fast": true,
+          "events": 1024,
+          "trace_sha256": "21a30b0da4329e3c18536e337141bc906dcef7cf222bcca29b773f8b533f489b"
+        },
+        {
+          "flags": 36,
+          "source": 24829,
+          "target": 26881,
+          "count": 257,
+          "mode": 55,
+          "function": "byteExit",
+          "cycles": [
+            4566,
+            4183
+          ],
+          "fast": true,
+          "events": 1024,
+          "trace_sha256": "21a30b0da4329e3c18536e337141bc906dcef7cf222bcca29b773f8b533f489b"
+        },
+        {
+          "flags": 36,
+          "source": 24829,
+          "target": 26881,
+          "count": 512,
+          "mode": 48,
+          "function": "replicate",
+          "cycles": [
+            8944,
+            8176
+          ],
+          "fast": true,
+          "events": 2042,
+          "trace_sha256": "35769217ad3716c16481474b9a787712b3def0fabc0d31b77cf6f6117524b707"
+        },
+        {
+          "flags": 36,
+          "source": 24829,
+          "target": 26881,
+          "count": 512,
+          "mode": 48,
+          "function": "byteExit",
+          "cycles": [
+            8919,
+            8151
+          ],
+          "fast": true,
+          "events": 2042,
+          "trace_sha256": "35769217ad3716c16481474b9a787712b3def0fabc0d31b77cf6f6117524b707"
+        },
+        {
+          "flags": 163,
+          "source": 24829,
+          "target": 26881,
+          "count": 2,
+          "mode": 55,
+          "function": "replicate",
+          "cycles": [
+            255,
+            255
+          ],
+          "fast": true,
+          "events": 6,
+          "trace_sha256": "fc3de4c46b439881000eb4e36e64847e616bbab4a95969f6f9452c188a125db2"
+        },
+        {
+          "flags": 163,
+          "source": 24829,
+          "target": 26881,
+          "count": 2,
+          "mode": 55,
+          "function": "byteExit",
+          "cycles": [
+            230,
+            231
+          ],
+          "fast": true,
+          "events": 6,
+          "trace_sha256": "fc3de4c46b439881000eb4e36e64847e616bbab4a95969f6f9452c188a125db2"
+        },
+        {
+          "flags": 163,
+          "source": 24829,
+          "target": 24830,
+          "count": 255,
+          "mode": 55,
+          "function": "replicate",
+          "cycles": [
+            5065,
+            5065
+          ],
+          "fast": true,
+          "events": 1017,
+          "trace_sha256": "15be923a55bee7912783168df88f574b30421b2873a155d4e49ebe99226b10aa"
+        },
+        {
+          "flags": 163,
+          "source": 24829,
+          "target": 24830,
+          "count": 255,
+          "mode": 55,
+          "function": "byteExit",
+          "cycles": [
+            5040,
+            5040
+          ],
+          "fast": true,
+          "events": 1017,
+          "trace_sha256": "15be923a55bee7912783168df88f574b30421b2873a155d4e49ebe99226b10aa"
+        },
+        {
+          "flags": 163,
+          "source": 24830,
+          "target": 24829,
+          "count": 256,
+          "mode": 55,
+          "function": "replicate",
+          "cycles": [
+            4582,
+            4198
+          ],
+          "fast": true,
+          "events": 1022,
+          "trace_sha256": "a6d7eb3ddabbd4e0896dc1f31ec2f94ded54f3008abad36f619876b832c51d3e"
+        },
+        {
+          "flags": 163,
+          "source": 24830,
+          "target": 24829,
+          "count": 256,
+          "mode": 55,
+          "function": "byteExit",
+          "cycles": [
+            4557,
+            4173
+          ],
+          "fast": true,
+          "events": 1022,
+          "trace_sha256": "a6d7eb3ddabbd4e0896dc1f31ec2f94ded54f3008abad36f619876b832c51d3e"
+        },
+        {
+          "flags": 163,
+          "source": 24829,
+          "target": 26881,
+          "count": 257,
+          "mode": 55,
+          "function": "replicate",
+          "cycles": [
+            4591,
+            4207
+          ],
+          "fast": true,
+          "events": 1024,
+          "trace_sha256": "21a30b0da4329e3c18536e337141bc906dcef7cf222bcca29b773f8b533f489b"
+        },
+        {
+          "flags": 163,
+          "source": 24829,
+          "target": 26881,
+          "count": 257,
+          "mode": 55,
+          "function": "byteExit",
+          "cycles": [
+            4566,
+            4183
+          ],
+          "fast": true,
+          "events": 1024,
+          "trace_sha256": "21a30b0da4329e3c18536e337141bc906dcef7cf222bcca29b773f8b533f489b"
+        },
+        {
+          "flags": 163,
+          "source": 24829,
+          "target": 26881,
+          "count": 512,
+          "mode": 48,
+          "function": "replicate",
+          "cycles": [
+            8944,
+            8176
+          ],
+          "fast": true,
+          "events": 2042,
+          "trace_sha256": "35769217ad3716c16481474b9a787712b3def0fabc0d31b77cf6f6117524b707"
+        },
+        {
+          "flags": 163,
+          "source": 24829,
+          "target": 26881,
+          "count": 512,
+          "mode": 48,
+          "function": "byteExit",
+          "cycles": [
+            8919,
+            8151
+          ],
+          "fast": true,
+          "events": 2042,
+          "trace_sha256": "35769217ad3716c16481474b9a787712b3def0fabc0d31b77cf6f6117524b707"
+        },
+        {
+          "flags": 231,
+          "source": 24829,
+          "target": 26881,
+          "count": 2,
+          "mode": 55,
+          "function": "replicate",
+          "cycles": [
+            255,
+            255
+          ],
+          "fast": true,
+          "events": 6,
+          "trace_sha256": "fc3de4c46b439881000eb4e36e64847e616bbab4a95969f6f9452c188a125db2"
+        },
+        {
+          "flags": 231,
+          "source": 24829,
+          "target": 26881,
+          "count": 2,
+          "mode": 55,
+          "function": "byteExit",
+          "cycles": [
+            230,
+            231
+          ],
+          "fast": true,
+          "events": 6,
+          "trace_sha256": "fc3de4c46b439881000eb4e36e64847e616bbab4a95969f6f9452c188a125db2"
+        },
+        {
+          "flags": 231,
+          "source": 24829,
+          "target": 24830,
+          "count": 255,
+          "mode": 55,
+          "function": "replicate",
+          "cycles": [
+            5065,
+            5065
+          ],
+          "fast": true,
+          "events": 1017,
+          "trace_sha256": "15be923a55bee7912783168df88f574b30421b2873a155d4e49ebe99226b10aa"
+        },
+        {
+          "flags": 231,
+          "source": 24829,
+          "target": 24830,
+          "count": 255,
+          "mode": 55,
+          "function": "byteExit",
+          "cycles": [
+            5040,
+            5040
+          ],
+          "fast": true,
+          "events": 1017,
+          "trace_sha256": "15be923a55bee7912783168df88f574b30421b2873a155d4e49ebe99226b10aa"
+        },
+        {
+          "flags": 231,
+          "source": 24830,
+          "target": 24829,
+          "count": 256,
+          "mode": 55,
+          "function": "replicate",
+          "cycles": [
+            4582,
+            4198
+          ],
+          "fast": true,
+          "events": 1022,
+          "trace_sha256": "a6d7eb3ddabbd4e0896dc1f31ec2f94ded54f3008abad36f619876b832c51d3e"
+        },
+        {
+          "flags": 231,
+          "source": 24830,
+          "target": 24829,
+          "count": 256,
+          "mode": 55,
+          "function": "byteExit",
+          "cycles": [
+            4557,
+            4173
+          ],
+          "fast": true,
+          "events": 1022,
+          "trace_sha256": "a6d7eb3ddabbd4e0896dc1f31ec2f94ded54f3008abad36f619876b832c51d3e"
+        },
+        {
+          "flags": 231,
+          "source": 24829,
+          "target": 26881,
+          "count": 257,
+          "mode": 55,
+          "function": "replicate",
+          "cycles": [
+            4591,
+            4207
+          ],
+          "fast": true,
+          "events": 1024,
+          "trace_sha256": "21a30b0da4329e3c18536e337141bc906dcef7cf222bcca29b773f8b533f489b"
+        },
+        {
+          "flags": 231,
+          "source": 24829,
+          "target": 26881,
+          "count": 257,
+          "mode": 55,
+          "function": "byteExit",
+          "cycles": [
+            4566,
+            4183
+          ],
+          "fast": true,
+          "events": 1024,
+          "trace_sha256": "21a30b0da4329e3c18536e337141bc906dcef7cf222bcca29b773f8b533f489b"
+        },
+        {
+          "flags": 231,
+          "source": 24829,
+          "target": 26881,
+          "count": 512,
+          "mode": 48,
+          "function": "replicate",
+          "cycles": [
+            8944,
+            8176
+          ],
+          "fast": true,
+          "events": 2042,
+          "trace_sha256": "35769217ad3716c16481474b9a787712b3def0fabc0d31b77cf6f6117524b707"
+        },
+        {
+          "flags": 231,
+          "source": 24829,
+          "target": 26881,
+          "count": 512,
+          "mode": 48,
+          "function": "byteExit",
+          "cycles": [
+            8919,
+            8151
+          ],
+          "fast": true,
+          "events": 2042,
+          "trace_sha256": "35769217ad3716c16481474b9a787712b3def0fabc0d31b77cf6f6117524b707"
+        }
+      ],
+      "files": {
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round110/native/basic/before.prg": "d2e4570283d4dcf42d1e814d1963c1e69d702405b18be6d6f843866783b1e417",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round110/native/basic/after.prg": "d43a313b1b2516f2f1dee888b36d914a4dd735d383f73c5df3528e7d7eaf3d73"
+      }
+    },
+    {
+      "profile": "kernal-off",
+      "source_sha256": "0c088a53a89524027e517c16de2a7bd518a6071d6c424dd42cd78f3223b62a74",
+      "case_count": 40,
+      "cases": [
+        {
+          "flags": 32,
+          "source": 24829,
+          "target": 26881,
+          "count": 2,
+          "mode": 55,
+          "function": "replicate",
+          "cycles": [
+            255,
+            255
+          ],
+          "fast": true,
+          "events": 6,
+          "trace_sha256": "fc3de4c46b439881000eb4e36e64847e616bbab4a95969f6f9452c188a125db2"
+        },
+        {
+          "flags": 32,
+          "source": 24829,
+          "target": 26881,
+          "count": 2,
+          "mode": 55,
+          "function": "byteExit",
+          "cycles": [
+            230,
+            231
+          ],
+          "fast": true,
+          "events": 6,
+          "trace_sha256": "fc3de4c46b439881000eb4e36e64847e616bbab4a95969f6f9452c188a125db2"
+        },
+        {
+          "flags": 32,
+          "source": 24829,
+          "target": 24830,
+          "count": 255,
+          "mode": 55,
+          "function": "replicate",
+          "cycles": [
+            5065,
+            5065
+          ],
+          "fast": true,
+          "events": 1017,
+          "trace_sha256": "15be923a55bee7912783168df88f574b30421b2873a155d4e49ebe99226b10aa"
+        },
+        {
+          "flags": 32,
+          "source": 24829,
+          "target": 24830,
+          "count": 255,
+          "mode": 55,
+          "function": "byteExit",
+          "cycles": [
+            5040,
+            5040
+          ],
+          "fast": true,
+          "events": 1017,
+          "trace_sha256": "15be923a55bee7912783168df88f574b30421b2873a155d4e49ebe99226b10aa"
+        },
+        {
+          "flags": 32,
+          "source": 24830,
+          "target": 24829,
+          "count": 256,
+          "mode": 55,
+          "function": "replicate",
+          "cycles": [
+            4582,
+            4198
+          ],
+          "fast": true,
+          "events": 1022,
+          "trace_sha256": "a6d7eb3ddabbd4e0896dc1f31ec2f94ded54f3008abad36f619876b832c51d3e"
+        },
+        {
+          "flags": 32,
+          "source": 24830,
+          "target": 24829,
+          "count": 256,
+          "mode": 55,
+          "function": "byteExit",
+          "cycles": [
+            4557,
+            4173
+          ],
+          "fast": true,
+          "events": 1022,
+          "trace_sha256": "a6d7eb3ddabbd4e0896dc1f31ec2f94ded54f3008abad36f619876b832c51d3e"
+        },
+        {
+          "flags": 32,
+          "source": 24829,
+          "target": 26881,
+          "count": 257,
+          "mode": 55,
+          "function": "replicate",
+          "cycles": [
+            4591,
+            4207
+          ],
+          "fast": true,
+          "events": 1024,
+          "trace_sha256": "21a30b0da4329e3c18536e337141bc906dcef7cf222bcca29b773f8b533f489b"
+        },
+        {
+          "flags": 32,
+          "source": 24829,
+          "target": 26881,
+          "count": 257,
+          "mode": 55,
+          "function": "byteExit",
+          "cycles": [
+            4566,
+            4183
+          ],
+          "fast": true,
+          "events": 1024,
+          "trace_sha256": "21a30b0da4329e3c18536e337141bc906dcef7cf222bcca29b773f8b533f489b"
+        },
+        {
+          "flags": 32,
+          "source": 24829,
+          "target": 26881,
+          "count": 512,
+          "mode": 48,
+          "function": "replicate",
+          "cycles": [
+            8944,
+            8176
+          ],
+          "fast": true,
+          "events": 2042,
+          "trace_sha256": "35769217ad3716c16481474b9a787712b3def0fabc0d31b77cf6f6117524b707"
+        },
+        {
+          "flags": 32,
+          "source": 24829,
+          "target": 26881,
+          "count": 512,
+          "mode": 48,
+          "function": "byteExit",
+          "cycles": [
+            8919,
+            8151
+          ],
+          "fast": true,
+          "events": 2042,
+          "trace_sha256": "35769217ad3716c16481474b9a787712b3def0fabc0d31b77cf6f6117524b707"
+        },
+        {
+          "flags": 36,
+          "source": 24829,
+          "target": 26881,
+          "count": 2,
+          "mode": 55,
+          "function": "replicate",
+          "cycles": [
+            255,
+            255
+          ],
+          "fast": true,
+          "events": 6,
+          "trace_sha256": "fc3de4c46b439881000eb4e36e64847e616bbab4a95969f6f9452c188a125db2"
+        },
+        {
+          "flags": 36,
+          "source": 24829,
+          "target": 26881,
+          "count": 2,
+          "mode": 55,
+          "function": "byteExit",
+          "cycles": [
+            230,
+            231
+          ],
+          "fast": true,
+          "events": 6,
+          "trace_sha256": "fc3de4c46b439881000eb4e36e64847e616bbab4a95969f6f9452c188a125db2"
+        },
+        {
+          "flags": 36,
+          "source": 24829,
+          "target": 24830,
+          "count": 255,
+          "mode": 55,
+          "function": "replicate",
+          "cycles": [
+            5065,
+            5065
+          ],
+          "fast": true,
+          "events": 1017,
+          "trace_sha256": "15be923a55bee7912783168df88f574b30421b2873a155d4e49ebe99226b10aa"
+        },
+        {
+          "flags": 36,
+          "source": 24829,
+          "target": 24830,
+          "count": 255,
+          "mode": 55,
+          "function": "byteExit",
+          "cycles": [
+            5040,
+            5040
+          ],
+          "fast": true,
+          "events": 1017,
+          "trace_sha256": "15be923a55bee7912783168df88f574b30421b2873a155d4e49ebe99226b10aa"
+        },
+        {
+          "flags": 36,
+          "source": 24830,
+          "target": 24829,
+          "count": 256,
+          "mode": 55,
+          "function": "replicate",
+          "cycles": [
+            4582,
+            4198
+          ],
+          "fast": true,
+          "events": 1022,
+          "trace_sha256": "a6d7eb3ddabbd4e0896dc1f31ec2f94ded54f3008abad36f619876b832c51d3e"
+        },
+        {
+          "flags": 36,
+          "source": 24830,
+          "target": 24829,
+          "count": 256,
+          "mode": 55,
+          "function": "byteExit",
+          "cycles": [
+            4557,
+            4173
+          ],
+          "fast": true,
+          "events": 1022,
+          "trace_sha256": "a6d7eb3ddabbd4e0896dc1f31ec2f94ded54f3008abad36f619876b832c51d3e"
+        },
+        {
+          "flags": 36,
+          "source": 24829,
+          "target": 26881,
+          "count": 257,
+          "mode": 55,
+          "function": "replicate",
+          "cycles": [
+            4591,
+            4207
+          ],
+          "fast": true,
+          "events": 1024,
+          "trace_sha256": "21a30b0da4329e3c18536e337141bc906dcef7cf222bcca29b773f8b533f489b"
+        },
+        {
+          "flags": 36,
+          "source": 24829,
+          "target": 26881,
+          "count": 257,
+          "mode": 55,
+          "function": "byteExit",
+          "cycles": [
+            4566,
+            4183
+          ],
+          "fast": true,
+          "events": 1024,
+          "trace_sha256": "21a30b0da4329e3c18536e337141bc906dcef7cf222bcca29b773f8b533f489b"
+        },
+        {
+          "flags": 36,
+          "source": 24829,
+          "target": 26881,
+          "count": 512,
+          "mode": 48,
+          "function": "replicate",
+          "cycles": [
+            8944,
+            8176
+          ],
+          "fast": true,
+          "events": 2042,
+          "trace_sha256": "35769217ad3716c16481474b9a787712b3def0fabc0d31b77cf6f6117524b707"
+        },
+        {
+          "flags": 36,
+          "source": 24829,
+          "target": 26881,
+          "count": 512,
+          "mode": 48,
+          "function": "byteExit",
+          "cycles": [
+            8919,
+            8151
+          ],
+          "fast": true,
+          "events": 2042,
+          "trace_sha256": "35769217ad3716c16481474b9a787712b3def0fabc0d31b77cf6f6117524b707"
+        },
+        {
+          "flags": 163,
+          "source": 24829,
+          "target": 26881,
+          "count": 2,
+          "mode": 55,
+          "function": "replicate",
+          "cycles": [
+            255,
+            255
+          ],
+          "fast": true,
+          "events": 6,
+          "trace_sha256": "fc3de4c46b439881000eb4e36e64847e616bbab4a95969f6f9452c188a125db2"
+        },
+        {
+          "flags": 163,
+          "source": 24829,
+          "target": 26881,
+          "count": 2,
+          "mode": 55,
+          "function": "byteExit",
+          "cycles": [
+            230,
+            231
+          ],
+          "fast": true,
+          "events": 6,
+          "trace_sha256": "fc3de4c46b439881000eb4e36e64847e616bbab4a95969f6f9452c188a125db2"
+        },
+        {
+          "flags": 163,
+          "source": 24829,
+          "target": 24830,
+          "count": 255,
+          "mode": 55,
+          "function": "replicate",
+          "cycles": [
+            5065,
+            5065
+          ],
+          "fast": true,
+          "events": 1017,
+          "trace_sha256": "15be923a55bee7912783168df88f574b30421b2873a155d4e49ebe99226b10aa"
+        },
+        {
+          "flags": 163,
+          "source": 24829,
+          "target": 24830,
+          "count": 255,
+          "mode": 55,
+          "function": "byteExit",
+          "cycles": [
+            5040,
+            5040
+          ],
+          "fast": true,
+          "events": 1017,
+          "trace_sha256": "15be923a55bee7912783168df88f574b30421b2873a155d4e49ebe99226b10aa"
+        },
+        {
+          "flags": 163,
+          "source": 24830,
+          "target": 24829,
+          "count": 256,
+          "mode": 55,
+          "function": "replicate",
+          "cycles": [
+            4582,
+            4198
+          ],
+          "fast": true,
+          "events": 1022,
+          "trace_sha256": "a6d7eb3ddabbd4e0896dc1f31ec2f94ded54f3008abad36f619876b832c51d3e"
+        },
+        {
+          "flags": 163,
+          "source": 24830,
+          "target": 24829,
+          "count": 256,
+          "mode": 55,
+          "function": "byteExit",
+          "cycles": [
+            4557,
+            4173
+          ],
+          "fast": true,
+          "events": 1022,
+          "trace_sha256": "a6d7eb3ddabbd4e0896dc1f31ec2f94ded54f3008abad36f619876b832c51d3e"
+        },
+        {
+          "flags": 163,
+          "source": 24829,
+          "target": 26881,
+          "count": 257,
+          "mode": 55,
+          "function": "replicate",
+          "cycles": [
+            4591,
+            4207
+          ],
+          "fast": true,
+          "events": 1024,
+          "trace_sha256": "21a30b0da4329e3c18536e337141bc906dcef7cf222bcca29b773f8b533f489b"
+        },
+        {
+          "flags": 163,
+          "source": 24829,
+          "target": 26881,
+          "count": 257,
+          "mode": 55,
+          "function": "byteExit",
+          "cycles": [
+            4566,
+            4183
+          ],
+          "fast": true,
+          "events": 1024,
+          "trace_sha256": "21a30b0da4329e3c18536e337141bc906dcef7cf222bcca29b773f8b533f489b"
+        },
+        {
+          "flags": 163,
+          "source": 24829,
+          "target": 26881,
+          "count": 512,
+          "mode": 48,
+          "function": "replicate",
+          "cycles": [
+            8944,
+            8176
+          ],
+          "fast": true,
+          "events": 2042,
+          "trace_sha256": "35769217ad3716c16481474b9a787712b3def0fabc0d31b77cf6f6117524b707"
+        },
+        {
+          "flags": 163,
+          "source": 24829,
+          "target": 26881,
+          "count": 512,
+          "mode": 48,
+          "function": "byteExit",
+          "cycles": [
+            8919,
+            8151
+          ],
+          "fast": true,
+          "events": 2042,
+          "trace_sha256": "35769217ad3716c16481474b9a787712b3def0fabc0d31b77cf6f6117524b707"
+        },
+        {
+          "flags": 231,
+          "source": 24829,
+          "target": 26881,
+          "count": 2,
+          "mode": 55,
+          "function": "replicate",
+          "cycles": [
+            255,
+            255
+          ],
+          "fast": true,
+          "events": 6,
+          "trace_sha256": "fc3de4c46b439881000eb4e36e64847e616bbab4a95969f6f9452c188a125db2"
+        },
+        {
+          "flags": 231,
+          "source": 24829,
+          "target": 26881,
+          "count": 2,
+          "mode": 55,
+          "function": "byteExit",
+          "cycles": [
+            230,
+            231
+          ],
+          "fast": true,
+          "events": 6,
+          "trace_sha256": "fc3de4c46b439881000eb4e36e64847e616bbab4a95969f6f9452c188a125db2"
+        },
+        {
+          "flags": 231,
+          "source": 24829,
+          "target": 24830,
+          "count": 255,
+          "mode": 55,
+          "function": "replicate",
+          "cycles": [
+            5065,
+            5065
+          ],
+          "fast": true,
+          "events": 1017,
+          "trace_sha256": "15be923a55bee7912783168df88f574b30421b2873a155d4e49ebe99226b10aa"
+        },
+        {
+          "flags": 231,
+          "source": 24829,
+          "target": 24830,
+          "count": 255,
+          "mode": 55,
+          "function": "byteExit",
+          "cycles": [
+            5040,
+            5040
+          ],
+          "fast": true,
+          "events": 1017,
+          "trace_sha256": "15be923a55bee7912783168df88f574b30421b2873a155d4e49ebe99226b10aa"
+        },
+        {
+          "flags": 231,
+          "source": 24830,
+          "target": 24829,
+          "count": 256,
+          "mode": 55,
+          "function": "replicate",
+          "cycles": [
+            4582,
+            4198
+          ],
+          "fast": true,
+          "events": 1022,
+          "trace_sha256": "a6d7eb3ddabbd4e0896dc1f31ec2f94ded54f3008abad36f619876b832c51d3e"
+        },
+        {
+          "flags": 231,
+          "source": 24830,
+          "target": 24829,
+          "count": 256,
+          "mode": 55,
+          "function": "byteExit",
+          "cycles": [
+            4557,
+            4173
+          ],
+          "fast": true,
+          "events": 1022,
+          "trace_sha256": "a6d7eb3ddabbd4e0896dc1f31ec2f94ded54f3008abad36f619876b832c51d3e"
+        },
+        {
+          "flags": 231,
+          "source": 24829,
+          "target": 26881,
+          "count": 257,
+          "mode": 55,
+          "function": "replicate",
+          "cycles": [
+            4591,
+            4207
+          ],
+          "fast": true,
+          "events": 1024,
+          "trace_sha256": "21a30b0da4329e3c18536e337141bc906dcef7cf222bcca29b773f8b533f489b"
+        },
+        {
+          "flags": 231,
+          "source": 24829,
+          "target": 26881,
+          "count": 257,
+          "mode": 55,
+          "function": "byteExit",
+          "cycles": [
+            4566,
+            4183
+          ],
+          "fast": true,
+          "events": 1024,
+          "trace_sha256": "21a30b0da4329e3c18536e337141bc906dcef7cf222bcca29b773f8b533f489b"
+        },
+        {
+          "flags": 231,
+          "source": 24829,
+          "target": 26881,
+          "count": 512,
+          "mode": 48,
+          "function": "replicate",
+          "cycles": [
+            8944,
+            8176
+          ],
+          "fast": true,
+          "events": 2042,
+          "trace_sha256": "35769217ad3716c16481474b9a787712b3def0fabc0d31b77cf6f6117524b707"
+        },
+        {
+          "flags": 231,
+          "source": 24829,
+          "target": 26881,
+          "count": 512,
+          "mode": 48,
+          "function": "byteExit",
+          "cycles": [
+            8919,
+            8151
+          ],
+          "fast": true,
+          "events": 2042,
+          "trace_sha256": "35769217ad3716c16481474b9a787712b3def0fabc0d31b77cf6f6117524b707"
+        }
+      ],
+      "files": {
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round110/native/kernal-off/before.prg": "d2e4570283d4dcf42d1e814d1963c1e69d702405b18be6d6f843866783b1e417",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round110/native/kernal-off/after.prg": "d43a313b1b2516f2f1dee888b36d914a4dd735d383f73c5df3528e7d7eaf3d73"
+      }
+    },
+    {
+      "profile": "kernal-scratch",
+      "source_sha256": "e8c4faaf622fe5bdf01dceb6031e647eff69f1a03cbfe068e30861416487074f",
+      "case_count": 40,
+      "cases": [
+        {
+          "flags": 32,
+          "source": 24829,
+          "target": 26881,
+          "count": 2,
+          "mode": 55,
+          "function": "replicate",
+          "cycles": [
+            253,
+            253
+          ],
+          "fast": true,
+          "events": 6,
+          "trace_sha256": "fc3de4c46b439881000eb4e36e64847e616bbab4a95969f6f9452c188a125db2"
+        },
+        {
+          "flags": 32,
+          "source": 24829,
+          "target": 26881,
+          "count": 2,
+          "mode": 55,
+          "function": "byteExit",
+          "cycles": [
+            228,
+            228
+          ],
+          "fast": true,
+          "events": 6,
+          "trace_sha256": "fc3de4c46b439881000eb4e36e64847e616bbab4a95969f6f9452c188a125db2"
+        },
+        {
+          "flags": 32,
+          "source": 24829,
+          "target": 24830,
+          "count": 255,
+          "mode": 55,
+          "function": "replicate",
+          "cycles": [
+            5063,
+            5063
+          ],
+          "fast": true,
+          "events": 1017,
+          "trace_sha256": "15be923a55bee7912783168df88f574b30421b2873a155d4e49ebe99226b10aa"
+        },
+        {
+          "flags": 32,
+          "source": 24829,
+          "target": 24830,
+          "count": 255,
+          "mode": 55,
+          "function": "byteExit",
+          "cycles": [
+            5038,
+            5038
+          ],
+          "fast": true,
+          "events": 1017,
+          "trace_sha256": "15be923a55bee7912783168df88f574b30421b2873a155d4e49ebe99226b10aa"
+        },
+        {
+          "flags": 32,
+          "source": 24830,
+          "target": 24829,
+          "count": 256,
+          "mode": 55,
+          "function": "replicate",
+          "cycles": [
+            4580,
+            4196
+          ],
+          "fast": true,
+          "events": 1022,
+          "trace_sha256": "a6d7eb3ddabbd4e0896dc1f31ec2f94ded54f3008abad36f619876b832c51d3e"
+        },
+        {
+          "flags": 32,
+          "source": 24830,
+          "target": 24829,
+          "count": 256,
+          "mode": 55,
+          "function": "byteExit",
+          "cycles": [
+            4555,
+            4171
+          ],
+          "fast": true,
+          "events": 1022,
+          "trace_sha256": "a6d7eb3ddabbd4e0896dc1f31ec2f94ded54f3008abad36f619876b832c51d3e"
+        },
+        {
+          "flags": 32,
+          "source": 24829,
+          "target": 26881,
+          "count": 257,
+          "mode": 55,
+          "function": "replicate",
+          "cycles": [
+            4589,
+            4205
+          ],
+          "fast": true,
+          "events": 1024,
+          "trace_sha256": "21a30b0da4329e3c18536e337141bc906dcef7cf222bcca29b773f8b533f489b"
+        },
+        {
+          "flags": 32,
+          "source": 24829,
+          "target": 26881,
+          "count": 257,
+          "mode": 55,
+          "function": "byteExit",
+          "cycles": [
+            4564,
+            4180
+          ],
+          "fast": true,
+          "events": 1024,
+          "trace_sha256": "21a30b0da4329e3c18536e337141bc906dcef7cf222bcca29b773f8b533f489b"
+        },
+        {
+          "flags": 32,
+          "source": 24829,
+          "target": 26881,
+          "count": 512,
+          "mode": 48,
+          "function": "replicate",
+          "cycles": [
+            8942,
+            8174
+          ],
+          "fast": true,
+          "events": 2042,
+          "trace_sha256": "35769217ad3716c16481474b9a787712b3def0fabc0d31b77cf6f6117524b707"
+        },
+        {
+          "flags": 32,
+          "source": 24829,
+          "target": 26881,
+          "count": 512,
+          "mode": 48,
+          "function": "byteExit",
+          "cycles": [
+            8917,
+            8149
+          ],
+          "fast": true,
+          "events": 2042,
+          "trace_sha256": "35769217ad3716c16481474b9a787712b3def0fabc0d31b77cf6f6117524b707"
+        },
+        {
+          "flags": 36,
+          "source": 24829,
+          "target": 26881,
+          "count": 2,
+          "mode": 55,
+          "function": "replicate",
+          "cycles": [
+            253,
+            253
+          ],
+          "fast": true,
+          "events": 6,
+          "trace_sha256": "fc3de4c46b439881000eb4e36e64847e616bbab4a95969f6f9452c188a125db2"
+        },
+        {
+          "flags": 36,
+          "source": 24829,
+          "target": 26881,
+          "count": 2,
+          "mode": 55,
+          "function": "byteExit",
+          "cycles": [
+            228,
+            228
+          ],
+          "fast": true,
+          "events": 6,
+          "trace_sha256": "fc3de4c46b439881000eb4e36e64847e616bbab4a95969f6f9452c188a125db2"
+        },
+        {
+          "flags": 36,
+          "source": 24829,
+          "target": 24830,
+          "count": 255,
+          "mode": 55,
+          "function": "replicate",
+          "cycles": [
+            5063,
+            5063
+          ],
+          "fast": true,
+          "events": 1017,
+          "trace_sha256": "15be923a55bee7912783168df88f574b30421b2873a155d4e49ebe99226b10aa"
+        },
+        {
+          "flags": 36,
+          "source": 24829,
+          "target": 24830,
+          "count": 255,
+          "mode": 55,
+          "function": "byteExit",
+          "cycles": [
+            5038,
+            5038
+          ],
+          "fast": true,
+          "events": 1017,
+          "trace_sha256": "15be923a55bee7912783168df88f574b30421b2873a155d4e49ebe99226b10aa"
+        },
+        {
+          "flags": 36,
+          "source": 24830,
+          "target": 24829,
+          "count": 256,
+          "mode": 55,
+          "function": "replicate",
+          "cycles": [
+            4580,
+            4196
+          ],
+          "fast": true,
+          "events": 1022,
+          "trace_sha256": "a6d7eb3ddabbd4e0896dc1f31ec2f94ded54f3008abad36f619876b832c51d3e"
+        },
+        {
+          "flags": 36,
+          "source": 24830,
+          "target": 24829,
+          "count": 256,
+          "mode": 55,
+          "function": "byteExit",
+          "cycles": [
+            4555,
+            4171
+          ],
+          "fast": true,
+          "events": 1022,
+          "trace_sha256": "a6d7eb3ddabbd4e0896dc1f31ec2f94ded54f3008abad36f619876b832c51d3e"
+        },
+        {
+          "flags": 36,
+          "source": 24829,
+          "target": 26881,
+          "count": 257,
+          "mode": 55,
+          "function": "replicate",
+          "cycles": [
+            4589,
+            4205
+          ],
+          "fast": true,
+          "events": 1024,
+          "trace_sha256": "21a30b0da4329e3c18536e337141bc906dcef7cf222bcca29b773f8b533f489b"
+        },
+        {
+          "flags": 36,
+          "source": 24829,
+          "target": 26881,
+          "count": 257,
+          "mode": 55,
+          "function": "byteExit",
+          "cycles": [
+            4564,
+            4180
+          ],
+          "fast": true,
+          "events": 1024,
+          "trace_sha256": "21a30b0da4329e3c18536e337141bc906dcef7cf222bcca29b773f8b533f489b"
+        },
+        {
+          "flags": 36,
+          "source": 24829,
+          "target": 26881,
+          "count": 512,
+          "mode": 48,
+          "function": "replicate",
+          "cycles": [
+            8942,
+            8174
+          ],
+          "fast": true,
+          "events": 2042,
+          "trace_sha256": "35769217ad3716c16481474b9a787712b3def0fabc0d31b77cf6f6117524b707"
+        },
+        {
+          "flags": 36,
+          "source": 24829,
+          "target": 26881,
+          "count": 512,
+          "mode": 48,
+          "function": "byteExit",
+          "cycles": [
+            8917,
+            8149
+          ],
+          "fast": true,
+          "events": 2042,
+          "trace_sha256": "35769217ad3716c16481474b9a787712b3def0fabc0d31b77cf6f6117524b707"
+        },
+        {
+          "flags": 163,
+          "source": 24829,
+          "target": 26881,
+          "count": 2,
+          "mode": 55,
+          "function": "replicate",
+          "cycles": [
+            253,
+            253
+          ],
+          "fast": true,
+          "events": 6,
+          "trace_sha256": "fc3de4c46b439881000eb4e36e64847e616bbab4a95969f6f9452c188a125db2"
+        },
+        {
+          "flags": 163,
+          "source": 24829,
+          "target": 26881,
+          "count": 2,
+          "mode": 55,
+          "function": "byteExit",
+          "cycles": [
+            228,
+            228
+          ],
+          "fast": true,
+          "events": 6,
+          "trace_sha256": "fc3de4c46b439881000eb4e36e64847e616bbab4a95969f6f9452c188a125db2"
+        },
+        {
+          "flags": 163,
+          "source": 24829,
+          "target": 24830,
+          "count": 255,
+          "mode": 55,
+          "function": "replicate",
+          "cycles": [
+            5063,
+            5063
+          ],
+          "fast": true,
+          "events": 1017,
+          "trace_sha256": "15be923a55bee7912783168df88f574b30421b2873a155d4e49ebe99226b10aa"
+        },
+        {
+          "flags": 163,
+          "source": 24829,
+          "target": 24830,
+          "count": 255,
+          "mode": 55,
+          "function": "byteExit",
+          "cycles": [
+            5038,
+            5038
+          ],
+          "fast": true,
+          "events": 1017,
+          "trace_sha256": "15be923a55bee7912783168df88f574b30421b2873a155d4e49ebe99226b10aa"
+        },
+        {
+          "flags": 163,
+          "source": 24830,
+          "target": 24829,
+          "count": 256,
+          "mode": 55,
+          "function": "replicate",
+          "cycles": [
+            4580,
+            4196
+          ],
+          "fast": true,
+          "events": 1022,
+          "trace_sha256": "a6d7eb3ddabbd4e0896dc1f31ec2f94ded54f3008abad36f619876b832c51d3e"
+        },
+        {
+          "flags": 163,
+          "source": 24830,
+          "target": 24829,
+          "count": 256,
+          "mode": 55,
+          "function": "byteExit",
+          "cycles": [
+            4555,
+            4171
+          ],
+          "fast": true,
+          "events": 1022,
+          "trace_sha256": "a6d7eb3ddabbd4e0896dc1f31ec2f94ded54f3008abad36f619876b832c51d3e"
+        },
+        {
+          "flags": 163,
+          "source": 24829,
+          "target": 26881,
+          "count": 257,
+          "mode": 55,
+          "function": "replicate",
+          "cycles": [
+            4589,
+            4205
+          ],
+          "fast": true,
+          "events": 1024,
+          "trace_sha256": "21a30b0da4329e3c18536e337141bc906dcef7cf222bcca29b773f8b533f489b"
+        },
+        {
+          "flags": 163,
+          "source": 24829,
+          "target": 26881,
+          "count": 257,
+          "mode": 55,
+          "function": "byteExit",
+          "cycles": [
+            4564,
+            4180
+          ],
+          "fast": true,
+          "events": 1024,
+          "trace_sha256": "21a30b0da4329e3c18536e337141bc906dcef7cf222bcca29b773f8b533f489b"
+        },
+        {
+          "flags": 163,
+          "source": 24829,
+          "target": 26881,
+          "count": 512,
+          "mode": 48,
+          "function": "replicate",
+          "cycles": [
+            8942,
+            8174
+          ],
+          "fast": true,
+          "events": 2042,
+          "trace_sha256": "35769217ad3716c16481474b9a787712b3def0fabc0d31b77cf6f6117524b707"
+        },
+        {
+          "flags": 163,
+          "source": 24829,
+          "target": 26881,
+          "count": 512,
+          "mode": 48,
+          "function": "byteExit",
+          "cycles": [
+            8917,
+            8149
+          ],
+          "fast": true,
+          "events": 2042,
+          "trace_sha256": "35769217ad3716c16481474b9a787712b3def0fabc0d31b77cf6f6117524b707"
+        },
+        {
+          "flags": 231,
+          "source": 24829,
+          "target": 26881,
+          "count": 2,
+          "mode": 55,
+          "function": "replicate",
+          "cycles": [
+            253,
+            253
+          ],
+          "fast": true,
+          "events": 6,
+          "trace_sha256": "fc3de4c46b439881000eb4e36e64847e616bbab4a95969f6f9452c188a125db2"
+        },
+        {
+          "flags": 231,
+          "source": 24829,
+          "target": 26881,
+          "count": 2,
+          "mode": 55,
+          "function": "byteExit",
+          "cycles": [
+            228,
+            228
+          ],
+          "fast": true,
+          "events": 6,
+          "trace_sha256": "fc3de4c46b439881000eb4e36e64847e616bbab4a95969f6f9452c188a125db2"
+        },
+        {
+          "flags": 231,
+          "source": 24829,
+          "target": 24830,
+          "count": 255,
+          "mode": 55,
+          "function": "replicate",
+          "cycles": [
+            5063,
+            5063
+          ],
+          "fast": true,
+          "events": 1017,
+          "trace_sha256": "15be923a55bee7912783168df88f574b30421b2873a155d4e49ebe99226b10aa"
+        },
+        {
+          "flags": 231,
+          "source": 24829,
+          "target": 24830,
+          "count": 255,
+          "mode": 55,
+          "function": "byteExit",
+          "cycles": [
+            5038,
+            5038
+          ],
+          "fast": true,
+          "events": 1017,
+          "trace_sha256": "15be923a55bee7912783168df88f574b30421b2873a155d4e49ebe99226b10aa"
+        },
+        {
+          "flags": 231,
+          "source": 24830,
+          "target": 24829,
+          "count": 256,
+          "mode": 55,
+          "function": "replicate",
+          "cycles": [
+            4580,
+            4196
+          ],
+          "fast": true,
+          "events": 1022,
+          "trace_sha256": "a6d7eb3ddabbd4e0896dc1f31ec2f94ded54f3008abad36f619876b832c51d3e"
+        },
+        {
+          "flags": 231,
+          "source": 24830,
+          "target": 24829,
+          "count": 256,
+          "mode": 55,
+          "function": "byteExit",
+          "cycles": [
+            4555,
+            4171
+          ],
+          "fast": true,
+          "events": 1022,
+          "trace_sha256": "a6d7eb3ddabbd4e0896dc1f31ec2f94ded54f3008abad36f619876b832c51d3e"
+        },
+        {
+          "flags": 231,
+          "source": 24829,
+          "target": 26881,
+          "count": 257,
+          "mode": 55,
+          "function": "replicate",
+          "cycles": [
+            4589,
+            4205
+          ],
+          "fast": true,
+          "events": 1024,
+          "trace_sha256": "21a30b0da4329e3c18536e337141bc906dcef7cf222bcca29b773f8b533f489b"
+        },
+        {
+          "flags": 231,
+          "source": 24829,
+          "target": 26881,
+          "count": 257,
+          "mode": 55,
+          "function": "byteExit",
+          "cycles": [
+            4564,
+            4180
+          ],
+          "fast": true,
+          "events": 1024,
+          "trace_sha256": "21a30b0da4329e3c18536e337141bc906dcef7cf222bcca29b773f8b533f489b"
+        },
+        {
+          "flags": 231,
+          "source": 24829,
+          "target": 26881,
+          "count": 512,
+          "mode": 48,
+          "function": "replicate",
+          "cycles": [
+            8942,
+            8174
+          ],
+          "fast": true,
+          "events": 2042,
+          "trace_sha256": "35769217ad3716c16481474b9a787712b3def0fabc0d31b77cf6f6117524b707"
+        },
+        {
+          "flags": 231,
+          "source": 24829,
+          "target": 26881,
+          "count": 512,
+          "mode": 48,
+          "function": "byteExit",
+          "cycles": [
+            8917,
+            8149
+          ],
+          "fast": true,
+          "events": 2042,
+          "trace_sha256": "35769217ad3716c16481474b9a787712b3def0fabc0d31b77cf6f6117524b707"
+        }
+      ],
+      "files": {
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round110/native/kernal-scratch/before.prg": "db4185f108431d8371f3a7f31e38b0a5b2a30922154b4f2775807e051db1dfce",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round110/native/kernal-scratch/after.prg": "ccfb367d64446272d8cf07b5bb164337913a5db511642754c9820cd7034a865e"
+      }
+    },
+    {
+      "profile": "kernal-scalars",
+      "source_sha256": "55577cef287a1e7cf57d414a5619c00d584dd5b6241871a228e4e0505db807c3",
+      "case_count": 40,
+      "cases": [
+        {
+          "flags": 32,
+          "source": 24829,
+          "target": 26881,
+          "count": 2,
+          "mode": 55,
+          "function": "replicate",
+          "cycles": [
+            253,
+            253
+          ],
+          "fast": true,
+          "events": 6,
+          "trace_sha256": "fc3de4c46b439881000eb4e36e64847e616bbab4a95969f6f9452c188a125db2"
+        },
+        {
+          "flags": 32,
+          "source": 24829,
+          "target": 26881,
+          "count": 2,
+          "mode": 55,
+          "function": "byteExit",
+          "cycles": [
+            228,
+            228
+          ],
+          "fast": true,
+          "events": 6,
+          "trace_sha256": "fc3de4c46b439881000eb4e36e64847e616bbab4a95969f6f9452c188a125db2"
+        },
+        {
+          "flags": 32,
+          "source": 24829,
+          "target": 24830,
+          "count": 255,
+          "mode": 55,
+          "function": "replicate",
+          "cycles": [
+            5063,
+            5063
+          ],
+          "fast": true,
+          "events": 1017,
+          "trace_sha256": "15be923a55bee7912783168df88f574b30421b2873a155d4e49ebe99226b10aa"
+        },
+        {
+          "flags": 32,
+          "source": 24829,
+          "target": 24830,
+          "count": 255,
+          "mode": 55,
+          "function": "byteExit",
+          "cycles": [
+            5038,
+            5038
+          ],
+          "fast": true,
+          "events": 1017,
+          "trace_sha256": "15be923a55bee7912783168df88f574b30421b2873a155d4e49ebe99226b10aa"
+        },
+        {
+          "flags": 32,
+          "source": 24830,
+          "target": 24829,
+          "count": 256,
+          "mode": 55,
+          "function": "replicate",
+          "cycles": [
+            4580,
+            4196
+          ],
+          "fast": true,
+          "events": 1022,
+          "trace_sha256": "a6d7eb3ddabbd4e0896dc1f31ec2f94ded54f3008abad36f619876b832c51d3e"
+        },
+        {
+          "flags": 32,
+          "source": 24830,
+          "target": 24829,
+          "count": 256,
+          "mode": 55,
+          "function": "byteExit",
+          "cycles": [
+            4555,
+            4171
+          ],
+          "fast": true,
+          "events": 1022,
+          "trace_sha256": "a6d7eb3ddabbd4e0896dc1f31ec2f94ded54f3008abad36f619876b832c51d3e"
+        },
+        {
+          "flags": 32,
+          "source": 24829,
+          "target": 26881,
+          "count": 257,
+          "mode": 55,
+          "function": "replicate",
+          "cycles": [
+            4589,
+            4205
+          ],
+          "fast": true,
+          "events": 1024,
+          "trace_sha256": "21a30b0da4329e3c18536e337141bc906dcef7cf222bcca29b773f8b533f489b"
+        },
+        {
+          "flags": 32,
+          "source": 24829,
+          "target": 26881,
+          "count": 257,
+          "mode": 55,
+          "function": "byteExit",
+          "cycles": [
+            4564,
+            4180
+          ],
+          "fast": true,
+          "events": 1024,
+          "trace_sha256": "21a30b0da4329e3c18536e337141bc906dcef7cf222bcca29b773f8b533f489b"
+        },
+        {
+          "flags": 32,
+          "source": 24829,
+          "target": 26881,
+          "count": 512,
+          "mode": 48,
+          "function": "replicate",
+          "cycles": [
+            8942,
+            8174
+          ],
+          "fast": true,
+          "events": 2042,
+          "trace_sha256": "35769217ad3716c16481474b9a787712b3def0fabc0d31b77cf6f6117524b707"
+        },
+        {
+          "flags": 32,
+          "source": 24829,
+          "target": 26881,
+          "count": 512,
+          "mode": 48,
+          "function": "byteExit",
+          "cycles": [
+            8917,
+            8149
+          ],
+          "fast": true,
+          "events": 2042,
+          "trace_sha256": "35769217ad3716c16481474b9a787712b3def0fabc0d31b77cf6f6117524b707"
+        },
+        {
+          "flags": 36,
+          "source": 24829,
+          "target": 26881,
+          "count": 2,
+          "mode": 55,
+          "function": "replicate",
+          "cycles": [
+            253,
+            253
+          ],
+          "fast": true,
+          "events": 6,
+          "trace_sha256": "fc3de4c46b439881000eb4e36e64847e616bbab4a95969f6f9452c188a125db2"
+        },
+        {
+          "flags": 36,
+          "source": 24829,
+          "target": 26881,
+          "count": 2,
+          "mode": 55,
+          "function": "byteExit",
+          "cycles": [
+            228,
+            228
+          ],
+          "fast": true,
+          "events": 6,
+          "trace_sha256": "fc3de4c46b439881000eb4e36e64847e616bbab4a95969f6f9452c188a125db2"
+        },
+        {
+          "flags": 36,
+          "source": 24829,
+          "target": 24830,
+          "count": 255,
+          "mode": 55,
+          "function": "replicate",
+          "cycles": [
+            5063,
+            5063
+          ],
+          "fast": true,
+          "events": 1017,
+          "trace_sha256": "15be923a55bee7912783168df88f574b30421b2873a155d4e49ebe99226b10aa"
+        },
+        {
+          "flags": 36,
+          "source": 24829,
+          "target": 24830,
+          "count": 255,
+          "mode": 55,
+          "function": "byteExit",
+          "cycles": [
+            5038,
+            5038
+          ],
+          "fast": true,
+          "events": 1017,
+          "trace_sha256": "15be923a55bee7912783168df88f574b30421b2873a155d4e49ebe99226b10aa"
+        },
+        {
+          "flags": 36,
+          "source": 24830,
+          "target": 24829,
+          "count": 256,
+          "mode": 55,
+          "function": "replicate",
+          "cycles": [
+            4580,
+            4196
+          ],
+          "fast": true,
+          "events": 1022,
+          "trace_sha256": "a6d7eb3ddabbd4e0896dc1f31ec2f94ded54f3008abad36f619876b832c51d3e"
+        },
+        {
+          "flags": 36,
+          "source": 24830,
+          "target": 24829,
+          "count": 256,
+          "mode": 55,
+          "function": "byteExit",
+          "cycles": [
+            4555,
+            4171
+          ],
+          "fast": true,
+          "events": 1022,
+          "trace_sha256": "a6d7eb3ddabbd4e0896dc1f31ec2f94ded54f3008abad36f619876b832c51d3e"
+        },
+        {
+          "flags": 36,
+          "source": 24829,
+          "target": 26881,
+          "count": 257,
+          "mode": 55,
+          "function": "replicate",
+          "cycles": [
+            4589,
+            4205
+          ],
+          "fast": true,
+          "events": 1024,
+          "trace_sha256": "21a30b0da4329e3c18536e337141bc906dcef7cf222bcca29b773f8b533f489b"
+        },
+        {
+          "flags": 36,
+          "source": 24829,
+          "target": 26881,
+          "count": 257,
+          "mode": 55,
+          "function": "byteExit",
+          "cycles": [
+            4564,
+            4180
+          ],
+          "fast": true,
+          "events": 1024,
+          "trace_sha256": "21a30b0da4329e3c18536e337141bc906dcef7cf222bcca29b773f8b533f489b"
+        },
+        {
+          "flags": 36,
+          "source": 24829,
+          "target": 26881,
+          "count": 512,
+          "mode": 48,
+          "function": "replicate",
+          "cycles": [
+            8942,
+            8174
+          ],
+          "fast": true,
+          "events": 2042,
+          "trace_sha256": "35769217ad3716c16481474b9a787712b3def0fabc0d31b77cf6f6117524b707"
+        },
+        {
+          "flags": 36,
+          "source": 24829,
+          "target": 26881,
+          "count": 512,
+          "mode": 48,
+          "function": "byteExit",
+          "cycles": [
+            8917,
+            8149
+          ],
+          "fast": true,
+          "events": 2042,
+          "trace_sha256": "35769217ad3716c16481474b9a787712b3def0fabc0d31b77cf6f6117524b707"
+        },
+        {
+          "flags": 163,
+          "source": 24829,
+          "target": 26881,
+          "count": 2,
+          "mode": 55,
+          "function": "replicate",
+          "cycles": [
+            253,
+            253
+          ],
+          "fast": true,
+          "events": 6,
+          "trace_sha256": "fc3de4c46b439881000eb4e36e64847e616bbab4a95969f6f9452c188a125db2"
+        },
+        {
+          "flags": 163,
+          "source": 24829,
+          "target": 26881,
+          "count": 2,
+          "mode": 55,
+          "function": "byteExit",
+          "cycles": [
+            228,
+            228
+          ],
+          "fast": true,
+          "events": 6,
+          "trace_sha256": "fc3de4c46b439881000eb4e36e64847e616bbab4a95969f6f9452c188a125db2"
+        },
+        {
+          "flags": 163,
+          "source": 24829,
+          "target": 24830,
+          "count": 255,
+          "mode": 55,
+          "function": "replicate",
+          "cycles": [
+            5063,
+            5063
+          ],
+          "fast": true,
+          "events": 1017,
+          "trace_sha256": "15be923a55bee7912783168df88f574b30421b2873a155d4e49ebe99226b10aa"
+        },
+        {
+          "flags": 163,
+          "source": 24829,
+          "target": 24830,
+          "count": 255,
+          "mode": 55,
+          "function": "byteExit",
+          "cycles": [
+            5038,
+            5038
+          ],
+          "fast": true,
+          "events": 1017,
+          "trace_sha256": "15be923a55bee7912783168df88f574b30421b2873a155d4e49ebe99226b10aa"
+        },
+        {
+          "flags": 163,
+          "source": 24830,
+          "target": 24829,
+          "count": 256,
+          "mode": 55,
+          "function": "replicate",
+          "cycles": [
+            4580,
+            4196
+          ],
+          "fast": true,
+          "events": 1022,
+          "trace_sha256": "a6d7eb3ddabbd4e0896dc1f31ec2f94ded54f3008abad36f619876b832c51d3e"
+        },
+        {
+          "flags": 163,
+          "source": 24830,
+          "target": 24829,
+          "count": 256,
+          "mode": 55,
+          "function": "byteExit",
+          "cycles": [
+            4555,
+            4171
+          ],
+          "fast": true,
+          "events": 1022,
+          "trace_sha256": "a6d7eb3ddabbd4e0896dc1f31ec2f94ded54f3008abad36f619876b832c51d3e"
+        },
+        {
+          "flags": 163,
+          "source": 24829,
+          "target": 26881,
+          "count": 257,
+          "mode": 55,
+          "function": "replicate",
+          "cycles": [
+            4589,
+            4205
+          ],
+          "fast": true,
+          "events": 1024,
+          "trace_sha256": "21a30b0da4329e3c18536e337141bc906dcef7cf222bcca29b773f8b533f489b"
+        },
+        {
+          "flags": 163,
+          "source": 24829,
+          "target": 26881,
+          "count": 257,
+          "mode": 55,
+          "function": "byteExit",
+          "cycles": [
+            4564,
+            4180
+          ],
+          "fast": true,
+          "events": 1024,
+          "trace_sha256": "21a30b0da4329e3c18536e337141bc906dcef7cf222bcca29b773f8b533f489b"
+        },
+        {
+          "flags": 163,
+          "source": 24829,
+          "target": 26881,
+          "count": 512,
+          "mode": 48,
+          "function": "replicate",
+          "cycles": [
+            8942,
+            8174
+          ],
+          "fast": true,
+          "events": 2042,
+          "trace_sha256": "35769217ad3716c16481474b9a787712b3def0fabc0d31b77cf6f6117524b707"
+        },
+        {
+          "flags": 163,
+          "source": 24829,
+          "target": 26881,
+          "count": 512,
+          "mode": 48,
+          "function": "byteExit",
+          "cycles": [
+            8917,
+            8149
+          ],
+          "fast": true,
+          "events": 2042,
+          "trace_sha256": "35769217ad3716c16481474b9a787712b3def0fabc0d31b77cf6f6117524b707"
+        },
+        {
+          "flags": 231,
+          "source": 24829,
+          "target": 26881,
+          "count": 2,
+          "mode": 55,
+          "function": "replicate",
+          "cycles": [
+            253,
+            253
+          ],
+          "fast": true,
+          "events": 6,
+          "trace_sha256": "fc3de4c46b439881000eb4e36e64847e616bbab4a95969f6f9452c188a125db2"
+        },
+        {
+          "flags": 231,
+          "source": 24829,
+          "target": 26881,
+          "count": 2,
+          "mode": 55,
+          "function": "byteExit",
+          "cycles": [
+            228,
+            228
+          ],
+          "fast": true,
+          "events": 6,
+          "trace_sha256": "fc3de4c46b439881000eb4e36e64847e616bbab4a95969f6f9452c188a125db2"
+        },
+        {
+          "flags": 231,
+          "source": 24829,
+          "target": 24830,
+          "count": 255,
+          "mode": 55,
+          "function": "replicate",
+          "cycles": [
+            5063,
+            5063
+          ],
+          "fast": true,
+          "events": 1017,
+          "trace_sha256": "15be923a55bee7912783168df88f574b30421b2873a155d4e49ebe99226b10aa"
+        },
+        {
+          "flags": 231,
+          "source": 24829,
+          "target": 24830,
+          "count": 255,
+          "mode": 55,
+          "function": "byteExit",
+          "cycles": [
+            5038,
+            5038
+          ],
+          "fast": true,
+          "events": 1017,
+          "trace_sha256": "15be923a55bee7912783168df88f574b30421b2873a155d4e49ebe99226b10aa"
+        },
+        {
+          "flags": 231,
+          "source": 24830,
+          "target": 24829,
+          "count": 256,
+          "mode": 55,
+          "function": "replicate",
+          "cycles": [
+            4580,
+            4196
+          ],
+          "fast": true,
+          "events": 1022,
+          "trace_sha256": "a6d7eb3ddabbd4e0896dc1f31ec2f94ded54f3008abad36f619876b832c51d3e"
+        },
+        {
+          "flags": 231,
+          "source": 24830,
+          "target": 24829,
+          "count": 256,
+          "mode": 55,
+          "function": "byteExit",
+          "cycles": [
+            4555,
+            4171
+          ],
+          "fast": true,
+          "events": 1022,
+          "trace_sha256": "a6d7eb3ddabbd4e0896dc1f31ec2f94ded54f3008abad36f619876b832c51d3e"
+        },
+        {
+          "flags": 231,
+          "source": 24829,
+          "target": 26881,
+          "count": 257,
+          "mode": 55,
+          "function": "replicate",
+          "cycles": [
+            4589,
+            4205
+          ],
+          "fast": true,
+          "events": 1024,
+          "trace_sha256": "21a30b0da4329e3c18536e337141bc906dcef7cf222bcca29b773f8b533f489b"
+        },
+        {
+          "flags": 231,
+          "source": 24829,
+          "target": 26881,
+          "count": 257,
+          "mode": 55,
+          "function": "byteExit",
+          "cycles": [
+            4564,
+            4180
+          ],
+          "fast": true,
+          "events": 1024,
+          "trace_sha256": "21a30b0da4329e3c18536e337141bc906dcef7cf222bcca29b773f8b533f489b"
+        },
+        {
+          "flags": 231,
+          "source": 24829,
+          "target": 26881,
+          "count": 512,
+          "mode": 48,
+          "function": "replicate",
+          "cycles": [
+            8942,
+            8174
+          ],
+          "fast": true,
+          "events": 2042,
+          "trace_sha256": "35769217ad3716c16481474b9a787712b3def0fabc0d31b77cf6f6117524b707"
+        },
+        {
+          "flags": 231,
+          "source": 24829,
+          "target": 26881,
+          "count": 512,
+          "mode": 48,
+          "function": "byteExit",
+          "cycles": [
+            8917,
+            8149
+          ],
+          "fast": true,
+          "events": 2042,
+          "trace_sha256": "35769217ad3716c16481474b9a787712b3def0fabc0d31b77cf6f6117524b707"
+        }
+      ],
+      "files": {
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round110/native/kernal-scalars/before.prg": "db4185f108431d8371f3a7f31e38b0a5b2a30922154b4f2775807e051db1dfce",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round110/native/kernal-scalars/after.prg": "ccfb367d64446272d8cf07b5bb164337913a5db511642754c9820cd7034a865e"
+      }
+    },
+    {
+      "profile": "bare",
+      "source_sha256": "10696a24a416aa7d3b3f8ed9c8eeaf32cd5bf001668b7fd99b72c650abcd56a6",
+      "case_count": 40,
+      "cases": [
+        {
+          "flags": 32,
+          "source": 24829,
+          "target": 26881,
+          "count": 2,
+          "mode": 55,
+          "function": "replicate",
+          "cycles": [
+            253,
+            253
+          ],
+          "fast": true,
+          "events": 6,
+          "trace_sha256": "fc3de4c46b439881000eb4e36e64847e616bbab4a95969f6f9452c188a125db2"
+        },
+        {
+          "flags": 32,
+          "source": 24829,
+          "target": 26881,
+          "count": 2,
+          "mode": 55,
+          "function": "byteExit",
+          "cycles": [
+            228,
+            228
+          ],
+          "fast": true,
+          "events": 6,
+          "trace_sha256": "fc3de4c46b439881000eb4e36e64847e616bbab4a95969f6f9452c188a125db2"
+        },
+        {
+          "flags": 32,
+          "source": 24829,
+          "target": 24830,
+          "count": 255,
+          "mode": 55,
+          "function": "replicate",
+          "cycles": [
+            5063,
+            5063
+          ],
+          "fast": true,
+          "events": 1017,
+          "trace_sha256": "15be923a55bee7912783168df88f574b30421b2873a155d4e49ebe99226b10aa"
+        },
+        {
+          "flags": 32,
+          "source": 24829,
+          "target": 24830,
+          "count": 255,
+          "mode": 55,
+          "function": "byteExit",
+          "cycles": [
+            5038,
+            5038
+          ],
+          "fast": true,
+          "events": 1017,
+          "trace_sha256": "15be923a55bee7912783168df88f574b30421b2873a155d4e49ebe99226b10aa"
+        },
+        {
+          "flags": 32,
+          "source": 24830,
+          "target": 24829,
+          "count": 256,
+          "mode": 55,
+          "function": "replicate",
+          "cycles": [
+            4580,
+            4196
+          ],
+          "fast": true,
+          "events": 1022,
+          "trace_sha256": "a6d7eb3ddabbd4e0896dc1f31ec2f94ded54f3008abad36f619876b832c51d3e"
+        },
+        {
+          "flags": 32,
+          "source": 24830,
+          "target": 24829,
+          "count": 256,
+          "mode": 55,
+          "function": "byteExit",
+          "cycles": [
+            4555,
+            4171
+          ],
+          "fast": true,
+          "events": 1022,
+          "trace_sha256": "a6d7eb3ddabbd4e0896dc1f31ec2f94ded54f3008abad36f619876b832c51d3e"
+        },
+        {
+          "flags": 32,
+          "source": 24829,
+          "target": 26881,
+          "count": 257,
+          "mode": 55,
+          "function": "replicate",
+          "cycles": [
+            4589,
+            4205
+          ],
+          "fast": true,
+          "events": 1024,
+          "trace_sha256": "21a30b0da4329e3c18536e337141bc906dcef7cf222bcca29b773f8b533f489b"
+        },
+        {
+          "flags": 32,
+          "source": 24829,
+          "target": 26881,
+          "count": 257,
+          "mode": 55,
+          "function": "byteExit",
+          "cycles": [
+            4564,
+            4180
+          ],
+          "fast": true,
+          "events": 1024,
+          "trace_sha256": "21a30b0da4329e3c18536e337141bc906dcef7cf222bcca29b773f8b533f489b"
+        },
+        {
+          "flags": 32,
+          "source": 24829,
+          "target": 26881,
+          "count": 512,
+          "mode": 48,
+          "function": "replicate",
+          "cycles": [
+            8942,
+            8174
+          ],
+          "fast": true,
+          "events": 2042,
+          "trace_sha256": "35769217ad3716c16481474b9a787712b3def0fabc0d31b77cf6f6117524b707"
+        },
+        {
+          "flags": 32,
+          "source": 24829,
+          "target": 26881,
+          "count": 512,
+          "mode": 48,
+          "function": "byteExit",
+          "cycles": [
+            8917,
+            8149
+          ],
+          "fast": true,
+          "events": 2042,
+          "trace_sha256": "35769217ad3716c16481474b9a787712b3def0fabc0d31b77cf6f6117524b707"
+        },
+        {
+          "flags": 36,
+          "source": 24829,
+          "target": 26881,
+          "count": 2,
+          "mode": 55,
+          "function": "replicate",
+          "cycles": [
+            253,
+            253
+          ],
+          "fast": true,
+          "events": 6,
+          "trace_sha256": "fc3de4c46b439881000eb4e36e64847e616bbab4a95969f6f9452c188a125db2"
+        },
+        {
+          "flags": 36,
+          "source": 24829,
+          "target": 26881,
+          "count": 2,
+          "mode": 55,
+          "function": "byteExit",
+          "cycles": [
+            228,
+            228
+          ],
+          "fast": true,
+          "events": 6,
+          "trace_sha256": "fc3de4c46b439881000eb4e36e64847e616bbab4a95969f6f9452c188a125db2"
+        },
+        {
+          "flags": 36,
+          "source": 24829,
+          "target": 24830,
+          "count": 255,
+          "mode": 55,
+          "function": "replicate",
+          "cycles": [
+            5063,
+            5063
+          ],
+          "fast": true,
+          "events": 1017,
+          "trace_sha256": "15be923a55bee7912783168df88f574b30421b2873a155d4e49ebe99226b10aa"
+        },
+        {
+          "flags": 36,
+          "source": 24829,
+          "target": 24830,
+          "count": 255,
+          "mode": 55,
+          "function": "byteExit",
+          "cycles": [
+            5038,
+            5038
+          ],
+          "fast": true,
+          "events": 1017,
+          "trace_sha256": "15be923a55bee7912783168df88f574b30421b2873a155d4e49ebe99226b10aa"
+        },
+        {
+          "flags": 36,
+          "source": 24830,
+          "target": 24829,
+          "count": 256,
+          "mode": 55,
+          "function": "replicate",
+          "cycles": [
+            4580,
+            4196
+          ],
+          "fast": true,
+          "events": 1022,
+          "trace_sha256": "a6d7eb3ddabbd4e0896dc1f31ec2f94ded54f3008abad36f619876b832c51d3e"
+        },
+        {
+          "flags": 36,
+          "source": 24830,
+          "target": 24829,
+          "count": 256,
+          "mode": 55,
+          "function": "byteExit",
+          "cycles": [
+            4555,
+            4171
+          ],
+          "fast": true,
+          "events": 1022,
+          "trace_sha256": "a6d7eb3ddabbd4e0896dc1f31ec2f94ded54f3008abad36f619876b832c51d3e"
+        },
+        {
+          "flags": 36,
+          "source": 24829,
+          "target": 26881,
+          "count": 257,
+          "mode": 55,
+          "function": "replicate",
+          "cycles": [
+            4589,
+            4205
+          ],
+          "fast": true,
+          "events": 1024,
+          "trace_sha256": "21a30b0da4329e3c18536e337141bc906dcef7cf222bcca29b773f8b533f489b"
+        },
+        {
+          "flags": 36,
+          "source": 24829,
+          "target": 26881,
+          "count": 257,
+          "mode": 55,
+          "function": "byteExit",
+          "cycles": [
+            4564,
+            4180
+          ],
+          "fast": true,
+          "events": 1024,
+          "trace_sha256": "21a30b0da4329e3c18536e337141bc906dcef7cf222bcca29b773f8b533f489b"
+        },
+        {
+          "flags": 36,
+          "source": 24829,
+          "target": 26881,
+          "count": 512,
+          "mode": 48,
+          "function": "replicate",
+          "cycles": [
+            8942,
+            8174
+          ],
+          "fast": true,
+          "events": 2042,
+          "trace_sha256": "35769217ad3716c16481474b9a787712b3def0fabc0d31b77cf6f6117524b707"
+        },
+        {
+          "flags": 36,
+          "source": 24829,
+          "target": 26881,
+          "count": 512,
+          "mode": 48,
+          "function": "byteExit",
+          "cycles": [
+            8917,
+            8149
+          ],
+          "fast": true,
+          "events": 2042,
+          "trace_sha256": "35769217ad3716c16481474b9a787712b3def0fabc0d31b77cf6f6117524b707"
+        },
+        {
+          "flags": 163,
+          "source": 24829,
+          "target": 26881,
+          "count": 2,
+          "mode": 55,
+          "function": "replicate",
+          "cycles": [
+            253,
+            253
+          ],
+          "fast": true,
+          "events": 6,
+          "trace_sha256": "fc3de4c46b439881000eb4e36e64847e616bbab4a95969f6f9452c188a125db2"
+        },
+        {
+          "flags": 163,
+          "source": 24829,
+          "target": 26881,
+          "count": 2,
+          "mode": 55,
+          "function": "byteExit",
+          "cycles": [
+            228,
+            228
+          ],
+          "fast": true,
+          "events": 6,
+          "trace_sha256": "fc3de4c46b439881000eb4e36e64847e616bbab4a95969f6f9452c188a125db2"
+        },
+        {
+          "flags": 163,
+          "source": 24829,
+          "target": 24830,
+          "count": 255,
+          "mode": 55,
+          "function": "replicate",
+          "cycles": [
+            5063,
+            5063
+          ],
+          "fast": true,
+          "events": 1017,
+          "trace_sha256": "15be923a55bee7912783168df88f574b30421b2873a155d4e49ebe99226b10aa"
+        },
+        {
+          "flags": 163,
+          "source": 24829,
+          "target": 24830,
+          "count": 255,
+          "mode": 55,
+          "function": "byteExit",
+          "cycles": [
+            5038,
+            5038
+          ],
+          "fast": true,
+          "events": 1017,
+          "trace_sha256": "15be923a55bee7912783168df88f574b30421b2873a155d4e49ebe99226b10aa"
+        },
+        {
+          "flags": 163,
+          "source": 24830,
+          "target": 24829,
+          "count": 256,
+          "mode": 55,
+          "function": "replicate",
+          "cycles": [
+            4580,
+            4196
+          ],
+          "fast": true,
+          "events": 1022,
+          "trace_sha256": "a6d7eb3ddabbd4e0896dc1f31ec2f94ded54f3008abad36f619876b832c51d3e"
+        },
+        {
+          "flags": 163,
+          "source": 24830,
+          "target": 24829,
+          "count": 256,
+          "mode": 55,
+          "function": "byteExit",
+          "cycles": [
+            4555,
+            4171
+          ],
+          "fast": true,
+          "events": 1022,
+          "trace_sha256": "a6d7eb3ddabbd4e0896dc1f31ec2f94ded54f3008abad36f619876b832c51d3e"
+        },
+        {
+          "flags": 163,
+          "source": 24829,
+          "target": 26881,
+          "count": 257,
+          "mode": 55,
+          "function": "replicate",
+          "cycles": [
+            4589,
+            4205
+          ],
+          "fast": true,
+          "events": 1024,
+          "trace_sha256": "21a30b0da4329e3c18536e337141bc906dcef7cf222bcca29b773f8b533f489b"
+        },
+        {
+          "flags": 163,
+          "source": 24829,
+          "target": 26881,
+          "count": 257,
+          "mode": 55,
+          "function": "byteExit",
+          "cycles": [
+            4564,
+            4180
+          ],
+          "fast": true,
+          "events": 1024,
+          "trace_sha256": "21a30b0da4329e3c18536e337141bc906dcef7cf222bcca29b773f8b533f489b"
+        },
+        {
+          "flags": 163,
+          "source": 24829,
+          "target": 26881,
+          "count": 512,
+          "mode": 48,
+          "function": "replicate",
+          "cycles": [
+            8942,
+            8174
+          ],
+          "fast": true,
+          "events": 2042,
+          "trace_sha256": "35769217ad3716c16481474b9a787712b3def0fabc0d31b77cf6f6117524b707"
+        },
+        {
+          "flags": 163,
+          "source": 24829,
+          "target": 26881,
+          "count": 512,
+          "mode": 48,
+          "function": "byteExit",
+          "cycles": [
+            8917,
+            8149
+          ],
+          "fast": true,
+          "events": 2042,
+          "trace_sha256": "35769217ad3716c16481474b9a787712b3def0fabc0d31b77cf6f6117524b707"
+        },
+        {
+          "flags": 231,
+          "source": 24829,
+          "target": 26881,
+          "count": 2,
+          "mode": 55,
+          "function": "replicate",
+          "cycles": [
+            253,
+            253
+          ],
+          "fast": true,
+          "events": 6,
+          "trace_sha256": "fc3de4c46b439881000eb4e36e64847e616bbab4a95969f6f9452c188a125db2"
+        },
+        {
+          "flags": 231,
+          "source": 24829,
+          "target": 26881,
+          "count": 2,
+          "mode": 55,
+          "function": "byteExit",
+          "cycles": [
+            228,
+            228
+          ],
+          "fast": true,
+          "events": 6,
+          "trace_sha256": "fc3de4c46b439881000eb4e36e64847e616bbab4a95969f6f9452c188a125db2"
+        },
+        {
+          "flags": 231,
+          "source": 24829,
+          "target": 24830,
+          "count": 255,
+          "mode": 55,
+          "function": "replicate",
+          "cycles": [
+            5063,
+            5063
+          ],
+          "fast": true,
+          "events": 1017,
+          "trace_sha256": "15be923a55bee7912783168df88f574b30421b2873a155d4e49ebe99226b10aa"
+        },
+        {
+          "flags": 231,
+          "source": 24829,
+          "target": 24830,
+          "count": 255,
+          "mode": 55,
+          "function": "byteExit",
+          "cycles": [
+            5038,
+            5038
+          ],
+          "fast": true,
+          "events": 1017,
+          "trace_sha256": "15be923a55bee7912783168df88f574b30421b2873a155d4e49ebe99226b10aa"
+        },
+        {
+          "flags": 231,
+          "source": 24830,
+          "target": 24829,
+          "count": 256,
+          "mode": 55,
+          "function": "replicate",
+          "cycles": [
+            4580,
+            4196
+          ],
+          "fast": true,
+          "events": 1022,
+          "trace_sha256": "a6d7eb3ddabbd4e0896dc1f31ec2f94ded54f3008abad36f619876b832c51d3e"
+        },
+        {
+          "flags": 231,
+          "source": 24830,
+          "target": 24829,
+          "count": 256,
+          "mode": 55,
+          "function": "byteExit",
+          "cycles": [
+            4555,
+            4171
+          ],
+          "fast": true,
+          "events": 1022,
+          "trace_sha256": "a6d7eb3ddabbd4e0896dc1f31ec2f94ded54f3008abad36f619876b832c51d3e"
+        },
+        {
+          "flags": 231,
+          "source": 24829,
+          "target": 26881,
+          "count": 257,
+          "mode": 55,
+          "function": "replicate",
+          "cycles": [
+            4589,
+            4205
+          ],
+          "fast": true,
+          "events": 1024,
+          "trace_sha256": "21a30b0da4329e3c18536e337141bc906dcef7cf222bcca29b773f8b533f489b"
+        },
+        {
+          "flags": 231,
+          "source": 24829,
+          "target": 26881,
+          "count": 257,
+          "mode": 55,
+          "function": "byteExit",
+          "cycles": [
+            4564,
+            4180
+          ],
+          "fast": true,
+          "events": 1024,
+          "trace_sha256": "21a30b0da4329e3c18536e337141bc906dcef7cf222bcca29b773f8b533f489b"
+        },
+        {
+          "flags": 231,
+          "source": 24829,
+          "target": 26881,
+          "count": 512,
+          "mode": 48,
+          "function": "replicate",
+          "cycles": [
+            8942,
+            8174
+          ],
+          "fast": true,
+          "events": 2042,
+          "trace_sha256": "35769217ad3716c16481474b9a787712b3def0fabc0d31b77cf6f6117524b707"
+        },
+        {
+          "flags": 231,
+          "source": 24829,
+          "target": 26881,
+          "count": 512,
+          "mode": 48,
+          "function": "byteExit",
+          "cycles": [
+            8917,
+            8149
+          ],
+          "fast": true,
+          "events": 2042,
+          "trace_sha256": "35769217ad3716c16481474b9a787712b3def0fabc0d31b77cf6f6117524b707"
+        }
+      ],
+      "files": {
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round110/native/bare/before.prg": "0bb9ea26768ec99e813353c9f1a6372838c18f6f29eab08f2da711d703ba255d",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round110/native/bare/after.prg": "43c306d5b20006d7cf4ffa0de3d88c8b5beb441c6a58aff44d5da9225cbb9005"
+      }
+    },
+    {
+      "profile": "remapped-pairs",
+      "source_sha256": "12bf67e26d0f3bdff2417caf1d29c19d3017f4b3812efabb28049f9edea18cc0",
+      "case_count": 40,
+      "cases": [
+        {
+          "flags": 32,
+          "source": 24829,
+          "target": 26881,
+          "count": 2,
+          "mode": 55,
+          "function": "replicate",
+          "cycles": [
+            253,
+            253
+          ],
+          "fast": true,
+          "events": 6,
+          "trace_sha256": "fc3de4c46b439881000eb4e36e64847e616bbab4a95969f6f9452c188a125db2"
+        },
+        {
+          "flags": 32,
+          "source": 24829,
+          "target": 26881,
+          "count": 2,
+          "mode": 55,
+          "function": "byteExit",
+          "cycles": [
+            228,
+            228
+          ],
+          "fast": true,
+          "events": 6,
+          "trace_sha256": "fc3de4c46b439881000eb4e36e64847e616bbab4a95969f6f9452c188a125db2"
+        },
+        {
+          "flags": 32,
+          "source": 24829,
+          "target": 24830,
+          "count": 255,
+          "mode": 55,
+          "function": "replicate",
+          "cycles": [
+            5063,
+            5063
+          ],
+          "fast": true,
+          "events": 1017,
+          "trace_sha256": "15be923a55bee7912783168df88f574b30421b2873a155d4e49ebe99226b10aa"
+        },
+        {
+          "flags": 32,
+          "source": 24829,
+          "target": 24830,
+          "count": 255,
+          "mode": 55,
+          "function": "byteExit",
+          "cycles": [
+            5038,
+            5038
+          ],
+          "fast": true,
+          "events": 1017,
+          "trace_sha256": "15be923a55bee7912783168df88f574b30421b2873a155d4e49ebe99226b10aa"
+        },
+        {
+          "flags": 32,
+          "source": 24830,
+          "target": 24829,
+          "count": 256,
+          "mode": 55,
+          "function": "replicate",
+          "cycles": [
+            4580,
+            4196
+          ],
+          "fast": true,
+          "events": 1022,
+          "trace_sha256": "a6d7eb3ddabbd4e0896dc1f31ec2f94ded54f3008abad36f619876b832c51d3e"
+        },
+        {
+          "flags": 32,
+          "source": 24830,
+          "target": 24829,
+          "count": 256,
+          "mode": 55,
+          "function": "byteExit",
+          "cycles": [
+            4555,
+            4171
+          ],
+          "fast": true,
+          "events": 1022,
+          "trace_sha256": "a6d7eb3ddabbd4e0896dc1f31ec2f94ded54f3008abad36f619876b832c51d3e"
+        },
+        {
+          "flags": 32,
+          "source": 24829,
+          "target": 26881,
+          "count": 257,
+          "mode": 55,
+          "function": "replicate",
+          "cycles": [
+            4589,
+            4205
+          ],
+          "fast": true,
+          "events": 1024,
+          "trace_sha256": "21a30b0da4329e3c18536e337141bc906dcef7cf222bcca29b773f8b533f489b"
+        },
+        {
+          "flags": 32,
+          "source": 24829,
+          "target": 26881,
+          "count": 257,
+          "mode": 55,
+          "function": "byteExit",
+          "cycles": [
+            4564,
+            4180
+          ],
+          "fast": true,
+          "events": 1024,
+          "trace_sha256": "21a30b0da4329e3c18536e337141bc906dcef7cf222bcca29b773f8b533f489b"
+        },
+        {
+          "flags": 32,
+          "source": 24829,
+          "target": 26881,
+          "count": 512,
+          "mode": 48,
+          "function": "replicate",
+          "cycles": [
+            8942,
+            8174
+          ],
+          "fast": true,
+          "events": 2042,
+          "trace_sha256": "35769217ad3716c16481474b9a787712b3def0fabc0d31b77cf6f6117524b707"
+        },
+        {
+          "flags": 32,
+          "source": 24829,
+          "target": 26881,
+          "count": 512,
+          "mode": 48,
+          "function": "byteExit",
+          "cycles": [
+            8917,
+            8149
+          ],
+          "fast": true,
+          "events": 2042,
+          "trace_sha256": "35769217ad3716c16481474b9a787712b3def0fabc0d31b77cf6f6117524b707"
+        },
+        {
+          "flags": 36,
+          "source": 24829,
+          "target": 26881,
+          "count": 2,
+          "mode": 55,
+          "function": "replicate",
+          "cycles": [
+            253,
+            253
+          ],
+          "fast": true,
+          "events": 6,
+          "trace_sha256": "fc3de4c46b439881000eb4e36e64847e616bbab4a95969f6f9452c188a125db2"
+        },
+        {
+          "flags": 36,
+          "source": 24829,
+          "target": 26881,
+          "count": 2,
+          "mode": 55,
+          "function": "byteExit",
+          "cycles": [
+            228,
+            228
+          ],
+          "fast": true,
+          "events": 6,
+          "trace_sha256": "fc3de4c46b439881000eb4e36e64847e616bbab4a95969f6f9452c188a125db2"
+        },
+        {
+          "flags": 36,
+          "source": 24829,
+          "target": 24830,
+          "count": 255,
+          "mode": 55,
+          "function": "replicate",
+          "cycles": [
+            5063,
+            5063
+          ],
+          "fast": true,
+          "events": 1017,
+          "trace_sha256": "15be923a55bee7912783168df88f574b30421b2873a155d4e49ebe99226b10aa"
+        },
+        {
+          "flags": 36,
+          "source": 24829,
+          "target": 24830,
+          "count": 255,
+          "mode": 55,
+          "function": "byteExit",
+          "cycles": [
+            5038,
+            5038
+          ],
+          "fast": true,
+          "events": 1017,
+          "trace_sha256": "15be923a55bee7912783168df88f574b30421b2873a155d4e49ebe99226b10aa"
+        },
+        {
+          "flags": 36,
+          "source": 24830,
+          "target": 24829,
+          "count": 256,
+          "mode": 55,
+          "function": "replicate",
+          "cycles": [
+            4580,
+            4196
+          ],
+          "fast": true,
+          "events": 1022,
+          "trace_sha256": "a6d7eb3ddabbd4e0896dc1f31ec2f94ded54f3008abad36f619876b832c51d3e"
+        },
+        {
+          "flags": 36,
+          "source": 24830,
+          "target": 24829,
+          "count": 256,
+          "mode": 55,
+          "function": "byteExit",
+          "cycles": [
+            4555,
+            4171
+          ],
+          "fast": true,
+          "events": 1022,
+          "trace_sha256": "a6d7eb3ddabbd4e0896dc1f31ec2f94ded54f3008abad36f619876b832c51d3e"
+        },
+        {
+          "flags": 36,
+          "source": 24829,
+          "target": 26881,
+          "count": 257,
+          "mode": 55,
+          "function": "replicate",
+          "cycles": [
+            4589,
+            4205
+          ],
+          "fast": true,
+          "events": 1024,
+          "trace_sha256": "21a30b0da4329e3c18536e337141bc906dcef7cf222bcca29b773f8b533f489b"
+        },
+        {
+          "flags": 36,
+          "source": 24829,
+          "target": 26881,
+          "count": 257,
+          "mode": 55,
+          "function": "byteExit",
+          "cycles": [
+            4564,
+            4180
+          ],
+          "fast": true,
+          "events": 1024,
+          "trace_sha256": "21a30b0da4329e3c18536e337141bc906dcef7cf222bcca29b773f8b533f489b"
+        },
+        {
+          "flags": 36,
+          "source": 24829,
+          "target": 26881,
+          "count": 512,
+          "mode": 48,
+          "function": "replicate",
+          "cycles": [
+            8942,
+            8174
+          ],
+          "fast": true,
+          "events": 2042,
+          "trace_sha256": "35769217ad3716c16481474b9a787712b3def0fabc0d31b77cf6f6117524b707"
+        },
+        {
+          "flags": 36,
+          "source": 24829,
+          "target": 26881,
+          "count": 512,
+          "mode": 48,
+          "function": "byteExit",
+          "cycles": [
+            8917,
+            8149
+          ],
+          "fast": true,
+          "events": 2042,
+          "trace_sha256": "35769217ad3716c16481474b9a787712b3def0fabc0d31b77cf6f6117524b707"
+        },
+        {
+          "flags": 163,
+          "source": 24829,
+          "target": 26881,
+          "count": 2,
+          "mode": 55,
+          "function": "replicate",
+          "cycles": [
+            253,
+            253
+          ],
+          "fast": true,
+          "events": 6,
+          "trace_sha256": "fc3de4c46b439881000eb4e36e64847e616bbab4a95969f6f9452c188a125db2"
+        },
+        {
+          "flags": 163,
+          "source": 24829,
+          "target": 26881,
+          "count": 2,
+          "mode": 55,
+          "function": "byteExit",
+          "cycles": [
+            228,
+            228
+          ],
+          "fast": true,
+          "events": 6,
+          "trace_sha256": "fc3de4c46b439881000eb4e36e64847e616bbab4a95969f6f9452c188a125db2"
+        },
+        {
+          "flags": 163,
+          "source": 24829,
+          "target": 24830,
+          "count": 255,
+          "mode": 55,
+          "function": "replicate",
+          "cycles": [
+            5063,
+            5063
+          ],
+          "fast": true,
+          "events": 1017,
+          "trace_sha256": "15be923a55bee7912783168df88f574b30421b2873a155d4e49ebe99226b10aa"
+        },
+        {
+          "flags": 163,
+          "source": 24829,
+          "target": 24830,
+          "count": 255,
+          "mode": 55,
+          "function": "byteExit",
+          "cycles": [
+            5038,
+            5038
+          ],
+          "fast": true,
+          "events": 1017,
+          "trace_sha256": "15be923a55bee7912783168df88f574b30421b2873a155d4e49ebe99226b10aa"
+        },
+        {
+          "flags": 163,
+          "source": 24830,
+          "target": 24829,
+          "count": 256,
+          "mode": 55,
+          "function": "replicate",
+          "cycles": [
+            4580,
+            4196
+          ],
+          "fast": true,
+          "events": 1022,
+          "trace_sha256": "a6d7eb3ddabbd4e0896dc1f31ec2f94ded54f3008abad36f619876b832c51d3e"
+        },
+        {
+          "flags": 163,
+          "source": 24830,
+          "target": 24829,
+          "count": 256,
+          "mode": 55,
+          "function": "byteExit",
+          "cycles": [
+            4555,
+            4171
+          ],
+          "fast": true,
+          "events": 1022,
+          "trace_sha256": "a6d7eb3ddabbd4e0896dc1f31ec2f94ded54f3008abad36f619876b832c51d3e"
+        },
+        {
+          "flags": 163,
+          "source": 24829,
+          "target": 26881,
+          "count": 257,
+          "mode": 55,
+          "function": "replicate",
+          "cycles": [
+            4589,
+            4205
+          ],
+          "fast": true,
+          "events": 1024,
+          "trace_sha256": "21a30b0da4329e3c18536e337141bc906dcef7cf222bcca29b773f8b533f489b"
+        },
+        {
+          "flags": 163,
+          "source": 24829,
+          "target": 26881,
+          "count": 257,
+          "mode": 55,
+          "function": "byteExit",
+          "cycles": [
+            4564,
+            4180
+          ],
+          "fast": true,
+          "events": 1024,
+          "trace_sha256": "21a30b0da4329e3c18536e337141bc906dcef7cf222bcca29b773f8b533f489b"
+        },
+        {
+          "flags": 163,
+          "source": 24829,
+          "target": 26881,
+          "count": 512,
+          "mode": 48,
+          "function": "replicate",
+          "cycles": [
+            8942,
+            8174
+          ],
+          "fast": true,
+          "events": 2042,
+          "trace_sha256": "35769217ad3716c16481474b9a787712b3def0fabc0d31b77cf6f6117524b707"
+        },
+        {
+          "flags": 163,
+          "source": 24829,
+          "target": 26881,
+          "count": 512,
+          "mode": 48,
+          "function": "byteExit",
+          "cycles": [
+            8917,
+            8149
+          ],
+          "fast": true,
+          "events": 2042,
+          "trace_sha256": "35769217ad3716c16481474b9a787712b3def0fabc0d31b77cf6f6117524b707"
+        },
+        {
+          "flags": 231,
+          "source": 24829,
+          "target": 26881,
+          "count": 2,
+          "mode": 55,
+          "function": "replicate",
+          "cycles": [
+            253,
+            253
+          ],
+          "fast": true,
+          "events": 6,
+          "trace_sha256": "fc3de4c46b439881000eb4e36e64847e616bbab4a95969f6f9452c188a125db2"
+        },
+        {
+          "flags": 231,
+          "source": 24829,
+          "target": 26881,
+          "count": 2,
+          "mode": 55,
+          "function": "byteExit",
+          "cycles": [
+            228,
+            228
+          ],
+          "fast": true,
+          "events": 6,
+          "trace_sha256": "fc3de4c46b439881000eb4e36e64847e616bbab4a95969f6f9452c188a125db2"
+        },
+        {
+          "flags": 231,
+          "source": 24829,
+          "target": 24830,
+          "count": 255,
+          "mode": 55,
+          "function": "replicate",
+          "cycles": [
+            5063,
+            5063
+          ],
+          "fast": true,
+          "events": 1017,
+          "trace_sha256": "15be923a55bee7912783168df88f574b30421b2873a155d4e49ebe99226b10aa"
+        },
+        {
+          "flags": 231,
+          "source": 24829,
+          "target": 24830,
+          "count": 255,
+          "mode": 55,
+          "function": "byteExit",
+          "cycles": [
+            5038,
+            5038
+          ],
+          "fast": true,
+          "events": 1017,
+          "trace_sha256": "15be923a55bee7912783168df88f574b30421b2873a155d4e49ebe99226b10aa"
+        },
+        {
+          "flags": 231,
+          "source": 24830,
+          "target": 24829,
+          "count": 256,
+          "mode": 55,
+          "function": "replicate",
+          "cycles": [
+            4580,
+            4196
+          ],
+          "fast": true,
+          "events": 1022,
+          "trace_sha256": "a6d7eb3ddabbd4e0896dc1f31ec2f94ded54f3008abad36f619876b832c51d3e"
+        },
+        {
+          "flags": 231,
+          "source": 24830,
+          "target": 24829,
+          "count": 256,
+          "mode": 55,
+          "function": "byteExit",
+          "cycles": [
+            4555,
+            4171
+          ],
+          "fast": true,
+          "events": 1022,
+          "trace_sha256": "a6d7eb3ddabbd4e0896dc1f31ec2f94ded54f3008abad36f619876b832c51d3e"
+        },
+        {
+          "flags": 231,
+          "source": 24829,
+          "target": 26881,
+          "count": 257,
+          "mode": 55,
+          "function": "replicate",
+          "cycles": [
+            4589,
+            4205
+          ],
+          "fast": true,
+          "events": 1024,
+          "trace_sha256": "21a30b0da4329e3c18536e337141bc906dcef7cf222bcca29b773f8b533f489b"
+        },
+        {
+          "flags": 231,
+          "source": 24829,
+          "target": 26881,
+          "count": 257,
+          "mode": 55,
+          "function": "byteExit",
+          "cycles": [
+            4564,
+            4180
+          ],
+          "fast": true,
+          "events": 1024,
+          "trace_sha256": "21a30b0da4329e3c18536e337141bc906dcef7cf222bcca29b773f8b533f489b"
+        },
+        {
+          "flags": 231,
+          "source": 24829,
+          "target": 26881,
+          "count": 512,
+          "mode": 48,
+          "function": "replicate",
+          "cycles": [
+            8942,
+            8174
+          ],
+          "fast": true,
+          "events": 2042,
+          "trace_sha256": "35769217ad3716c16481474b9a787712b3def0fabc0d31b77cf6f6117524b707"
+        },
+        {
+          "flags": 231,
+          "source": 24829,
+          "target": 26881,
+          "count": 512,
+          "mode": 48,
+          "function": "byteExit",
+          "cycles": [
+            8917,
+            8149
+          ],
+          "fast": true,
+          "events": 2042,
+          "trace_sha256": "35769217ad3716c16481474b9a787712b3def0fabc0d31b77cf6f6117524b707"
+        }
+      ],
+      "files": {
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round110/native/remapped-pairs/before.prg": "fe9b9c2b2b25e0f6420936e492ecf822e789e13a5ffb56a2596bb218a5f68c99",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round110/native/remapped-pairs/after.prg": "36cfd6179d486e29fd82f4f9e336346a18784100c6b37a1e6c69e002fab798d6"
+      }
+    },
+    {
+      "profile": "scalar-formals",
+      "source_sha256": "c35d697e6cd7f211750fd3afffa9caf8c1ccca7d56a1301eae1181e65b397c53",
+      "case_count": 72,
+      "cases": [
+        {
+          "flags": 32,
+          "source": 24829,
+          "target": 26881,
+          "count": 0,
+          "mode": 55,
+          "function": "replicate",
+          "cycles": [
+            61,
+            61
+          ],
+          "fast": false,
+          "events": 0,
+          "trace_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "flags": 32,
+          "source": 24829,
+          "target": 26881,
+          "count": 0,
+          "mode": 55,
+          "function": "byteExit",
+          "cycles": [
+            55,
+            55
+          ],
+          "fast": false,
+          "events": 0,
+          "trace_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "flags": 32,
+          "source": 24829,
+          "target": 26881,
+          "count": 1,
+          "mode": 55,
+          "function": "replicate",
+          "cycles": [
+            178,
+            178
+          ],
+          "fast": false,
+          "events": 3,
+          "trace_sha256": "a67a36e9a0df16d5277b636d73adf0466c85435a74d9e4a03b2e1d5452060f9f"
+        },
+        {
+          "flags": 32,
+          "source": 24829,
+          "target": 26881,
+          "count": 1,
+          "mode": 55,
+          "function": "byteExit",
+          "cycles": [
+            172,
+            172
+          ],
+          "fast": false,
+          "events": 3,
+          "trace_sha256": "a67a36e9a0df16d5277b636d73adf0466c85435a74d9e4a03b2e1d5452060f9f"
+        },
+        {
+          "flags": 32,
+          "source": 24829,
+          "target": 26881,
+          "count": 2,
+          "mode": 55,
+          "function": "replicate",
+          "cycles": [
+            221,
+            221
+          ],
+          "fast": true,
+          "events": 6,
+          "trace_sha256": "fc3de4c46b439881000eb4e36e64847e616bbab4a95969f6f9452c188a125db2"
+        },
+        {
+          "flags": 32,
+          "source": 24829,
+          "target": 26881,
+          "count": 2,
+          "mode": 55,
+          "function": "byteExit",
+          "cycles": [
+            216,
+            215
+          ],
+          "fast": true,
+          "events": 6,
+          "trace_sha256": "fc3de4c46b439881000eb4e36e64847e616bbab4a95969f6f9452c188a125db2"
+        },
+        {
+          "flags": 32,
+          "source": 24829,
+          "target": 24830,
+          "count": 255,
+          "mode": 55,
+          "function": "replicate",
+          "cycles": [
+            5031,
+            5031
+          ],
+          "fast": true,
+          "events": 1017,
+          "trace_sha256": "15be923a55bee7912783168df88f574b30421b2873a155d4e49ebe99226b10aa"
+        },
+        {
+          "flags": 32,
+          "source": 24829,
+          "target": 24830,
+          "count": 255,
+          "mode": 55,
+          "function": "byteExit",
+          "cycles": [
+            5026,
+            5025
+          ],
+          "fast": true,
+          "events": 1017,
+          "trace_sha256": "15be923a55bee7912783168df88f574b30421b2873a155d4e49ebe99226b10aa"
+        },
+        {
+          "flags": 32,
+          "source": 24830,
+          "target": 24829,
+          "count": 256,
+          "mode": 55,
+          "function": "replicate",
+          "cycles": [
+            4549,
+            4165
+          ],
+          "fast": true,
+          "events": 1022,
+          "trace_sha256": "a6d7eb3ddabbd4e0896dc1f31ec2f94ded54f3008abad36f619876b832c51d3e"
+        },
+        {
+          "flags": 32,
+          "source": 24830,
+          "target": 24829,
+          "count": 256,
+          "mode": 55,
+          "function": "byteExit",
+          "cycles": [
+            4798,
+            4159
+          ],
+          "fast": true,
+          "events": 1022,
+          "trace_sha256": "a6d7eb3ddabbd4e0896dc1f31ec2f94ded54f3008abad36f619876b832c51d3e"
+        },
+        {
+          "flags": 32,
+          "source": 24829,
+          "target": 26881,
+          "count": 257,
+          "mode": 55,
+          "function": "replicate",
+          "cycles": [
+            4558,
+            4174
+          ],
+          "fast": true,
+          "events": 1024,
+          "trace_sha256": "21a30b0da4329e3c18536e337141bc906dcef7cf222bcca29b773f8b533f489b"
+        },
+        {
+          "flags": 32,
+          "source": 24829,
+          "target": 26881,
+          "count": 257,
+          "mode": 55,
+          "function": "byteExit",
+          "cycles": [
+            4807,
+            4168
+          ],
+          "fast": true,
+          "events": 1024,
+          "trace_sha256": "21a30b0da4329e3c18536e337141bc906dcef7cf222bcca29b773f8b533f489b"
+        },
+        {
+          "flags": 32,
+          "source": 24829,
+          "target": 26881,
+          "count": 512,
+          "mode": 48,
+          "function": "replicate",
+          "cycles": [
+            8911,
+            8143
+          ],
+          "fast": true,
+          "events": 2042,
+          "trace_sha256": "35769217ad3716c16481474b9a787712b3def0fabc0d31b77cf6f6117524b707"
+        },
+        {
+          "flags": 32,
+          "source": 24829,
+          "target": 26881,
+          "count": 512,
+          "mode": 48,
+          "function": "byteExit",
+          "cycles": [
+            9416,
+            8137
+          ],
+          "fast": true,
+          "events": 2042,
+          "trace_sha256": "35769217ad3716c16481474b9a787712b3def0fabc0d31b77cf6f6117524b707"
+        },
+        {
+          "flags": 32,
+          "source": 56324,
+          "target": 26881,
+          "count": 2,
+          "mode": 55,
+          "function": "replicate",
+          "cycles": [
+            309,
+            309
+          ],
+          "fast": false,
+          "events": 6,
+          "trace_sha256": "8dbdee5172039ca6f8c9e81436d1766fc45907e8ee26a38c3ae4366f69036306"
+        },
+        {
+          "flags": 32,
+          "source": 56324,
+          "target": 26881,
+          "count": 2,
+          "mode": 55,
+          "function": "byteExit",
+          "cycles": [
+            303,
+            303
+          ],
+          "fast": false,
+          "events": 6,
+          "trace_sha256": "8dbdee5172039ca6f8c9e81436d1766fc45907e8ee26a38c3ae4366f69036306"
+        },
+        {
+          "flags": 32,
+          "source": 41215,
+          "target": 26881,
+          "count": 2,
+          "mode": 55,
+          "function": "replicate",
+          "cycles": [
+            309,
+            309
+          ],
+          "fast": false,
+          "events": 6,
+          "trace_sha256": "613a202d42e61c819b228c2ec6e15f2826eb206d026f96ca1e4925a0997b02bb"
+        },
+        {
+          "flags": 32,
+          "source": 41215,
+          "target": 26881,
+          "count": 2,
+          "mode": 55,
+          "function": "byteExit",
+          "cycles": [
+            303,
+            303
+          ],
+          "fast": false,
+          "events": 6,
+          "trace_sha256": "613a202d42e61c819b228c2ec6e15f2826eb206d026f96ca1e4925a0997b02bb"
+        },
+        {
+          "flags": 36,
+          "source": 24829,
+          "target": 26881,
+          "count": 0,
+          "mode": 55,
+          "function": "replicate",
+          "cycles": [
+            61,
+            61
+          ],
+          "fast": false,
+          "events": 0,
+          "trace_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "flags": 36,
+          "source": 24829,
+          "target": 26881,
+          "count": 0,
+          "mode": 55,
+          "function": "byteExit",
+          "cycles": [
+            55,
+            55
+          ],
+          "fast": false,
+          "events": 0,
+          "trace_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "flags": 36,
+          "source": 24829,
+          "target": 26881,
+          "count": 1,
+          "mode": 55,
+          "function": "replicate",
+          "cycles": [
+            178,
+            178
+          ],
+          "fast": false,
+          "events": 3,
+          "trace_sha256": "a67a36e9a0df16d5277b636d73adf0466c85435a74d9e4a03b2e1d5452060f9f"
+        },
+        {
+          "flags": 36,
+          "source": 24829,
+          "target": 26881,
+          "count": 1,
+          "mode": 55,
+          "function": "byteExit",
+          "cycles": [
+            172,
+            172
+          ],
+          "fast": false,
+          "events": 3,
+          "trace_sha256": "a67a36e9a0df16d5277b636d73adf0466c85435a74d9e4a03b2e1d5452060f9f"
+        },
+        {
+          "flags": 36,
+          "source": 24829,
+          "target": 26881,
+          "count": 2,
+          "mode": 55,
+          "function": "replicate",
+          "cycles": [
+            221,
+            221
+          ],
+          "fast": true,
+          "events": 6,
+          "trace_sha256": "fc3de4c46b439881000eb4e36e64847e616bbab4a95969f6f9452c188a125db2"
+        },
+        {
+          "flags": 36,
+          "source": 24829,
+          "target": 26881,
+          "count": 2,
+          "mode": 55,
+          "function": "byteExit",
+          "cycles": [
+            216,
+            215
+          ],
+          "fast": true,
+          "events": 6,
+          "trace_sha256": "fc3de4c46b439881000eb4e36e64847e616bbab4a95969f6f9452c188a125db2"
+        },
+        {
+          "flags": 36,
+          "source": 24829,
+          "target": 24830,
+          "count": 255,
+          "mode": 55,
+          "function": "replicate",
+          "cycles": [
+            5031,
+            5031
+          ],
+          "fast": true,
+          "events": 1017,
+          "trace_sha256": "15be923a55bee7912783168df88f574b30421b2873a155d4e49ebe99226b10aa"
+        },
+        {
+          "flags": 36,
+          "source": 24829,
+          "target": 24830,
+          "count": 255,
+          "mode": 55,
+          "function": "byteExit",
+          "cycles": [
+            5026,
+            5025
+          ],
+          "fast": true,
+          "events": 1017,
+          "trace_sha256": "15be923a55bee7912783168df88f574b30421b2873a155d4e49ebe99226b10aa"
+        },
+        {
+          "flags": 36,
+          "source": 24830,
+          "target": 24829,
+          "count": 256,
+          "mode": 55,
+          "function": "replicate",
+          "cycles": [
+            4549,
+            4165
+          ],
+          "fast": true,
+          "events": 1022,
+          "trace_sha256": "a6d7eb3ddabbd4e0896dc1f31ec2f94ded54f3008abad36f619876b832c51d3e"
+        },
+        {
+          "flags": 36,
+          "source": 24830,
+          "target": 24829,
+          "count": 256,
+          "mode": 55,
+          "function": "byteExit",
+          "cycles": [
+            4798,
+            4159
+          ],
+          "fast": true,
+          "events": 1022,
+          "trace_sha256": "a6d7eb3ddabbd4e0896dc1f31ec2f94ded54f3008abad36f619876b832c51d3e"
+        },
+        {
+          "flags": 36,
+          "source": 24829,
+          "target": 26881,
+          "count": 257,
+          "mode": 55,
+          "function": "replicate",
+          "cycles": [
+            4558,
+            4174
+          ],
+          "fast": true,
+          "events": 1024,
+          "trace_sha256": "21a30b0da4329e3c18536e337141bc906dcef7cf222bcca29b773f8b533f489b"
+        },
+        {
+          "flags": 36,
+          "source": 24829,
+          "target": 26881,
+          "count": 257,
+          "mode": 55,
+          "function": "byteExit",
+          "cycles": [
+            4807,
+            4168
+          ],
+          "fast": true,
+          "events": 1024,
+          "trace_sha256": "21a30b0da4329e3c18536e337141bc906dcef7cf222bcca29b773f8b533f489b"
+        },
+        {
+          "flags": 36,
+          "source": 24829,
+          "target": 26881,
+          "count": 512,
+          "mode": 48,
+          "function": "replicate",
+          "cycles": [
+            8911,
+            8143
+          ],
+          "fast": true,
+          "events": 2042,
+          "trace_sha256": "35769217ad3716c16481474b9a787712b3def0fabc0d31b77cf6f6117524b707"
+        },
+        {
+          "flags": 36,
+          "source": 24829,
+          "target": 26881,
+          "count": 512,
+          "mode": 48,
+          "function": "byteExit",
+          "cycles": [
+            9416,
+            8137
+          ],
+          "fast": true,
+          "events": 2042,
+          "trace_sha256": "35769217ad3716c16481474b9a787712b3def0fabc0d31b77cf6f6117524b707"
+        },
+        {
+          "flags": 36,
+          "source": 56324,
+          "target": 26881,
+          "count": 2,
+          "mode": 55,
+          "function": "replicate",
+          "cycles": [
+            309,
+            309
+          ],
+          "fast": false,
+          "events": 6,
+          "trace_sha256": "8dbdee5172039ca6f8c9e81436d1766fc45907e8ee26a38c3ae4366f69036306"
+        },
+        {
+          "flags": 36,
+          "source": 56324,
+          "target": 26881,
+          "count": 2,
+          "mode": 55,
+          "function": "byteExit",
+          "cycles": [
+            303,
+            303
+          ],
+          "fast": false,
+          "events": 6,
+          "trace_sha256": "8dbdee5172039ca6f8c9e81436d1766fc45907e8ee26a38c3ae4366f69036306"
+        },
+        {
+          "flags": 36,
+          "source": 41215,
+          "target": 26881,
+          "count": 2,
+          "mode": 55,
+          "function": "replicate",
+          "cycles": [
+            309,
+            309
+          ],
+          "fast": false,
+          "events": 6,
+          "trace_sha256": "613a202d42e61c819b228c2ec6e15f2826eb206d026f96ca1e4925a0997b02bb"
+        },
+        {
+          "flags": 36,
+          "source": 41215,
+          "target": 26881,
+          "count": 2,
+          "mode": 55,
+          "function": "byteExit",
+          "cycles": [
+            303,
+            303
+          ],
+          "fast": false,
+          "events": 6,
+          "trace_sha256": "613a202d42e61c819b228c2ec6e15f2826eb206d026f96ca1e4925a0997b02bb"
+        },
+        {
+          "flags": 163,
+          "source": 24829,
+          "target": 26881,
+          "count": 0,
+          "mode": 55,
+          "function": "replicate",
+          "cycles": [
+            61,
+            61
+          ],
+          "fast": false,
+          "events": 0,
+          "trace_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "flags": 163,
+          "source": 24829,
+          "target": 26881,
+          "count": 0,
+          "mode": 55,
+          "function": "byteExit",
+          "cycles": [
+            55,
+            55
+          ],
+          "fast": false,
+          "events": 0,
+          "trace_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "flags": 163,
+          "source": 24829,
+          "target": 26881,
+          "count": 1,
+          "mode": 55,
+          "function": "replicate",
+          "cycles": [
+            178,
+            178
+          ],
+          "fast": false,
+          "events": 3,
+          "trace_sha256": "a67a36e9a0df16d5277b636d73adf0466c85435a74d9e4a03b2e1d5452060f9f"
+        },
+        {
+          "flags": 163,
+          "source": 24829,
+          "target": 26881,
+          "count": 1,
+          "mode": 55,
+          "function": "byteExit",
+          "cycles": [
+            172,
+            172
+          ],
+          "fast": false,
+          "events": 3,
+          "trace_sha256": "a67a36e9a0df16d5277b636d73adf0466c85435a74d9e4a03b2e1d5452060f9f"
+        },
+        {
+          "flags": 163,
+          "source": 24829,
+          "target": 26881,
+          "count": 2,
+          "mode": 55,
+          "function": "replicate",
+          "cycles": [
+            221,
+            221
+          ],
+          "fast": true,
+          "events": 6,
+          "trace_sha256": "fc3de4c46b439881000eb4e36e64847e616bbab4a95969f6f9452c188a125db2"
+        },
+        {
+          "flags": 163,
+          "source": 24829,
+          "target": 26881,
+          "count": 2,
+          "mode": 55,
+          "function": "byteExit",
+          "cycles": [
+            216,
+            215
+          ],
+          "fast": true,
+          "events": 6,
+          "trace_sha256": "fc3de4c46b439881000eb4e36e64847e616bbab4a95969f6f9452c188a125db2"
+        },
+        {
+          "flags": 163,
+          "source": 24829,
+          "target": 24830,
+          "count": 255,
+          "mode": 55,
+          "function": "replicate",
+          "cycles": [
+            5031,
+            5031
+          ],
+          "fast": true,
+          "events": 1017,
+          "trace_sha256": "15be923a55bee7912783168df88f574b30421b2873a155d4e49ebe99226b10aa"
+        },
+        {
+          "flags": 163,
+          "source": 24829,
+          "target": 24830,
+          "count": 255,
+          "mode": 55,
+          "function": "byteExit",
+          "cycles": [
+            5026,
+            5025
+          ],
+          "fast": true,
+          "events": 1017,
+          "trace_sha256": "15be923a55bee7912783168df88f574b30421b2873a155d4e49ebe99226b10aa"
+        },
+        {
+          "flags": 163,
+          "source": 24830,
+          "target": 24829,
+          "count": 256,
+          "mode": 55,
+          "function": "replicate",
+          "cycles": [
+            4549,
+            4165
+          ],
+          "fast": true,
+          "events": 1022,
+          "trace_sha256": "a6d7eb3ddabbd4e0896dc1f31ec2f94ded54f3008abad36f619876b832c51d3e"
+        },
+        {
+          "flags": 163,
+          "source": 24830,
+          "target": 24829,
+          "count": 256,
+          "mode": 55,
+          "function": "byteExit",
+          "cycles": [
+            4798,
+            4159
+          ],
+          "fast": true,
+          "events": 1022,
+          "trace_sha256": "a6d7eb3ddabbd4e0896dc1f31ec2f94ded54f3008abad36f619876b832c51d3e"
+        },
+        {
+          "flags": 163,
+          "source": 24829,
+          "target": 26881,
+          "count": 257,
+          "mode": 55,
+          "function": "replicate",
+          "cycles": [
+            4558,
+            4174
+          ],
+          "fast": true,
+          "events": 1024,
+          "trace_sha256": "21a30b0da4329e3c18536e337141bc906dcef7cf222bcca29b773f8b533f489b"
+        },
+        {
+          "flags": 163,
+          "source": 24829,
+          "target": 26881,
+          "count": 257,
+          "mode": 55,
+          "function": "byteExit",
+          "cycles": [
+            4807,
+            4168
+          ],
+          "fast": true,
+          "events": 1024,
+          "trace_sha256": "21a30b0da4329e3c18536e337141bc906dcef7cf222bcca29b773f8b533f489b"
+        },
+        {
+          "flags": 163,
+          "source": 24829,
+          "target": 26881,
+          "count": 512,
+          "mode": 48,
+          "function": "replicate",
+          "cycles": [
+            8911,
+            8143
+          ],
+          "fast": true,
+          "events": 2042,
+          "trace_sha256": "35769217ad3716c16481474b9a787712b3def0fabc0d31b77cf6f6117524b707"
+        },
+        {
+          "flags": 163,
+          "source": 24829,
+          "target": 26881,
+          "count": 512,
+          "mode": 48,
+          "function": "byteExit",
+          "cycles": [
+            9416,
+            8137
+          ],
+          "fast": true,
+          "events": 2042,
+          "trace_sha256": "35769217ad3716c16481474b9a787712b3def0fabc0d31b77cf6f6117524b707"
+        },
+        {
+          "flags": 163,
+          "source": 56324,
+          "target": 26881,
+          "count": 2,
+          "mode": 55,
+          "function": "replicate",
+          "cycles": [
+            309,
+            309
+          ],
+          "fast": false,
+          "events": 6,
+          "trace_sha256": "8dbdee5172039ca6f8c9e81436d1766fc45907e8ee26a38c3ae4366f69036306"
+        },
+        {
+          "flags": 163,
+          "source": 56324,
+          "target": 26881,
+          "count": 2,
+          "mode": 55,
+          "function": "byteExit",
+          "cycles": [
+            303,
+            303
+          ],
+          "fast": false,
+          "events": 6,
+          "trace_sha256": "8dbdee5172039ca6f8c9e81436d1766fc45907e8ee26a38c3ae4366f69036306"
+        },
+        {
+          "flags": 163,
+          "source": 41215,
+          "target": 26881,
+          "count": 2,
+          "mode": 55,
+          "function": "replicate",
+          "cycles": [
+            309,
+            309
+          ],
+          "fast": false,
+          "events": 6,
+          "trace_sha256": "613a202d42e61c819b228c2ec6e15f2826eb206d026f96ca1e4925a0997b02bb"
+        },
+        {
+          "flags": 163,
+          "source": 41215,
+          "target": 26881,
+          "count": 2,
+          "mode": 55,
+          "function": "byteExit",
+          "cycles": [
+            303,
+            303
+          ],
+          "fast": false,
+          "events": 6,
+          "trace_sha256": "613a202d42e61c819b228c2ec6e15f2826eb206d026f96ca1e4925a0997b02bb"
+        },
+        {
+          "flags": 231,
+          "source": 24829,
+          "target": 26881,
+          "count": 0,
+          "mode": 55,
+          "function": "replicate",
+          "cycles": [
+            61,
+            61
+          ],
+          "fast": false,
+          "events": 0,
+          "trace_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "flags": 231,
+          "source": 24829,
+          "target": 26881,
+          "count": 0,
+          "mode": 55,
+          "function": "byteExit",
+          "cycles": [
+            55,
+            55
+          ],
+          "fast": false,
+          "events": 0,
+          "trace_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "flags": 231,
+          "source": 24829,
+          "target": 26881,
+          "count": 1,
+          "mode": 55,
+          "function": "replicate",
+          "cycles": [
+            178,
+            178
+          ],
+          "fast": false,
+          "events": 3,
+          "trace_sha256": "a67a36e9a0df16d5277b636d73adf0466c85435a74d9e4a03b2e1d5452060f9f"
+        },
+        {
+          "flags": 231,
+          "source": 24829,
+          "target": 26881,
+          "count": 1,
+          "mode": 55,
+          "function": "byteExit",
+          "cycles": [
+            172,
+            172
+          ],
+          "fast": false,
+          "events": 3,
+          "trace_sha256": "a67a36e9a0df16d5277b636d73adf0466c85435a74d9e4a03b2e1d5452060f9f"
+        },
+        {
+          "flags": 231,
+          "source": 24829,
+          "target": 26881,
+          "count": 2,
+          "mode": 55,
+          "function": "replicate",
+          "cycles": [
+            221,
+            221
+          ],
+          "fast": true,
+          "events": 6,
+          "trace_sha256": "fc3de4c46b439881000eb4e36e64847e616bbab4a95969f6f9452c188a125db2"
+        },
+        {
+          "flags": 231,
+          "source": 24829,
+          "target": 26881,
+          "count": 2,
+          "mode": 55,
+          "function": "byteExit",
+          "cycles": [
+            216,
+            215
+          ],
+          "fast": true,
+          "events": 6,
+          "trace_sha256": "fc3de4c46b439881000eb4e36e64847e616bbab4a95969f6f9452c188a125db2"
+        },
+        {
+          "flags": 231,
+          "source": 24829,
+          "target": 24830,
+          "count": 255,
+          "mode": 55,
+          "function": "replicate",
+          "cycles": [
+            5031,
+            5031
+          ],
+          "fast": true,
+          "events": 1017,
+          "trace_sha256": "15be923a55bee7912783168df88f574b30421b2873a155d4e49ebe99226b10aa"
+        },
+        {
+          "flags": 231,
+          "source": 24829,
+          "target": 24830,
+          "count": 255,
+          "mode": 55,
+          "function": "byteExit",
+          "cycles": [
+            5026,
+            5025
+          ],
+          "fast": true,
+          "events": 1017,
+          "trace_sha256": "15be923a55bee7912783168df88f574b30421b2873a155d4e49ebe99226b10aa"
+        },
+        {
+          "flags": 231,
+          "source": 24830,
+          "target": 24829,
+          "count": 256,
+          "mode": 55,
+          "function": "replicate",
+          "cycles": [
+            4549,
+            4165
+          ],
+          "fast": true,
+          "events": 1022,
+          "trace_sha256": "a6d7eb3ddabbd4e0896dc1f31ec2f94ded54f3008abad36f619876b832c51d3e"
+        },
+        {
+          "flags": 231,
+          "source": 24830,
+          "target": 24829,
+          "count": 256,
+          "mode": 55,
+          "function": "byteExit",
+          "cycles": [
+            4798,
+            4159
+          ],
+          "fast": true,
+          "events": 1022,
+          "trace_sha256": "a6d7eb3ddabbd4e0896dc1f31ec2f94ded54f3008abad36f619876b832c51d3e"
+        },
+        {
+          "flags": 231,
+          "source": 24829,
+          "target": 26881,
+          "count": 257,
+          "mode": 55,
+          "function": "replicate",
+          "cycles": [
+            4558,
+            4174
+          ],
+          "fast": true,
+          "events": 1024,
+          "trace_sha256": "21a30b0da4329e3c18536e337141bc906dcef7cf222bcca29b773f8b533f489b"
+        },
+        {
+          "flags": 231,
+          "source": 24829,
+          "target": 26881,
+          "count": 257,
+          "mode": 55,
+          "function": "byteExit",
+          "cycles": [
+            4807,
+            4168
+          ],
+          "fast": true,
+          "events": 1024,
+          "trace_sha256": "21a30b0da4329e3c18536e337141bc906dcef7cf222bcca29b773f8b533f489b"
+        },
+        {
+          "flags": 231,
+          "source": 24829,
+          "target": 26881,
+          "count": 512,
+          "mode": 48,
+          "function": "replicate",
+          "cycles": [
+            8911,
+            8143
+          ],
+          "fast": true,
+          "events": 2042,
+          "trace_sha256": "35769217ad3716c16481474b9a787712b3def0fabc0d31b77cf6f6117524b707"
+        },
+        {
+          "flags": 231,
+          "source": 24829,
+          "target": 26881,
+          "count": 512,
+          "mode": 48,
+          "function": "byteExit",
+          "cycles": [
+            9416,
+            8137
+          ],
+          "fast": true,
+          "events": 2042,
+          "trace_sha256": "35769217ad3716c16481474b9a787712b3def0fabc0d31b77cf6f6117524b707"
+        },
+        {
+          "flags": 231,
+          "source": 56324,
+          "target": 26881,
+          "count": 2,
+          "mode": 55,
+          "function": "replicate",
+          "cycles": [
+            309,
+            309
+          ],
+          "fast": false,
+          "events": 6,
+          "trace_sha256": "8dbdee5172039ca6f8c9e81436d1766fc45907e8ee26a38c3ae4366f69036306"
+        },
+        {
+          "flags": 231,
+          "source": 56324,
+          "target": 26881,
+          "count": 2,
+          "mode": 55,
+          "function": "byteExit",
+          "cycles": [
+            303,
+            303
+          ],
+          "fast": false,
+          "events": 6,
+          "trace_sha256": "8dbdee5172039ca6f8c9e81436d1766fc45907e8ee26a38c3ae4366f69036306"
+        },
+        {
+          "flags": 231,
+          "source": 41215,
+          "target": 26881,
+          "count": 2,
+          "mode": 55,
+          "function": "replicate",
+          "cycles": [
+            309,
+            309
+          ],
+          "fast": false,
+          "events": 6,
+          "trace_sha256": "613a202d42e61c819b228c2ec6e15f2826eb206d026f96ca1e4925a0997b02bb"
+        },
+        {
+          "flags": 231,
+          "source": 41215,
+          "target": 26881,
+          "count": 2,
+          "mode": 55,
+          "function": "byteExit",
+          "cycles": [
+            303,
+            303
+          ],
+          "fast": false,
+          "events": 6,
+          "trace_sha256": "613a202d42e61c819b228c2ec6e15f2826eb206d026f96ca1e4925a0997b02bb"
+        }
+      ],
+      "files": {
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round110/native/scalar-formals/before.prg": "50a3d96ae671eab1636a18aa58c67d963f5ff29b6cfd08d4757c7ac9d010c369",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round110/native/scalar-formals/after.prg": "a3c9d165a305cdfe7188176144ab4202f212dc30e4102db54880987e470b79d7"
+      }
+    }
+  ],
+  "scope": "Exact R109/R110 PRGs, original bus oracle verifies CPU state, source/target guards, pointer scratch, ROM and device reads, overlap and remapped zero-page storage."
+}

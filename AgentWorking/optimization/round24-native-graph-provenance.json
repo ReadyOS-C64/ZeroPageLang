@@ -1,0 +1,1351 @@
+{
+  "format": "zeropage-cfg-dead-values-graph-provenance-v1",
+  "status": "success",
+  "created_utc": "2026-11-10T11:19:14.388929+00:00",
+  "production_compilers": {
+    "before": {
+      "pin": "build/opt-baseline/round24/zp64c",
+      "path": "build/cfg-qa-agent/zp64c-before",
+      "sha256": "3f33fa0485e435ecfd7c26290d675ad595399251239fe71a289550eb318840e6"
+    },
+    "after": {
+      "pin": "build/opt-after/round24/zp64c",
+      "path": "build/cfg-qa-agent/zp64c-after",
+      "sha256": "afe3ec5b8dcd12350a0942b254ce099bd8c70bee43a4e1f2be3d26a5309e4ae8"
+    }
+  },
+  "production_cfg_source": {
+    "path": "src/codegen/tass64/cfg_dead_values.zig",
+    "sha256": "0574d88c8230aa09d6ab7529fb74f03498f64ff34f3cc80919ee09bcc784c898",
+    "frozen_copy": "build/cfg-qa-agent/cfg-dead-values-frozen.zig"
+  },
+  "instruction_source": {
+    "path": "src/codegen/tass64/instruction.zig",
+    "sha256": "c31edc4f8f10384c1fd46479572d67277f21c939d064b2a8e6899e85171cad2d",
+    "frozen_copy": "build/cfg-qa-agent/instruction-frozen.zig"
+  },
+  "generator_source": {
+    "path": "src/cfg_probe.zig",
+    "sha256": "04944f8f9c7fe51abd16bea8af95f5748cae1e7a0b305624783a52620e74eb5a",
+    "frozen_copy": "build/cfg-qa-agent/cfg-probe-generator-frozen.zig",
+    "invocation": "../zeropage-tooling/bin/zig run src/cfg_probe.zig -- build/cfg-probe-agent/graphs",
+    "semantics": "Actual production cfg_dead_values.rewrite called separately for each graph; exact expected selection counts asserted by generator. No production compiler or backend modifications made by QA."
+  },
+  "manifest": {
+    "path": "build/cfg-qa-agent/manifest-final-frozen.json",
+    "sha256": "12bbff4de8ac8c09d8bb420f31945b2ce3ccd56f39de34b4c75990977416c0ae",
+    "cases": 32,
+    "transformed": 14,
+    "unchanged_controls": 18,
+    "instructions_removed": 17
+  },
+  "verifier": {
+    "path": "build/cfg-qa-agent/verify-graphs-frozen.py",
+    "sha256": "d9f44b09e5e45e71c3617411f971dcd6688c42f7072219d98e5b4f5ada31a8f1",
+    "repository_path": "scripts/verify_cfg_dead_values.py",
+    "repository_sha256": "d9f44b09e5e45e71c3617411f971dcd6688c42f7072219d98e5b4f5ada31a8f1"
+  },
+  "proof": {
+    "path": "build/cfg-qa-agent/graph-proof.json",
+    "sha256": "2bd3b8943e44fbeb501db6f5be29a102df015936b636dd8215c004177ef7b7af",
+    "pairs": 16384,
+    "decimal_pairs": 8192,
+    "log": "build/cfg-qa-agent/graph-proof.log",
+    "log_sha256": "c10c871751b8dd7bdfe618d13b060ccdd244f7bd63984f1feafc25b2eeea9f7c"
+  },
+  "assembler": {
+    "path": "/opt/homebrew/Cellar/tass64/1.60.3243/bin/64tass",
+    "sha256": "dec9a69ac468394f015a7ec7cd528f0a04aaa79b540df619170852c3fd5b6360"
+  },
+  "peddle": {
+    "library": "build/opt-after/round13/peddle-profile.dylib",
+    "sha256": "a16fc2bf1029caf7c2e4e8c75902e930780d722ff30029a4c170a6e1960ffe49",
+    "model_source": "third_party/peddle/zeropage_peddle.cpp",
+    "model_source_sha256": "16b4a3ad99251311611c6dadfa4516efc73a0ab28b5c2ecb83f0ca0784bd60e2"
+  },
+  "command": "PYTHONPATH=scripts /opt/homebrew/bin/python3 build/cfg-qa-agent/verify-graphs-frozen.py --manifest build/cfg-qa-agent/manifest-final-frozen.json --library build/opt-after/round13/peddle-profile.dylib --artifacts build/cfg-qa-agent/graphs --output build/cfg-qa-agent/graph-proof.json",
+  "graph_artifacts": [
+    {
+      "case": "dead_a_nz",
+      "phase": "before",
+      "assembly": "build/cfg-probe-agent/graphs/dead_a_nz-before.asm",
+      "assembly_sha256": "4c768c73e75f3aed9ce8036362228c9afc4d7c8a28484388787ba4d56eca8215",
+      "prg": "build/cfg-qa-agent/graphs/dead_a_nz-before.prg",
+      "prg_sha256": "7446a2000362dfa37300c604bee4f5eb0332efff8214499d81ab152912a137e8",
+      "bytes": 8,
+      "command": [
+        "../zeropage-tooling/bin/64tass",
+        "-q",
+        "--cbm-prg",
+        "--vice-labels",
+        "-l",
+        "build/cfg-qa-agent/graphs/dead_a_nz-before.prg.labels",
+        "-o",
+        "build/cfg-qa-agent/graphs/dead_a_nz-before.prg",
+        "build/cfg-probe-agent/graphs/dead_a_nz-before.asm"
+      ]
+    },
+    {
+      "case": "dead_a_nz",
+      "phase": "after",
+      "assembly": "build/cfg-probe-agent/graphs/dead_a_nz-after.asm",
+      "assembly_sha256": "034f778400131838ed7fbba203ad3e5fcbbca21518ffe3552c9c79c393cdec4e",
+      "prg": "build/cfg-qa-agent/graphs/dead_a_nz-after.prg",
+      "prg_sha256": "b538c8cbec4802ebc97d6c5fda001b29ceab3a967e3f975be472226110775915",
+      "bytes": 6,
+      "command": [
+        "../zeropage-tooling/bin/64tass",
+        "-q",
+        "--cbm-prg",
+        "--vice-labels",
+        "-l",
+        "build/cfg-qa-agent/graphs/dead_a_nz-after.prg.labels",
+        "-o",
+        "build/cfg-qa-agent/graphs/dead_a_nz-after.prg",
+        "build/cfg-probe-agent/graphs/dead_a_nz-after.asm"
+      ]
+    },
+    {
+      "case": "dead_x_nz",
+      "phase": "before",
+      "assembly": "build/cfg-probe-agent/graphs/dead_x_nz-before.asm",
+      "assembly_sha256": "52b0e9c357bf87d7a4936e77ab4590999e541c73b0c4ded55dd336613cd855f7",
+      "prg": "build/cfg-qa-agent/graphs/dead_x_nz-before.prg",
+      "prg_sha256": "8d523bf43ed4a8a9dc1436223e8f0af8928e38eb840b799af3938f16828004f5",
+      "bytes": 8,
+      "command": [
+        "../zeropage-tooling/bin/64tass",
+        "-q",
+        "--cbm-prg",
+        "--vice-labels",
+        "-l",
+        "build/cfg-qa-agent/graphs/dead_x_nz-before.prg.labels",
+        "-o",
+        "build/cfg-qa-agent/graphs/dead_x_nz-before.prg",
+        "build/cfg-probe-agent/graphs/dead_x_nz-before.asm"
+      ]
+    },
+    {
+      "case": "dead_x_nz",
+      "phase": "after",
+      "assembly": "build/cfg-probe-agent/graphs/dead_x_nz-after.asm",
+      "assembly_sha256": "a6e8bcbf714f88c78d10d2320542f12e287b6ff17cf838cc424ae1b804eddfe9",
+      "prg": "build/cfg-qa-agent/graphs/dead_x_nz-after.prg",
+      "prg_sha256": "2462d7d55b2ba9982a9cc8f1fa23c102956dae758a135f82b96b7f96bc086f7a",
+      "bytes": 6,
+      "command": [
+        "../zeropage-tooling/bin/64tass",
+        "-q",
+        "--cbm-prg",
+        "--vice-labels",
+        "-l",
+        "build/cfg-qa-agent/graphs/dead_x_nz-after.prg.labels",
+        "-o",
+        "build/cfg-qa-agent/graphs/dead_x_nz-after.prg",
+        "build/cfg-probe-agent/graphs/dead_x_nz-after.asm"
+      ]
+    },
+    {
+      "case": "dead_y_nz",
+      "phase": "before",
+      "assembly": "build/cfg-probe-agent/graphs/dead_y_nz-before.asm",
+      "assembly_sha256": "31c82de4de5e0340a8781c779a939aa7ee26a08d35194a68b711169441ff11d6",
+      "prg": "build/cfg-qa-agent/graphs/dead_y_nz-before.prg",
+      "prg_sha256": "c5c2cb83e6b8c5d587d915b6b5150a58e1c26d6f270d40dd36c53b33a887bb73",
+      "bytes": 8,
+      "command": [
+        "../zeropage-tooling/bin/64tass",
+        "-q",
+        "--cbm-prg",
+        "--vice-labels",
+        "-l",
+        "build/cfg-qa-agent/graphs/dead_y_nz-before.prg.labels",
+        "-o",
+        "build/cfg-qa-agent/graphs/dead_y_nz-before.prg",
+        "build/cfg-probe-agent/graphs/dead_y_nz-before.asm"
+      ]
+    },
+    {
+      "case": "dead_y_nz",
+      "phase": "after",
+      "assembly": "build/cfg-probe-agent/graphs/dead_y_nz-after.asm",
+      "assembly_sha256": "d8c88b6cc24af118a898fb5fcce48b42d7cc2a92d345e83e10898089b7919666",
+      "prg": "build/cfg-qa-agent/graphs/dead_y_nz-after.prg",
+      "prg_sha256": "040ea9ceab0228ff5371ad610d1c94a2a6bbc2e805f4ab3c524258d127f93827",
+      "bytes": 6,
+      "command": [
+        "../zeropage-tooling/bin/64tass",
+        "-q",
+        "--cbm-prg",
+        "--vice-labels",
+        "-l",
+        "build/cfg-qa-agent/graphs/dead_y_nz-after.prg.labels",
+        "-o",
+        "build/cfg-qa-agent/graphs/dead_y_nz-after.prg",
+        "build/cfg-probe-agent/graphs/dead_y_nz-after.asm"
+      ]
+    },
+    {
+      "case": "mixed_dead_registers",
+      "phase": "before",
+      "assembly": "build/cfg-probe-agent/graphs/mixed_dead_registers-before.asm",
+      "assembly_sha256": "f138180818f557a4b6844d8ce9c39a87ff38e9de2618d2b3b31644e89faaf14a",
+      "prg": "build/cfg-qa-agent/graphs/mixed_dead_registers-before.prg",
+      "prg_sha256": "6b5fd8ddccd1d0b3dc10fcb8599c62b0784bd613b6808c61bba3ad9f4a78edd9",
+      "bytes": 18,
+      "command": [
+        "../zeropage-tooling/bin/64tass",
+        "-q",
+        "--cbm-prg",
+        "--vice-labels",
+        "-l",
+        "build/cfg-qa-agent/graphs/mixed_dead_registers-before.prg.labels",
+        "-o",
+        "build/cfg-qa-agent/graphs/mixed_dead_registers-before.prg",
+        "build/cfg-probe-agent/graphs/mixed_dead_registers-before.asm"
+      ]
+    },
+    {
+      "case": "mixed_dead_registers",
+      "phase": "after",
+      "assembly": "build/cfg-probe-agent/graphs/mixed_dead_registers-after.asm",
+      "assembly_sha256": "ee582da0c9af3d927d0a4604b6b8dbc63178d16d660cff25e6b5a51b8a8a95fd",
+      "prg": "build/cfg-qa-agent/graphs/mixed_dead_registers-after.prg",
+      "prg_sha256": "15610b3abc9045eb0d828974979eb42f554a8d0b24471a31649028dbbc0b0682",
+      "bytes": 12,
+      "command": [
+        "../zeropage-tooling/bin/64tass",
+        "-q",
+        "--cbm-prg",
+        "--vice-labels",
+        "-l",
+        "build/cfg-qa-agent/graphs/mixed_dead_registers-after.prg.labels",
+        "-o",
+        "build/cfg-qa-agent/graphs/mixed_dead_registers-after.prg",
+        "build/cfg-probe-agent/graphs/mixed_dead_registers-after.asm"
+      ]
+    },
+    {
+      "case": "diamond_both_kill",
+      "phase": "before",
+      "assembly": "build/cfg-probe-agent/graphs/diamond_both_kill-before.asm",
+      "assembly_sha256": "fec297375fe2232763ff2005ce089beeca05d2390b5e928bae1d075ddddeb3ed",
+      "prg": "build/cfg-qa-agent/graphs/diamond_both_kill-before.prg",
+      "prg_sha256": "fba52c262dbd4c8ff43e15f6afed7b408624ebfac86df4889938c01258518b59",
+      "bytes": 19,
+      "command": [
+        "../zeropage-tooling/bin/64tass",
+        "-q",
+        "--cbm-prg",
+        "--vice-labels",
+        "-l",
+        "build/cfg-qa-agent/graphs/diamond_both_kill-before.prg.labels",
+        "-o",
+        "build/cfg-qa-agent/graphs/diamond_both_kill-before.prg",
+        "build/cfg-probe-agent/graphs/diamond_both_kill-before.asm"
+      ]
+    },
+    {
+      "case": "diamond_both_kill",
+      "phase": "after",
+      "assembly": "build/cfg-probe-agent/graphs/diamond_both_kill-after.asm",
+      "assembly_sha256": "06dcd4370b32aaf12c22fecab29264640e9a88b57edbc3f7d54f05737a81f718",
+      "prg": "build/cfg-qa-agent/graphs/diamond_both_kill-after.prg",
+      "prg_sha256": "0184aecc23c705e242cd22ad8269cc6a7fe17b2930120946cfdedb6ce43ab346",
+      "bytes": 17,
+      "command": [
+        "../zeropage-tooling/bin/64tass",
+        "-q",
+        "--cbm-prg",
+        "--vice-labels",
+        "-l",
+        "build/cfg-qa-agent/graphs/diamond_both_kill-after.prg.labels",
+        "-o",
+        "build/cfg-qa-agent/graphs/diamond_both_kill-after.prg",
+        "build/cfg-probe-agent/graphs/diamond_both_kill-after.asm"
+      ]
+    },
+    {
+      "case": "diamond_one_live",
+      "phase": "before",
+      "assembly": "build/cfg-probe-agent/graphs/diamond_one_live-before.asm",
+      "assembly_sha256": "a87a31cf1452e9e1251116f5bac9a57f137ab4cfa368a91f0b7a5e398c065554",
+      "prg": "build/cfg-qa-agent/graphs/diamond_one_live-before.prg",
+      "prg_sha256": "b1f16b9189a9c605a3a1617d01da49a55f27e470bc68df0bb14fa6282b019992",
+      "bytes": 19,
+      "command": [
+        "../zeropage-tooling/bin/64tass",
+        "-q",
+        "--cbm-prg",
+        "--vice-labels",
+        "-l",
+        "build/cfg-qa-agent/graphs/diamond_one_live-before.prg.labels",
+        "-o",
+        "build/cfg-qa-agent/graphs/diamond_one_live-before.prg",
+        "build/cfg-probe-agent/graphs/diamond_one_live-before.asm"
+      ]
+    },
+    {
+      "case": "diamond_one_live",
+      "phase": "after",
+      "assembly": "build/cfg-probe-agent/graphs/diamond_one_live-after.asm",
+      "assembly_sha256": "a87a31cf1452e9e1251116f5bac9a57f137ab4cfa368a91f0b7a5e398c065554",
+      "prg": "build/cfg-qa-agent/graphs/diamond_one_live-after.prg",
+      "prg_sha256": "b1f16b9189a9c605a3a1617d01da49a55f27e470bc68df0bb14fa6282b019992",
+      "bytes": 19,
+      "command": [
+        "../zeropage-tooling/bin/64tass",
+        "-q",
+        "--cbm-prg",
+        "--vice-labels",
+        "-l",
+        "build/cfg-qa-agent/graphs/diamond_one_live-after.prg.labels",
+        "-o",
+        "build/cfg-qa-agent/graphs/diamond_one_live-after.prg",
+        "build/cfg-probe-agent/graphs/diamond_one_live-after.asm"
+      ]
+    },
+    {
+      "case": "shared_suffix",
+      "phase": "before",
+      "assembly": "build/cfg-probe-agent/graphs/shared_suffix-before.asm",
+      "assembly_sha256": "49647abe880e75fc60b5aa237aa77b1e12a79b617636cb983c0cd355b536d8e6",
+      "prg": "build/cfg-qa-agent/graphs/shared_suffix-before.prg",
+      "prg_sha256": "c285575484de7cd7f8f15532882cdce2ce48013300dad68b3a3d42a26b63ca41",
+      "bytes": 18,
+      "command": [
+        "../zeropage-tooling/bin/64tass",
+        "-q",
+        "--cbm-prg",
+        "--vice-labels",
+        "-l",
+        "build/cfg-qa-agent/graphs/shared_suffix-before.prg.labels",
+        "-o",
+        "build/cfg-qa-agent/graphs/shared_suffix-before.prg",
+        "build/cfg-probe-agent/graphs/shared_suffix-before.asm"
+      ]
+    },
+    {
+      "case": "shared_suffix",
+      "phase": "after",
+      "assembly": "build/cfg-probe-agent/graphs/shared_suffix-after.asm",
+      "assembly_sha256": "62cd0b638845ae04bcb1c9d4afc3c1617f7c26a49d182b93f6a35853afcb5e6c",
+      "prg": "build/cfg-qa-agent/graphs/shared_suffix-after.prg",
+      "prg_sha256": "7ffb4ac06560faace04fe2a36f2eb4559afce62eb29dacbb1ab0ce802210c326",
+      "bytes": 16,
+      "command": [
+        "../zeropage-tooling/bin/64tass",
+        "-q",
+        "--cbm-prg",
+        "--vice-labels",
+        "-l",
+        "build/cfg-qa-agent/graphs/shared_suffix-after.prg.labels",
+        "-o",
+        "build/cfg-qa-agent/graphs/shared_suffix-after.prg",
+        "build/cfg-probe-agent/graphs/shared_suffix-after.asm"
+      ]
+    },
+    {
+      "case": "unwritten_v_branch",
+      "phase": "before",
+      "assembly": "build/cfg-probe-agent/graphs/unwritten_v_branch-before.asm",
+      "assembly_sha256": "bfa001c77889fd43e99aefcc25258fb4c054246eafa3fbe00b613760970d46f3",
+      "prg": "build/cfg-qa-agent/graphs/unwritten_v_branch-before.prg",
+      "prg_sha256": "08a22588fe5117fbf97fc1014d4aafaeb90f18303b48fe6a90dee8b11c253bed",
+      "bytes": 19,
+      "command": [
+        "../zeropage-tooling/bin/64tass",
+        "-q",
+        "--cbm-prg",
+        "--vice-labels",
+        "-l",
+        "build/cfg-qa-agent/graphs/unwritten_v_branch-before.prg.labels",
+        "-o",
+        "build/cfg-qa-agent/graphs/unwritten_v_branch-before.prg",
+        "build/cfg-probe-agent/graphs/unwritten_v_branch-before.asm"
+      ]
+    },
+    {
+      "case": "unwritten_v_branch",
+      "phase": "after",
+      "assembly": "build/cfg-probe-agent/graphs/unwritten_v_branch-after.asm",
+      "assembly_sha256": "eb7fe5c69073cc038abaefc8fd678e5e1d2bf5879efa015f6d2f2e7da17528e4",
+      "prg": "build/cfg-qa-agent/graphs/unwritten_v_branch-after.prg",
+      "prg_sha256": "bbbfeb6786ab9d2f787731a8f60ba2d5ffb285d0514caedd19fe1309884cb39f",
+      "bytes": 17,
+      "command": [
+        "../zeropage-tooling/bin/64tass",
+        "-q",
+        "--cbm-prg",
+        "--vice-labels",
+        "-l",
+        "build/cfg-qa-agent/graphs/unwritten_v_branch-after.prg.labels",
+        "-o",
+        "build/cfg-qa-agent/graphs/unwritten_v_branch-after.prg",
+        "build/cfg-probe-agent/graphs/unwritten_v_branch-after.asm"
+      ]
+    },
+    {
+      "case": "live_z_branch",
+      "phase": "before",
+      "assembly": "build/cfg-probe-agent/graphs/live_z_branch-before.asm",
+      "assembly_sha256": "fbcf0fb743c33e53837386eb7ca043e6bf549e60e905a1a66a2b86f1a01f6bfd",
+      "prg": "build/cfg-qa-agent/graphs/live_z_branch-before.prg",
+      "prg_sha256": "ca1ba8c8b2cbc84a89523cf494840f6651170d215843ea8e7a4a133b9b4c0f58",
+      "bytes": 10,
+      "command": [
+        "../zeropage-tooling/bin/64tass",
+        "-q",
+        "--cbm-prg",
+        "--vice-labels",
+        "-l",
+        "build/cfg-qa-agent/graphs/live_z_branch-before.prg.labels",
+        "-o",
+        "build/cfg-qa-agent/graphs/live_z_branch-before.prg",
+        "build/cfg-probe-agent/graphs/live_z_branch-before.asm"
+      ]
+    },
+    {
+      "case": "live_z_branch",
+      "phase": "after",
+      "assembly": "build/cfg-probe-agent/graphs/live_z_branch-after.asm",
+      "assembly_sha256": "fbcf0fb743c33e53837386eb7ca043e6bf549e60e905a1a66a2b86f1a01f6bfd",
+      "prg": "build/cfg-qa-agent/graphs/live_z_branch-after.prg",
+      "prg_sha256": "ca1ba8c8b2cbc84a89523cf494840f6651170d215843ea8e7a4a133b9b4c0f58",
+      "bytes": 10,
+      "command": [
+        "../zeropage-tooling/bin/64tass",
+        "-q",
+        "--cbm-prg",
+        "--vice-labels",
+        "-l",
+        "build/cfg-qa-agent/graphs/live_z_branch-after.prg.labels",
+        "-o",
+        "build/cfg-qa-agent/graphs/live_z_branch-after.prg",
+        "build/cfg-probe-agent/graphs/live_z_branch-after.asm"
+      ]
+    },
+    {
+      "case": "live_n_branch",
+      "phase": "before",
+      "assembly": "build/cfg-probe-agent/graphs/live_n_branch-before.asm",
+      "assembly_sha256": "89e389b0b1ffa839079a077f18a5d9328c9124833b940ef9b097313497e77dee",
+      "prg": "build/cfg-qa-agent/graphs/live_n_branch-before.prg",
+      "prg_sha256": "8f2cad9d080b68bcbdd4995d1fa853ccfc3a5e495190ab6ef61126bf0e101a05",
+      "bytes": 10,
+      "command": [
+        "../zeropage-tooling/bin/64tass",
+        "-q",
+        "--cbm-prg",
+        "--vice-labels",
+        "-l",
+        "build/cfg-qa-agent/graphs/live_n_branch-before.prg.labels",
+        "-o",
+        "build/cfg-qa-agent/graphs/live_n_branch-before.prg",
+        "build/cfg-probe-agent/graphs/live_n_branch-before.asm"
+      ]
+    },
+    {
+      "case": "live_n_branch",
+      "phase": "after",
+      "assembly": "build/cfg-probe-agent/graphs/live_n_branch-after.asm",
+      "assembly_sha256": "89e389b0b1ffa839079a077f18a5d9328c9124833b940ef9b097313497e77dee",
+      "prg": "build/cfg-qa-agent/graphs/live_n_branch-after.prg",
+      "prg_sha256": "8f2cad9d080b68bcbdd4995d1fa853ccfc3a5e495190ab6ef61126bf0e101a05",
+      "bytes": 10,
+      "command": [
+        "../zeropage-tooling/bin/64tass",
+        "-q",
+        "--cbm-prg",
+        "--vice-labels",
+        "-l",
+        "build/cfg-qa-agent/graphs/live_n_branch-after.prg.labels",
+        "-o",
+        "build/cfg-qa-agent/graphs/live_n_branch-after.prg",
+        "build/cfg-probe-agent/graphs/live_n_branch-after.asm"
+      ]
+    },
+    {
+      "case": "live_c_branch",
+      "phase": "before",
+      "assembly": "build/cfg-probe-agent/graphs/live_c_branch-before.asm",
+      "assembly_sha256": "7b739a664b96db5849cc9939b65c5e68522e8a1b0dffc9a52f1af11186b84f2c",
+      "prg": "build/cfg-qa-agent/graphs/live_c_branch-before.prg",
+      "prg_sha256": "d113cfb32ada913945f28ea518f058a6648e2c4880819b097c313c47e5a4b46f",
+      "bytes": 15,
+      "command": [
+        "../zeropage-tooling/bin/64tass",
+        "-q",
+        "--cbm-prg",
+        "--vice-labels",
+        "-l",
+        "build/cfg-qa-agent/graphs/live_c_branch-before.prg.labels",
+        "-o",
+        "build/cfg-qa-agent/graphs/live_c_branch-before.prg",
+        "build/cfg-probe-agent/graphs/live_c_branch-before.asm"
+      ]
+    },
+    {
+      "case": "live_c_branch",
+      "phase": "after",
+      "assembly": "build/cfg-probe-agent/graphs/live_c_branch-after.asm",
+      "assembly_sha256": "7b739a664b96db5849cc9939b65c5e68522e8a1b0dffc9a52f1af11186b84f2c",
+      "prg": "build/cfg-qa-agent/graphs/live_c_branch-after.prg",
+      "prg_sha256": "d113cfb32ada913945f28ea518f058a6648e2c4880819b097c313c47e5a4b46f",
+      "bytes": 15,
+      "command": [
+        "../zeropage-tooling/bin/64tass",
+        "-q",
+        "--cbm-prg",
+        "--vice-labels",
+        "-l",
+        "build/cfg-qa-agent/graphs/live_c_branch-after.prg.labels",
+        "-o",
+        "build/cfg-qa-agent/graphs/live_c_branch-after.prg",
+        "build/cfg-probe-agent/graphs/live_c_branch-after.asm"
+      ]
+    },
+    {
+      "case": "carry_dead_both_paths",
+      "phase": "before",
+      "assembly": "build/cfg-probe-agent/graphs/carry_dead_both_paths-before.asm",
+      "assembly_sha256": "d2e29262e4dab0aaaf41f26f4ffb636c84a35e635484c6a09a6f1b92818d902c",
+      "prg": "build/cfg-qa-agent/graphs/carry_dead_both_paths-before.prg",
+      "prg_sha256": "34b470e3ceae1bc68ce98f7b88918da937e5d93c4f64e730c90690baef635012",
+      "bytes": 14,
+      "command": [
+        "../zeropage-tooling/bin/64tass",
+        "-q",
+        "--cbm-prg",
+        "--vice-labels",
+        "-l",
+        "build/cfg-qa-agent/graphs/carry_dead_both_paths-before.prg.labels",
+        "-o",
+        "build/cfg-qa-agent/graphs/carry_dead_both_paths-before.prg",
+        "build/cfg-probe-agent/graphs/carry_dead_both_paths-before.asm"
+      ]
+    },
+    {
+      "case": "carry_dead_both_paths",
+      "phase": "after",
+      "assembly": "build/cfg-probe-agent/graphs/carry_dead_both_paths-after.asm",
+      "assembly_sha256": "e4dcfc99c9efd5d5d7af54590fbd203d7ada2c0261fffca6157b1ad7cc950a62",
+      "prg": "build/cfg-qa-agent/graphs/carry_dead_both_paths-after.prg",
+      "prg_sha256": "f4997ab09c14500ed41bee3babbee2242b1d458d643355aca77f026f9ba71cf3",
+      "bytes": 13,
+      "command": [
+        "../zeropage-tooling/bin/64tass",
+        "-q",
+        "--cbm-prg",
+        "--vice-labels",
+        "-l",
+        "build/cfg-qa-agent/graphs/carry_dead_both_paths-after.prg.labels",
+        "-o",
+        "build/cfg-qa-agent/graphs/carry_dead_both_paths-after.prg",
+        "build/cfg-probe-agent/graphs/carry_dead_both_paths-after.asm"
+      ]
+    },
+    {
+      "case": "carry_adc_decimal",
+      "phase": "before",
+      "assembly": "build/cfg-probe-agent/graphs/carry_adc_decimal-before.asm",
+      "assembly_sha256": "45e22d3f736f8a91f8f78a4bae3c634e5f860de4c11b83cb5b2327f929936cdd",
+      "prg": "build/cfg-qa-agent/graphs/carry_adc_decimal-before.prg",
+      "prg_sha256": "e97364880b3930706d6a6955dd9bf340e5572891b515a6e5a702c58dc8f399b8",
+      "bytes": 8,
+      "command": [
+        "../zeropage-tooling/bin/64tass",
+        "-q",
+        "--cbm-prg",
+        "--vice-labels",
+        "-l",
+        "build/cfg-qa-agent/graphs/carry_adc_decimal-before.prg.labels",
+        "-o",
+        "build/cfg-qa-agent/graphs/carry_adc_decimal-before.prg",
+        "build/cfg-probe-agent/graphs/carry_adc_decimal-before.asm"
+      ]
+    },
+    {
+      "case": "carry_adc_decimal",
+      "phase": "after",
+      "assembly": "build/cfg-probe-agent/graphs/carry_adc_decimal-after.asm",
+      "assembly_sha256": "a6c3f36e7d8ac6744ac9900199427282a79382afe8fcd28dc9c78b83c8ec1fbb",
+      "prg": "build/cfg-qa-agent/graphs/carry_adc_decimal-after.prg",
+      "prg_sha256": "3520557d3698fa2c1e619c77823a5ccc0f118dac6037dee973d1d63e8cf4fa37",
+      "bytes": 7,
+      "command": [
+        "../zeropage-tooling/bin/64tass",
+        "-q",
+        "--cbm-prg",
+        "--vice-labels",
+        "-l",
+        "build/cfg-qa-agent/graphs/carry_adc_decimal-after.prg.labels",
+        "-o",
+        "build/cfg-qa-agent/graphs/carry_adc_decimal-after.prg",
+        "build/cfg-probe-agent/graphs/carry_adc_decimal-after.asm"
+      ]
+    },
+    {
+      "case": "carry_rmw_live",
+      "phase": "before",
+      "assembly": "build/cfg-probe-agent/graphs/carry_rmw_live-before.asm",
+      "assembly_sha256": "0e6911f06b9f097b2321ca5af2eaed82bcda1583d7e349166ef1a7ef1f6d1e1e",
+      "prg": "build/cfg-qa-agent/graphs/carry_rmw_live-before.prg",
+      "prg_sha256": "2baff970aeeac04b0573d7a973309daa4da96f4498f0de91e5fe3c73d552dae3",
+      "bytes": 8,
+      "command": [
+        "../zeropage-tooling/bin/64tass",
+        "-q",
+        "--cbm-prg",
+        "--vice-labels",
+        "-l",
+        "build/cfg-qa-agent/graphs/carry_rmw_live-before.prg.labels",
+        "-o",
+        "build/cfg-qa-agent/graphs/carry_rmw_live-before.prg",
+        "build/cfg-probe-agent/graphs/carry_rmw_live-before.asm"
+      ]
+    },
+    {
+      "case": "carry_rmw_live",
+      "phase": "after",
+      "assembly": "build/cfg-probe-agent/graphs/carry_rmw_live-after.asm",
+      "assembly_sha256": "0e6911f06b9f097b2321ca5af2eaed82bcda1583d7e349166ef1a7ef1f6d1e1e",
+      "prg": "build/cfg-qa-agent/graphs/carry_rmw_live-after.prg",
+      "prg_sha256": "2baff970aeeac04b0573d7a973309daa4da96f4498f0de91e5fe3c73d552dae3",
+      "bytes": 8,
+      "command": [
+        "../zeropage-tooling/bin/64tass",
+        "-q",
+        "--cbm-prg",
+        "--vice-labels",
+        "-l",
+        "build/cfg-qa-agent/graphs/carry_rmw_live-after.prg.labels",
+        "-o",
+        "build/cfg-qa-agent/graphs/carry_rmw_live-after.prg",
+        "build/cfg-probe-agent/graphs/carry_rmw_live-after.asm"
+      ]
+    },
+    {
+      "case": "php_flags_live",
+      "phase": "before",
+      "assembly": "build/cfg-probe-agent/graphs/php_flags_live-before.asm",
+      "assembly_sha256": "799a445721f790bbdbdeadd906a2c9d3531302464c855e7741681c7cf2ed82e3",
+      "prg": "build/cfg-qa-agent/graphs/php_flags_live-before.prg",
+      "prg_sha256": "f8cce897466c63eb7c6ea669752eee603c4d007e00609b868a1cbef1d479f315",
+      "bytes": 10,
+      "command": [
+        "../zeropage-tooling/bin/64tass",
+        "-q",
+        "--cbm-prg",
+        "--vice-labels",
+        "-l",
+        "build/cfg-qa-agent/graphs/php_flags_live-before.prg.labels",
+        "-o",
+        "build/cfg-qa-agent/graphs/php_flags_live-before.prg",
+        "build/cfg-probe-agent/graphs/php_flags_live-before.asm"
+      ]
+    },
+    {
+      "case": "php_flags_live",
+      "phase": "after",
+      "assembly": "build/cfg-probe-agent/graphs/php_flags_live-after.asm",
+      "assembly_sha256": "799a445721f790bbdbdeadd906a2c9d3531302464c855e7741681c7cf2ed82e3",
+      "prg": "build/cfg-qa-agent/graphs/php_flags_live-after.prg",
+      "prg_sha256": "f8cce897466c63eb7c6ea669752eee603c4d007e00609b868a1cbef1d479f315",
+      "bytes": 10,
+      "command": [
+        "../zeropage-tooling/bin/64tass",
+        "-q",
+        "--cbm-prg",
+        "--vice-labels",
+        "-l",
+        "build/cfg-qa-agent/graphs/php_flags_live-after.prg.labels",
+        "-o",
+        "build/cfg-qa-agent/graphs/php_flags_live-after.prg",
+        "build/cfg-probe-agent/graphs/php_flags_live-after.asm"
+      ]
+    },
+    {
+      "case": "bit_a_live",
+      "phase": "before",
+      "assembly": "build/cfg-probe-agent/graphs/bit_a_live-before.asm",
+      "assembly_sha256": "97e480f129a6bb75fa7af80685fc8ce5cf6e6c6d0867b5ca9186038a07280c37",
+      "prg": "build/cfg-qa-agent/graphs/bit_a_live-before.prg",
+      "prg_sha256": "fd756b348c9ed09a7305cd05a52e0b365b139295e7b15273101d856657de98ea",
+      "bytes": 11,
+      "command": [
+        "../zeropage-tooling/bin/64tass",
+        "-q",
+        "--cbm-prg",
+        "--vice-labels",
+        "-l",
+        "build/cfg-qa-agent/graphs/bit_a_live-before.prg.labels",
+        "-o",
+        "build/cfg-qa-agent/graphs/bit_a_live-before.prg",
+        "build/cfg-probe-agent/graphs/bit_a_live-before.asm"
+      ]
+    },
+    {
+      "case": "bit_a_live",
+      "phase": "after",
+      "assembly": "build/cfg-probe-agent/graphs/bit_a_live-after.asm",
+      "assembly_sha256": "97e480f129a6bb75fa7af80685fc8ce5cf6e6c6d0867b5ca9186038a07280c37",
+      "prg": "build/cfg-qa-agent/graphs/bit_a_live-after.prg",
+      "prg_sha256": "fd756b348c9ed09a7305cd05a52e0b365b139295e7b15273101d856657de98ea",
+      "bytes": 11,
+      "command": [
+        "../zeropage-tooling/bin/64tass",
+        "-q",
+        "--cbm-prg",
+        "--vice-labels",
+        "-l",
+        "build/cfg-qa-agent/graphs/bit_a_live-after.prg.labels",
+        "-o",
+        "build/cfg-qa-agent/graphs/bit_a_live-after.prg",
+        "build/cfg-probe-agent/graphs/bit_a_live-after.asm"
+      ]
+    },
+    {
+      "case": "bit_index_dead",
+      "phase": "before",
+      "assembly": "build/cfg-probe-agent/graphs/bit_index_dead-before.asm",
+      "assembly_sha256": "ee4e664a4baa5d2eee9e949243e34ccfe6a03b3c6a0eb9320d47816bacf66e28",
+      "prg": "build/cfg-qa-agent/graphs/bit_index_dead-before.prg",
+      "prg_sha256": "b9db5ca5414dc6fd5816136ef799a89f670b3cdb2fc02dd3e6ed6528b738929b",
+      "bytes": 11,
+      "command": [
+        "../zeropage-tooling/bin/64tass",
+        "-q",
+        "--cbm-prg",
+        "--vice-labels",
+        "-l",
+        "build/cfg-qa-agent/graphs/bit_index_dead-before.prg.labels",
+        "-o",
+        "build/cfg-qa-agent/graphs/bit_index_dead-before.prg",
+        "build/cfg-probe-agent/graphs/bit_index_dead-before.asm"
+      ]
+    },
+    {
+      "case": "bit_index_dead",
+      "phase": "after",
+      "assembly": "build/cfg-probe-agent/graphs/bit_index_dead-after.asm",
+      "assembly_sha256": "c3af2eb033f130ec40c19a67c45f028d393202475419d923c78b89c128dfcf6b",
+      "prg": "build/cfg-qa-agent/graphs/bit_index_dead-after.prg",
+      "prg_sha256": "ac6a759a23f1857a55d2853a5b2010eef2b1d2e751dd4cb586662e852b8169d6",
+      "bytes": 9,
+      "command": [
+        "../zeropage-tooling/bin/64tass",
+        "-q",
+        "--cbm-prg",
+        "--vice-labels",
+        "-l",
+        "build/cfg-qa-agent/graphs/bit_index_dead-after.prg.labels",
+        "-o",
+        "build/cfg-qa-agent/graphs/bit_index_dead-after.prg",
+        "build/cfg-probe-agent/graphs/bit_index_dead-after.asm"
+      ]
+    },
+    {
+      "case": "rmw_dead_a",
+      "phase": "before",
+      "assembly": "build/cfg-probe-agent/graphs/rmw_dead_a-before.asm",
+      "assembly_sha256": "f39ff77ee14f019b32d64c4f4b2be59abb6ac9dc9ccb81058f4d882b2ca840bb",
+      "prg": "build/cfg-qa-agent/graphs/rmw_dead_a-before.prg",
+      "prg_sha256": "4c4e695199bb5d09be40b82105332ea80342b960c21f7e1f04d828f54ecced9c",
+      "bytes": 11,
+      "command": [
+        "../zeropage-tooling/bin/64tass",
+        "-q",
+        "--cbm-prg",
+        "--vice-labels",
+        "-l",
+        "build/cfg-qa-agent/graphs/rmw_dead_a-before.prg.labels",
+        "-o",
+        "build/cfg-qa-agent/graphs/rmw_dead_a-before.prg",
+        "build/cfg-probe-agent/graphs/rmw_dead_a-before.asm"
+      ]
+    },
+    {
+      "case": "rmw_dead_a",
+      "phase": "after",
+      "assembly": "build/cfg-probe-agent/graphs/rmw_dead_a-after.asm",
+      "assembly_sha256": "77a5ea50c709178c020409678939dcc693bd142121b41189f6edf5e632888d17",
+      "prg": "build/cfg-qa-agent/graphs/rmw_dead_a-after.prg",
+      "prg_sha256": "6054090973b7a0982fc90a8f400fb87a476d617c50bb921cf35c2c645e637b6a",
+      "bytes": 9,
+      "command": [
+        "../zeropage-tooling/bin/64tass",
+        "-q",
+        "--cbm-prg",
+        "--vice-labels",
+        "-l",
+        "build/cfg-qa-agent/graphs/rmw_dead_a-after.prg.labels",
+        "-o",
+        "build/cfg-qa-agent/graphs/rmw_dead_a-after.prg",
+        "build/cfg-probe-agent/graphs/rmw_dead_a-after.asm"
+      ]
+    },
+    {
+      "case": "index_x_live",
+      "phase": "before",
+      "assembly": "build/cfg-probe-agent/graphs/index_x_live-before.asm",
+      "assembly_sha256": "14662001e265fef0b7e0113f7081a9eebc9abba7f1cb03deaa6259e04bf4d4d2",
+      "prg": "build/cfg-qa-agent/graphs/index_x_live-before.prg",
+      "prg_sha256": "f0e976e25416721815729f65e10325cd15642cdda470ed009fbfc734f3f0231d",
+      "bytes": 11,
+      "command": [
+        "../zeropage-tooling/bin/64tass",
+        "-q",
+        "--cbm-prg",
+        "--vice-labels",
+        "-l",
+        "build/cfg-qa-agent/graphs/index_x_live-before.prg.labels",
+        "-o",
+        "build/cfg-qa-agent/graphs/index_x_live-before.prg",
+        "build/cfg-probe-agent/graphs/index_x_live-before.asm"
+      ]
+    },
+    {
+      "case": "index_x_live",
+      "phase": "after",
+      "assembly": "build/cfg-probe-agent/graphs/index_x_live-after.asm",
+      "assembly_sha256": "14662001e265fef0b7e0113f7081a9eebc9abba7f1cb03deaa6259e04bf4d4d2",
+      "prg": "build/cfg-qa-agent/graphs/index_x_live-after.prg",
+      "prg_sha256": "f0e976e25416721815729f65e10325cd15642cdda470ed009fbfc734f3f0231d",
+      "bytes": 11,
+      "command": [
+        "../zeropage-tooling/bin/64tass",
+        "-q",
+        "--cbm-prg",
+        "--vice-labels",
+        "-l",
+        "build/cfg-qa-agent/graphs/index_x_live-after.prg.labels",
+        "-o",
+        "build/cfg-qa-agent/graphs/index_x_live-after.prg",
+        "build/cfg-probe-agent/graphs/index_x_live-after.asm"
+      ]
+    },
+    {
+      "case": "index_y_live",
+      "phase": "before",
+      "assembly": "build/cfg-probe-agent/graphs/index_y_live-before.asm",
+      "assembly_sha256": "24bd1696895e57b1448d3576a5f08c3b6992787a94e5a1eb16cde01664d67fdc",
+      "prg": "build/cfg-qa-agent/graphs/index_y_live-before.prg",
+      "prg_sha256": "f27863d6df4b27346ebe9a2ff3fc6bb1ab0e7ac9ffc5e883047b1f5753ce639d",
+      "bytes": 10,
+      "command": [
+        "../zeropage-tooling/bin/64tass",
+        "-q",
+        "--cbm-prg",
+        "--vice-labels",
+        "-l",
+        "build/cfg-qa-agent/graphs/index_y_live-before.prg.labels",
+        "-o",
+        "build/cfg-qa-agent/graphs/index_y_live-before.prg",
+        "build/cfg-probe-agent/graphs/index_y_live-before.asm"
+      ]
+    },
+    {
+      "case": "index_y_live",
+      "phase": "after",
+      "assembly": "build/cfg-probe-agent/graphs/index_y_live-after.asm",
+      "assembly_sha256": "24bd1696895e57b1448d3576a5f08c3b6992787a94e5a1eb16cde01664d67fdc",
+      "prg": "build/cfg-qa-agent/graphs/index_y_live-after.prg",
+      "prg_sha256": "f27863d6df4b27346ebe9a2ff3fc6bb1ab0e7ac9ffc5e883047b1f5753ce639d",
+      "bytes": 10,
+      "command": [
+        "../zeropage-tooling/bin/64tass",
+        "-q",
+        "--cbm-prg",
+        "--vice-labels",
+        "-l",
+        "build/cfg-qa-agent/graphs/index_y_live-after.prg.labels",
+        "-o",
+        "build/cfg-qa-agent/graphs/index_y_live-after.prg",
+        "build/cfg-probe-agent/graphs/index_y_live-after.asm"
+      ]
+    },
+    {
+      "case": "partial_index_dead",
+      "phase": "before",
+      "assembly": "build/cfg-probe-agent/graphs/partial_index_dead-before.asm",
+      "assembly_sha256": "d326f65c04283b4654effefccdf03ca4e1a71dd82db6e87f952537f66df87b77",
+      "prg": "build/cfg-qa-agent/graphs/partial_index_dead-before.prg",
+      "prg_sha256": "eab3c24cbe2bb7ac0eeb7c42a995879bd30f288008d67acde8accca2c154f173",
+      "bytes": 14,
+      "command": [
+        "../zeropage-tooling/bin/64tass",
+        "-q",
+        "--cbm-prg",
+        "--vice-labels",
+        "-l",
+        "build/cfg-qa-agent/graphs/partial_index_dead-before.prg.labels",
+        "-o",
+        "build/cfg-qa-agent/graphs/partial_index_dead-before.prg",
+        "build/cfg-probe-agent/graphs/partial_index_dead-before.asm"
+      ]
+    },
+    {
+      "case": "partial_index_dead",
+      "phase": "after",
+      "assembly": "build/cfg-probe-agent/graphs/partial_index_dead-after.asm",
+      "assembly_sha256": "1fcaefb2f275ad0d612db013bbcbd78df0b11b901428cc36a6d1c1677a018ef5",
+      "prg": "build/cfg-qa-agent/graphs/partial_index_dead-after.prg",
+      "prg_sha256": "b9affaa7ee0c88ae214070ea231fb4003929b1ce27ec4fb64c88c2e9d38f2c56",
+      "bytes": 12,
+      "command": [
+        "../zeropage-tooling/bin/64tass",
+        "-q",
+        "--cbm-prg",
+        "--vice-labels",
+        "-l",
+        "build/cfg-qa-agent/graphs/partial_index_dead-after.prg.labels",
+        "-o",
+        "build/cfg-qa-agent/graphs/partial_index_dead-after.prg",
+        "build/cfg-probe-agent/graphs/partial_index_dead-after.asm"
+      ]
+    },
+    {
+      "case": "boolean_false_cleanup",
+      "phase": "before",
+      "assembly": "build/cfg-probe-agent/graphs/boolean_false_cleanup-before.asm",
+      "assembly_sha256": "3265a44882ebeb2a5422d018057bc5ee1c26567412f2b17d785643682582355b",
+      "prg": "build/cfg-qa-agent/graphs/boolean_false_cleanup-before.prg",
+      "prg_sha256": "b246c6ce85b1f8595163a82e73e0b9be23b86fc58831da95d6fd332a092f08f6",
+      "bytes": 12,
+      "command": [
+        "../zeropage-tooling/bin/64tass",
+        "-q",
+        "--cbm-prg",
+        "--vice-labels",
+        "-l",
+        "build/cfg-qa-agent/graphs/boolean_false_cleanup-before.prg.labels",
+        "-o",
+        "build/cfg-qa-agent/graphs/boolean_false_cleanup-before.prg",
+        "build/cfg-probe-agent/graphs/boolean_false_cleanup-before.asm"
+      ]
+    },
+    {
+      "case": "boolean_false_cleanup",
+      "phase": "after",
+      "assembly": "build/cfg-probe-agent/graphs/boolean_false_cleanup-after.asm",
+      "assembly_sha256": "da5410ee20a9a6ada01b9b5c370bbfba9672e231626794a1c09380674f811ed2",
+      "prg": "build/cfg-qa-agent/graphs/boolean_false_cleanup-after.prg",
+      "prg_sha256": "52c17a20e62cae01e52dd334640b3672a4271ea905e0397172d634f9078ab307",
+      "bytes": 9,
+      "command": [
+        "../zeropage-tooling/bin/64tass",
+        "-q",
+        "--cbm-prg",
+        "--vice-labels",
+        "-l",
+        "build/cfg-qa-agent/graphs/boolean_false_cleanup-after.prg.labels",
+        "-o",
+        "build/cfg-qa-agent/graphs/boolean_false_cleanup-after.prg",
+        "build/cfg-probe-agent/graphs/boolean_false_cleanup-after.asm"
+      ]
+    },
+    {
+      "case": "loop_cycle_barrier",
+      "phase": "before",
+      "assembly": "build/cfg-probe-agent/graphs/loop_cycle_barrier-before.asm",
+      "assembly_sha256": "2f97c07ccbec0d1c769cc876e9fc348ff4b5235238c52d86f700807bd59e4741",
+      "prg": "build/cfg-qa-agent/graphs/loop_cycle_barrier-before.prg",
+      "prg_sha256": "b0ef05ce744dc76f395dcb62a880e71ca14ddb1da34dabe290b29abfd73c6c4d",
+      "bytes": 11,
+      "command": [
+        "../zeropage-tooling/bin/64tass",
+        "-q",
+        "--cbm-prg",
+        "--vice-labels",
+        "-l",
+        "build/cfg-qa-agent/graphs/loop_cycle_barrier-before.prg.labels",
+        "-o",
+        "build/cfg-qa-agent/graphs/loop_cycle_barrier-before.prg",
+        "build/cfg-probe-agent/graphs/loop_cycle_barrier-before.asm"
+      ]
+    },
+    {
+      "case": "loop_cycle_barrier",
+      "phase": "after",
+      "assembly": "build/cfg-probe-agent/graphs/loop_cycle_barrier-after.asm",
+      "assembly_sha256": "2f97c07ccbec0d1c769cc876e9fc348ff4b5235238c52d86f700807bd59e4741",
+      "prg": "build/cfg-qa-agent/graphs/loop_cycle_barrier-after.prg",
+      "prg_sha256": "b0ef05ce744dc76f395dcb62a880e71ca14ddb1da34dabe290b29abfd73c6c4d",
+      "bytes": 11,
+      "command": [
+        "../zeropage-tooling/bin/64tass",
+        "-q",
+        "--cbm-prg",
+        "--vice-labels",
+        "-l",
+        "build/cfg-qa-agent/graphs/loop_cycle_barrier-after.prg.labels",
+        "-o",
+        "build/cfg-qa-agent/graphs/loop_cycle_barrier-after.prg",
+        "build/cfg-probe-agent/graphs/loop_cycle_barrier-after.asm"
+      ]
+    },
+    {
+      "case": "call_all_live",
+      "phase": "before",
+      "assembly": "build/cfg-probe-agent/graphs/call_all_live-before.asm",
+      "assembly_sha256": "bae0785fdc9d3aadde875ebae56aefc638d24e2c977dc0380ae00c719cd4ce7c",
+      "prg": "build/cfg-qa-agent/graphs/call_all_live-before.prg",
+      "prg_sha256": "ddadf47e6407c7afc30db6dc0be442a57fb67914563acd138cfe94046999dc9e",
+      "bytes": 2057,
+      "command": [
+        "../zeropage-tooling/bin/64tass",
+        "-q",
+        "--cbm-prg",
+        "--vice-labels",
+        "-l",
+        "build/cfg-qa-agent/graphs/call_all_live-before.prg.labels",
+        "-o",
+        "build/cfg-qa-agent/graphs/call_all_live-before.prg",
+        "build/cfg-probe-agent/graphs/call_all_live-before.asm"
+      ]
+    },
+    {
+      "case": "call_all_live",
+      "phase": "after",
+      "assembly": "build/cfg-probe-agent/graphs/call_all_live-after.asm",
+      "assembly_sha256": "bae0785fdc9d3aadde875ebae56aefc638d24e2c977dc0380ae00c719cd4ce7c",
+      "prg": "build/cfg-qa-agent/graphs/call_all_live-after.prg",
+      "prg_sha256": "ddadf47e6407c7afc30db6dc0be442a57fb67914563acd138cfe94046999dc9e",
+      "bytes": 2057,
+      "command": [
+        "../zeropage-tooling/bin/64tass",
+        "-q",
+        "--cbm-prg",
+        "--vice-labels",
+        "-l",
+        "build/cfg-qa-agent/graphs/call_all_live-after.prg.labels",
+        "-o",
+        "build/cfg-qa-agent/graphs/call_all_live-after.prg",
+        "build/cfg-probe-agent/graphs/call_all_live-after.asm"
+      ]
+    },
+    {
+      "case": "return_all_live",
+      "phase": "before",
+      "assembly": "build/cfg-probe-agent/graphs/return_all_live-before.asm",
+      "assembly_sha256": "c4dd1d3d08d81357683d020d7c2224310636ebf84513ad4a832a4e7d772f4d28",
+      "prg": "build/cfg-qa-agent/graphs/return_all_live-before.prg",
+      "prg_sha256": "ed84292315dc7bdbdd7d2c5c13f5f861fc1639a0ea78feab71399c73519c6c4b",
+      "bytes": 8,
+      "command": [
+        "../zeropage-tooling/bin/64tass",
+        "-q",
+        "--cbm-prg",
+        "--vice-labels",
+        "-l",
+        "build/cfg-qa-agent/graphs/return_all_live-before.prg.labels",
+        "-o",
+        "build/cfg-qa-agent/graphs/return_all_live-before.prg",
+        "build/cfg-probe-agent/graphs/return_all_live-before.asm"
+      ]
+    },
+    {
+      "case": "return_all_live",
+      "phase": "after",
+      "assembly": "build/cfg-probe-agent/graphs/return_all_live-after.asm",
+      "assembly_sha256": "c4dd1d3d08d81357683d020d7c2224310636ebf84513ad4a832a4e7d772f4d28",
+      "prg": "build/cfg-qa-agent/graphs/return_all_live-after.prg",
+      "prg_sha256": "ed84292315dc7bdbdd7d2c5c13f5f861fc1639a0ea78feab71399c73519c6c4b",
+      "bytes": 8,
+      "command": [
+        "../zeropage-tooling/bin/64tass",
+        "-q",
+        "--cbm-prg",
+        "--vice-labels",
+        "-l",
+        "build/cfg-qa-agent/graphs/return_all_live-after.prg.labels",
+        "-o",
+        "build/cfg-qa-agent/graphs/return_all_live-after.prg",
+        "build/cfg-probe-agent/graphs/return_all_live-after.asm"
+      ]
+    },
+    {
+      "case": "unknown_nop_barrier",
+      "phase": "before",
+      "assembly": "build/cfg-probe-agent/graphs/unknown_nop_barrier-before.asm",
+      "assembly_sha256": "d3d08449b6feaf67a0804b2377e2a8d2418b794b0cbc714d8e27a25f87cd4b3e",
+      "prg": "build/cfg-qa-agent/graphs/unknown_nop_barrier-before.prg",
+      "prg_sha256": "0582c0526d837341418491f6b44f7527995c44044da7c20c89388c6a3b901464",
+      "bytes": 9,
+      "command": [
+        "../zeropage-tooling/bin/64tass",
+        "-q",
+        "--cbm-prg",
+        "--vice-labels",
+        "-l",
+        "build/cfg-qa-agent/graphs/unknown_nop_barrier-before.prg.labels",
+        "-o",
+        "build/cfg-qa-agent/graphs/unknown_nop_barrier-before.prg",
+        "build/cfg-probe-agent/graphs/unknown_nop_barrier-before.asm"
+      ]
+    },
+    {
+      "case": "unknown_nop_barrier",
+      "phase": "after",
+      "assembly": "build/cfg-probe-agent/graphs/unknown_nop_barrier-after.asm",
+      "assembly_sha256": "d3d08449b6feaf67a0804b2377e2a8d2418b794b0cbc714d8e27a25f87cd4b3e",
+      "prg": "build/cfg-qa-agent/graphs/unknown_nop_barrier-after.prg",
+      "prg_sha256": "0582c0526d837341418491f6b44f7527995c44044da7c20c89388c6a3b901464",
+      "bytes": 9,
+      "command": [
+        "../zeropage-tooling/bin/64tass",
+        "-q",
+        "--cbm-prg",
+        "--vice-labels",
+        "-l",
+        "build/cfg-qa-agent/graphs/unknown_nop_barrier-after.prg.labels",
+        "-o",
+        "build/cfg-qa-agent/graphs/unknown_nop_barrier-after.prg",
+        "build/cfg-probe-agent/graphs/unknown_nop_barrier-after.asm"
+      ]
+    },
+    {
+      "case": "computed_jump_barrier",
+      "phase": "before",
+      "assembly": "build/cfg-probe-agent/graphs/computed_jump_barrier-before.asm",
+      "assembly_sha256": "babb8e0c216e934d162e5f66332b8579276382980422bbb208cd97232cfcd18c",
+      "prg": "build/cfg-qa-agent/graphs/computed_jump_barrier-before.prg",
+      "prg_sha256": "4c8ce347b3a8da76e575c0a1f8928347596f62e8e3c5e8780f597d62162babd0",
+      "bytes": 12,
+      "command": [
+        "../zeropage-tooling/bin/64tass",
+        "-q",
+        "--cbm-prg",
+        "--vice-labels",
+        "-l",
+        "build/cfg-qa-agent/graphs/computed_jump_barrier-before.prg.labels",
+        "-o",
+        "build/cfg-qa-agent/graphs/computed_jump_barrier-before.prg",
+        "build/cfg-probe-agent/graphs/computed_jump_barrier-before.asm"
+      ]
+    },
+    {
+      "case": "computed_jump_barrier",
+      "phase": "after",
+      "assembly": "build/cfg-probe-agent/graphs/computed_jump_barrier-after.asm",
+      "assembly_sha256": "babb8e0c216e934d162e5f66332b8579276382980422bbb208cd97232cfcd18c",
+      "prg": "build/cfg-qa-agent/graphs/computed_jump_barrier-after.prg",
+      "prg_sha256": "4c8ce347b3a8da76e575c0a1f8928347596f62e8e3c5e8780f597d62162babd0",
+      "bytes": 12,
+      "command": [
+        "../zeropage-tooling/bin/64tass",
+        "-q",
+        "--cbm-prg",
+        "--vice-labels",
+        "-l",
+        "build/cfg-qa-agent/graphs/computed_jump_barrier-after.prg.labels",
+        "-o",
+        "build/cfg-qa-agent/graphs/computed_jump_barrier-after.prg",
+        "build/cfg-probe-agent/graphs/computed_jump_barrier-after.asm"
+      ]
+    },
+    {
+      "case": "section_jump_barrier",
+      "phase": "before",
+      "assembly": "build/cfg-probe-agent/graphs/section_jump_barrier-before.asm",
+      "assembly_sha256": "b9356e6356f8bb9922002f20b7869a387880cb5f9af1faea96fe3c3a9875b585",
+      "prg": "build/cfg-qa-agent/graphs/section_jump_barrier-before.prg",
+      "prg_sha256": "7c53b795ca545e1a597fb129fd7ba1d5f5c3971daf6935674ccbeff802c6298c",
+      "bytes": 2054,
+      "command": [
+        "../zeropage-tooling/bin/64tass",
+        "-q",
+        "--cbm-prg",
+        "--vice-labels",
+        "-l",
+        "build/cfg-qa-agent/graphs/section_jump_barrier-before.prg.labels",
+        "-o",
+        "build/cfg-qa-agent/graphs/section_jump_barrier-before.prg",
+        "build/cfg-probe-agent/graphs/section_jump_barrier-before.asm"
+      ]
+    },
+    {
+      "case": "section_jump_barrier",
+      "phase": "after",
+      "assembly": "build/cfg-probe-agent/graphs/section_jump_barrier-after.asm",
+      "assembly_sha256": "b9356e6356f8bb9922002f20b7869a387880cb5f9af1faea96fe3c3a9875b585",
+      "prg": "build/cfg-qa-agent/graphs/section_jump_barrier-after.prg",
+      "prg_sha256": "7c53b795ca545e1a597fb129fd7ba1d5f5c3971daf6935674ccbeff802c6298c",
+      "bytes": 2054,
+      "command": [
+        "../zeropage-tooling/bin/64tass",
+        "-q",
+        "--cbm-prg",
+        "--vice-labels",
+        "-l",
+        "build/cfg-qa-agent/graphs/section_jump_barrier-after.prg.labels",
+        "-o",
+        "build/cfg-qa-agent/graphs/section_jump_barrier-after.prg",
+        "build/cfg-probe-agent/graphs/section_jump_barrier-after.asm"
+      ]
+    },
+    {
+      "case": "mode_barrier",
+      "phase": "before",
+      "assembly": "build/cfg-probe-agent/graphs/mode_barrier-before.asm",
+      "assembly_sha256": "671112f67ca002b4b7536dad8dd7e4b613e6a3f03da13362d241eb07573c0fdb",
+      "prg": "build/cfg-qa-agent/graphs/mode_barrier-before.prg",
+      "prg_sha256": "624d15d07a211c6e6be25ab5dd0c9381e45b2cedaeb740c011f28000189afe8d",
+      "bytes": 10,
+      "command": [
+        "../zeropage-tooling/bin/64tass",
+        "-q",
+        "--cbm-prg",
+        "--vice-labels",
+        "-l",
+        "build/cfg-qa-agent/graphs/mode_barrier-before.prg.labels",
+        "-o",
+        "build/cfg-qa-agent/graphs/mode_barrier-before.prg",
+        "build/cfg-probe-agent/graphs/mode_barrier-before.asm"
+      ]
+    },
+    {
+      "case": "mode_barrier",
+      "phase": "after",
+      "assembly": "build/cfg-probe-agent/graphs/mode_barrier-after.asm",
+      "assembly_sha256": "671112f67ca002b4b7536dad8dd7e4b613e6a3f03da13362d241eb07573c0fdb",
+      "prg": "build/cfg-qa-agent/graphs/mode_barrier-after.prg",
+      "prg_sha256": "624d15d07a211c6e6be25ab5dd0c9381e45b2cedaeb740c011f28000189afe8d",
+      "bytes": 10,
+      "command": [
+        "../zeropage-tooling/bin/64tass",
+        "-q",
+        "--cbm-prg",
+        "--vice-labels",
+        "-l",
+        "build/cfg-qa-agent/graphs/mode_barrier-after.prg.labels",
+        "-o",
+        "build/cfg-qa-agent/graphs/mode_barrier-after.prg",
+        "build/cfg-probe-agent/graphs/mode_barrier-after.asm"
+      ]
+    },
+    {
+      "case": "global_asm_barrier",
+      "phase": "before",
+      "assembly": "build/cfg-probe-agent/graphs/global_asm_barrier-before.asm",
+      "assembly_sha256": "f1e4e99325dbec43c02b87159f9ea41ead6fa93437d457166e626d43fb0d8818",
+      "prg": "build/cfg-qa-agent/graphs/global_asm_barrier-before.prg",
+      "prg_sha256": "0a9009b4207c0d9414118437dcd3350eca5eb312b8daa0b9c63d214db3fafc03",
+      "bytes": 9,
+      "command": [
+        "../zeropage-tooling/bin/64tass",
+        "-q",
+        "--cbm-prg",
+        "--vice-labels",
+        "-l",
+        "build/cfg-qa-agent/graphs/global_asm_barrier-before.prg.labels",
+        "-o",
+        "build/cfg-qa-agent/graphs/global_asm_barrier-before.prg",
+        "build/cfg-probe-agent/graphs/global_asm_barrier-before.asm"
+      ]
+    },
+    {
+      "case": "global_asm_barrier",
+      "phase": "after",
+      "assembly": "build/cfg-probe-agent/graphs/global_asm_barrier-after.asm",
+      "assembly_sha256": "f1e4e99325dbec43c02b87159f9ea41ead6fa93437d457166e626d43fb0d8818",
+      "prg": "build/cfg-qa-agent/graphs/global_asm_barrier-after.prg",
+      "prg_sha256": "0a9009b4207c0d9414118437dcd3350eca5eb312b8daa0b9c63d214db3fafc03",
+      "bytes": 9,
+      "command": [
+        "../zeropage-tooling/bin/64tass",
+        "-q",
+        "--cbm-prg",
+        "--vice-labels",
+        "-l",
+        "build/cfg-qa-agent/graphs/global_asm_barrier-after.prg.labels",
+        "-o",
+        "build/cfg-qa-agent/graphs/global_asm_barrier-after.prg",
+        "build/cfg-probe-agent/graphs/global_asm_barrier-after.asm"
+      ]
+    },
+    {
+      "case": "volatile_reads_retained",
+      "phase": "before",
+      "assembly": "build/cfg-probe-agent/graphs/volatile_reads_retained-before.asm",
+      "assembly_sha256": "bd14017c8bf113de1098cad2b7bbea1ef687b1a326a8916608c5f57b1bc28c3c",
+      "prg": "build/cfg-qa-agent/graphs/volatile_reads_retained-before.prg",
+      "prg_sha256": "21c9b8d30ab17efdc7e053777a3748701ef2cf7a0703cf4d99607b99c6b9dbf8",
+      "bytes": 25,
+      "command": [
+        "../zeropage-tooling/bin/64tass",
+        "-q",
+        "--cbm-prg",
+        "--vice-labels",
+        "-l",
+        "build/cfg-qa-agent/graphs/volatile_reads_retained-before.prg.labels",
+        "-o",
+        "build/cfg-qa-agent/graphs/volatile_reads_retained-before.prg",
+        "build/cfg-probe-agent/graphs/volatile_reads_retained-before.asm"
+      ]
+    },
+    {
+      "case": "volatile_reads_retained",
+      "phase": "after",
+      "assembly": "build/cfg-probe-agent/graphs/volatile_reads_retained-after.asm",
+      "assembly_sha256": "dbe6087979d840da0488d61faf2c4c85bb8d6ba5d676d6d6a8a53cca994d9459",
+      "prg": "build/cfg-qa-agent/graphs/volatile_reads_retained-after.prg",
+      "prg_sha256": "71e15fe9a55575e58ac7090ca3303835cfe3cb7883845751d157358da4876c66",
+      "bytes": 23,
+      "command": [
+        "../zeropage-tooling/bin/64tass",
+        "-q",
+        "--cbm-prg",
+        "--vice-labels",
+        "-l",
+        "build/cfg-qa-agent/graphs/volatile_reads_retained-after.prg.labels",
+        "-o",
+        "build/cfg-qa-agent/graphs/volatile_reads_retained-after.prg",
+        "build/cfg-probe-agent/graphs/volatile_reads_retained-after.asm"
+      ]
+    },
+    {
+      "case": "volatile_overwritten_xy",
+      "phase": "before",
+      "assembly": "build/cfg-probe-agent/graphs/volatile_overwritten_xy-before.asm",
+      "assembly_sha256": "d2c4fba6cb7aff4b975ded6b07f481a4a3ad659a9d19c476a91ac77ae2f1b9ef",
+      "prg": "build/cfg-qa-agent/graphs/volatile_overwritten_xy-before.prg",
+      "prg_sha256": "fb6fec1d4d56b20c552c636e9ea1cbd4440bf6e5517cc03964cd25d518cde188",
+      "bytes": 19,
+      "command": [
+        "../zeropage-tooling/bin/64tass",
+        "-q",
+        "--cbm-prg",
+        "--vice-labels",
+        "-l",
+        "build/cfg-qa-agent/graphs/volatile_overwritten_xy-before.prg.labels",
+        "-o",
+        "build/cfg-qa-agent/graphs/volatile_overwritten_xy-before.prg",
+        "build/cfg-probe-agent/graphs/volatile_overwritten_xy-before.asm"
+      ]
+    },
+    {
+      "case": "volatile_overwritten_xy",
+      "phase": "after",
+      "assembly": "build/cfg-probe-agent/graphs/volatile_overwritten_xy-after.asm",
+      "assembly_sha256": "d2c4fba6cb7aff4b975ded6b07f481a4a3ad659a9d19c476a91ac77ae2f1b9ef",
+      "prg": "build/cfg-qa-agent/graphs/volatile_overwritten_xy-after.prg",
+      "prg_sha256": "fb6fec1d4d56b20c552c636e9ea1cbd4440bf6e5517cc03964cd25d518cde188",
+      "bytes": 19,
+      "command": [
+        "../zeropage-tooling/bin/64tass",
+        "-q",
+        "--cbm-prg",
+        "--vice-labels",
+        "-l",
+        "build/cfg-qa-agent/graphs/volatile_overwritten_xy-after.prg.labels",
+        "-o",
+        "build/cfg-qa-agent/graphs/volatile_overwritten_xy-after.prg",
+        "build/cfg-probe-agent/graphs/volatile_overwritten_xy-after.asm"
+      ]
+    }
+  ],
+  "abi_boundary": "PRG load header and actual probe_entry label independently verified$2000; called leaf fixed$2800. NativeSP seeded$F9; execute through nested JSR/RTS calls, stop before final top-level RTS. Compare complete AXYP/SP, all256ZP and RAMC100\u2013C3FF, plus live caller stack$1FA\u2013$1FF. Dead stack bytes belowSP may contain differing internal return addresses and are not source-observable state in these graphs. No flags/register masks or pointer/frame normalization.",
+  "scope": "All64 C/Z/I/D/V/N patterns \u00d78 mixed/common A/X/Y edge seeds pergraph. D-set ADC graph compares actual decimal CPU behavior without assuming binary arithmetic. All data accesses and memory side effects remain; independent CIA constant oracles1/2/3 and overwrittenX/Y read counter3 pass."
+}

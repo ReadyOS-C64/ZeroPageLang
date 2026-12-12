@@ -1,0 +1,230 @@
+{
+  "format": "zeropage-final-word-argument-native-v1",
+  "status": "success",
+  "cases": 10560,
+  "decimal_cases": 5280,
+  "functions": {
+    "values:wordCase": {
+      "cases": 960,
+      "decimal_cases": 480,
+      "before_cycles": 74112,
+      "after_cycles": 74112,
+      "before_instructions": 23040,
+      "after_instructions": 23040,
+      "traced_user_calls": 960,
+      "slower_cases": 0
+    },
+    "values:sizeCase": {
+      "cases": 960,
+      "decimal_cases": 480,
+      "before_cycles": 74112,
+      "after_cycles": 74112,
+      "before_instructions": 23040,
+      "after_instructions": 23040,
+      "traced_user_calls": 960,
+      "slower_cases": 0
+    },
+    "values:signedCase": {
+      "cases": 960,
+      "decimal_cases": 480,
+      "before_cycles": 59712,
+      "after_cycles": 59712,
+      "before_instructions": 17280,
+      "after_instructions": 17280,
+      "traced_user_calls": 960,
+      "slower_cases": 0
+    },
+    "values:pointerCase": {
+      "cases": 960,
+      "decimal_cases": 480,
+      "before_cycles": 44160,
+      "after_cycles": 44160,
+      "before_instructions": 12480,
+      "after_instructions": 12480,
+      "traced_user_calls": 960,
+      "slower_cases": 0
+    },
+    "mixed:mixedCase": {
+      "cases": 960,
+      "decimal_cases": 480,
+      "before_cycles": 151872,
+      "after_cycles": 151872,
+      "before_instructions": 50880,
+      "after_instructions": 50880,
+      "traced_user_calls": 960,
+      "slower_cases": 0
+    },
+    "mixed:nestedCase": {
+      "cases": 960,
+      "decimal_cases": 480,
+      "before_cycles": 177792,
+      "after_cycles": 177792,
+      "before_instructions": 57600,
+      "after_instructions": 57600,
+      "traced_user_calls": 1920,
+      "slower_cases": 0
+    },
+    "mixed:twoPointers": {
+      "cases": 960,
+      "decimal_cases": 480,
+      "before_cycles": 150912,
+      "after_cycles": 150912,
+      "before_instructions": 48960,
+      "after_instructions": 48960,
+      "traced_user_calls": 960,
+      "slower_cases": 0
+    },
+    "mixed:twoPointers:early_alias": {
+      "cases": 960,
+      "decimal_cases": 480,
+      "before_cycles": 150912,
+      "after_cycles": 150912,
+      "before_instructions": 48960,
+      "after_instructions": 48960,
+      "traced_user_calls": 960,
+      "slower_cases": 0
+    },
+    "mixed:mixedCase:final_alias": {
+      "cases": 960,
+      "decimal_cases": 480,
+      "before_cycles": 151680,
+      "after_cycles": 151680,
+      "before_instructions": 50880,
+      "after_instructions": 50880,
+      "traced_user_calls": 960,
+      "slower_cases": 0
+    },
+    "reserved:reservedCase": {
+      "cases": 960,
+      "decimal_cases": 480,
+      "before_cycles": 114432,
+      "after_cycles": 114432,
+      "before_instructions": 35520,
+      "after_instructions": 35520,
+      "traced_user_calls": 960,
+      "slower_cases": 0
+    },
+    "rom_roundtrip:consume": {
+      "cases": 960,
+      "decimal_cases": 480,
+      "before_cycles": 5760,
+      "after_cycles": 5760,
+      "before_instructions": 1920,
+      "after_instructions": 1920,
+      "traced_user_calls": 0,
+      "slower_cases": 0
+    }
+  },
+  "entries": [
+    {
+      "variant": "values",
+      "phase": "before",
+      "cycles": 1335,
+      "instructions": 422,
+      "assertion_hooks": 5
+    },
+    {
+      "variant": "values",
+      "phase": "after",
+      "cycles": 1335,
+      "instructions": 422,
+      "assertion_hooks": 5
+    },
+    {
+      "variant": "mixed",
+      "phase": "before",
+      "cycles": 1868,
+      "instructions": 607,
+      "assertion_hooks": 4
+    },
+    {
+      "variant": "mixed",
+      "phase": "after",
+      "cycles": 1868,
+      "instructions": 607,
+      "assertion_hooks": 4
+    },
+    {
+      "variant": "reserved",
+      "phase": "before",
+      "cycles": 729,
+      "instructions": 229,
+      "assertion_hooks": 3
+    },
+    {
+      "variant": "reserved",
+      "phase": "after",
+      "cycles": 727,
+      "instructions": 229,
+      "assertion_hooks": 3
+    }
+  ],
+  "artifacts": [
+    {
+      "variant": "values",
+      "phase": "before",
+      "path": "build/dead-storage-qa-agent/before/last_word_argument_values.prg",
+      "prg_sha256": "88716cc9d26cb465eb5b16e944c53854b6ddea3837efe167465f052090c3f248",
+      "bytes": 412
+    },
+    {
+      "variant": "values",
+      "phase": "after",
+      "path": "build/dead-storage-qa-agent/after/last_word_argument_values.prg",
+      "prg_sha256": "2e1752fa93ecb42cc3f44f6fc80ef813e95adfc9bc39bf2855ae0e0f0c3489aa",
+      "bytes": 410
+    },
+    {
+      "variant": "mixed",
+      "phase": "before",
+      "path": "build/dead-storage-qa-agent/before/last_word_argument_mixed.prg",
+      "prg_sha256": "b2714bfc4ecd3b1ed50a9236fc65e78816e3615947041d3ba7c546e28e6fb71d",
+      "bytes": 459
+    },
+    {
+      "variant": "mixed",
+      "phase": "after",
+      "path": "build/dead-storage-qa-agent/after/last_word_argument_mixed.prg",
+      "prg_sha256": "f95f46781daf06e1dcdafb622bf1240f027357eb23fbb30e17b87f32013d7de0",
+      "bytes": 457
+    },
+    {
+      "variant": "reserved",
+      "phase": "before",
+      "path": "build/dead-storage-qa-agent/before/last_word_argument_reserved.prg",
+      "prg_sha256": "008c02f44750b140b40ffc4a9bb1401a33deec39f9875e6da2e82461be3fb4fe",
+      "bytes": 266
+    },
+    {
+      "variant": "reserved",
+      "phase": "after",
+      "path": "build/dead-storage-qa-agent/after/last_word_argument_reserved.prg",
+      "prg_sha256": "0852074f6dcc6b62ebe1cbe4f3b15471a4726f82d49a9cff352248cb5a63136f",
+      "bytes": 264
+    },
+    {
+      "variant": "rom_roundtrip",
+      "phase": "before",
+      "path": "build/dead-storage-qa-agent/before/last_word_argument_rom_roundtrip.prg",
+      "prg_sha256": "62a1574b6ad481b7208a8cd55e698b8cf6819fa17fac25d93c6668fd3fdfa59c",
+      "bytes": 502
+    },
+    {
+      "variant": "rom_roundtrip",
+      "phase": "after",
+      "path": "build/dead-storage-qa-agent/after/last_word_argument_rom_roundtrip.prg",
+      "prg_sha256": "aefe79c43c79c8e487cc0fd13c2d88efa1ead98e1dc7aded6b02d68f9ebe74ec",
+      "bytes": 498
+    }
+  ],
+  "checks": [
+    "complete physical pre-JSR and exit A/X/Y/P/SP",
+    "all named source object widths/frame coverage",
+    "canonical identity only for pointer-typed source values; raw CPU registers unmasked",
+    "independent expected scalar returns and reserved application byte effects",
+    "callee parameter alias reads before final capture overwrites",
+    "live caller stack and fixed RAM guards"
+  ],
+  "scope": "All64 C/Z/I/D/V/N combinations at15 word boundaries, explicit low-byte0/1/FE/FF external pointers. Signed16 uses storage/identity only; pure XOR/shift and fixed external pointer reads avoid decimal frame arithmetic. ROM source is compiled and consume is tested directly; real CHROUT/GETIN/IRQ/SYS gate is deferred and not claimed here.",
+  "cycle_scope": "Native cycles exclude final top-level RTS; main assertion hooks are independently checked then intercepted."
+}

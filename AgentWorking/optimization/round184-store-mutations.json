@@ -1,0 +1,236 @@
+{
+  "status": "green",
+  "prototype": false,
+  "mutation_cases": 34,
+  "rows": [
+    {
+      "profile": "primary",
+      "mutation": "public",
+      "detected": true,
+      "reason": ""
+    },
+    {
+      "profile": "primary",
+      "mutation": "foreign-root",
+      "detected": true,
+      "reason": ""
+    },
+    {
+      "profile": "primary",
+      "mutation": "nonprivate",
+      "detected": true,
+      "reason": ""
+    },
+    {
+      "profile": "primary",
+      "mutation": "image-observer",
+      "detected": true,
+      "reason": ""
+    },
+    {
+      "profile": "primary",
+      "mutation": "physical-observer",
+      "detected": true,
+      "reason": ""
+    },
+    {
+      "profile": "primary",
+      "mutation": "wrong-binding",
+      "detected": true,
+      "reason": ""
+    },
+    {
+      "profile": "primary",
+      "mutation": "wrong-stored-byte",
+      "detected": true,
+      "reason": "('nonidentical old/stored pointer bytes', {'owner': 'workload_run', 'old_line': 102, 'op': 'sty', 'operand': 'zeropage_stack_sp+1', 'pointer': 'zeropage_stack_sp', 'byte': 1}, {(248, None, 201), (248, 200, 201)})"
+    },
+    {
+      "profile": "primary",
+      "mutation": "Y-clobber",
+      "detected": true,
+      "reason": "('nonidentical old/stored pointer bytes', {'owner': 'workload_run', 'old_line': 103, 'op': 'sty', 'operand': 'zeropage_stack_sp+1', 'pointer': 'zeropage_stack_sp', 'byte': 1}, {(248, None, 201), (248, 200, 201)})"
+    },
+    {
+      "profile": "primary",
+      "mutation": "changed-previous-byte",
+      "detected": true,
+      "reason": "('nonidentical old/stored pointer bytes', {'owner': 'workload_run', 'old_line': 104, 'op': 'sty', 'operand': 'zeropage_stack_sp+1', 'pointer': 'zeropage_stack_sp', 'byte': 1}, {(248, 201, 200)})"
+    },
+    {
+      "profile": "primary",
+      "mutation": "unknown-previous-byte",
+      "detected": true,
+      "reason": "('nonidentical old/stored pointer bytes', {'owner': 'workload_run', 'old_line': 104, 'op': 'sty', 'operand': 'zeropage_stack_sp+1', 'pointer': 'zeropage_stack_sp', 'byte': 1}, {(248, None, 200)})"
+    },
+    {
+      "profile": "primary",
+      "mutation": "one-edge-previous",
+      "detected": true,
+      "reason": "('nonidentical old/stored pointer bytes', {'owner': 'workload_run', 'old_line': 110, 'op': 'sty', 'operand': 'zeropage_stack_sp+1', 'pointer': 'zeropage_stack_sp', 'byte': 1}, {(248, None, 200), (248, 200, 200)})"
+    },
+    {
+      "profile": "primary",
+      "mutation": "one-edge-source",
+      "detected": true,
+      "reason": "('nonidentical old/stored pointer bytes', {'owner': 'workload_run', 'old_line': 109, 'op': 'sty', 'operand': 'zeropage_stack_sp+1', 'pointer': 'zeropage_stack_sp', 'byte': 1}, {(248, 200, None), (248, None, None)})"
+    },
+    {
+      "profile": "primary",
+      "mutation": "removed-producer",
+      "detected": true,
+      "reason": "('unexpected non-store edit', 101, '    ldy #$c8')"
+    },
+    {
+      "profile": "primary",
+      "mutation": "non-store-edit",
+      "detected": true,
+      "reason": "('unexpected non-store edit', 105, '    lda #9')"
+    },
+    {
+      "profile": "primary",
+      "mutation": "non-pointer-store",
+      "detected": true,
+      "reason": "('non-pointer store edit', 102, 'workload_run_i')"
+    },
+    {
+      "profile": "primary",
+      "mutation": "different-store-register",
+      "detected": true,
+      "reason": "('nonidentical old/stored pointer bytes', {'owner': 'workload_run', 'old_line': 102, 'op': 'sta', 'operand': 'zeropage_stack_sp+1', 'pointer': 'zeropage_stack_sp', 'byte': 1}, {(248, 200, None), (248, None, None)})"
+    },
+    {
+      "profile": "primary",
+      "mutation": "missing-initialization",
+      "detected": true,
+      "reason": "('nonidentical old/stored pointer bytes', {'owner': 'workload_run', 'old_line': 101, 'op': 'sty', 'operand': 'zeropage_stack_sp+1', 'pointer': 'zeropage_stack_sp', 'byte': 1}, {(248, None, 200)})"
+    },
+    {
+      "profile": "default",
+      "mutation": "public",
+      "detected": true,
+      "reason": ""
+    },
+    {
+      "profile": "default",
+      "mutation": "foreign-root",
+      "detected": true,
+      "reason": ""
+    },
+    {
+      "profile": "default",
+      "mutation": "nonprivate",
+      "detected": true,
+      "reason": ""
+    },
+    {
+      "profile": "default",
+      "mutation": "image-observer",
+      "detected": true,
+      "reason": ""
+    },
+    {
+      "profile": "default",
+      "mutation": "physical-observer",
+      "detected": true,
+      "reason": ""
+    },
+    {
+      "profile": "default",
+      "mutation": "wrong-binding",
+      "detected": true,
+      "reason": ""
+    },
+    {
+      "profile": "default",
+      "mutation": "wrong-stored-byte",
+      "detected": true,
+      "reason": "('nonidentical old/stored pointer bytes', {'owner': 'workload_run', 'old_line': 102, 'op': 'sty', 'operand': 'zeropage_stack_sp+1', 'pointer': 'zeropage_stack_sp', 'byte': 1}, {(248, None, 201), (248, 200, 201)})"
+    },
+    {
+      "profile": "default",
+      "mutation": "Y-clobber",
+      "detected": true,
+      "reason": "('nonidentical old/stored pointer bytes', {'owner': 'workload_run', 'old_line': 103, 'op': 'sty', 'operand': 'zeropage_stack_sp+1', 'pointer': 'zeropage_stack_sp', 'byte': 1}, {(248, None, 201), (248, 200, 201)})"
+    },
+    {
+      "profile": "default",
+      "mutation": "changed-previous-byte",
+      "detected": true,
+      "reason": "('nonidentical old/stored pointer bytes', {'owner': 'workload_run', 'old_line': 104, 'op': 'sty', 'operand': 'zeropage_stack_sp+1', 'pointer': 'zeropage_stack_sp', 'byte': 1}, {(248, 201, 200)})"
+    },
+    {
+      "profile": "default",
+      "mutation": "unknown-previous-byte",
+      "detected": true,
+      "reason": "('nonidentical old/stored pointer bytes', {'owner': 'workload_run', 'old_line': 104, 'op': 'sty', 'operand': 'zeropage_stack_sp+1', 'pointer': 'zeropage_stack_sp', 'byte': 1}, {(248, None, 200)})"
+    },
+    {
+      "profile": "default",
+      "mutation": "one-edge-previous",
+      "detected": true,
+      "reason": "('nonidentical old/stored pointer bytes', {'owner': 'workload_run', 'old_line': 110, 'op': 'sty', 'operand': 'zeropage_stack_sp+1', 'pointer': 'zeropage_stack_sp', 'byte': 1}, {(248, None, 200), (248, 200, 200)})"
+    },
+    {
+      "profile": "default",
+      "mutation": "one-edge-source",
+      "detected": true,
+      "reason": "('nonidentical old/stored pointer bytes', {'owner': 'workload_run', 'old_line': 109, 'op': 'sty', 'operand': 'zeropage_stack_sp+1', 'pointer': 'zeropage_stack_sp', 'byte': 1}, {(248, 200, None), (248, None, None)})"
+    },
+    {
+      "profile": "default",
+      "mutation": "removed-producer",
+      "detected": true,
+      "reason": "('unexpected non-store edit', 101, '    ldy #$c8')"
+    },
+    {
+      "profile": "default",
+      "mutation": "non-store-edit",
+      "detected": true,
+      "reason": "('unexpected non-store edit', 105, '    lda #9')"
+    },
+    {
+      "profile": "default",
+      "mutation": "non-pointer-store",
+      "detected": true,
+      "reason": "('non-pointer store edit', 102, 'workload_run_i')"
+    },
+    {
+      "profile": "default",
+      "mutation": "different-store-register",
+      "detected": true,
+      "reason": "('nonidentical old/stored pointer bytes', {'owner': 'workload_run', 'old_line': 102, 'op': 'sta', 'operand': 'zeropage_stack_sp+1', 'pointer': 'zeropage_stack_sp', 'byte': 1}, {(248, 200, None), (248, None, None)})"
+    },
+    {
+      "profile": "default",
+      "mutation": "missing-initialization",
+      "detected": true,
+      "reason": "('nonidentical old/stored pointer bytes', {'owner': 'workload_run', 'old_line': 101, 'op': 'sty', 'operand': 'zeropage_stack_sp+1', 'pointer': 'zeropage_stack_sp', 'byte': 1}, {(248, None, 200)})"
+    }
+  ],
+  "method": "Alter both actual branch streams together to falsify previous/stored byte equality while preserving the exact single-store edit. Test one-edge source/memory changes, unknown RAM, missing initialization, literal/register clobbers and source-private/observer bindings. Separately reject removed producers, unrelated stores/edits and a different source register. Independent main/callee byte interpretation supplies every premise; no production store certificate is used.",
+  "sha256": {
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round184/native/store-mutations.py": "156fe2637a79385382cb7564ca4cf0da945578d7fbe047ca0cc4e60527da480e",
+    "build/opt-after/round184/native/arena_addresses.py": "db1658888dad9f2ee9144285629fba87cbb26ce90a9cb717f7ff8e45bf52111e",
+    "build/opt-after/round184/native/entry_audit.py": "c157dcca0118ebc52ec53ba1ee272ae3c5d3294668a4fa5f89e3c9c184c59e26",
+    "build/opt-after/round184/native/legacy_shift_audit.py": "2c2ca4f9d7edb4b01db403e86eb529a6fcca6c9cfd91eabd03f2066289ec8af8",
+    "build/opt-after/round184/native/primary-zeropage-stack-branch-parameters.json": "021e54bff453753e2d5489efcdf71765304680faac27e93a8e0561e2973826be",
+    "build/opt-after/round183/calls/artifacts/zeropage-stack/branch/workload.prg": "72797c74a2314071012bf3e5a1341beddf5b22d79d2a368cfaca05f2d4e869ef",
+    "build/opt-after/round183/calls/artifacts/zeropage-stack/branch/workload.prg.asm": "77bfd89f879f87de5525d2afd6196ac858a9e55b2497355463b166a28b792320",
+    "build/opt-after/round183/calls/artifacts/zeropage-stack/branch/workload.prg.labels": "9861eed11327cb80db3fc5822bc4c7a62d1663876c3a5f0f54a72ef15a816aee",
+    "build/opt-after/round183/calls/artifacts/zeropage-stack/branch/workload.prg.zpmap.json": "d113041ef4e7110bdf7bcc3923dac5520a06bb071a8fb8b38449646e43d6b34a",
+    "build/opt-after/round184/calls/artifacts/zeropage-stack/branch/workload.prg": "a6f80e798f635a94a48870fc5173d88508e5d34c33f04524de30904ba5fe8065",
+    "build/opt-after/round184/calls/artifacts/zeropage-stack/branch/workload.prg.asm": "b4173c5dd1f38b326a055f9362aca4890db96b6ac75dae77083e72c006869b75",
+    "build/opt-after/round184/calls/artifacts/zeropage-stack/branch/workload.prg.labels": "5c2f9b819919e0a48dcfc1af50c8bd1e459c1d59aab1c98429119f5ef5fc0344",
+    "build/opt-after/round184/calls/artifacts/zeropage-stack/branch/workload.prg.zpmap.json": "17cfae1d055f1a8cbe298d1eacb290465377eb17f8d162b4b6202f86292cdfad",
+    "build/opt-after/round184/native/default-zeropage-default-stack-branch-parameters.json": "79505cf2b84d45f0bc3212334c64bd4fe2246eec7fef6eb74d480e161cb34567",
+    "build/opt-after/round183/controls-after/zeropage-default-stack/branch.prg": "72797c74a2314071012bf3e5a1341beddf5b22d79d2a368cfaca05f2d4e869ef",
+    "build/opt-after/round183/controls-after/zeropage-default-stack/branch.prg.asm": "77bfd89f879f87de5525d2afd6196ac858a9e55b2497355463b166a28b792320",
+    "build/opt-after/round183/controls-after/zeropage-default-stack/branch.prg.labels": "9861eed11327cb80db3fc5822bc4c7a62d1663876c3a5f0f54a72ef15a816aee",
+    "build/opt-after/round183/controls-after/zeropage-default-stack/branch.prg.zpmap.json": "418565b63b766560df411a6928bd3422ec6c1707f9a35963be3ab75a6efd0c06",
+    "build/opt-after/round184/controls-after/zeropage-default-stack/branch.prg": "a6f80e798f635a94a48870fc5173d88508e5d34c33f04524de30904ba5fe8065",
+    "build/opt-after/round184/controls-after/zeropage-default-stack/branch.prg.asm": "b4173c5dd1f38b326a055f9362aca4890db96b6ac75dae77083e72c006869b75",
+    "build/opt-after/round184/controls-after/zeropage-default-stack/branch.prg.labels": "5c2f9b819919e0a48dcfc1af50c8bd1e459c1d59aab1c98429119f5ef5fc0344",
+    "build/opt-after/round184/controls-after/zeropage-default-stack/branch.prg.zpmap.json": "981d54143b873b5fecb3e88ff3fc9e94acf803fe3b2ea750c413a5c94c7a53d0"
+  }
+}

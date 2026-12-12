@@ -11,7 +11,7 @@ const cfg_dead_values = @import("cfg_dead_values.zig");
 const branch_a = @import("branch_a_forwarding.zig");
 const allocator = std.testing.allocator;
 
-// These fixtures retain all declarations and do not request ZP allocation.
+// These fixtures do not request ZP allocation; final private storage may shrink.
 // Recreate the accepted pipeline immediately before the boolean pass, rather
 // than comparing against a second invocation of the pass being tested.
 fn previousAssembly(program: ast.Program) ![]u8 {
@@ -41,11 +41,32 @@ fn labels(assembly: []const u8) ![]u8 {
 }
 
 fn expectLabelsUnchanged(before: []const u8, after: []const u8) !void {
-    const old_labels = try labels(before);
+    var old_labels = try labels(before);
     defer allocator.free(old_labels);
     const new_labels = try labels(after);
     defer allocator.free(new_labels);
     try std.testing.expect(old_labels.len != 0);
+    // Final storage reclamation may remove only a real scalar data label.
+    // In particular, a source/helper control label can never match this gate.
+    var lines = std.mem.splitScalar(u8, after, '\n');
+    while (lines.next()) |raw| {
+        const line = std.mem.trim(u8, raw, " \t\r");
+        if (!std.mem.startsWith(u8, line, "; zeropage_elided_static_local ")) continue;
+        const start = (std.mem.indexOf(u8, line, " label=") orelse return error.MissingElidedLabel) + 7;
+        const end = std.mem.indexOfScalarPos(u8, line, start, ' ') orelse return error.MissingElidedWidth;
+        const name = line[start..end];
+        const width = try std.fmt.parseInt(u8, line[end + " width=".len ..], 10);
+        try std.testing.expect(width == 1 or width == 2);
+        const declaration = try std.fmt.allocPrint(allocator, "\n{s}:\n    .{s} 0\n", .{ name, if (width == 1) "byte" else "word" });
+        defer allocator.free(declaration);
+        try std.testing.expect(std.mem.indexOf(u8, before, declaration) != null);
+        const label = try std.fmt.allocPrint(allocator, "{s}:\n", .{name});
+        defer allocator.free(label);
+        try std.testing.expectEqual(@as(usize, 1), std.mem.count(u8, old_labels, label));
+        const retained = try std.mem.replaceOwned(u8, allocator, old_labels, label, "");
+        allocator.free(old_labels);
+        old_labels = retained;
+    }
     try std.testing.expectEqualStrings(old_labels, new_labels);
 }
 
@@ -68,7 +89,22 @@ fn laterValues(program: ast.Program, assembly: []const u8) ![]u8 {
     }
     const completed = try late_layout.finish(allocator, program, current);
     allocator.free(current);
-    return completed;
+    current = completed;
+    if (try @import("register_values.zig").rewrite(allocator, program, current)) |forwarded| {
+        allocator.free(current);
+        current = forwarded;
+    }
+    // Keep the earlier pass-specific instruction/label proof independent;
+    // compose the later managed-value phase for the final pipeline check.
+    if (try @import("stack_pointer_constants.zig").rewrite(allocator, program, current)) |forwarded| {
+        allocator.free(current);
+        current = forwarded;
+    }
+    if (try @import("private_local_stores.zig").rewriteWithStorage(allocator, program, current)) |pruned| {
+        allocator.free(current);
+        current = pruned;
+    }
+    return current;
 }
 
 fn expectFold(source: []const u8, and_folds: bool, or_folds: bool) !void {
@@ -80,6 +116,7 @@ fn expectFold(source: []const u8, and_folds: bool, or_folds: bool) !void {
     defer allocator.free(folded.assembly);
     const after = try pipeline.emitProgram(allocator, parsed.program);
     defer allocator.free(after);
+    try expectLabelsUnchanged(before, folded.assembly);
     try std.testing.expect(folded.stats.folds > 0);
     if (and_folds) try std.testing.expect(folded.stats.bne_folds > 0);
     if (or_folds) try std.testing.expect(folded.stats.beq_folds > 0);

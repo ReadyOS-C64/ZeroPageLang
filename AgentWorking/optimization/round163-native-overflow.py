@@ -1,0 +1,34 @@
+import ctypes,json,os,subprocess,sys
+from pathlib import Path
+if not __debug__:raise SystemExit('Verification requires assertions')
+sys.path.insert(0,'scripts')
+from verify_pointer_reuse import Image
+from call_calibration_protocol import oracle
+from optimization_report import digest
+w=Path('build/opt-after/round163');n=w/'native';libpath=Path('build/opt-after/round13/peddle-profile.dylib');lib=ctypes.CDLL(str(libpath.resolve()));original=Path('examples/benchmarks/calls/nested_stack.zp64');files=[Path(__file__),libpath,original,w/'zp64c-before',w/'zp64c-after'];rows=[]
+for capacity in (19,20):
+ for zp in (0xe0,0xf7):
+  for count in (0,1,255):
+   name=f'overflow-{capacity}-{zp:x}-{count}';base=0xc8fd;expected=oracle('nested',65535,count)
+   text=original.read_text().replace('at 0xc800 size 256',f'at {base} size {capacity}').replace('stack in frames;',f'stack in frames zp sp {zp} fp {zp+2};')
+   text=text.replace('export fn main() void { benchmark(); }',f'export fn main() void {{const seed:*volatile u16=@ptrFromInt(0xc100);const count:*volatile u8=@ptrFromInt(0xc102);const output:*volatile u16=@ptrFromInt(0xc110);const status:*volatile u8=@ptrFromInt(0xc120);seed.* = 65535;count.* = {count};status.* = 0;benchmark();if(output.* == {expected}){{status.* = 5;}}else{{status.* = 2;}}}}')
+   source=n/(name+'.zp64');source.write_text(text);files.append(source);runs=[]
+   for phase in ('before','after'):
+    p=n/(name+'-'+phase+'.prg');r=subprocess.run([str(w/('zp64c-'+phase)),'compile',str(source),'-o',str(p)],capture_output=True,text=True,env=dict(os.environ,ZEROPAGE_64TASS=str(Path('../zeropage-tooling/bin/64tass').resolve())));assert r.returncode==0,r.stderr;files.extend(Path(str(p)+s)for s in ('','.asm','.labels','.zpmap.json'));image=Image(lib,p);m=image.machine
+    try:
+     image.reset(m);image.set_pc(m,image.labels['main']);image.set_sp(m,255);image.set_p(m,0x20);image.write(m,base-1,0x69);image.write(m,base+capacity,0x96);peak=0;trap=image.labels.get('zeropage_stack_overflow_trap',-1)
+     for _ in range(200000):
+      regs=image.regs(m)
+      if regs.pc in (trap,image.labels['zeropage_test_exit']):break
+      if regs.pc in [image.labels[label]for label in ('workload_mix','workload_update')]:
+       top=image.read(m,zp)|image.read(m,zp+1)<<8;assert base<=top<=base+capacity;peak=max(peak,top-base)
+      assert image.read(m,regs.pc)!=0
+      image.step(m)
+     else:raise AssertionError('timeout')
+     trapped=regs.pc==trap;assert trapped==(capacity<20 and count!=0),(name,phase,trapped)
+     assert image.read(m,base-1)==0x69 and image.read(m,base+capacity)==0x96
+     if not trapped:assert image.read(m,0xc120)==5 and regs.sp==255 and peak==(20 if count else 0),(name,phase,peak)
+     runs.append(dict(trapped=trapped,cycles=regs.cycles,bytes=p.stat().st_size,software_peak=peak,sha256=digest(p)))
+    finally:image.close()
+   assert (runs[1]['bytes']<runs[0]['bytes'])if capacity==20 else (runs[1]['sha256']==runs[0]['sha256']);rows.append(dict(capacity=capacity,zp=zp,count=count,observed=runs));print(name,runs,flush=True)
+(n/'overflow-proof.json').write_text(json.dumps(dict(status='green',paired_cases=len(rows),rows=rows,method='Complete original nested programs with runtime volatile inputs and independent integer oracle, seven-byte helper inside a larger active caller. Nineteen-byte arena must trap at nonzero counts; twenty-byte exact-fit arena must finish. Zero iterations allocate nothing. Count one and FF, both E0/E2 and F7/F9 at C8FD, actual callee allocation peaks, hardware restoration, result status and both arena canaries checked. Trap entry is observed before executing BRK; no claim about KERNAL BRK handler timing.',sha256={str(p):digest(p)for p in files}),indent=2)+'\n')

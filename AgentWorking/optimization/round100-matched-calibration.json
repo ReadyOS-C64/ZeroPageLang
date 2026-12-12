@@ -1,0 +1,124 @@
+{
+  "status": "green",
+  "scope": "Previously pinned Oscar64 and Prog8 PRGs with reproduced hashes, measured under the same Peddle runner as the current ZeroPage compiler.",
+  "rows": {
+    "odd_constant_multiply": {
+      "oscar64-size": {
+        "cases": 262,
+        "bytes": 349,
+        "cycles": 91383,
+        "prg_sha256": "641ed9172406c8943ae2d9a5091d59cbe9713914eece1ee8712eaab1010d033b",
+        "compiler_sha256": "a5239904b39f9d13275c11e8c07f9d4464c3b4692df8fdf863e12ef82cf8d4a7"
+      },
+      "oscar64-speed": {
+        "cases": 262,
+        "bytes": 349,
+        "cycles": 91383,
+        "prg_sha256": "641ed9172406c8943ae2d9a5091d59cbe9713914eece1ee8712eaab1010d033b",
+        "compiler_sha256": "a5239904b39f9d13275c11e8c07f9d4464c3b4692df8fdf863e12ef82cf8d4a7"
+      },
+      "prog8": {
+        "cases": 262,
+        "bytes": 522,
+        "cycles": 183662,
+        "prg_sha256": "12ef142f1a1f3ad5f6fc9b7046de064e6f40b007d9b2cc4e8f361e6edfa27942",
+        "compiler_sha256": "aee4b749eda3b1397782a416ffe520dc8fc8b2a6a3537e87ae8f08cb0655843b"
+      },
+      "prog8-nosysinit": {
+        "cases": 262,
+        "bytes": 449,
+        "cycles": 183662,
+        "prg_sha256": "2832d25c46f2f8d71036493a934aa45a624e8374fc50e725250affb16b047bee",
+        "compiler_sha256": "aee4b749eda3b1397782a416ffe520dc8fc8b2a6a3537e87ae8f08cb0655843b"
+      },
+      "zeropage-r100": {
+        "cases": 262,
+        "bytes": 319,
+        "cycles": 120389,
+        "prg_sha256": "6342d8edfb4b16db92b08b7f4c5068f5996fc4c08af0f73e98077f1a4cab4bc5",
+        "compiler_sha256": "7da48c19fa355e316a994959bd2be36e0019ee191aad4ac7a14fed3901f45bed"
+      }
+    },
+    "bounded_reduction": {
+      "oscar64-size": {
+        "cases": 33,
+        "bytes": 463,
+        "cycles": 138045,
+        "prg_sha256": "63e4162da204e09e35a57dfd857ffafa696c0b26b7708ac0fb67ddc3c08776e8",
+        "compiler_sha256": "a5239904b39f9d13275c11e8c07f9d4464c3b4692df8fdf863e12ef82cf8d4a7"
+      },
+      "oscar64-speed": {
+        "cases": 33,
+        "bytes": 463,
+        "cycles": 138045,
+        "prg_sha256": "63e4162da204e09e35a57dfd857ffafa696c0b26b7708ac0fb67ddc3c08776e8",
+        "compiler_sha256": "a5239904b39f9d13275c11e8c07f9d4464c3b4692df8fdf863e12ef82cf8d4a7"
+      },
+      "prog8": {
+        "cases": 33,
+        "bytes": 743,
+        "cycles": 396345,
+        "prg_sha256": "0fef4cc04aa2d0b9703468d1483ab9e4b742cacf250cf9ded0d403eca5e7f0f1",
+        "compiler_sha256": "aee4b749eda3b1397782a416ffe520dc8fc8b2a6a3537e87ae8f08cb0655843b"
+      },
+      "prog8-nosysinit": {
+        "cases": 33,
+        "bytes": 670,
+        "cycles": 396345,
+        "prg_sha256": "5fb2989155ae5a7d0cd78a841627495ecbde24bf39fef2f1d2c5e727f8c68017",
+        "compiler_sha256": "aee4b749eda3b1397782a416ffe520dc8fc8b2a6a3537e87ae8f08cb0655843b"
+      },
+      "zeropage-r100": {
+        "cases": 33,
+        "bytes": 635,
+        "cycles": 128592,
+        "prg_sha256": "666b5b85122bb93737829bc14216091269581a1d610c69cdd02aac5efc3accdf",
+        "compiler_sha256": "7da48c19fa355e316a994959bd2be36e0019ee191aad4ac7a14fed3901f45bed"
+      }
+    },
+    "page_cross_copy": {
+      "oscar64-size": {
+        "cases": 18,
+        "bytes": 226,
+        "cycles": 105630,
+        "prg_sha256": "d20e2814c7c077270bd0ce6141ac3eb0636459413e9b43c2aee7415a17c2d13a",
+        "compiler_sha256": "a5239904b39f9d13275c11e8c07f9d4464c3b4692df8fdf863e12ef82cf8d4a7"
+      },
+      "oscar64-speed": {
+        "cases": 18,
+        "bytes": 238,
+        "cycles": 102084,
+        "prg_sha256": "55385596731436257a89ab1080dbe6800d13ae04b3a0b93212ccf7e9767b9bf6",
+        "compiler_sha256": "a5239904b39f9d13275c11e8c07f9d4464c3b4692df8fdf863e12ef82cf8d4a7"
+      },
+      "prog8": {
+        "cases": 18,
+        "bytes": 373,
+        "cycles": 203431,
+        "prg_sha256": "d088ea1dcd49182caffc7fe78f4c403cfa38eead11b867cb07b874b41793b73c",
+        "compiler_sha256": "aee4b749eda3b1397782a416ffe520dc8fc8b2a6a3537e87ae8f08cb0655843b"
+      },
+      "prog8-nosysinit": {
+        "cases": 18,
+        "bytes": 300,
+        "cycles": 203431,
+        "prg_sha256": "9ad3d2368841328a1f2ddd5e8d451ef6de185c7605b7bea20d408abe65e0b450",
+        "compiler_sha256": "aee4b749eda3b1397782a416ffe520dc8fc8b2a6a3537e87ae8f08cb0655843b"
+      },
+      "zeropage-r100": {
+        "cases": 18,
+        "bytes": 505,
+        "cycles": 48941,
+        "prg_sha256": "bc4d1e6034d3d4e6436089c8112242aa4dcac08696c23f6f27cfb48fcf5f0301",
+        "compiler_sha256": "7da48c19fa355e316a994959bd2be36e0019ee191aad4ac7a14fed3901f45bed"
+      }
+    }
+  },
+  "files": {
+    "build/compiler-calibration-agent/competitor-builds.json": "8611ed2ce6783cad12ae90d16c946b6f9a17b00ef896253d0aa171aa1c09f5a6",
+    "build/compiler-calibration-agent/competitor-measurements.json": "9d47e83117286c8d67d1e584b3c80db7dba8fb6c181d02c86595af694a77cc93",
+    "build/compiler-calibration-agent/replay-proof.json": "88c2799ba5d5d287fcacbb249e5fefa9ee6b6a5d9a0443760a6bdb683b901f0e",
+    "build/opt-after/round100/calibration/builds.json": "38b9e74a13530a924870c9ed5c7eb8baac7c10bf348d2dcf60222820e1e6a161",
+    "build/opt-after/round100/calibration/measurements.json": "57740f48ba5f44833405c32516114070fff5dec48b20163f01447d106fca7689"
+  }
+}

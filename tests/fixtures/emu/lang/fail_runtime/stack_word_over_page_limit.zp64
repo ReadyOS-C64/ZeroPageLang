@@ -1,5 +1,5 @@
 pub const zeropage_options = .{
-    .stack = .{ .base = 0xc8fb, .size = 5 },
+    .stack = .{ .base = 0xc8fc, .size = 3 },
     .abi = .{ .functions = .{ .subtract = .{ .frame = .stack } } },
 };
 

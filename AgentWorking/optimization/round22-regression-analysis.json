@@ -1,0 +1,484 @@
+{
+  "format": "zeropage-round22-candidate-regression-analysis-v1",
+  "status": "complete",
+  "created_utc": "2026-11-10T10:36:46.577627+00:00",
+  "scope": "Read-only explanation of the initially frozen R22 candidate regressions. This candidate is not the final accepted R22 build after marker cleanup; do not transfer these numbers to the final pin without checking identity. No compiler edits, host corpus rewrites or source changes performed. All original rows remain intact.",
+  "cases": [
+    {
+      "workload": "oscar64_wide_index_rebase",
+      "artifacts": {
+        "before": {
+          "path": "build/call-qa-agent/regression-artifacts/before-oscar64_wide_index_rebase.prg",
+          "original_path": "build/opt-after/round21/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_oscar64_wide_index_rebase_zp64.prg",
+          "sha256": "0f58847bf9dc698e4f6ca0c4bc7e1d0e9fd23fa4c877654746df837ec537471f",
+          "bytes": 1414,
+          "sidecars": {
+            ".asm": "94c18facb472dae4a211c4c70f4a062eb256140a515a02863f15efe007bd9d9d",
+            ".labels": "da6c4ce9466e91eea39e04e4c98b5c07f6fa92cac7265607e93fc88f0c60957a",
+            ".zpmap.json": "e5dbacd3a67d0cebcdef97e5d481b628c4e856cc9feaa47b3072a0b2546eda8e"
+          }
+        },
+        "candidate": {
+          "path": "build/call-qa-agent/regression-artifacts/candidate-oscar64_wide_index_rebase.prg",
+          "original_path": "build/opt-after/round22/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_oscar64_wide_index_rebase_zp64.prg",
+          "sha256": "2a1b536dced4db9fd0836d6507cb921f22b9ac2fde31444557db29f3cf0f372d",
+          "bytes": 1390,
+          "sidecars": {
+            ".asm": "26e0ec43875e3c86b261ebc678b1f8d59515edc08da2308b112faf53b0b4b65a",
+            ".labels": "84c2a9bd8d6f50b4de11c930a878febe91feec8f48d88328e65a356c69816558",
+            ".zpmap.json": "5905c04f627e354206db415f362e9d882ff2d82972ef49176544a016081e6c62"
+          }
+        }
+      },
+      "host_cycles": {
+        "before": 760492,
+        "candidate": 760972
+      },
+      "instructions": {
+        "before": 237516,
+        "candidate": 237508
+      },
+      "equality_assertions_each": 3077,
+      "intercepted_calls_each": 3078,
+      "section_size_changes": [
+        {
+          "owner": "function:main",
+          "kind": "code",
+          "before_bytes": 935,
+          "candidate_bytes": 911
+        }
+      ],
+      "owner_cycle_deltas": {
+        "function:main": 480
+      },
+      "exact_cycle_decomposition": {
+        "extra_taken_branch_page_crossings": 512,
+        "call_copy_cycles_saved": 32,
+        "net_cycles": 480
+      },
+      "changed_branch_page_crossings": [
+        {
+          "branch": "function:main:b0:cmp_6_true",
+          "before": {
+            "pc": 2309,
+            "pc_next": 2311,
+            "target": 2316,
+            "target_labels": [
+              "cmp_6_true"
+            ],
+            "opcode": "b0",
+            "executions": 1280,
+            "taken": 512,
+            "page_crossings": 0,
+            "cycles": 3072
+          },
+          "candidate": {
+            "pc": 2297,
+            "pc_next": 2299,
+            "target": 2304,
+            "target_labels": [
+              "cmp_6_true"
+            ],
+            "opcode": "b0",
+            "executions": 1280,
+            "taken": 512,
+            "page_crossings": 512,
+            "cycles": 3584
+          },
+          "page_cross_cycle_delta": 512
+        }
+      ],
+      "static_code_diff": "build/call-qa-agent/regression-artifacts/oscar64_wide_index_rebase-code.diff",
+      "cause": "6502 branch-page layout change; fewer instructions but more taken-branch page-cross penalties.",
+      "zero_page_changes": {
+        "present": false,
+        "explanation": "Unconfigured baseline; no ZP policy or ranking change. Only function:main code size changes; kernel code and all other section sizes are unchanged."
+      }
+    },
+    {
+      "workload": "scalars_oscar64_page_cross_copy",
+      "artifacts": {
+        "before": {
+          "path": "build/call-qa-agent/regression-artifacts/before-scalars_oscar64_page_cross_copy.prg",
+          "original_path": "build/opt-after/round21/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_scalars_oscar64_page_cross_copy_zp64.prg",
+          "sha256": "e9d47160b5826f5a535a96676a1a4975fe0179757029f294658684fe67662365",
+          "bytes": 906,
+          "sidecars": {
+            ".asm": "92112f316e9730798de4ad68eece7d97b50421a5bbf63d5eef6c67647e93f0f8",
+            ".labels": "bed83b3909f11ae2ece3bfdb9fc9530fe3b70606bb21bd5dc103cab57f15480a",
+            ".zpmap.json": "c055d5aa04414fe79f662e756979a6e38f62a0307e4216772693f258f75af33e"
+          }
+        },
+        "candidate": {
+          "path": "build/call-qa-agent/regression-artifacts/candidate-scalars_oscar64_page_cross_copy.prg",
+          "original_path": "build/opt-after/round22/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_scalars_oscar64_page_cross_copy_zp64.prg",
+          "sha256": "b0cfaebf24a6c2759e4efdb5f91f2fe0ba048ded878f372380222d256b5dd8a7",
+          "bytes": 890,
+          "sidecars": {
+            ".asm": "75882e6fca2c84264263416501644b5a55e9e73ad0d3bafbe489e2f29cc2cc60",
+            ".labels": "4933c61dcbbb6ee5dbe77803bebf249b82a3444c9149ea5bdf6967b2e98340d9",
+            ".zpmap.json": "5590c9ae2403f145a20a177c66a33b1cf24c472fa744bb3bb925ffdc1ef81f74"
+          }
+        }
+      },
+      "host_cycles": {
+        "before": 675498,
+        "candidate": 676023
+      },
+      "instructions": {
+        "before": 212602,
+        "candidate": 212518
+      },
+      "equality_assertions_each": 1560,
+      "intercepted_calls_each": 1561,
+      "section_size_changes": [
+        {
+          "owner": "compiler",
+          "kind": "scratch",
+          "before_bytes": 0,
+          "candidate_bytes": 4
+        },
+        {
+          "owner": "function:main",
+          "kind": "code",
+          "before_bytes": 635,
+          "candidate_bytes": 619
+        },
+        {
+          "owner": "compiler",
+          "kind": "data",
+          "before_bytes": 16,
+          "candidate_bytes": 12
+        }
+      ],
+      "owner_cycle_deltas": {
+        "runtime": -108,
+        "function:main": 633
+      },
+      "exact_cycle_decomposition": {
+        "extra_taken_branch_page_crossings": 777,
+        "main_call_copy_cycles_saved": 144,
+        "runtime_cycles_saved": 108,
+        "net_cycles": 525
+      },
+      "changed_branch_page_crossings": [
+        {
+          "branch": "function:main:f0:if_expr_6_else",
+          "before": {
+            "pc": 2558,
+            "pc_next": 2560,
+            "target": 2600,
+            "target_labels": [
+              "if_expr_6_else"
+            ],
+            "opcode": "f0",
+            "executions": 1548,
+            "taken": 777,
+            "page_crossings": 0,
+            "cycles": 3873
+          },
+          "candidate": {
+            "pc": 2542,
+            "pc_next": 2544,
+            "target": 2584,
+            "target_labels": [
+              "if_expr_6_else"
+            ],
+            "opcode": "f0",
+            "executions": 1548,
+            "taken": 777,
+            "page_crossings": 777,
+            "cycles": 4650
+          },
+          "page_cross_cycle_delta": 777
+        }
+      ],
+      "static_code_diff": "build/call-qa-agent/regression-artifacts/scalars_oscar64_page_cross_copy-code.diff",
+      "cause": "6502 branch-page layout change; fewer instructions but more taken-branch page-cross penalties.",
+      "zero_page_changes": {
+        "before": {
+          "owned_bytes": 20,
+          "restored_bytes": 16,
+          "general_pointer": 251,
+          "string_pointer": 253,
+          "claims": [
+            {
+              "label": "zeropage_ptr_tmp",
+              "addr": 251,
+              "size": 2,
+              "kind": "pointer",
+              "benefit": 0
+            },
+            {
+              "label": "zeropage_string_ptr",
+              "addr": 253,
+              "size": 2,
+              "kind": "string_pointer",
+              "benefit": 0
+            },
+            {
+              "label": "zeropage_ptr_value",
+              "addr": 2,
+              "size": 2,
+              "kind": "scratch",
+              "benefit": 152
+            },
+            {
+              "label": "zeropage_math_tmp",
+              "addr": 4,
+              "size": 2,
+              "kind": "scratch",
+              "benefit": 50
+            },
+            {
+              "label": "zeropage_call_arg_0",
+              "addr": 6,
+              "size": 2,
+              "kind": "scratch",
+              "benefit": 32
+            },
+            {
+              "label": "zeropage_call_arg_1",
+              "addr": 8,
+              "size": 2,
+              "kind": "scratch",
+              "benefit": 32
+            },
+            {
+              "label": "zeropage_call_arg_2",
+              "addr": 10,
+              "size": 2,
+              "kind": "scratch",
+              "benefit": 32
+            },
+            {
+              "label": "copyWindow_target",
+              "addr": 12,
+              "size": 2,
+              "kind": "parameter",
+              "benefit": 20
+            },
+            {
+              "label": "copyWindow_count",
+              "addr": 14,
+              "size": 2,
+              "kind": "parameter",
+              "benefit": 18
+            },
+            {
+              "label": "copyWindow_source",
+              "addr": 16,
+              "size": 2,
+              "kind": "parameter",
+              "benefit": 18
+            }
+          ],
+          "spills": []
+        },
+        "candidate": {
+          "owned_bytes": 16,
+          "restored_bytes": 12,
+          "general_pointer": 251,
+          "string_pointer": 253,
+          "claims": [
+            {
+              "label": "zeropage_ptr_tmp",
+              "addr": 251,
+              "size": 2,
+              "kind": "pointer",
+              "benefit": 0
+            },
+            {
+              "label": "zeropage_string_ptr",
+              "addr": 253,
+              "size": 2,
+              "kind": "string_pointer",
+              "benefit": 0
+            },
+            {
+              "label": "zeropage_ptr_value",
+              "addr": 2,
+              "size": 2,
+              "kind": "scratch",
+              "benefit": 152
+            },
+            {
+              "label": "zeropage_math_tmp",
+              "addr": 4,
+              "size": 2,
+              "kind": "scratch",
+              "benefit": 50
+            },
+            {
+              "label": "zeropage_call_arg_2",
+              "addr": 6,
+              "size": 2,
+              "kind": "scratch",
+              "benefit": 32
+            },
+            {
+              "label": "copyWindow_target",
+              "addr": 8,
+              "size": 2,
+              "kind": "parameter",
+              "benefit": 20
+            },
+            {
+              "label": "copyWindow_count",
+              "addr": 10,
+              "size": 2,
+              "kind": "parameter",
+              "benefit": 18
+            },
+            {
+              "label": "copyWindow_source",
+              "addr": 12,
+              "size": 2,
+              "kind": "parameter",
+              "benefit": 18
+            }
+          ],
+          "spills": [
+            {
+              "label": "zeropage_call_arg_0",
+              "size": 2,
+              "reason": "unused"
+            },
+            {
+              "label": "zeropage_call_arg_1",
+              "size": 2,
+              "reason": "unused"
+            }
+          ]
+        },
+        "explanation": "Two now-unused staging words leave the ZP pool; source parameter claims retain sizes/kinds and remain ZP, shifted four bytes earlier. Snapshot/restore range shrinks16\u219212 system bytes, saving108 runtime cycles. Both unused staging labels still emit two-byte resident declarations, offset by4 fewer snapshot bytes; main code alone accounts for16-byte net PRG reduction. No new helper choice or parameter residency regression."
+      }
+    },
+    {
+      "workload": "tictactoe",
+      "artifacts": {
+        "before": {
+          "path": "build/call-qa-agent/regression-artifacts/before-tictactoe.prg",
+          "original_path": "build/opt-after/round21/comparison/tictactoe.prg",
+          "sha256": "a089350fe177f5c0b7ad4e35da50cc4e035486a18523f3d060466119c24b8f0b",
+          "bytes": 7598,
+          "sidecars": {
+            ".asm": "788fb571571272f5dae8574f421bce2152f733e94962bfac97b6d656a583daa4",
+            ".labels": "63128790917b6154bdfd0425a0287fcfb1182775271f27248cc087db50b1debd",
+            ".zpmap.json": "9c4311ac02590ccc8c35398467bf6934ff650c48472b1c6569988f347a155e31"
+          }
+        },
+        "candidate": {
+          "path": "build/call-qa-agent/regression-artifacts/candidate-tictactoe.prg",
+          "original_path": "build/opt-after/round22/comparison/tictactoe.prg",
+          "sha256": "f43372dcad0ac337e13e066384ab43ecd5901fbead7f59097c645bac0db52743",
+          "bytes": 7604,
+          "sidecars": {
+            ".asm": "98f794a540e63a00d13795971fe90887765116ad8cda20aafd8c142a3d535ece",
+            ".labels": "3939d4424d7a6cfa99efc9ab3ca8d7037147a2d9e3284984abbac9b8c367e4cf",
+            ".zpmap.json": "7a36dc2568c9315824376b96d37395c3ac01423e1e47e2aae4ff89f080e368ec"
+          }
+        }
+      },
+      "size_delta": 6,
+      "section_size_changes": [
+        {
+          "owner": "function:chooseAiMove",
+          "kind": "code",
+          "before_bytes": 153,
+          "candidate_bytes": 156
+        },
+        {
+          "owner": "function:hasPotentialWin",
+          "kind": "code",
+          "before_bytes": 235,
+          "candidate_bytes": 238
+        }
+      ],
+      "static_code_diff": "build/call-qa-agent/regression-artifacts/tictactoe-code.diff",
+      "exact_added_instructions": [
+        "lda hasPotentialWin_i",
+        "lda chooseAiMove_board"
+      ],
+      "bytes_each": 3,
+      "cycles_each_when_executed": 4,
+      "cause": "Private call marker comments interrupted adjacency seen by earlier peephole passes, retaining previously eliminated absolute LDA reloads. Complete comment-stripped assembly diff adds precisely these2/3 instructions; no other executable/declared-data change. Parent diagnosed/implemented marker stripping before existing optimizers; final candidate replay is separate.",
+      "zero_page_changes": "No source zero_page policy or helper selection change in this pair.",
+      "timing_scope": "UI samples are size-only snapshot rows; no application timing measurement is inferred."
+    },
+    {
+      "workload": "tictactoe_idiomatic",
+      "artifacts": {
+        "before": {
+          "path": "build/call-qa-agent/regression-artifacts/before-tictactoe_idiomatic.prg",
+          "original_path": "build/opt-after/round21/comparison/tictactoe_idiomatic.prg",
+          "sha256": "b536b553df018b53997cc2211c10a5c1821c2a6750be24209d7d7ce53407c2bd",
+          "bytes": 7763,
+          "sidecars": {
+            ".asm": "2eebd64f17077432800c8adf8a960a286bf3a7732cb4a0542a4a42fb937da0d5",
+            ".labels": "8384ddac43eecd3080786e92c4c4ad259af66579487827a275472fa1772b553f",
+            ".zpmap.json": "fa9438c58129b4c17211afbbc886eddc9d5157c1917aa68cf8734ac906a47de1"
+          }
+        },
+        "candidate": {
+          "path": "build/call-qa-agent/regression-artifacts/candidate-tictactoe_idiomatic.prg",
+          "original_path": "build/opt-after/round22/comparison/tictactoe_idiomatic.prg",
+          "sha256": "85db0acf5c15d3cdad255bf98237643de0dc4f84f3c7fef80ae57aa800193fd7",
+          "bytes": 7772,
+          "sidecars": {
+            ".asm": "a6fef99b409d207182dd4f68877fefa8e2602836787574b81ff6c4695330e713",
+            ".labels": "c9b16be250643aeb364f3455761324ac721a3b6cdfd112d36ffb48530d352036",
+            ".zpmap.json": "a7875ddfd6a07666bd631b57a86d91337f481e71c705b2ae94845a6804d5fcf6"
+          }
+        }
+      },
+      "size_delta": 9,
+      "section_size_changes": [
+        {
+          "owner": "function:chooseAiMove",
+          "kind": "code",
+          "before_bytes": 153,
+          "candidate_bytes": 156
+        },
+        {
+          "owner": "function:hasPotentialWin",
+          "kind": "code",
+          "before_bytes": 235,
+          "candidate_bytes": 238
+        },
+        {
+          "owner": "function:main",
+          "kind": "code",
+          "before_bytes": 749,
+          "candidate_bytes": 752
+        }
+      ],
+      "static_code_diff": "build/call-qa-agent/regression-artifacts/tictactoe_idiomatic-code.diff",
+      "exact_added_instructions": [
+        "lda main_board_ptr",
+        "lda hasPotentialWin_i",
+        "lda chooseAiMove_board"
+      ],
+      "bytes_each": 3,
+      "cycles_each_when_executed": 4,
+      "cause": "Private call marker comments interrupted adjacency seen by earlier peephole passes, retaining previously eliminated absolute LDA reloads. Complete comment-stripped assembly diff adds precisely these2/3 instructions; no other executable/declared-data change. Parent diagnosed/implemented marker stripping before existing optimizers; final candidate replay is separate.",
+      "zero_page_changes": "No source zero_page policy or helper selection change in this pair.",
+      "timing_scope": "UI samples are size-only snapshot rows; no application timing measurement is inferred."
+    }
+  ],
+  "qa_alias_entry": {
+    "artifact": "build/call-qa-agent/alias-entry-page-crossing.json",
+    "sha256": "14c7bfb439637470833de51a5376795a2d1a8c6d704c26c6ac86c188ad40ba2e",
+    "net_delta": 9,
+    "decomposition": "same22-byte zero loop incurs21 additional backward branch-page cycles; source main body saves12; full entry grows9. Separate standalone QA source, excluded from full corpus totals."
+  },
+  "profile_evidence": {
+    "raw_profiles": "build/call-qa-agent/regression-profiles.json",
+    "sha256": "1a4d9d54ad0b5a820a3eaf39446c63f86fa9b027a49b301fe41adabedf1a70b1",
+    "driver": "build/call-qa-agent/profile-regressions.py",
+    "driver_sha256": "6b7c6ed6eaf81363f7894d3cd07c6f33b7f92d0b03ccba6876036b9f73c787f6",
+    "log": "build/call-qa-agent/regression-profiles.log",
+    "scope": "Four frozen PRG replays, no recompilation. All equality hooks asserted; final cycles, instruction count and intercepted count match the original full-host result. Per-owner/per-branch counts establish exact deltas. Peddle only; no VIC/CIA/ROM timing claim."
+  },
+  "followup": "Keep all measured regressions. Runtime/loop layout or carefully costed branch alignment is a future target; source or benchmark omission is not an optimization. Final marker-cleaned compiler requires its own accepted snapshots/identity checks."
+}

@@ -1,0 +1,162 @@
+{
+  "status": "green",
+  "compiler_sha256": "1eb3a2f0f01dcdd057bce94e50ef0598befa60f048f783732c39534786d25f11",
+  "baseline_sha256": "3612ec79b3ec06be11e009cdda70a307b661755f1bd0c064de7ac3488f43946f",
+  "unchanged_assembly_outside_helper": 7,
+  "rows": [
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/scalars_typed_calls.zp64",
+      "direct_transfer_sites": 1,
+      "prg_bytes": [
+        816,
+        836
+      ],
+      "cycles": [
+        18241,
+        16545
+      ],
+      "files": {
+        "build/opt-after/round86/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_scalars_typed_calls_zp64.prg": "712e8139a6fe5890709ead82859c9eed700890430b443ae42a27e62c5c7c3b64",
+        "build/opt-after/round86/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_scalars_typed_calls_zp64.prg.asm": "95b187c37d1ac05862986559dd194d31de22497326f9ed1d3e211573941bcdda",
+        "build/opt-after/round86/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_scalars_typed_calls_zp64.prg.labels": "8409c44e10d1a147afd311a586761dabf7b7880d163af4306f36223be94aa13b",
+        "build/opt-after/round86/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_scalars_typed_calls_zp64.prg.zpmap.json": "fe242b8b796c8ca2db0d21f9d14cba8e631ccc385753a11fefe90a69323601ba",
+        "build/opt-after/round87/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_scalars_typed_calls_zp64.prg": "ad9c6d1f4340aa4d749d0a5f37a77093457f70f4d93774af400f6f1bf4fdfbb0",
+        "build/opt-after/round87/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_scalars_typed_calls_zp64.prg.asm": "44f9ffb9fb8e844b889ccd9edd084c416bd7f09741209371971de1cfe001938f",
+        "build/opt-after/round87/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_scalars_typed_calls_zp64.prg.labels": "377ea015c4dbae4f227a95e456568b8b41fab4da926f25e397002a2438c64b25",
+        "build/opt-after/round87/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_scalars_typed_calls_zp64.prg.zpmap.json": "4056c9e32078fd5fb58f88616142a630310b32498367329ab5bbfed26c890f41"
+      }
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/far_reu_struct_view.zp64",
+      "direct_transfer_sites": 2,
+      "prg_bytes": [
+        1899,
+        1925
+      ],
+      "cycles": [
+        3464,
+        2858
+      ],
+      "files": {
+        "build/opt-after/round86/artifacts/tests_fixtures_emu_lang_pass_parity_abi_far_reu_struct_view_zp64.prg": "214053f9b1f47e430f0de812f53657b1812f6b39ee8c104aa0b23e8d9af2e7b5",
+        "build/opt-after/round86/artifacts/tests_fixtures_emu_lang_pass_parity_abi_far_reu_struct_view_zp64.prg.asm": "0b4e6ed4dc54304eb175c0d0336c34ac783218b6bd27d7506a899936afffb5b2",
+        "build/opt-after/round86/artifacts/tests_fixtures_emu_lang_pass_parity_abi_far_reu_struct_view_zp64.prg.labels": "7144ea116f4bd5431a5fa908d6ba4a51cae49cd9bea0eb30eceb46870b867d74",
+        "build/opt-after/round86/artifacts/tests_fixtures_emu_lang_pass_parity_abi_far_reu_struct_view_zp64.prg.zpmap.json": "740d31eb2dc294267598ae3658b5300c9e72f8c56792d59c691761c766644f5d",
+        "build/opt-after/round87/artifacts/tests_fixtures_emu_lang_pass_parity_abi_far_reu_struct_view_zp64.prg": "f7c17367a1e814ebf86a9e78ce88a82ba1da58f60094756f95b4d361894d7296",
+        "build/opt-after/round87/artifacts/tests_fixtures_emu_lang_pass_parity_abi_far_reu_struct_view_zp64.prg.asm": "45da94ea432c14a6207ee10513860f3cf0eead97a2bd14b194acafca58c0f849",
+        "build/opt-after/round87/artifacts/tests_fixtures_emu_lang_pass_parity_abi_far_reu_struct_view_zp64.prg.labels": "570bd2ab216ceecb9d36ddfb882b9e5d087a456031c2dc982013cf2ee889c833",
+        "build/opt-after/round87/artifacts/tests_fixtures_emu_lang_pass_parity_abi_far_reu_struct_view_zp64.prg.zpmap.json": "5b0aabe4f8813a06635a591969b4c1248b5b7777f589341bef11b6f0b58a06e6"
+      }
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/arrays_for_switch/recent_arrays_for_switch_extra.zp64",
+      "direct_transfer_sites": 3,
+      "prg_bytes": [
+        2316,
+        2342
+      ],
+      "cycles": [
+        5993,
+        5241
+      ],
+      "files": {
+        "build/opt-after/round86/artifacts/tests_fixtures_emu_lang_pass_parity_arrays_for_switch_recent_arrays_for_switch_extra_zp64.prg": "a9671f70216135697020d87a983baf0a71ea589c9900858a530537d9fb9e6239",
+        "build/opt-after/round86/artifacts/tests_fixtures_emu_lang_pass_parity_arrays_for_switch_recent_arrays_for_switch_extra_zp64.prg.asm": "b88db2539a5331b5b8f31e68646767e92fcef164e4b7cbe2bb208631fdf59a47",
+        "build/opt-after/round86/artifacts/tests_fixtures_emu_lang_pass_parity_arrays_for_switch_recent_arrays_for_switch_extra_zp64.prg.labels": "13c8586ee96da07642f9ae6ed3c71b5659151ccee8b97a61ccf407be215112e3",
+        "build/opt-after/round86/artifacts/tests_fixtures_emu_lang_pass_parity_arrays_for_switch_recent_arrays_for_switch_extra_zp64.prg.zpmap.json": "12c129ac19de97d26d071b25cec927f0e392ca790eebac9607e1d648620c1d53",
+        "build/opt-after/round87/artifacts/tests_fixtures_emu_lang_pass_parity_arrays_for_switch_recent_arrays_for_switch_extra_zp64.prg": "426d99465e7860dd275dbeea1194f1f656a844f28ec54e485af74618f228fa0a",
+        "build/opt-after/round87/artifacts/tests_fixtures_emu_lang_pass_parity_arrays_for_switch_recent_arrays_for_switch_extra_zp64.prg.asm": "547195c7274fe936edd61fadc0a1f6126d1f2ff1a9e02d822bfdefbabf536f9f",
+        "build/opt-after/round87/artifacts/tests_fixtures_emu_lang_pass_parity_arrays_for_switch_recent_arrays_for_switch_extra_zp64.prg.labels": "67fefab08563fa1cfeffb887245e34d9e479a2e6f9089b32f24fd32bacdfafbe",
+        "build/opt-after/round87/artifacts/tests_fixtures_emu_lang_pass_parity_arrays_for_switch_recent_arrays_for_switch_extra_zp64.prg.zpmap.json": "afc27ec6dd8ebab805c79fed0492ce9b1eaceaf0c4b51ac75bdb51770a26c32a"
+      }
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/composites/struct_arrays.zp64",
+      "direct_transfer_sites": 4,
+      "prg_bytes": [
+        1137,
+        1163
+      ],
+      "cycles": [
+        3732,
+        2492
+      ],
+      "files": {
+        "build/opt-after/round86/artifacts/tests_fixtures_emu_lang_pass_parity_composites_struct_arrays_zp64.prg": "b46fe4676e4221dee760f5f11326ee6e5b4c46ff39afcf0351ddc4f0a8e30c9c",
+        "build/opt-after/round86/artifacts/tests_fixtures_emu_lang_pass_parity_composites_struct_arrays_zp64.prg.asm": "665431fc337a1330160667a6d380cf0af02ef9b6e7913bff5cbd9be389501282",
+        "build/opt-after/round86/artifacts/tests_fixtures_emu_lang_pass_parity_composites_struct_arrays_zp64.prg.labels": "bdc186d552e9ecad7d00779b5afaebf938d4c16a6c5e86309828d192fac45594",
+        "build/opt-after/round86/artifacts/tests_fixtures_emu_lang_pass_parity_composites_struct_arrays_zp64.prg.zpmap.json": "fbf4d02a7a87ea6a01a21d035b78079678e3bdaa48b55c7a1dfd0bce797d6686",
+        "build/opt-after/round87/artifacts/tests_fixtures_emu_lang_pass_parity_composites_struct_arrays_zp64.prg": "bd12a24f26e1434cb665a638cc5a7d0dc8d8b6b4c3f7dba21668c0b0d9291fb1",
+        "build/opt-after/round87/artifacts/tests_fixtures_emu_lang_pass_parity_composites_struct_arrays_zp64.prg.asm": "673e19edabaa351571e171962cf5f3f93b8cdf041cb07f15917a19741e3571c3",
+        "build/opt-after/round87/artifacts/tests_fixtures_emu_lang_pass_parity_composites_struct_arrays_zp64.prg.labels": "5d1bbb5781476658c25904ed48e9e5b2d49bde70ccda23fe9fcaa42406e5eb0c",
+        "build/opt-after/round87/artifacts/tests_fixtures_emu_lang_pass_parity_composites_struct_arrays_zp64.prg.zpmap.json": "df74fbe441ab8b1b1d2b3261e33ef06b6dcc8c1d5c0b1d7da146d8bb51e3f36c"
+      }
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/scalars/multiplication.zp64",
+      "direct_transfer_sites": 11,
+      "prg_bytes": [
+        1447,
+        1473
+      ],
+      "cycles": [
+        11897,
+        6658
+      ],
+      "files": {
+        "build/opt-after/round86/artifacts/tests_fixtures_emu_lang_pass_parity_scalars_multiplication_zp64.prg": "a0cf0c8ce545b55c85fca6f6453bf8b4b39c2dd59ae799f124c81c811f6678cb",
+        "build/opt-after/round86/artifacts/tests_fixtures_emu_lang_pass_parity_scalars_multiplication_zp64.prg.asm": "2598a41014dca2483e97c6c8c869b60499696148ba3c48283a983b8a21bd959f",
+        "build/opt-after/round86/artifacts/tests_fixtures_emu_lang_pass_parity_scalars_multiplication_zp64.prg.labels": "33ab28f05f45914265b1155a92e95e66ed0170d4b8b9297bb9a42ebde8aca109",
+        "build/opt-after/round86/artifacts/tests_fixtures_emu_lang_pass_parity_scalars_multiplication_zp64.prg.zpmap.json": "b88c92e7b68cf152cffe57ae659431020c0e31fc296d3285ca642a0675c3b1c4",
+        "build/opt-after/round87/artifacts/tests_fixtures_emu_lang_pass_parity_scalars_multiplication_zp64.prg": "9cffc0d71d47b4e3476f9af36dda25c78629fefdeb5e0c1df7d6357862cbd157",
+        "build/opt-after/round87/artifacts/tests_fixtures_emu_lang_pass_parity_scalars_multiplication_zp64.prg.asm": "fd6f9bb6aa0d8ad7aad351781f680a2922e7f8a2e4f0d4d25a701cb351987955",
+        "build/opt-after/round87/artifacts/tests_fixtures_emu_lang_pass_parity_scalars_multiplication_zp64.prg.labels": "266d1c0727260d121af2179570446e23f16b05e213fb337b4b8588722d6a0d13",
+        "build/opt-after/round87/artifacts/tests_fixtures_emu_lang_pass_parity_scalars_multiplication_zp64.prg.zpmap.json": "32f015c625f68fea965ffd425d76c18bd5583499183e18ce532cc29c0ebe281f"
+      }
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/unit_lowering/optimization_constant_multiply_word.zp64",
+      "direct_transfer_sites": 2,
+      "prg_bytes": [
+        1299,
+        1325
+      ],
+      "cycles": [
+        68390,
+        44326
+      ],
+      "files": {
+        "build/opt-after/round86/artifacts/tests_fixtures_emu_lang_pass_parity_unit_lowering_optimization_constant_multiply_word_zp64.prg": "edbaaf68ebadbed326a17c19d214682b825f820719e9b59afa850457310617ed",
+        "build/opt-after/round86/artifacts/tests_fixtures_emu_lang_pass_parity_unit_lowering_optimization_constant_multiply_word_zp64.prg.asm": "ef264b1f80cd39ba80005ef437745df4c132f88c4a7ec278602605162e31d0ea",
+        "build/opt-after/round86/artifacts/tests_fixtures_emu_lang_pass_parity_unit_lowering_optimization_constant_multiply_word_zp64.prg.labels": "105a79a0b6926d948cfbb32156f5b63c0780fd17be168b353781b4dd62684658",
+        "build/opt-after/round86/artifacts/tests_fixtures_emu_lang_pass_parity_unit_lowering_optimization_constant_multiply_word_zp64.prg.zpmap.json": "500930ac4655cf30a4af83d6c07adedbec05079e343f7e9582b375a2c957cf50",
+        "build/opt-after/round87/artifacts/tests_fixtures_emu_lang_pass_parity_unit_lowering_optimization_constant_multiply_word_zp64.prg": "e82a48b84700e8eb3499130bb6a99e352320a8704ee7b9c02f62cdbd69f41c48",
+        "build/opt-after/round87/artifacts/tests_fixtures_emu_lang_pass_parity_unit_lowering_optimization_constant_multiply_word_zp64.prg.asm": "7e1d863a9d77066c30b38f8a1988de128a92b8f6198f2b7f3d227dd8fbec07eb",
+        "build/opt-after/round87/artifacts/tests_fixtures_emu_lang_pass_parity_unit_lowering_optimization_constant_multiply_word_zp64.prg.labels": "356898da5c937b22c6d00e470d2b934c625842df1ac27289b1c6c2927c2ca57a",
+        "build/opt-after/round87/artifacts/tests_fixtures_emu_lang_pass_parity_unit_lowering_optimization_constant_multiply_word_zp64.prg.zpmap.json": "961f092a870784e65dd94db544de321d09929de456570230b9864fc434f88b9d"
+      }
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/unit_lowering/optimization_general_multiply.zp64",
+      "direct_transfer_sites": 1,
+      "prg_bytes": [
+        3664,
+        3690
+      ],
+      "cycles": [
+        96588,
+        82040
+      ],
+      "files": {
+        "build/opt-after/round86/artifacts/tests_fixtures_emu_lang_pass_parity_unit_lowering_optimization_general_multiply_zp64.prg": "361ffaa865bcd32f0f5b45489a1d32fc1af1de94ac0af9d4a63b579149813507",
+        "build/opt-after/round86/artifacts/tests_fixtures_emu_lang_pass_parity_unit_lowering_optimization_general_multiply_zp64.prg.asm": "653db32c8307ccfcbe0a52440dac8f138a7c2e159feb7893019c023e9ab4a9b8",
+        "build/opt-after/round86/artifacts/tests_fixtures_emu_lang_pass_parity_unit_lowering_optimization_general_multiply_zp64.prg.labels": "f99516ba2e6f9ca6961407ff56231a270f11e8e2e4e322c4015efb99e55082b6",
+        "build/opt-after/round86/artifacts/tests_fixtures_emu_lang_pass_parity_unit_lowering_optimization_general_multiply_zp64.prg.zpmap.json": "6186767a642b52d65ba510440f492274df2b4d23563b9eb74aa0b8afb1e5b471",
+        "build/opt-after/round87/artifacts/tests_fixtures_emu_lang_pass_parity_unit_lowering_optimization_general_multiply_zp64.prg": "1cc474cb560f2df5703ce786b2f916761f7fea4a68b10a349f7b54688cf45c4a",
+        "build/opt-after/round87/artifacts/tests_fixtures_emu_lang_pass_parity_unit_lowering_optimization_general_multiply_zp64.prg.asm": "fbbd9c53104b3093ea60cc235d2ffe65e33e93755a382d6ebb3d07b21b8c0a52",
+        "build/opt-after/round87/artifacts/tests_fixtures_emu_lang_pass_parity_unit_lowering_optimization_general_multiply_zp64.prg.labels": "80ce63a4573881d4d5c85123a98f087ee1907e08efd7de06722729cb1fbc1fd7",
+        "build/opt-after/round87/artifacts/tests_fixtures_emu_lang_pass_parity_unit_lowering_optimization_general_multiply_zp64.prg.zpmap.json": "5b04d8777697f49274d87a0c9a65df6c5d02ad5f783bb5b2b0ada5d14a3ed716"
+      }
+    }
+  ]
+}

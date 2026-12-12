@@ -1,0 +1,164 @@
+{
+  "format": "zeropage-r33-independent-argument-validator-mocks-v1",
+  "status": "success",
+  "cases": 39,
+  "rows": [
+    {
+      "name": "argument count mismatch",
+      "outcome": "grammar_rejected"
+    },
+    {
+      "name": "end unknown field",
+      "outcome": "grammar_rejected"
+    },
+    {
+      "name": "duplicate end marker",
+      "outcome": "grammar_rejected"
+    },
+    {
+      "name": "missing end marker",
+      "outcome": "grammar_rejected"
+    },
+    {
+      "name": "missing copy marker",
+      "outcome": "grammar_rejected"
+    },
+    {
+      "name": "duplicate copy marker",
+      "outcome": "grammar_rejected"
+    },
+    {
+      "name": "unknown marker key",
+      "outcome": "grammar_rejected"
+    },
+    {
+      "name": "unknown marker kind",
+      "outcome": "grammar_rejected"
+    },
+    {
+      "name": "temporary slot mismatch",
+      "outcome": "grammar_rejected"
+    },
+    {
+      "name": "formal mismatch",
+      "outcome": "grammar_rejected"
+    },
+    {
+      "name": "wrong JSR callee",
+      "outcome": "grammar_rejected"
+    },
+    {
+      "name": "offset JSR callee",
+      "outcome": "grammar_rejected"
+    },
+    {
+      "name": "numeric JSR callee",
+      "outcome": "grammar_rejected"
+    },
+    {
+      "name": "copy phase observation php",
+      "outcome": "grammar_rejected"
+    },
+    {
+      "name": "copy phase observation pha",
+      "outcome": "grammar_rejected"
+    },
+    {
+      "name": "copy phase observation extra_entry:",
+      "outcome": "grammar_rejected"
+    },
+    {
+      "name": "copy phase observation tax",
+      "outcome": "grammar_rejected"
+    },
+    {
+      "name": "copy phase observation sta leaf_tag",
+      "outcome": "grammar_rejected"
+    },
+    {
+      "name": "copy phase observation nop",
+      "outcome": "grammar_rejected"
+    },
+    {
+      "name": "suffix barrier lda leaf_value",
+      "outcome": "not_selected"
+    },
+    {
+      "name": "suffix barrier lda leaf_value+1",
+      "outcome": "not_selected"
+    },
+    {
+      "name": "suffix barrier lda leaf_tag-1",
+      "outcome": "not_selected"
+    },
+    {
+      "name": "suffix barrier sta leaf_value",
+      "outcome": "not_selected"
+    },
+    {
+      "name": "suffix barrier lda zeropage_call_arg_0",
+      "outcome": "not_selected"
+    },
+    {
+      "name": "suffix barrier lda zeropage_call_arg_0+1",
+      "outcome": "not_selected"
+    },
+    {
+      "name": "suffix barrier sta zeropage_call_arg_0",
+      "outcome": "not_selected"
+    },
+    {
+      "name": "suffix barrier lda ($fb),y",
+      "outcome": "not_selected"
+    },
+    {
+      "name": "suffix barrier lda leaf_tag,x",
+      "outcome": "not_selected"
+    },
+    {
+      "name": "suffix barrier lda $dc04",
+      "outcome": "not_selected"
+    },
+    {
+      "name": "suffix barrier jsr observer",
+      "outcome": "not_selected"
+    },
+    {
+      "name": "suffix barrier invented text",
+      "outcome": "not_selected"
+    },
+    {
+      "name": "older reason address_escape",
+      "outcome": "not_selected"
+    },
+    {
+      "name": "older reason exported",
+      "outcome": "not_selected"
+    },
+    {
+      "name": "older reason opaque_assembly",
+      "outcome": "not_selected"
+    },
+    {
+      "name": "older reason abi_configured",
+      "outcome": "not_selected"
+    },
+    {
+      "name": "older reason recursive",
+      "outcome": "not_selected"
+    },
+    {
+      "name": "compiler capture coalias",
+      "outcome": "grammar_rejected"
+    },
+    {
+      "name": "casefold duplicate ZEROPAGE_CALL_ARG_0:",
+      "outcome": "grammar_rejected"
+    },
+    {
+      "name": "casefold duplicate zeropage_call_arg_0:",
+      "outcome": "grammar_rejected"
+    }
+  ],
+  "scope": "Counterfactual malformed marker grammar, copy-phase observations, aliases/cross-base suffix overlaps/unknown memory, existing exclusion reasons, canonical capture ownership controls. These are checker rejection/nonselection mocks, not native source executions or graph CPU cases. Valid actual CLI programs are separately bound by triple PRG identity."
+}

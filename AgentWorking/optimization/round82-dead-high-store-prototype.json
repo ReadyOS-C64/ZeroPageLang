@@ -1,0 +1,123 @@
+{
+  "status": "prototype",
+  "compiler_sha256": "c4fd7863a54892aaab4817e8d3f144e794faa4d523d9191c7778d91bae2c762f",
+  "scope": "Exact assembled overwrite-dead high-byte scratch stores. Native checks use the same complete benchmarks and seed both decimal modes. Production source, alias, and layout guards are pending.",
+  "evidence": {
+    "build/opt-after/round82/dead-high-store-prototype/replay.py": "a3d7f1f625e42877559099585a09a2c3952b6ba4035dbd7ca5a9d29e3334d66c",
+    "build/opt-after/round82/dead-high-store-prototype/replay.json": "eb21607eadf3845287be29b7e1d8cc36d3823f1ef969417675ca71e406a2a6a2",
+    "build/opt-after/round82/native": "af23ee503ce8e770b56306a65d492d0297f405efc790b206b60ae614cb76bc38",
+    "build/opt-after/round82/native.cpp": "42c06523547d462f5df365597825a626c467a096862dfe4b2d5155d2935b6123"
+  },
+  "rows": [
+    {
+      "profile": "default",
+      "sites": [
+        68,
+        92,
+        112,
+        132,
+        162
+      ],
+      "prg_bytes": [
+        403,
+        388
+      ],
+      "calibration": {
+        "cases": 262,
+        "prg_bytes": [
+          403,
+          388
+        ],
+        "cycles": [
+          157200,
+          151960
+        ]
+      },
+      "native": {
+        "pairs": 131072,
+        "decimal_pairs": 65536,
+        "bus_transfers": 3538944,
+        "cycles_saved_per_call": 20,
+        "output_dummy_read": false,
+        "input_dummy_read": false
+      },
+      "files": {
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round82/calibration/artifacts/odd_constant_multiply/workload.prg": "dfd4c30a618f40fa30fb9d1b403267f2bfc138939981d66b45dad5ee0f1bfd84",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round82/dead-high-store-prototype/default/workload.prg": "12dc21b636012ad2963630cb89ae181571e166b9bfe0d69ef13f6c3823380781",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round82/dead-high-store-prototype/default/workload.prg.asm": "611f7417dc38e9ef9da77318e56f3bde98acb0a6f27513a3a93f6192fdec07ff",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round82/dead-high-store-prototype/default/workload.prg.labels": "add045a70e5e9ba336a95e7aefa3f7346f3a2264b2f2a9ed4e1a4e4edb384fde",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round82/dead-high-store-prototype/default/native-plan.txt": "10b4635417b287bed8f9c1612012a473a84430b15e2876deba8c08e0d8e29f99"
+      }
+    },
+    {
+      "profile": "managed",
+      "sites": [
+        73,
+        91,
+        111,
+        131,
+        155
+      ],
+      "prg_bytes": [
+        436,
+        426
+      ],
+      "calibration": {
+        "cases": 262,
+        "prg_bytes": [
+          436,
+          426
+        ],
+        "cycles": [
+          145410,
+          141480
+        ]
+      },
+      "native": {
+        "pairs": 131072,
+        "decimal_pairs": 65536,
+        "bus_transfers": 3538944,
+        "cycles_saved_per_call": 15,
+        "output_dummy_read": false,
+        "input_dummy_read": false
+      },
+      "files": {
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round82/managed-calibration/r82/workload.prg": "37dd44fef0b881fed7e8b1bb4d3903ca5f2a49656ef469a4fb8041c4c35a79ff",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round82/dead-high-store-prototype/managed/workload.prg": "de8c23c3b8eee0bbc703c29d3b0a600d0f5f7886c11773cdb0245302e7152887",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round82/dead-high-store-prototype/managed/workload.prg.asm": "9c76faa45e2cd1d7a3ca50eba4d9c78357605a87196e713d4a1ba6781c3658fd",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round82/dead-high-store-prototype/managed/workload.prg.labels": "c50958a03e9763c18ce2848506588a88dd8a1a9aa8faf543fcc2da59dfcd9e13",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round82/dead-high-store-prototype/managed/native-plan.txt": "eae4af790bb5722641e4bee1959f7c37c84ae526ba196457bb061829248afa4e"
+      }
+    },
+    {
+      "profile": "managed-cross-page",
+      "sites": [
+        87,
+        105,
+        125,
+        145,
+        169
+      ],
+      "prg_bytes": [
+        465,
+        455
+      ],
+      "calibration": null,
+      "native": {
+        "pairs": 131072,
+        "decimal_pairs": 65536,
+        "bus_transfers": 3670016,
+        "cycles_saved_per_call": 15,
+        "output_dummy_read": true,
+        "input_dummy_read": true
+      },
+      "files": {
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round82/vice/fixed_word_load.prg": "936c1fa8351267102cf917e2caaaaa649a1030ee13cf0b190b780f61fcc2ef23",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round82/dead-high-store-prototype/managed-cross-page/workload.prg": "9f65cd1b23845027be88910c066e547a6bf58fa753d3a6c81e3ba0db3fc895fb",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round82/dead-high-store-prototype/managed-cross-page/workload.prg.asm": "ea8ec9322fefc9dca95f112c98e04ff83e46007da35a7d9144c7bbc036b0e808",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round82/dead-high-store-prototype/managed-cross-page/workload.prg.labels": "dfc6941da262d91cd18f0bdda38d8b2721b23210ece3c17c0b9f2d8196005f5f",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round82/dead-high-store-prototype/managed-cross-page/native-plan.txt": "308b8fb01cc8657a3c73d124c6167280b1da4c099d025e61548289a2e0515a32"
+      }
+    }
+  ]
+}

@@ -3,7 +3,113 @@ const machine = @import("instruction.zig");
 const layout = @import("branch_layout.zig");
 pub const Stats = struct { folds: usize = 0, forward: usize = 0, backward: usize = 0, bytes_saved: usize = 0 };
 pub const Result = struct { assembly: []u8, stats: Stats };
+pub const Threaded = struct { assembly: []u8, targets_rewritten: usize = 0 };
 const Replacement = struct { inverse: machine.Op, target: []const u8 };
+
+/// Bypass label-only local JMP chains in a separately certified region. Keep
+/// every label and original JMP for fallthrough/other entries; JSRs never
+/// participate. Conditional retargets require a complete signed-span proof.
+pub fn threadProvedRegion(a: std.mem.Allocator, graph: layout.Analysis) !Threaded {
+    if (!graph.complete) return error.UnprovenRegion;
+    var out: std.Io.Writer.Allocating = .init(a);
+    errdefer out.deinit();
+    var copied: usize = 0;
+    var count: usize = 0;
+    const nodes = graph.nodes.items;
+    for (nodes, 0..) |node, from| {
+        const inst = machine.Instruction.parse(node.text) orelse continue;
+        if (inst.op != .jmp and !layout.conditional(inst.op)) continue;
+        if (inst.operand != .direct or inst.operand.direct.offset != 0) continue;
+        var name = inst.operand.direct.name;
+        var target = graph.target(name) orelse continue;
+        var steps: usize = 0;
+        var safe = true;
+        while (steps <= nodes.len) : (steps += 1) {
+            var at = target;
+            while (at < nodes.len and nodes[at].scope == node.scope and layout.label(nodes[at].text) != null) : (at += 1) {}
+            if (at == nodes.len or nodes[at].scope != node.scope or nodes[at].zone != .code) break;
+            var notes = false;
+            for (graph.raw.items[nodes[target].index + 1 .. nodes[at].index]) |raw| {
+                const text = std.mem.trim(u8, raw, " \t\r");
+                if (std.mem.startsWith(u8, text, "; zeropage_")) notes = true;
+            }
+            if (notes) break;
+            const jump = machine.Instruction.parse(nodes[at].text) orelse break;
+            if (jump.op != .jmp or jump.operand != .direct or jump.operand.direct.offset != 0) break;
+            const next = graph.target(jump.operand.direct.name) orelse break;
+            if (nodes[next].scope != node.scope or nodes[next].zone != .code) break;
+            if (next == from or next == target) {
+                safe = false;
+                break;
+            }
+            name = jump.operand.direct.name;
+            target = next;
+        }
+        if (!safe or steps > nodes.len or std.mem.eql(u8, name, inst.operand.direct.name)) continue;
+        if (layout.conditional(inst.op)) {
+            const span = graph.maxBytes(if (target > from) from + 1 else target, if (target > from) target else from + 1) orelse continue;
+            if (span > (if (target > from) @as(usize, 127) else 128)) continue;
+        }
+        for (graph.raw.items[copied..node.index]) |raw| try out.writer.print("{s}\n", .{raw});
+        try out.writer.print("    {s} {s}\n", .{ @tagName(inst.op), name });
+        copied = node.index + 1;
+        count += 1;
+    }
+    for (graph.raw.items[copied..], copied..) |raw, i| {
+        try out.writer.writeAll(raw);
+        if (i + 1 < graph.raw.items.len) try out.writer.writeByte('\n');
+    }
+    return .{ .assembly = try out.toOwnedSlice(), .targets_rewritten = count };
+}
+
+test "proved local threading follows both directions retains anchors and stops at effects cycles and range" {
+    const a = std.testing.allocator;
+    const text = "; zeropage_section_begin owner=function:f kind=code\nf:\n    beq first\n    lda #0\n    rts\nfirst:\nalias:\n    jmp second\nsecond:\n    jmp done\ndone:\n    lda #1\n    rts\n; zeropage_section_end owner=function:f kind=code\n";
+    var graph = try layout.parseForSize(a, text);
+    defer graph.deinit(a);
+    const result = try threadProvedRegion(a, graph);
+    defer a.free(result.assembly);
+    try std.testing.expectEqual(@as(usize, 2), result.targets_rewritten);
+    try std.testing.expect(std.mem.indexOf(u8, result.assembly, "beq done\n") != null);
+    try std.testing.expect(std.mem.indexOf(u8, result.assembly, "first:\nalias:\n    jmp done\nsecond:\n    jmp done\n") != null);
+    for ([_][]const u8{ "    inc value\n", "; zeropage_future_observer\n" }) |extra| {
+        const replacement = try std.fmt.allocPrint(a, "alias:\n{s}", .{extra});
+        defer a.free(replacement);
+        const altered = try std.mem.replaceOwned(u8, a, text, "alias:\n", replacement);
+        defer a.free(altered);
+        var input = try layout.parseForSize(a, altered);
+        defer input.deinit(a);
+        const blocked = try threadProvedRegion(a, input);
+        defer a.free(blocked.assembly);
+        try std.testing.expect(std.mem.indexOf(u8, blocked.assembly, "beq first\n") != null);
+    }
+    const cyclic = try std.mem.replaceOwned(u8, a, text, "second:\n    jmp done", "second:\n    jmp first");
+    defer a.free(cyclic);
+    var cycle = try layout.parseForSize(a, cyclic);
+    defer cycle.deinit(a);
+    const blocked = try threadProvedRegion(a, cycle);
+    defer a.free(blocked.assembly);
+    try std.testing.expectEqual(@as(usize, 0), blocked.targets_rewritten);
+    try std.testing.expectError(error.UnprovenRegion, threadProvedRegion(a, .{}));
+    for ([_]usize{ 121, 122 }) |padding| {
+        var text_range: std.Io.Writer.Allocating = .init(a);
+        defer text_range.deinit();
+        try text_range.writer.writeAll("; zeropage_section_begin owner=function:f kind=code\nf:\n    beq first\n    lda #0\n    rts\nfirst:\n    jmp far\n");
+        for (0..padding) |_| try text_range.writer.writeAll("    nop\n");
+        try text_range.writer.writeAll("far:\n    rts\n; zeropage_section_end owner=function:f kind=code\n");
+        var bounded = try layout.parseForSize(a, text_range.written());
+        defer bounded.deinit(a);
+        const threaded = try threadProvedRegion(a, bounded);
+        defer a.free(threaded.assembly);
+        try std.testing.expectEqual(@as(usize, if (padding == 121) 1 else 0), threaded.targets_rewritten);
+    }
+    const back = "; zeropage_section_begin owner=function:f kind=code\nf:\nhead:\n    lda #1\n    bne tail\n    rts\ntail:\n    jmp head\n; zeropage_section_end owner=function:f kind=code\n";
+    var backwards = try layout.parseForSize(a, back);
+    defer backwards.deinit(a);
+    const threaded = try threadProvedRegion(a, backwards);
+    defer a.free(threaded.assembly);
+    try std.testing.expect(std.mem.indexOf(u8, threaded.assembly, "bne head\n") != null);
+}
 
 /// Retarget a short branch through a label-only entry to JMP. The original
 /// jump stays for fallthrough and any other callers. No instruction moves.
@@ -95,6 +201,15 @@ fn rewriteInternal(a: std.mem.Allocator, text: []const u8, allow_stack_trap: boo
     var analysis = if (allow_stack_trap) try layout.parseWithStackOverflowTrap(a, text) else try layout.parse(a, text);
     defer analysis.deinit(a);
     if (!analysis.complete) return .{ .assembly = try a.dupe(u8, text), .stats = .{} };
+    return rewriteProvedRegion(a, analysis);
+}
+
+/// The caller must prove all actual controls/entries/observers and original
+/// address origins separately. A size-only parse alone is not that proof.
+pub fn rewriteProvedRegion(a: std.mem.Allocator, analysis: layout.Analysis) !Result {
+    if (!analysis.complete) return error.UnprovenRegion;
+    const text = try std.mem.join(a, "\n", analysis.raw.items);
+    defer a.free(text);
     const nodes = analysis.nodes.items;
     const replacements = try a.alloc(?Replacement, analysis.raw.items.len);
     defer a.free(replacements);
@@ -146,6 +261,60 @@ fn rewriteInternal(a: std.mem.Allocator, text: []const u8, allow_stack_trap: boo
         if (index + 1 < analysis.raw.items.len) try out.writer.writeByte('\n');
     }
     return .{ .assembly = try out.toOwnedSlice(), .stats = stats };
+}
+
+/// Delete only JMPs whose target is among the immediately following labels.
+/// Retain every label. Requires the same consumer proof as rewriteProvedRegion.
+pub fn removeFallthroughJumpsFromProvedRegion(a: std.mem.Allocator, analysis: layout.Analysis) !Result {
+    if (!analysis.complete) return error.UnprovenRegion;
+    var output: std.Io.Writer.Allocating = .init(a);
+    errdefer output.deinit();
+    var stats: Stats = .{};
+    for (analysis.raw.items, 0..) |raw, index| {
+        var remove = false;
+        if (analysis.complete) for (analysis.nodes.items, 0..) |node, i| {
+            if (node.index != index or node.zone != .code) continue;
+            const inst = machine.Instruction.parse(node.text) orelse break;
+            if (inst.op != .jmp or inst.operand != .direct or inst.operand.direct.offset != 0) break;
+            var next = i + 1;
+            while (next < analysis.nodes.items.len and analysis.nodes.items[next].scope == node.scope) : (next += 1) {
+                const name = layout.label(analysis.nodes.items[next].text) orelse break;
+                if (std.mem.eql(u8, name, inst.operand.direct.name)) remove = true;
+            }
+            break;
+        };
+        if (remove) {
+            stats.folds += 1;
+            stats.bytes_saved += 3;
+        } else {
+            try output.writer.writeAll(raw);
+            if (index + 1 < analysis.raw.items.len) try output.writer.writeByte('\n');
+        }
+    }
+    return .{ .assembly = try output.toOwnedSlice(), .stats = stats };
+}
+
+test "proved fallthrough jump deletion retains every alias and rejects incomplete input" {
+    const a = std.testing.allocator;
+    const text = "; zeropage_section_begin owner=function:f kind=code\nf:\n    cmp #9\n    jmp first\n; provenance\nfirst:\nsecond:\n    jmp elsewhere\n    lda #1\nelsewhere:\n    rts\n; zeropage_section_end owner=function:f kind=code\n";
+    var graph = try layout.parseForSize(a, text);
+    defer graph.deinit(a);
+    const output = try removeFallthroughJumpsFromProvedRegion(a, graph);
+    defer a.free(output.assembly);
+    try std.testing.expectEqual(@as(usize, 3), output.stats.bytes_saved);
+    try std.testing.expect(std.mem.indexOf(u8, output.assembly, "jmp first") == null);
+    try std.testing.expect(std.mem.indexOf(u8, output.assembly, "; provenance\nfirst:\nsecond:\n    jmp elsewhere\n") != null);
+    try std.testing.expectError(error.UnprovenRegion, removeFallthroughJumpsFromProvedRegion(a, .{}));
+    try std.testing.expectError(error.UnprovenRegion, rewriteProvedRegion(a, .{}));
+    try std.testing.checkAllAllocationFailures(a, struct {
+        fn run(allocator: std.mem.Allocator, input: layout.Analysis) !void {
+            const result = removeFallthroughJumpsFromProvedRegion(allocator, input) catch |err| switch (err) {
+                error.WriteFailed => return error.OutOfMemory,
+                else => return err,
+            };
+            defer allocator.free(result.assembly);
+        }
+    }.run, .{graph});
 }
 const sample =
     \\; zeropage_section_begin owner=function:f kind=code lifetime=static address=near

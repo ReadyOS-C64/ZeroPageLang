@@ -1,0 +1,16 @@
+const c64 = @import("c64");
+fn badge(color:u8)void {
+    asm {
+        lda @color
+        sta $d020
+    }
+}
+fn shifted(value:u16)u16 {
+    return value + 7;
+}
+export fn main()void {
+    const input:*volatile u16=@ptrFromInt(0xc100);
+    const output:*volatile u16=@ptrFromInt(0xc110);
+    badge(2);
+    output.* = shifted(input.*);
+}

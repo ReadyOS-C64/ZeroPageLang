@@ -86,6 +86,10 @@ fn finish(program: ast.Program, assembly: []const u8) ![]u8 {
             current = cleaned;
         }
     }
+    if (try @import("register_values.zig").rewrite(allocator, program, current)) |forwarded| {
+        allocator.free(current);
+        current = forwarded;
+    }
     return current;
 }
 

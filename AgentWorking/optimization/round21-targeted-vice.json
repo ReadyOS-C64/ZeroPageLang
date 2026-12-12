@@ -1,0 +1,143 @@
+{
+  "status": "success",
+  "launch": "Existing isolated VICE bridge; stock C64 ROM boot. Loadbasic only loads memory/pointers; execution entered by keyboard SYS2061. No direct PC jump.",
+  "cases": [
+    {
+      "case": "1_kernal",
+      "profile": "kernal",
+      "status": "success",
+      "prg_sha256": "f75935a02f12ecbd82aee802f8f68f99db2c379ab7267446ca4fc5ea7580af30",
+      "before_regs": {
+        "pc": 2061,
+        "a": 0,
+        "x": 0,
+        "y": 0,
+        "sp": 247,
+        "port": 55,
+        "p": 32
+      },
+      "after_regs": {
+        "pc": 57671,
+        "a": 21,
+        "x": 193,
+        "y": 20,
+        "sp": 249,
+        "port": 55,
+        "p": 51
+      },
+      "basic_return_pc": 57671,
+      "parameter_claims": [
+        {
+          "label": "liveAcrossRom_mask",
+          "addr": 42,
+          "size": 2,
+          "kind": "parameter",
+          "benefit": 4
+        },
+        {
+          "label": "liveAcrossRom_value",
+          "addr": 44,
+          "size": 2,
+          "kind": "parameter",
+          "benefit": 4
+        }
+      ],
+      "live_values_after_rom_irq": {
+        "liveAcrossRom_mask": "5fda",
+        "liveAcrossRom_value": "ff81"
+      },
+      "live_checkpoint_regs": {
+        "pc": 2307,
+        "a": 126,
+        "x": 0,
+        "y": 0,
+        "sp": 243,
+        "port": 55,
+        "p": 33
+      },
+      "claimed_basic_bytes": 14,
+      "all_basic_bytes_unchanged": 142,
+      "irq_before": 125,
+      "irq_after": 126,
+      "getin": 0,
+      "source_result": 23456,
+      "basic_poke_marker": "a0",
+      "basic_print_result": 1000
+    },
+    {
+      "case": "2_kernal",
+      "profile": "kernal",
+      "status": "success",
+      "prg_sha256": "f75935a02f12ecbd82aee802f8f68f99db2c379ab7267446ca4fc5ea7580af30",
+      "before_regs": {
+        "pc": 2061,
+        "a": 21,
+        "x": 193,
+        "y": 20,
+        "sp": 247,
+        "port": 55,
+        "p": 51
+      },
+      "after_regs": {
+        "pc": 57671,
+        "a": 21,
+        "x": 193,
+        "y": 20,
+        "sp": 249,
+        "port": 55,
+        "p": 51
+      },
+      "basic_return_pc": 57671,
+      "parameter_claims": [
+        {
+          "label": "liveAcrossRom_mask",
+          "addr": 42,
+          "size": 2,
+          "kind": "parameter",
+          "benefit": 4
+        },
+        {
+          "label": "liveAcrossRom_value",
+          "addr": 44,
+          "size": 2,
+          "kind": "parameter",
+          "benefit": 4
+        }
+      ],
+      "live_values_after_rom_irq": {
+        "liveAcrossRom_mask": "5fda",
+        "liveAcrossRom_value": "ff81"
+      },
+      "live_checkpoint_regs": {
+        "pc": 2307,
+        "a": 16,
+        "x": 0,
+        "y": 0,
+        "sp": 243,
+        "port": 55,
+        "p": 33
+      },
+      "claimed_basic_bytes": 14,
+      "all_basic_bytes_unchanged": 142,
+      "irq_before": 15,
+      "irq_after": 16,
+      "getin": 0,
+      "source_result": 23456,
+      "basic_poke_marker": "a0",
+      "basic_print_result": 1000
+    }
+  ],
+  "scope": "Normal return only; no asynchronous STOP/RESTORE/NMI guarantee. Real CHROUT/GETIN and stock IRQ were active.",
+  "provenance": "provenance.json",
+  "stack_semantics": "Entry SP=F7 to actual RTS return SP=F9 is the expected pop2; live caller depth restored.",
+  "shutdown": {
+    "observed": true,
+    "owned_pids_absent": [
+      69099,
+      69104,
+      69967,
+      69972
+    ],
+    "harness_exit_code": 0
+  }
+}

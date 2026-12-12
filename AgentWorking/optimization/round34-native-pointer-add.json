@@ -1,0 +1,95 @@
+{
+  "status": "success",
+  "module_sha256": "c82ef7a4031083acf6176b480398a0cee7f880645db44116f1d69c4b8a56d516",
+  "pairs": 12730368,
+  "decimal_pairs": 6365184,
+  "full_64k_memory_compares": 25460736,
+  "ram_masks": 0,
+  "low_checkpoint_and_endpoint_registers": "A/X/Y/P/SP exactly; PC tied to corresponding routine labels, cycles/instructions separately counted",
+  "arithmetic_scope": "canonical12,582,912pairs: all256x256low operands +all256x256high operands with forcedlowcarry0/1, eachall64physicalC/Z/I/D/V/Nflags including invalidBCD. Additional49,152pairs perP20,V0200,ZPencoding control:16x16edgesx64flagsx3modes. Binaryfinalpointerindependentoracle; decimalexactNMOSbaselineparity, notcommutativity assumption.",
+  "complete_memory_scope": "Bothactualmodule-derivedcodeimagesloadedidenticallyinbothmachines. Rawmemcmpentire65536bytesatlowADCcheckpointandfinalboundary; noexcludedcodeorstack/scratchbytes. Sameallfourphysicalwrites/order verified independently againstencodedopcodes.",
+  "peddle_revision": "c23e34a7e6516b284750b8c7caaa8c41948a407a",
+  "rows": [
+    {
+      "name": "canonical",
+      "pairs": 12582912,
+      "decimal_pairs": 6291456,
+      "before_cycles": 377487360,
+      "after_cycles": 301989888,
+      "full_64k_compares_per_pair": 2,
+      "masks": 0,
+      "low_and_high_cpu_exact": true,
+      "artifact": {
+        "name": "canonical",
+        "pair": 251,
+        "value": 49408,
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-implementation-agent/native-inputs/canonical/combined.prg",
+        "sha256": "e712ac3e0206fff9903b6935604d00521d6f4b2133394acb2fce8f1545b9c20b",
+        "before_low_done": 8204,
+        "after_low_done": 12297
+      },
+      "exit_code": 0
+    },
+    {
+      "name": "explicit_pair",
+      "pairs": 49152,
+      "decimal_pairs": 24576,
+      "before_cycles": 1474560,
+      "after_cycles": 1179648,
+      "full_64k_compares_per_pair": 2,
+      "masks": 0,
+      "low_and_high_cpu_exact": true,
+      "artifact": {
+        "name": "explicit_pair",
+        "pair": 32,
+        "value": 49408,
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-implementation-agent/native-inputs/explicit_pair/combined.prg",
+        "sha256": "052645aa5637649653f26b26389150c5fbb0de02b075f4a1e2b44a10b65c1878",
+        "before_low_done": 8204,
+        "after_low_done": 12297
+      },
+      "exit_code": 0
+    },
+    {
+      "name": "low_ram_value",
+      "pairs": 49152,
+      "decimal_pairs": 24576,
+      "before_cycles": 1474560,
+      "after_cycles": 1179648,
+      "full_64k_compares_per_pair": 2,
+      "masks": 0,
+      "low_and_high_cpu_exact": true,
+      "artifact": {
+        "name": "low_ram_value",
+        "pair": 251,
+        "value": 512,
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-implementation-agent/native-inputs/low_ram_value/combined.prg",
+        "sha256": "99529a528b54d7135bf20627d8a2aefb5b136c5506da938fd7816ea39366aa6b",
+        "before_low_done": 8204,
+        "after_low_done": 12297
+      },
+      "exit_code": 0
+    },
+    {
+      "name": "post_allocation_encoding",
+      "pairs": 49152,
+      "decimal_pairs": 24576,
+      "before_cycles": 1277952,
+      "after_cycles": 1081344,
+      "full_64k_compares_per_pair": 2,
+      "masks": 0,
+      "low_and_high_cpu_exact": true,
+      "artifact": {
+        "name": "post_allocation_encoding",
+        "pair": 32,
+        "value": 36,
+        "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/pointer-add-implementation-agent/native-inputs/post_allocation_encoding/combined.prg",
+        "sha256": "98f5f8b410886a81e92a9d2fdf077efd50b54857f8cd301e592dba8f1260c9d5",
+        "before_low_done": 8201,
+        "after_low_done": 12295,
+        "scope": "Isolated late-V-ZP instruction encoding control from actual module-derived span; pure pass does not accept already-ZP V. Legal representative pool20..27 reservesP20/string22/V24; complete lifecycle/claim integration QA separate."
+      },
+      "exit_code": 0
+    }
+  ]
+}

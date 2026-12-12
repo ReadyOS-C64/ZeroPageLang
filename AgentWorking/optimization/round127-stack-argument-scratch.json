@@ -1,0 +1,45 @@
+{
+  "compiler_sha256": "2d7ac03aa224ca4ae1b8133849c1bd21bae68441de0986cc120dce5e1ebe9a80",
+  "baseline_sha256": "07cdf9fc6ebb6b79367243e398954e0b15d34daca3d5a9083bc1041a627e4f4a",
+  "common_artifacts": 310,
+  "changed": {
+    "tests/fixtures/emu/lang/pass/optimization_reference/abi_calls/nested_stack.zp64": {
+      "bytes": 0,
+      "cycles": 0
+    },
+    "tests/fixtures/emu/lang/pass/parity/abi/stack_nested_exact_fit.zp64": {
+      "bytes": 0,
+      "cycles": 2
+    }
+  },
+  "total_size_delta": 0,
+  "total_cycles_delta": 2,
+  "module_placement_prgs_equal": 103,
+  "zero_page_records_and_equates_equal": 310,
+  "focused_vice": [],
+  "prior_standard_inputs_retained": 97,
+  "native_verification_sha256": "579965bcf8e17db5764a65abc4614bd4219add3ef30e82e44ea9a4897106f7a5",
+  "native_successful_pairs": 12,
+  "native_newly_fitting_pairs": 18,
+  "native_overflow_pairs": 6,
+  "forwarding_vice": {
+    "steps": 2,
+    "sha256": {
+      "build/opt-after/round127/vice/forwarding.vice.yaml": "7b848ff0d11b5d9f6e5e083048a70872ab412878bdac7367694363d68ca039a5",
+      "build/opt-after/round127/vice/forwarding.prg": "6822aad53b0761661318d0a64374ec4a875472ecd6703ae611b320e42b199ef4",
+      "build/opt-after/round127/vice/forwarding.zp64": "e5cf52570515956b98303a467bba06579437f8ef82a80665d0a50a21090ace78",
+      "build/opt-after/round127/vice/forwarding.vice.log": "68dd76d7aabf61f7623c844d124e18eae8126b3e61b4706786caf3021a72a3ab",
+      "/Users/karlprosserpp/dev/c64projects/zig64/logs/vice_auto_20261113_142200/manifest.json": "078bd83d8372224200e529f47cf70b7aaf47d4cc82bb369a5f8deaa4ad557765"
+    }
+  },
+  "fresh_host_pass_fixtures": [
+    "tests/fixtures/emu/lang/pass/parity/abi/stack_mixed_argument_scratch.zp64",
+    "tests/fixtures/emu/lang/pass/parity/abi/stack_nested_compact_exact_fit.zp64"
+  ],
+  "abi_stack_usage_changes": {
+    "tests/fixtures/emu/lang/pass/optimization_reference/abi_calls/nested_stack.zp64": [
+      26,
+      22
+    ]
+  }
+}

@@ -1,0 +1,161 @@
+{
+  "status": "green",
+  "paired_cases": 4,
+  "rows": [
+    {
+      "prefix": 253,
+      "value": 0,
+      "observed": [
+        {
+          "trap": false,
+          "kernel_calls": 1,
+          "peak": 256,
+          "cycles": 299,
+          "registers": [
+            1,
+            0,
+            1,
+            35,
+            251
+          ],
+          "ram_except_three_opcode_bytes": "6491283d6fec3350cec868871c9e6e91f9e53089cc360191fc2de6a1870e62ac"
+        },
+        {
+          "trap": false,
+          "kernel_calls": 1,
+          "peak": 256,
+          "cycles": 296,
+          "registers": [
+            1,
+            0,
+            1,
+            35,
+            251
+          ],
+          "ram_except_three_opcode_bytes": "6491283d6fec3350cec868871c9e6e91f9e53089cc360191fc2de6a1870e62ac"
+        }
+      ]
+    },
+    {
+      "prefix": 253,
+      "value": 255,
+      "observed": [
+        {
+          "trap": false,
+          "kernel_calls": 1,
+          "peak": 256,
+          "cycles": 299,
+          "registers": [
+            255,
+            1,
+            1,
+            33,
+            251
+          ],
+          "ram_except_three_opcode_bytes": "ec9e865112446492c6e6de257f75fd54e6a4f14b0820fed3a66dca339d59da6f"
+        },
+        {
+          "trap": false,
+          "kernel_calls": 1,
+          "peak": 256,
+          "cycles": 297,
+          "registers": [
+            255,
+            1,
+            1,
+            33,
+            251
+          ],
+          "ram_except_three_opcode_bytes": "ec9e865112446492c6e6de257f75fd54e6a4f14b0820fed3a66dca339d59da6f"
+        }
+      ]
+    },
+    {
+      "prefix": 254,
+      "value": 0,
+      "observed": [
+        {
+          "trap": true,
+          "kernel_calls": 0,
+          "peak": 255,
+          "cycles": 109,
+          "registers": [
+            201,
+            1,
+            0,
+            33,
+            247
+          ],
+          "ram_except_three_opcode_bytes": "d3fbe941ea4d2d7be9f8f64fd5afcf8adba5ef9b8977921c5647b31a6b07f74a"
+        },
+        {
+          "trap": true,
+          "kernel_calls": 0,
+          "peak": 255,
+          "cycles": 109,
+          "registers": [
+            201,
+            1,
+            0,
+            33,
+            247
+          ],
+          "ram_except_three_opcode_bytes": "d3fbe941ea4d2d7be9f8f64fd5afcf8adba5ef9b8977921c5647b31a6b07f74a"
+        }
+      ]
+    },
+    {
+      "prefix": 254,
+      "value": 255,
+      "observed": [
+        {
+          "trap": true,
+          "kernel_calls": 0,
+          "peak": 255,
+          "cycles": 109,
+          "registers": [
+            201,
+            1,
+            0,
+            33,
+            247
+          ],
+          "ram_except_three_opcode_bytes": "def7f28b37a07edc67503872688345551fb7aa08e38ce90f89ee98e128d6494a"
+        },
+        {
+          "trap": true,
+          "kernel_calls": 0,
+          "peak": 255,
+          "cycles": 109,
+          "registers": [
+            201,
+            1,
+            0,
+            33,
+            247
+          ],
+          "ram_except_three_opcode_bytes": "def7f28b37a07edc67503872688345551fb7aa08e38ce90f89ee98e128d6494a"
+        }
+      ]
+    }
+  ],
+  "changed_opcode_addresses": [
+    2084,
+    2085,
+    2086
+  ],
+  "method": "Exact-fit public software caller prefix253 allocates one typed parameter plus a two-byte saved-FP bridge link and succeeds; prefix254 traps before entering the static kernel. Inputs0/255 exercise both carry outcomes. All registers, both arena canaries, restored successful SP/FP, hardware state and all64KiB except the exact three changed opcode bytes compare physically. No arena/hardware-stack mask or return-token normalization is used.",
+  "sha256": {
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round175/public/boundaries.py": "e0642434af0e6e2421796917a01abf1edee95a66de684fc4024e81c78d9cfcba",
+    "build/opt-after/round13/peddle-profile.dylib": "a16fc2bf1029caf7c2e4e8c75902e930780d722ff30029a4c170a6e1960ffe49",
+    "examples/benchmarks/calls/public_shift_stack.zp64": "e327293d104eaa9659291313395adb20a92debea2b98a29409c57140a03c14bf",
+    "build/opt-after/round175/public/stack-before.prg": "3480ab9557a262a87a6b9915afc7082520e8e363ab153987ffbb55b5874c67aa",
+    "build/opt-after/round175/public/stack-before.prg.asm": "024e98a45c9505b376636ed0d6cfd9bf3c88f6fe25b585636c2466d6a12baa12",
+    "build/opt-after/round175/public/stack-before.prg.labels": "430b59af6d2f65738854b42d768dff40aa612fdee808135e53a14669b99f3bb5",
+    "build/opt-after/round175/public/stack-before.prg.zpmap.json": "7978c1d00aefc71305dcd21b464d51c75b7e85b5ccd21537c73d3695adeadbc2",
+    "build/opt-after/round175/public/stack-after.prg": "f2b4b6a1b91790e2153ed05aa9f97d5f38c9d8c53224fd26408212184c7bd876",
+    "build/opt-after/round175/public/stack-after.prg.asm": "084c276e948db7c6a66ed71771d0397044c15bf576065ef7bde9f4ac33b4016d",
+    "build/opt-after/round175/public/stack-after.prg.labels": "ac01ff8abe6d2e3852e94f99eb3b6558f52eef344604abdfd25af672edcca673",
+    "build/opt-after/round175/public/stack-after.prg.zpmap.json": "2fa5671dcd9f01944fd1ec89492d22bcc1af1be6028fbc7c8042decbc59eb008"
+  }
+}

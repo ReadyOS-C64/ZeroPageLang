@@ -1,0 +1,119 @@
+{
+  "status": "green",
+  "paired_cases": 208896,
+  "rows": [
+    {
+      "profile": "primary",
+      "compiler": "zeropage-static",
+      "workload": "leaf",
+      "observed": {
+        "cases": 69632,
+        "binary_oracles": 69632,
+        "cycles": [
+          76609536,
+          71907328
+        ],
+        "gain_range": [
+          0,
+          2040
+        ],
+        "peak": [
+          2,
+          2
+        ],
+        "software_peak": [
+          0,
+          0
+        ],
+        "dead_frame_byte_differences": 0,
+        "max_dead_frame_bytes": 0,
+        "virtual_assignment_events": 2351104,
+        "source_boundary_value_checks": 835584
+      }
+    },
+    {
+      "profile": "default",
+      "compiler": "zeropage-default-static",
+      "workload": "leaf",
+      "observed": {
+        "cases": 69632,
+        "binary_oracles": 69632,
+        "cycles": [
+          78526464,
+          73824256
+        ],
+        "gain_range": [
+          0,
+          2040
+        ],
+        "peak": [
+          2,
+          2
+        ],
+        "software_peak": [
+          0,
+          0
+        ],
+        "dead_frame_byte_differences": 0,
+        "max_dead_frame_bytes": 0,
+        "virtual_assignment_events": 1175552,
+        "source_boundary_value_checks": 417792
+      }
+    },
+    {
+      "profile": "default",
+      "compiler": "zeropage-default-static",
+      "workload": "nested",
+      "observed": {
+        "cases": 69632,
+        "binary_oracles": 69632,
+        "cycles": [
+          152128512,
+          147426304
+        ],
+        "gain_range": [
+          0,
+          2040
+        ],
+        "peak": [
+          4,
+          4
+        ],
+        "software_peak": [
+          0,
+          0
+        ],
+        "dead_frame_byte_differences": 0,
+        "max_dead_frame_bytes": 0,
+        "virtual_assignment_events": 2351104,
+        "source_boundary_value_checks": 5537792
+      }
+    }
+  ],
+  "method": "Independent rerun of the three changed original source domains using the unchanged strong public engine with the same typed parameter/source assignment and call protocols. All 256 hardware bytes and complete ordered stack-bus events match modulo only validated real JSR return-byte identities; non-JSR writes clear identity. No inactive hardware memory exemption. Every oracle, source event and timing count reproduces the primary native engine. These are additional executions of the same unique domains, not extra distinct inputs.",
+  "sha256": {
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round179/native/strong-private.py": "055cfa3bede4c5ea2a9496229d341b7b331748a0bb559f6dea030a78469030a0",
+    "build/opt-after/round179/native/proof.json": "4e91830b460e228ad58cae7c7894fbc5c72facb299dc3dbaa137ea169b60435a",
+    "build/opt-after/round179/native/compare-public.cpp": "1988568a1a1b004c02ba595aaa13554127c8c7e3309bf6eff7576a7fae1e9563",
+    "build/opt-after/round179/native/compare-public": "302e79d331773df53817163dae27e1ce0b2e38b87701e50c316888324dbc0d33",
+    "build/opt-after/round179/native/strong-private/primary-zeropage-static-leaf.txt": "21536b9a1eee347727332d8a9a3d3e21eb0ea21081d43c70f3f27568a05a3139",
+    "build/opt-after/round179/native/strong-private/primary-zeropage-static-leaf.log": "d369f74f4e62981806cb1e6581ae990950ebd4a3c4fb6c4b138830b7acb4e347",
+    "build/opt-after/round179/native/primary-zeropage-static-leaf.txt": "b739ef374ee8668652219030a4701ded6d152f38a4591a63c10fd89eb4972fc2",
+    "build/opt-after/round178/calls/zeropage-builds.json": "097bfcf5a8e87176438f9b75a6459f326cc6034f0d72ca792a594345f0474141",
+    "build/opt-after/round179/calls/zeropage-builds.json": "c36ed7228660855f7b59620ffad88fe9d738a20f320aa77c3b8ab8ee0cb39980",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round178/calls/artifacts/zeropage-static/leaf/workload.prg": "e7244d3eb234766e9c6640e620bc8070c6369d5cdff8b9f46c90378bc322f6f0",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round179/calls/artifacts/zeropage-static/leaf/workload.prg": "c5fe592e4531a3367087a61ae139f901aca10827324c5bdada4631d338873523",
+    "build/opt-after/round179/native/strong-private/default-zeropage-default-static-leaf.txt": "367c78ebe09f7a293136e4f1f77308cd783f5b9e2880972cddfea3702f79ba6f",
+    "build/opt-after/round179/native/strong-private/default-zeropage-default-static-leaf.log": "c5b2bfc0ae2517613aa0a1698883afb88d4c3f58015b82412d0172121a83e8e6",
+    "build/opt-after/round179/native/default-zeropage-default-static-leaf.txt": "7a1e60db53041266529c9f731113209efc3da7113de2b03902fdbe972b5f27a4",
+    "build/opt-after/round179/controls-before-builds.json": "8bf7e878e330b3885534d4b0281632ab367ee2c851511f1414eae738ad87fd08",
+    "build/opt-after/round179/controls-after-builds.json": "a3b042fe5eafe07d5dccd7e36ab423c29f760fed56a99aca90704bfb6912c818",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round179/controls-before/zeropage-default-static/leaf.prg": "b0bb5f137ac9abecfe39a774a8cd4d3d08005c11239f9825b69245889e1ffae7",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round179/controls-after/zeropage-default-static/leaf.prg": "b8ff158b28f696c3b1b965406766e97c85e8e81c773149d382cd5ab12da75c1d",
+    "build/opt-after/round179/native/strong-private/default-zeropage-default-static-nested.txt": "7b8dea5f8c7cd015f60f3b2d05e2881cdfb093231a1b8d80111c68cf3c97d728",
+    "build/opt-after/round179/native/strong-private/default-zeropage-default-static-nested.log": "f13131f839fe73915469b76e61d0c9f228fbc17bdb81f13f11980a3c06f9d92a",
+    "build/opt-after/round179/native/default-zeropage-default-static-nested.txt": "39c200a554ff5f96fcfbbbbc778054a23bcac551f787f92d229adc03ee334c79",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round179/controls-before/zeropage-default-static/nested.prg": "bbba2a0ec98ae637e58b662edbc87bb153098c65757e610dae12be208e114333",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round179/controls-after/zeropage-default-static/nested.prg": "4224898419cfc53ae28df66c8967c8370bec45c41beb1e2a03cd12de9347fa87"
+  }
+}

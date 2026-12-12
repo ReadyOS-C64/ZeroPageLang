@@ -1,0 +1,246 @@
+--- a/src/codegen/tass64/private_local_stores.zig
++++ b/src/codegen/tass64/private_local_stores.zig
+@@ -8,6 +8,38 @@
+ const pointers = @import("stack_pointer_proof.zig");
+ const private = @import("private_stack_memory.zig");
+ const image = @import("unreachable_code.zig");
++const reachability = @import("reachability.zig");
++
++const InlineSite = struct { caller: []const u8, index: usize };
++
++fn inlinedSite(graph: layout.Analysis, name: []const u8) ?InlineSite {
++    var caller: ?[]const u8 = null;
++    var site: ?InlineSite = null;
++    var user_asm = false;
++    for (graph.raw.items, 0..) |raw, index| {
++        const text = std.mem.trim(u8, raw, " \t\r");
++        if (std.mem.startsWith(u8, text, "; inline asm")) user_asm = true;
++        if (std.mem.eql(u8, text, "; end inline asm")) {
++            user_asm = false;
++            continue;
++        }
++        if (user_asm) {
++            if (text.len != 0 and text[0] != ';' and layout.tokenPresent(text, name)) return null;
++            continue;
++        }
++        if (storage.sectionOwner(text, "code")) |owner| caller = owner;
++        if (std.mem.startsWith(u8, text, "; zeropage_section_end ")) caller = null;
++        const prefix = "; zeropage_inline_begin function=";
++        if (std.mem.startsWith(u8, text, prefix) and std.mem.eql(u8, text[prefix.len..], name)) {
++            if (site != null or caller == null or std.mem.eql(u8, caller.?, name)) return null;
++            site = .{ .caller = caller.?, .index = index };
++        }
++        // No real entry, call, address expression, equate or other reference
++        // may survive. Parameter-label prefixes are separate identifier tokens.
++        if (text.len != 0 and text[0] != ';' and layout.tokenPresent(text, name)) return null;
++    }
++    return site;
++}
+ 
+ const Local = struct {
+     owner: []const u8,
+@@ -19,6 +51,8 @@
+     writes: usize = 0,
+     allocation_label: ?usize = null,
+     allocation_data: ?usize = null,
++    parameter: ?InlineSite = null,
++    byte_writes: [2]usize = .{ 0, 0 },
+ };
+ 
+ fn plainStore(inst: machine.Instruction) bool {
+@@ -75,8 +109,13 @@
+             else => continue, // Unsupported proof shape is not a language error.
+         };
+         defer plan.deinit(a);
++        var parameter_site = if (reachability.rootReason(program, function) == null) inlinedSite(graph, function.name) else null;
++        if (parameter_site) |site| {
++            if (program.findFunction(site.caller) == null or frames.effectivePolicy(program, site.caller) != .static) parameter_site = null;
++        }
+         for (plan.slots) |slot| {
+-            if (slot.kind != .local or slot.size == 0 or slot.size > 2) continue;
++            const parameter = slot.kind == .param;
++            if ((slot.kind != .local and !parameter) or (parameter and parameter_site == null) or slot.size == 0 or slot.size > 2) continue;
+             switch (slot.ty) {
+                 .bool, .u8, .i8, .u16, .i16, .usize => {},
+                 .custom => |name| if (program.findEnum(name) == null) continue,
+@@ -107,15 +146,23 @@
+                 a.free(label);
+                 continue;
+             }
+-            try locals.append(a, .{ .owner = function.name, .binding = slot.name, .label = label, .location = location, .width = slot.size });
++            try locals.append(a, .{ .owner = function.name, .binding = slot.name, .label = label, .location = location, .width = slot.size, .parameter = if (parameter) parameter_site else null });
+         }
+     }
+     if (locals.items.len == 0) return null;
+     // Audit every retained direct read, not just loads in the owning helper.
+     // Any non-instruction use (address constant, equate, data expression) of
+     // the object's spelling escapes this first proof and keeps its stores.
+-    for (graph.raw.items) |raw| {
++    var caller: ?[]const u8 = null;
++    var user_asm = false;
++    for (graph.raw.items, 0..) |raw, index| {
+         const text = std.mem.trim(u8, raw, " \t\r");
++        if (std.mem.startsWith(u8, text, "; inline asm")) user_asm = true;
++        if (std.mem.eql(u8, text, "; end inline asm")) user_asm = false;
++        if (!user_asm) {
++            if (storage.sectionOwner(text, "code")) |owner| caller = owner;
++            if (std.mem.startsWith(u8, text, "; zeropage_section_end ")) caller = null;
++        }
+         if (text.len == 0 or text[0] == ';') continue;
+         const inst = machine.Instruction.parse(text);
+         for (locals.items) |*local| {
+@@ -125,7 +172,13 @@
+                 if (op.operand == .direct) {
+                     if (model.resolve(op.operand.direct, 1)) |target| {
+                         if (overlaps(local.*, target)) {
+-                            if (plainStore(op)) local.writes += 1 else local.dead = false;
++                            if (plainStore(op)) {
++                                local.writes += 1;
++                                local.byte_writes[target.offset - local.location.offset] += 1;
++                                if (local.parameter) |site| {
++                                    if (user_asm or caller == null or !std.mem.eql(u8, caller.?, site.caller) or index >= site.index) local.dead = false;
++                                }
++                            } else local.dead = false;
+                             continue;
+                         }
+                     }
+@@ -134,6 +187,13 @@
+             if (layout.tokenPresent(text, local.label)) local.dead = false;
+         }
+     }
++    // A parameter publication must contain every declared byte exactly once
++    // at the unique inlined call site. Do not manufacture missing argument bits.
++    for (locals.items) |*local| if (local.parameter != null) {
++        for (local.byte_writes[0..local.width]) |count| if (count != 1) {
++            local.dead = false;
++        };
++    };
+     var candidates: usize = 0;
+     for (locals.items) |local| if (local.dead and local.writes != 0) {
+         candidates += 1;
+@@ -199,7 +259,7 @@
+         };
+         if (allocation) |local| {
+             if (local.allocation_label == index) {
+-                try out.writer.print("    ; zeropage_elided_static_local owner={s} binding={s} label={s} width={d}", .{ local.owner, local.binding, local.label, local.width });
++                try out.writer.print("    ; zeropage_elided_static_{s} owner={s} binding={s} label={s} width={d}", .{ if (local.parameter != null) "parameter" else "local", local.owner, local.binding, local.label, local.width });
+             } else try out.writer.writeAll("    ; zeropage_elided_static_allocation");
+             changed = true;
+             if (index + 1 < graph.raw.items.len) try out.writer.writeByte('\n');
+@@ -219,7 +279,9 @@
+         };
+         if (selected) |local| {
+             const reg: u8 = if (inst.?.op == .sta) 'a' else if (inst.?.op == .stx) 'x' else 'y';
+-            try out.writer.print("    ; zeropage_private_local_store owner={s} binding={s} label={s} byte={d} register={c}", .{ local.owner, local.binding, local.label, byte, reg });
++            if (local.parameter) |site| {
++                try out.writer.print("    ; zeropage_private_parameter_store caller={s} owner={s} binding={s} label={s} byte={d} register={c}", .{ site.caller, local.owner, local.binding, local.label, byte, reg });
++            } else try out.writer.print("    ; zeropage_private_local_store owner={s} binding={s} label={s} byte={d} register={c}", .{ local.owner, local.binding, local.label, byte, reg });
+             changed = true;
+         } else try out.writer.writeAll(raw);
+         if (index + 1 < graph.raw.items.len) try out.writer.writeByte('\n');
+--- a/src/root.zig
++++ b/src/root.zig
+@@ -77,6 +77,7 @@
+     _ = @import("arena_load_value_tests.zig");
+     _ = @import("managed_load_value_tests.zig");
+     _ = @import("private_local_store_tests.zig");
++    _ = @import("private_parameter_store_tests.zig");
+     _ = @import("private_local_storage_tests.zig");
+     _ = @import("arena_local_store_tests.zig");
+     _ = @import("codegen/tass64/short_saves.zig");
+--- /dev/null
++++ b/src/private_parameter_store_tests.zig
+@@ -0,0 +1,93 @@
++const std = @import("std");
++const parser = @import("parser.zig");
++const pass = @import("codegen/tass64/private_local_stores.zig");
++const a = std.testing.allocator;
++const source = "fn f(p:u16) u16 {return p+1;} export fn main() void {_=f(7);}";
++const head = "* = $2000\n; zeropage_section_begin owner=function:main kind=code\nmain:\n";
++const arg = "    lda $c100\n    ldx $c101\n    sta f_p\n    stx f_p+1\n";
++const inline_body = "; zeropage_inline_begin function=f\n    clc\n    adc #1\n    pha\n    txa\n    adc #0\n    tax\n    pla\n; zeropage_inline_end function=f\n";
++const end = "    rts\n; zeropage_section_end owner=function:main kind=code\n";
++const data = "; zeropage_section_begin owner=function:f kind=static_frame\nf_p:\n    .word 0\n; zeropage_section_end owner=function:f kind=static_frame\n";
++fn check(text: []const u8, body: []const u8, objects: []const u8, reclaim: bool, count: usize) !void {
++    const parsed = try parser.parseSource(a, text);
++    defer parsed.deinit(a);
++    const input = try std.mem.concat(a, u8, &.{ head, body, end, objects });
++    defer a.free(input);
++    const result = if (reclaim) try pass.rewriteWithStorage(a, parsed.program, input) else try pass.rewrite(a, parsed.program, input);
++    defer if (result) |v| a.free(v);
++    if (count == 0) {
++        try std.testing.expect(result == null);
++        return;
++    }
++    const output = result orelse return error.ExpectedPrivateParameterElision;
++    try std.testing.expectEqual(count, std.mem.count(u8, output, "; zeropage_private_parameter_store caller=main owner=f binding=p label=f_p "));
++    try std.testing.expectEqual(@as(usize, 0), std.mem.count(u8, output, "    sta f_p\n"));
++    try std.testing.expectEqual(@as(usize, 0), std.mem.count(u8, output, "    stx f_p+1\n"));
++    try std.testing.expectEqual(@as(usize, if (reclaim) 1 else 0), std.mem.count(u8, output, "; zeropage_elided_static_parameter owner=f binding=p label=f_p "));
++    if (!reclaim) try std.testing.expect(std.mem.indexOf(u8, output, "f_p:\n    .word 0") != null);
++    // A store/allocation marker is the only permitted textual change. Keep
++    // every producer, original source label, flag operation and stack event.
++    var old = std.mem.splitScalar(u8, input, '\n');
++    var new = std.mem.splitScalar(u8, output, '\n');
++    while (old.next()) |line| {
++        const after = new.next() orelse return error.MissingLine;
++        if (std.mem.eql(u8, line, after)) continue;
++        try std.testing.expect(std.mem.startsWith(u8, after, "    ; zeropage_private_parameter_store ") or std.mem.startsWith(u8, after, "    ; zeropage_elided_static_parameter ") or std.mem.eql(u8, after, "    ; zeropage_elided_static_allocation"));
++    }
++    try std.testing.expect(new.next() == null);
++}
++test "private inlined word parameter retains logical caller publications with optional storage reclaim" {
++    try check(source, arg ++ inline_body, data, false, 2);
++    try check(source, arg ++ inline_body, data, true, 2);
++}
++test "private inlined byte parameter is typed and preserved under live flags" {
++    const text = "fn f(p:u8) u8 {return p;} export fn main() void {_=f(7);}";
++    const body = "    lda $c100\n    sta f_p\n; zeropage_inline_begin function=f\n    php\n    pla\n; zeropage_inline_end function=f\n";
++    const objects = "; zeropage_section_begin owner=function:f kind=static_frame\nf_p:\n    .byte 0\n; zeropage_section_end owner=function:f kind=static_frame\n";
++    try check(text, body, objects, true, 1);
++}
++test "private parameter elision requires no actual entry address or explicit ABI root" {
++    try check("export fn f(p:u16) u16 {return p;} export fn main() void {_=f(7);}", arg ++ inline_body, data, true, 0);
++    try check("fn f(p:u16) callconv(.static) u16 {return p;} export fn main() void {_=f(7);}", arg ++ inline_body, data, true, 0);
++    try check(source, arg ++ inline_body, data ++ "; zeropage_section_begin owner=function:f kind=code\nf:\n    rts\n; zeropage_section_end owner=function:f kind=code\n", true, 0);
++    try check(source, arg ++ "    jsr f\n" ++ inline_body, data, true, 0);
++}
++test "private parameter elision requires exactly one genuine inlined site and complete publication" {
++    try check(source, arg, data, true, 0);
++    try check(source, arg ++ inline_body ++ inline_body, data, true, 0);
++    try check(source, "    sta f_p\n" ++ inline_body, data, true, 0);
++    try check(source, arg ++ "    sta f_p\n" ++ inline_body, data, true, 0);
++    try check(source, inline_body ++ arg, data, true, 0);
++    try check(source, arg ++ "; inline asm\n" ++ inline_body ++ "; end inline asm\n", data, true, 0);
++}
++test "private parameter elision keeps any direct indexed RMW address or alias use" {
++    for ([_][]const u8{ "    lda f_p\n", "    adc f_p+1\n", "    inc f_p\n", "    lda f_p,y\n", "    lda #<f_p\n" }) |read| {
++        const body = try std.mem.concat(a, u8, &.{ arg, read, inline_body });
++        defer a.free(body);
++        try check(source, body, data, true, 0);
++    }
++    try check(source, arg ++ inline_body, data ++ "alias = f_p\n", true, 0);
++    try check(source, arg ++ inline_body, "; zeropage_section_begin owner=function:f kind=static_frame\nalias:\nf_p:\n    .word 0\n; zeropage_section_end owner=function:f kind=static_frame\n", true, 0);
++}
++test "private parameter elision retains observers and unknown memory effects" {
++    for ([_][]const u8{ "    lda (unknown),y\n", "    tsx\n", "    jsr opaque\n" }) |effect| {
++        const body = try std.mem.concat(a, u8, &.{ effect, arg, inline_body });
++        defer a.free(body);
++        try check(source, body, data, true, 0);
++    }
++    for ([_][]const u8{ "0x2000", "0x0100" }) |address| {
++        const text = try std.fmt.allocPrint(a, "fn f(p:u16) u16 {{return p+1;}} export fn main() void {{const x:*volatile u8=@ptrFromInt({s});_=x.*;_=f(7);}}", .{address});
++        defer a.free(text);
++        try check(text, arg ++ inline_body, data, true, 0);
++    }
++}
++test "private parameter elision does not reclaim padding or oversized object geometry" {
++    const objects = "; zeropage_section_begin owner=function:f kind=static_frame\nf_p:\n    .word 0,0\n; zeropage_section_end owner=function:f kind=static_frame\n";
++    const parsed = try parser.parseSource(a, source);
++    defer parsed.deinit(a);
++    const input = head ++ arg ++ inline_body ++ end ++ objects;
++    const result = (try pass.rewriteWithStorage(a, parsed.program, input)) orelse return error.ExpectedStores;
++    defer a.free(result);
++    try std.testing.expectEqual(@as(usize, 2), std.mem.count(u8, result, "; zeropage_private_parameter_store "));
++    try std.testing.expect(std.mem.indexOf(u8, result, "f_p:\n    .word 0,0") != null);
++}

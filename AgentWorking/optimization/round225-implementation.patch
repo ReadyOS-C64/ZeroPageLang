@@ -1,0 +1,388 @@
+--- a/src/codegen/tass64/affine_reduction.zig
++++ b/src/codegen/tass64/affine_reduction.zig
+@@ -5,6 +5,7 @@
+ const storage = @import("storage_model.zig");
+ const literal_io = @import("literal_pointer_io.zig");
+ const word_multiply = @import("word_multiply.zig");
++const image = @import("unreachable_code.zig");
+ 
+ const prefix = "zeropage_affine_reduce_";
+ const group_prefix = "zeropage_affine_group_";
+@@ -319,6 +320,114 @@
+     try w.print("    lda {s}\n    sta {s}\n    stx {s}+1\n    cpx #0\n", .{ slots.count, slots.index, slots.index });
+     // INC leaves the last high accumulator ADC's overflow intact.
+     if (loop.inc_label == null) try w.writeAll("    clv\n");
++}
++
++const closed_prefix = "zeropage_affine_closed_";
++
++// Multiply the byte in A by a compact constant into the original index word.
++// X retains that byte during Horner/signed-digit evaluation; Y and hardware
++// stack are untouched. All arithmetic is explicitly modulo65536.
++fn writeConstantProduct(w: *std.Io.Writer, index: []const u8, factor: u16, label: []const u8, phase: []const u8) !void {
++    if (std.math.isPowerOfTwo(factor)) {
++        const shifts = @ctz(factor);
++        if (shifts >= 8) {
++            for (0..shifts - 8) |_| try w.writeAll("    asl\n");
++            try w.print("    sta {s}+1\n    lda #0\n    sta {s}\n", .{ index, index });
++        } else if (shifts == 1) {
++            try w.print("    asl\n    sta {s}\n    lda #0\n    rol\n    sta {s}+1\n", .{ index, index });
++        } else {
++            try w.print("    sta {s}+1\n", .{index});
++            for (0..shifts) |_| try w.writeAll("    asl\n");
++            try w.print("    sta {s}\n    lda {s}+1\n", .{ index, index });
++            for (0..8 - shifts) |_| try w.writeAll("    lsr\n");
++            try w.print("    sta {s}+1\n", .{index});
++        }
++        return;
++    }
++    if (factor == 3) {
++        // A is a byte: 2*q has at most one high bit; the final low add
++        // contributes at most one more. Keep both carries independently.
++        try w.print("    sta {s}\n    asl\n    ldx #0\n    bcc " ++ closed_prefix ++ "carry_{s}_{s}\n    inx\n" ++ closed_prefix ++ "carry_{s}_{s}:\n    clc\n    adc {s}\n    sta {s}\n    txa\n    adc #0\n    sta {s}+1\n", .{ index, phase, label, phase, label, index, index, index });
++        return;
++    }
++    try w.print("    ldx #0\n    stx {s}+1\n    sta {s}\n    tax\n", .{ index, index });
++    const plan = word_multiply.choose(factor, false).?;
++    var bit = plan.shifts;
++    while (bit != 0) {
++        bit -= 1;
++        try w.print("    asl {s}\n    rol {s}+1\n", .{ index, index });
++        const mask = @as(u16, 1) << bit;
++        if ((plan.adds | plan.subtracts) & mask == 0) continue;
++        const subtract = plan.subtracts & mask != 0;
++        try w.writeAll("    txa\n");
++        if (subtract) try w.writeAll("    eor #255\n");
++        try w.print("    {s}\n    adc {s}\n    sta {s}\n    lda {s}+1\n    adc #{d}\n    sta {s}+1\n", .{ if (subtract) "sec" else "clc", index, index, index, @as(u8, if (subtract) 255 else 0), index });
++    }
++}
++
++fn writeWordBias(w: *std.Io.Writer, index: []const u8, bias: u16) !void {
++    try w.print("    lda {s}\n    clc\n    adc #{d}\n    sta {s}\n    lda {s}+1\n    adc #{d}\n    sta {s}+1\n", .{ index, bias & 255, index, index, bias >> 8, index });
++}
++
++// With an explicit CLV latch only the last affine term's low spill byte is
++// observable. Compute that byte directly instead of reconstructing a word
++// whose high byte the original exit immediately overwrites.
++fn writeLastLow(w: *std.Io.Writer, index: []const u8, factor: u16, bias: u16) !void {
++    const low = factor & 255;
++    if (low == 0) {
++        try w.print("    lda #{d}\n", .{bias & 255});
++        return;
++    }
++    if (std.math.isPowerOfTwo(low)) {
++        for (0..@ctz(low)) |_| try w.writeAll("    asl\n");
++    } else {
++        const plan = word_multiply.choose(low, false).?;
++        try w.print("    sta {s}\n", .{index});
++        var bit = plan.shifts;
++        while (bit != 0) {
++            bit -= 1;
++            try w.writeAll("    asl\n");
++            const mask = @as(u16, 1) << bit;
++            if ((plan.adds | plan.subtracts) & mask != 0) try w.print("    {s}\n    {s} {s}\n", .{ if (plan.subtracts & mask != 0) "sec" else "clc", if (plan.subtracts & mask != 0) "sbc" else "adc", index });
++        }
++    }
++    try w.print("    clc\n    adc #{d}\n", .{bias & 255});
++}
++
++// seed+n*b+a*n*(n-1)/2. Factor integer parity BEFORE modular reduction:
++// odd n: n*(a*(n/2)+b); even n: (n/2)*(a*(n-1)+2*b).
++// No new RAM, narrowed source objects, Y use, division or helper calls.
++fn writeClosedLoop(w: *std.Io.Writer, function: []const u8, loop: Loop, shape: Shape, slots: Slots) !void {
++    const p = closed_prefix;
++    try w.print("{s}:\n    ldx {s}\n    txa\n    sec\n    bne " ++ closed_prefix ++ "init_{s}\n    jmp {s}\n" ++ closed_prefix ++ "init_{s}:\n{s}:\n{s}:\n", .{ loop.top, slots.count, loop.top, loop.done, loop.top, loop.compare, loop.body });
++    try w.print("; zeropage_recurrence_values_unavailable owner={s} state={s} counter={s} reason=private_closed_affine_reduction\n", .{ function, slots.total, slots.index });
++    try w.print("; zeropage_affine_closed_summary owner={s} counter={s} state={s} count={s} index_factor={d} addend={d}\n", .{ function, slots.index, slots.total, slots.count, shape.factor, shape.bias });
++    try w.print("    lsr\n    bcs " ++ p ++ "q_{s}\n    lda {s}\n    sec\n    sbc #1\n" ++ p ++ "q_{s}:\n", .{ loop.top, slots.count, loop.top });
++    try writeConstantProduct(w, slots.index, shape.factor, loop.top, "first");
++    try w.print("    lda {s}\n    lsr\n    tax\n    bcc " ++ p ++ "even_{s}\n", .{ slots.count, loop.top });
++    try writeWordBias(w, slots.index, shape.bias);
++    try w.print("    ldx {s}\n    jmp " ++ p ++ "product_{s}\n" ++ p ++ "even_{s}:\n", .{ slots.count, loop.top, loop.top });
++    try writeWordBias(w, slots.index, shape.bias *% 2);
++    try w.print(p ++ "product_{s}:\n    txa\n    lsr\n    tax\n    bcc " ++ p ++ "skip_{s}\n    lda {s}\n    clc\n    adc {s}\n    sta {s}\n    lda {s}+1\n    adc {s}+1\n    sta {s}+1\n", .{ loop.top, loop.top, slots.total, slots.index, slots.total, slots.total, slots.index, slots.total });
++    try w.print(p ++ "skip_{s}:\n    txa\n    beq " ++ p ++ "last_{s}\n    asl {s}\n    rol {s}+1\n    jmp " ++ p ++ "product_{s}\n" ++ p ++ "last_{s}:\n", .{ loop.top, loop.top, slots.index, slots.index, loop.top, loop.top });
++    // Reconstruct the final original affine term, including its last actual
++    // PHA/PLA byte. Earlier running-term code already kept only this spill.
++    if (loop.inc_label != null or shape.factor & 255 != 0) try w.print("    lda {s}\n    sec\n    sbc #1\n", .{slots.count});
++    if (loop.inc_label != null) {
++        try writeConstantProduct(w, slots.index, shape.factor, loop.top, "last");
++        try writeWordBias(w, slots.index, shape.bias);
++        try w.print("    lda {s}\n", .{slots.index});
++    } else try writeLastLow(w, slots.index, shape.factor, shape.bias);
++    if (loop.inc_label) |name| try w.print("{s}:\n", .{name});
++    try w.writeAll("    pha\n    pla\n");
++    // The inverse word subtraction has the same overflow as the last word
++    // addition. Recover V without changing the final sum; restore full index
++    // and failed-header A=count/X=0/N=0/Z=1/C=1 afterwards.
++    if (loop.inc_label != null) try w.print("    sec\n    lda {s}\n    sbc {s}\n    lda {s}+1\n    sbc {s}+1\n", .{ slots.total, slots.index, slots.total, slots.index });
++    if (loop.inc_label != null) try w.writeAll("    ldx #0\n");
++    try w.print("    lda {s}\n    sta {s}\n    stx {s}+1\n    cpx #0\n", .{ slots.count, slots.index, slots.index });
++    if (loop.inc_label == null) try w.writeAll("    clv\n");
++    try w.print("; zeropage_recurrence_values_available owner={s} state={s} counter={s} width=2 source=actual_ram\n", .{ function, slots.total, slots.index });
+ }
+ 
+ const CaptureStorage = enum { none, resident, zero_page };
+@@ -444,18 +553,48 @@
+     start: usize,
+     end: usize,
+     text: []const u8,
++    fallback: []const u8,
++    closed: bool = false,
+ 
+     fn lessThan(_: void, first: Edit, second: Edit) bool {
+         return first.start < second.start;
+     }
+ };
+ 
++fn applyEdits(a: std.mem.Allocator, graph: layout.Analysis, edits: []const Edit, prefer_closed: bool) !?[]u8 {
++    var out: std.Io.Writer.Allocating = .init(a);
++    defer out.deinit();
++    var copied: usize = 0;
++    for (edits) |edit| {
++        if (edit.start < copied) return null;
++        for (graph.raw.items[copied..edit.start]) |line| try out.writer.print("{s}\n", .{line});
++        try out.writer.writeAll(if (prefer_closed) edit.text else edit.fallback);
++        copied = edit.end;
++    }
++    for (graph.raw.items[copied..], copied..) |line, i| {
++        try out.writer.writeAll(line);
++        if (i + 1 < graph.raw.items.len) try out.writer.writeByte('\n');
++    }
++    return try out.toOwnedSlice();
++}
++
+ /// Use a countdown and a running term for a closed modular word reduction.
+ pub fn rewrite(a: std.mem.Allocator, program: ast.Program, assembly: []const u8) !?[]u8 {
++    return rewriteImpl(a, program, assembly, true);
++}
++
++// Inspection of the established fallback through the shared pipeline. No CLI
++// switch or production caller disables the closed recipe.
++pub fn rewriteRunningTermsForTest(a: std.mem.Allocator, program: ast.Program, assembly: []const u8) !?[]u8 {
++    return rewriteImpl(a, program, assembly, false);
++}
++
++fn rewriteImpl(a: std.mem.Allocator, program: ast.Program, assembly: []const u8, allow_closed: bool) !?[]u8 {
+     const options = program.zeropage_options;
+     if (program.zeropage_module != null or options.modules != null or options.stack != null or
+         options.memory.placements.len != 0 or options.abi.functions.len != 0 or
+         std.ascii.indexOfIgnoreCase(assembly, prefix) != null or
++        std.ascii.indexOfIgnoreCase(assembly, closed_prefix) != null or
+         std.ascii.indexOfIgnoreCase(assembly, group_prefix) != null) return null;
+     var have_shape = false;
+     for (program.functions) |function| {
+@@ -493,26 +632,51 @@
+         const old_bytes = encodedBytes(graph, loop.first, loop.last, captured) orelse continue;
+         const new_bytes = encodedBytes(fragment, 0, fragment.nodes.items.len, captured) orelse continue;
+         if (!fragment.complete or new_bytes > old_bytes or !shortBranchesFit(fragment, loop.done)) continue;
++        const fallback = replacement.written();
++        var selected_closed = false;
++        if (allow_closed and !shape.grouped and
++            (std.math.isPowerOfTwo(shape.factor) or word_multiply.choose(shape.factor, false) != null))
++        {
++            var candidate: std.Io.Writer.Allocating = .init(temp);
++            try writeClosedLoop(&candidate.writer, function.name, loop, shape, slots);
++            const proposed = try layout.parseForSize(temp, candidate.written());
++            const bytes = encodedBytes(proposed, 0, proposed.nodes.items.len, .none);
++            // Bound actual growth against the already compact running-term
++            // replacement, not the original expensive multiplication loop.
++            if (proposed.complete and bytes != null and bytes.? <= new_bytes + 128 and shortBranchesFit(proposed, loop.done)) {
++                replacement = candidate;
++                selected_closed = true;
++            }
++        }
+         try edits.append(temp, .{
+             .start = graph.nodes.items[loop.first].index,
+             .end = graph.nodes.items[loop.last].index,
+             .text = replacement.written(),
++            .fallback = fallback,
++            .closed = selected_closed,
+         });
+     }
+     if (edits.items.len == 0 or !try literal_io.closedImage(a, program, assembly, graph, model)) return null;
+     std.mem.sort(Edit, edits.items, {}, Edit.lessThan);
+-    var out: std.Io.Writer.Allocating = .init(a);
+-    defer out.deinit();
+-    var copied: usize = 0;
+-    for (edits.items) |edit| {
+-        if (edit.start < copied) return null;
+-        for (graph.raw.items[copied..edit.start]) |line| try out.writer.print("{s}\n", .{line});
+-        try out.writer.writeAll(edit.text);
+-        copied = edit.end;
+-    }
+-    for (graph.raw.items[copied..], copied..) |line, i| {
+-        try out.writer.writeAll(line);
+-        if (i + 1 < graph.raw.items.len) try out.writer.writeByte('\n');
+-    }
+-    return try out.toOwnedSlice();
+-}
++    const preferred = (try applyEdits(a, graph, edits.items, true)) orelse return null;
++    errdefer a.free(preferred);
++    var have_closed = false;
++    for (edits.items) |edit| have_closed = have_closed or edit.closed;
++    if (have_closed) {
++        // Old running-term edits only shrink. Closed edits may grow: repeat
++        // the COMPLETE resident visibility, memory separation and configured
++        // image-limit proof against the aggregate new image, not its old end.
++        var proposed = try layout.parseForSize(a, preferred);
++        defer proposed.deinit(a);
++        var new_model = storage.Model.init(a);
++        defer new_model.deinit();
++        try new_model.collect(preferred);
++        const upper = try image.residentLayoutUpperBound(a, preferred);
++        if (!proposed.complete or upper == null or upper.? > options.image.address_limit or !try literal_io.closedImage(a, program, preferred, proposed, new_model)) {
++            const running = try applyEdits(a, graph, edits.items, false);
++            a.free(preferred);
++            return running;
++        }
++    }
++    return preferred;
++}
+--- a/src/codegen/tass64/pipeline.zig
++++ b/src/codegen/tass64/pipeline.zig
+@@ -98,7 +98,12 @@
+ 
+ // The final-only bypass is an internal test view of earlier value passes.
+ // Ordinary CLI emission always uses .final and includes structural recurrence.
+-const Stop = enum { before_unreachable, before_single_call_leaf, without_closed_recurrence, final };
++const Stop = enum { before_unreachable, before_single_call_leaf, without_closed_recurrence, without_closed_affine, final };
++
++pub fn emitRunningAffineForTest(allocator: std.mem.Allocator, program: ast.Program) ![]u8 {
++    std.debug.assert(@import("builtin").is_test);
++    return emitProgramInternal(allocator, program, .{}, null, .without_closed_affine);
++}
+ 
+ fn emitProgramInternal(allocator: std.mem.Allocator, program: ast.Program, options: EmitOptions, inventory: ?*static_facts.Inventory, stop: Stop) ![]u8 {
+     // Validate every declaration before removing any. Until semantic checking is
+@@ -305,7 +310,10 @@
+             allocator.free(optimized);
+             optimized = rewritten;
+         }
+-        const reduced = affine_reduction.rewrite(allocator, program, optimized) catch |err| {
++        const reduced = (if (@import("builtin").is_test and stop == .without_closed_affine)
++            affine_reduction.rewriteRunningTermsForTest(allocator, program, optimized)
++        else
++            affine_reduction.rewrite(allocator, program, optimized)) catch |err| {
+             allocator.free(optimized);
+             return err;
+         };
+--- a/src/affine_reduction_tests.zig
++++ b/src/affine_reduction_tests.zig
+@@ -21,7 +21,115 @@
+ fn emit(source: []const u8) ![]u8 {
+     const parsed = try parser.parseSource(a, source);
+     defer parsed.deinit(a);
+-    return pipeline.emitProgram(a, parsed.program);
++    // Inspect the supported running-term fallback through the same pipeline;
++    // the ordinary CLI/new tests below always use its final closed selection.
++    return pipeline.emitRunningAffineForTest(a, parsed.program);
++}
++
++test "closed affine reduction selects ordinary bounded products without extra RAM or Y" {
++    for ([_][]const u8{ "index * 3 + 7", "index * 7 + 509", "index * 256 + 65535" }) |term| {
++        const source = try std.mem.replaceOwned(u8, a, sample, "index * 3 + 7", term);
++        defer a.free(source);
++        const parsed = try parser.parseSource(a, source);
++        defer parsed.deinit(a);
++        const assembly = try pipeline.emitProgram(a, parsed.program);
++        defer a.free(assembly);
++        try std.testing.expect(std.mem.indexOf(u8, assembly, "; zeropage_affine_closed_summary owner=sum ") != null);
++        try std.testing.expect(std.mem.indexOf(u8, assembly, "sum_index:\n    .word 0\n") != null);
++        try std.testing.expect(parsed.program.findFunction("sum").?.params[1].ty == .u16);
++        try std.testing.expect(std.mem.indexOf(u8, assembly, "zeropage_affine_closed_product_while_0_top:") != null);
++    }
++}
++
++test "closed affine parity factors preserve full modular slopes biases and word seeds" {
++    for ([_]u16{ 2, 3, 7, 9, 10, 128, 256, 32768, 65535 }) |slope| {
++        for ([_]u16{ 0, 1, 7, 255, 256, 509, 32767, 32768, 65535 }) |bias| {
++            var delta: u16 = 0;
++            for (0..256) |nn| {
++                const n: u16 = @intCast(nn);
++                const factor = if (n & 1 != 0) slope *% (n / 2) +% bias else slope *% (n -% 1) +% bias *% 2;
++                const product = factor *% (if (n & 1 != 0) n else n / 2);
++                try std.testing.expectEqual(delta, product);
++                for ([_]u16{ 0, 1, 255, 256, 32767, 32768, 65535 }) |seed| try std.testing.expectEqual(seed +% delta, seed +% product);
++                delta +%= slope *% n +% bias;
++            }
++        }
++    }
++}
++
++test "closed affine keeps the compact INC fallback when full flag reconstruction exceeds growth" {
++    const source = try std.mem.replaceOwned(u8, a, sample, "    return total;", "    total += 1;\n    return total;");
++    defer a.free(source);
++    const parsed = try parser.parseSource(a, source);
++    defer parsed.deinit(a);
++    const assembly = try pipeline.emitProgram(a, parsed.program);
++    defer a.free(assembly);
++    try std.testing.expect(std.mem.indexOf(u8, assembly, "zeropage_affine_closed_") == null);
++    try std.testing.expect(std.mem.indexOf(u8, assembly, "zeropage_affine_reduce_while_0_top:") != null);
++}
++
++test "closed affine retains unsupported shapes public ABI observers and its growth fallback" {
++    for ([_][2][]const u8{
++        .{ "index += 1;", "index += 1; if (index == 10) { break; }" },
++        .{ "count: u8, seed", "count: u16, seed" },
++        .{ "var index: u16 = 0", "var index: u16 = 1" },
++        .{ "fn sum", "export fn sum" },
++        .{ "fn sum(count: u8, seed: u16) u16", "fn sum(count: u8, seed: u16) callconv(.static) u16" },
++        .{ "0xc110", "0xd020" },
++        .{ "0xc110", "0x0805" },
++        .{ "0xc110", "0x0105" },
++    }) |edit| {
++        const source = try std.mem.replaceOwned(u8, a, sample, edit[0], edit[1]);
++        defer a.free(source);
++        try std.testing.expect(!std.mem.eql(u8, source, sample));
++        const parsed = try parser.parseSource(a, source);
++        defer parsed.deinit(a);
++        const assembly = try pipeline.emitProgram(a, parsed.program);
++        defer a.free(assembly);
++        try std.testing.expect(std.mem.indexOf(u8, assembly, "zeropage_affine_closed_") == null);
++    }
++}
++
++test "closed affine inverse word subtraction reconstructs the last ADC overflow" {
++    for (0..256) |left| for (0..256) |right| for (0..2) |carry| {
++        const sum: u16 = @intCast(left + right + carry);
++        const result: u8 = @truncate(sum);
++        const original = ((~(left ^ right) & (left ^ result)) & 128) != 0;
++        const difference: u8 = result -% @as(u8, @intCast(right)) -% @as(u8, @intCast(carry));
++        const restored = (((@as(usize, result) ^ right) & (@as(usize, result) ^ difference)) & 128) != 0;
++        try std.testing.expectEqual(@as(u8, @intCast(left)), difference);
++        try std.testing.expectEqual(original, restored);
++    };
++}
++
++test "closed affine keeps preexisting generated namespace labels on the fallback" {
++    const name = "zeropage_affine_closed_init_while_0_top";
++    const source = try std.mem.replaceOwned(u8, a, sample, "sum", name);
++    defer a.free(source);
++    const parsed = try parser.parseSource(a, source);
++    defer parsed.deinit(a);
++    const assembly = try pipeline.emitProgram(a, parsed.program);
++    defer a.free(assembly);
++    try std.testing.expect(std.mem.indexOf(u8, assembly, "; zeropage_affine_closed_summary ") == null);
++    const inspection = try pipeline.emitBeforeSingleCallLeaf(a, parsed.program);
++    defer a.free(inspection);
++    try std.testing.expectEqual(@as(usize, 1), std.mem.count(u8, inspection, "\n" ++ name ++ ":\n"));
++}
++
++test "closed affine aggregate growth retains the running loop at a declared image limit" {
++    const parsed = try parser.parseSource(a, sample);
++    defer parsed.deinit(a);
++    const running = try pipeline.emitRunningAffineForTest(a, parsed.program);
++    defer a.free(running);
++    const upper = (try @import("codegen/tass64/unreachable_code.zig").residentLayoutUpperBound(a, running)).?;
++    const source = try std.fmt.allocPrint(a, "memory {{ image prg {{ address_limit = 0x{x}; }} }}\n{s}", .{ upper + 8, sample });
++    defer a.free(source);
++    const limited = try parser.parseSource(a, source);
++    defer limited.deinit(a);
++    const assembly = try pipeline.emitProgram(a, limited.program);
++    defer a.free(assembly);
++    try std.testing.expect(std.mem.indexOf(u8, assembly, "; zeropage_affine_closed_summary ") == null);
++    try std.testing.expect(std.mem.indexOf(u8, assembly, "zeropage_affine_reduce_while_0_top:") != null);
+ }
+ 
+ // Agreed managed-load values may forward saved Y and invariant low terms.

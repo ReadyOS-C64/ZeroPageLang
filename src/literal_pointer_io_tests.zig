@@ -57,7 +57,8 @@ test "literal pointer I/O preserves a live initializer register on the skipped p
     );
     defer a.free(assembly);
     try std.testing.expect(std.mem.indexOf(u8, assembly, "    ldx #195\n    lda main_flag\n    sec\n    beq if_0_else\n") != null);
-    try std.testing.expect(std.mem.indexOf(u8, assembly, "    sta $c3ff\n    lda zeropage_ptr_value+1\n    sta $c400\n") != null);
+    // The high result byte is known on this branch; keep both ordered writes.
+    try std.testing.expect(std.mem.indexOf(u8, assembly, "    sta $c3ff\n    lda #$81\n    sta $c400\n") != null);
     try std.testing.expect(std.mem.indexOf(u8, assembly, "main_output:\n") == null);
 }
 

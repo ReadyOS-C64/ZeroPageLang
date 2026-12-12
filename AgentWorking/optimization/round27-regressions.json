@@ -1,0 +1,161 @@
+{
+  "format": "zeropage-round27-regressions-v1",
+  "status": "success",
+  "source": "tests/fixtures/emu/lang/pass/optimization_reference/oscar64_bounded_reduction.zp64",
+  "artifacts": [
+    {
+      "phase": "before",
+      "path": "build/dead-write-qa-agent/regression-artifacts/before.prg",
+      "original_path": "build/opt-after/round26/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_oscar64_bounded_reduction_zp64.prg",
+      "sha256": "7ae803cff5e32a8dcb032d94e37d8853c4f32a6ea273c2da13c280fa594d39a0",
+      "bytes": 1248,
+      "sidecars": {
+        ".asm": "1c0a6627710c56320938c659692317c7469776a377f9bb222c3b8c4ed8a4b4dd",
+        ".labels": "3068191509a05b632ac6b44198c81f0d88c96b173356b9b92900a87706003419",
+        ".zpmap.json": "047058c82e2c5135fa74f87edb7164132146e0daed17b4c793f7c19c5b327f61"
+      }
+    },
+    {
+      "phase": "after",
+      "path": "build/dead-write-qa-agent/regression-artifacts/after.prg",
+      "original_path": "build/opt-after/round27/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_oscar64_bounded_reduction_zp64.prg",
+      "sha256": "5b467f5b46b41ffde69d448dbcfe018119dd1e77a26b9e89cf188ac8debd31a3",
+      "bytes": 1237,
+      "sidecars": {
+        ".asm": "7134258997ba0e77a12ec331614d7cff5c798ce2fb1b2eed13ec37314df9926b",
+        ".labels": "b5dd9294b40a10ea54c87da5b1a29141e7425a86db6478b4a62685cf3c94c2d0",
+        ".zpmap.json": "c9ad445d225179ecb4f2cc66c79fb9a74c7c12397c74b20a9ce686221f70e0e4"
+      }
+    }
+  ],
+  "cycles_before": 146170,
+  "cycles_after": 146193,
+  "instructions_before": 36075,
+  "instructions_after": 36072,
+  "intercepted_hooks_each": 28,
+  "independent_equality_assertions_each": 27,
+  "exact_decomposition": {
+    "main_expected_new_indexed_page_penalties": 42,
+    "main_counts_removed_indexed_page_penalties": -7,
+    "three_removed_STA_cycles": -12,
+    "net": 23
+  },
+  "indexed_array_evidence": [
+    {
+      "symbolic_base": "main_expected+0",
+      "before": {
+        "pc": 2321,
+        "base": 2567,
+        "label": "main_expected",
+        "offset": 0,
+        "executions": 48,
+        "page_crossings": 0,
+        "cycles": 192,
+        "indexes": {
+          "0": 3,
+          "1": 3,
+          "2": 3,
+          "3": 3,
+          "4": 3,
+          "5": 3,
+          "6": 3,
+          "7": 3,
+          "8": 3,
+          "9": 3,
+          "10": 3,
+          "11": 3,
+          "12": 3,
+          "13": 3,
+          "14": 3,
+          "15": 3
+        }
+      },
+      "after": {
+        "pc": 2321,
+        "base": 2558,
+        "label": "main_expected",
+        "offset": 0,
+        "executions": 48,
+        "page_crossings": 42,
+        "cycles": 234,
+        "indexes": {
+          "0": 3,
+          "1": 3,
+          "2": 3,
+          "3": 3,
+          "4": 3,
+          "5": 3,
+          "6": 3,
+          "7": 3,
+          "8": 3,
+          "9": 3,
+          "10": 3,
+          "11": 3,
+          "12": 3,
+          "13": 3,
+          "14": 3,
+          "15": 3
+        }
+      },
+      "extra_indexed_load_page_cycles": 42,
+      "aggregation": "All LDA abs,Y sites sharing this symbolic array base; pc is first observed site, not a claim that all loads execute at onePC."
+    },
+    {
+      "symbolic_base": "main_counts+0",
+      "before": {
+        "pc": 2274,
+        "base": 2559,
+        "label": "main_counts",
+        "offset": 0,
+        "executions": 8,
+        "page_crossings": 7,
+        "cycles": 39,
+        "indexes": {
+          "0": 1,
+          "1": 1,
+          "2": 1,
+          "3": 1,
+          "4": 1,
+          "5": 1,
+          "6": 1,
+          "7": 1
+        }
+      },
+      "after": {
+        "pc": 2274,
+        "base": 2550,
+        "label": "main_counts",
+        "offset": 0,
+        "executions": 8,
+        "page_crossings": 0,
+        "cycles": 32,
+        "indexes": {
+          "0": 1,
+          "1": 1,
+          "2": 1,
+          "3": 1,
+          "4": 1,
+          "5": 1,
+          "6": 1,
+          "7": 1
+        }
+      },
+      "extra_indexed_load_page_cycles": -7,
+      "aggregation": "All LDA abs,Y sites sharing this symbolic array base; pc is first observed site, not a claim that all loads execute at onePC."
+    }
+  ],
+  "cause": "Local source arrays move after nine bytes of main store code disappear. main_expected base$0A07\u2192$09FE:48 indexed loads, eachY0..15 occurs3times, Y>=2 nowcrosses14*3=42times. main_counts base$09FF\u2192$09F6:8loads,Y0..7;7previous crossings disappear. Netindexed penalty+35 outweighs12cycles fromthree removed absoluteSTA. No takenbranch pagecrossing in eitherprogram and no reductionkernel cyclechange.",
+  "owner_cycle_deltas": {
+    "function:main": 23
+  },
+  "proof": {
+    "raw": "build/dead-write-qa-agent/regression-profile.json",
+    "sha256": "a595194584f4ec51dbdae8a33c4cf50836f3e21c68cd9c9cf03089b2c3b8a896",
+    "driver": "build/dead-write-qa-agent/profile-regression.py",
+    "driver_sha256": "b8b3a221a1236b05ce26f86034f5575d65e1739f1d68cc27813ec248a3c7a4fd",
+    "log": "build/dead-write-qa-agent/regression-profile.log",
+    "log_sha256": "8ab25dad5d33a45066bdb43244c1061db6988166017cd94ee84e022848620174",
+    "scope": "Read-only replay of two frozen PRGs; exacthost cycles/instructions/hooks matched and all27equality hooks independently checked. No recompilation."
+  },
+  "followup": "Retain the measured+23cycle row. This is indexed DATA page layout, not a slower reduction algorithm or a branchpage regression; future array-layout choices need measured size/cycle tradeoffs."
+}

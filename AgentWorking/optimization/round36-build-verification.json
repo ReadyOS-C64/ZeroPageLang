@@ -1,0 +1,41 @@
+{
+  "status": "accepted",
+  "compiler_sha256": "46c2496a8885dbeab4f4661ba55ec892fc439772c88e358f2fd407003217028b",
+  "prior_compiler_sha256": "1eb9d43cfd93efd39f41b3395331e6773e5202de37cbf7fee8b93826cb7db46d",
+  "units": 691,
+  "host": {
+    "language_pass": 173,
+    "compile_fail": 546,
+    "runtime_fail": 7,
+    "smoke": 109
+  },
+  "other": {
+    "sections": 74,
+    "demos": 96,
+    "report_tests": 8
+  },
+  "measurement": {
+    "sources": 288,
+    "smaller": 0,
+    "larger": 0,
+    "prg_delta": 0,
+    "faster": 0,
+    "slower": 0,
+    "complete_prg_asm_labels_identities": 288,
+    "maps_equal_except_prg_path": 288
+  },
+  "scope": "Owned original pre-optimization retained-emission typed inventory; normal pipeline null sink. Full semantic validation precedes selected reduced emission; discard dry inventory. No allocation, eligibility, source syntax, CLI flags, field views or target output change. Metadata is provenance, not a placement certificate. Latest real ROM/VICE gate remains R30.",
+  "sha256": {
+    "build/opt-after/round36/zp64c": "46c2496a8885dbeab4f4661ba55ec892fc439772c88e358f2fd407003217028b",
+    "build/opt-after/round36/unit.log": "6ea21e8573fc446a7601f8284677d13ef6a282221e8df9fe456e993fc46cb4ba",
+    "build/opt-after/round36/host.log": "851a3e5861f460fbe911e5812129ba2f17c5e61c5686b8cf7198ab6543641dce",
+    "build/opt-after/round36/build.log": "3ff416e74db216658a5fb86ce5da55be19cf5bf961c57421583475f87a5aeb86",
+    "build/opt-after/round36/sections-e2e-report.log": "7c419973365c7901a08c75b4939d2d1f2d5fbaa32a5d8bb91b2fda8094fd09b7",
+    "AgentWorking/optimization/round36-before.jsonl": "063123310000ba424f1f0f5abfa735c34193f61f5b5552e6a06b03ab4b9c79d9",
+    "AgentWorking/optimization/round36-after.jsonl": "81fb044ce719bbf4c261bef3de45bce9b0da8c76af9ee71c07c9ddfa02a1e9d0",
+    "AgentWorking/optimization/round36-comparison.md": "64eb6c74f2515d5cf57dda8b031325470f3e5d36451a760ad768954fe08c60bb",
+    "AgentWorking/optimization/round36-source-freeze.json": "11d647d2d0490606adc8b9829ae8e613df957cb77b16504f283a6a4cd48aaac3",
+    "AgentWorking/optimization/round36-output-identity.json": "adf2b1b02e990a7dc629f90fc16b55145a8c62dc91ac79f3455038ea5f36766c",
+    "AgentWorking/optimization/overall-memory-through-round35.md": "7ef8dd13a849e5267b8134596fc02d882aad872dc34fedfd3aab7db82361388a"
+  }
+}

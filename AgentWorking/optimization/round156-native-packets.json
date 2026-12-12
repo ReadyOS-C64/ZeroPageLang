@@ -1,0 +1,472 @@
+{
+  "status": "green",
+  "paired_calls": 3145728,
+  "decimal_cases": 1572864,
+  "rows": [
+    {
+      "name": "a-x",
+      "changed": true,
+      "observed": {
+        "pairs": 131072,
+        "decimal_pairs": 65536,
+        "cycles": [
+          2359296,
+          2097152
+        ]
+      }
+    },
+    {
+      "name": "a-y",
+      "changed": true,
+      "observed": {
+        "pairs": 131072,
+        "decimal_pairs": 65536,
+        "cycles": [
+          2359296,
+          2097152
+        ]
+      }
+    },
+    {
+      "name": "x-a",
+      "changed": true,
+      "observed": {
+        "pairs": 131072,
+        "decimal_pairs": 65536,
+        "cycles": [
+          2359296,
+          2097152
+        ]
+      }
+    },
+    {
+      "name": "y-a",
+      "changed": true,
+      "observed": {
+        "pairs": 131072,
+        "decimal_pairs": 65536,
+        "cycles": [
+          2359296,
+          2097152
+        ]
+      }
+    },
+    {
+      "name": "copied-values",
+      "changed": true,
+      "observed": {
+        "pairs": 131072,
+        "decimal_pairs": 65536,
+        "cycles": [
+          3407872,
+          2883584
+        ]
+      }
+    },
+    {
+      "name": "alias-disjoint",
+      "changed": true,
+      "observed": {
+        "pairs": 131072,
+        "decimal_pairs": 65536,
+        "cycles": [
+          2883584,
+          2621440
+        ]
+      }
+    },
+    {
+      "name": "overwritten-alias",
+      "changed": false,
+      "observed": {
+        "pairs": 131072,
+        "decimal_pairs": 65536,
+        "cycles": [
+          3145728,
+          3145728
+        ]
+      }
+    },
+    {
+      "name": "rmw-overlap",
+      "changed": false,
+      "observed": {
+        "pairs": 131072,
+        "decimal_pairs": 65536,
+        "cycles": [
+          2621440,
+          2621440
+        ]
+      }
+    },
+    {
+      "name": "rmw-disjoint",
+      "changed": true,
+      "observed": {
+        "pairs": 131072,
+        "decimal_pairs": 65536,
+        "cycles": [
+          2621440,
+          2359296
+        ]
+      }
+    },
+    {
+      "name": "constant-memory",
+      "changed": true,
+      "observed": {
+        "pairs": 131072,
+        "decimal_pairs": 65536,
+        "cycles": [
+          2359296,
+          2097152
+        ]
+      }
+    },
+    {
+      "name": "literal-transfer",
+      "changed": true,
+      "observed": {
+        "pairs": 131072,
+        "decimal_pairs": 65536,
+        "cycles": [
+          1310720,
+          1310720
+        ]
+      }
+    },
+    {
+      "name": "zero-transfer",
+      "changed": true,
+      "observed": {
+        "pairs": 131072,
+        "decimal_pairs": 65536,
+        "cycles": [
+          1310720,
+          1310720
+        ]
+      }
+    },
+    {
+      "name": "y-repeat",
+      "changed": true,
+      "observed": {
+        "pairs": 131072,
+        "decimal_pairs": 65536,
+        "cycles": [
+          2621440,
+          2097152
+        ]
+      }
+    },
+    {
+      "name": "literal-repeat",
+      "changed": true,
+      "observed": {
+        "pairs": 131072,
+        "decimal_pairs": 65536,
+        "cycles": [
+          1835008,
+          1572864
+        ]
+      }
+    },
+    {
+      "name": "live-nz",
+      "changed": false,
+      "observed": {
+        "pairs": 131072,
+        "decimal_pairs": 65536,
+        "cycles": [
+          2359296,
+          2359296
+        ]
+      }
+    },
+    {
+      "name": "all-removed-nz",
+      "changed": false,
+      "observed": {
+        "pairs": 131072,
+        "decimal_pairs": 65536,
+        "cycles": [
+          2883584,
+          2883584
+        ]
+      }
+    },
+    {
+      "name": "no-x-y",
+      "changed": false,
+      "observed": {
+        "pairs": 131072,
+        "decimal_pairs": 65536,
+        "cycles": [
+          2359296,
+          2359296
+        ]
+      }
+    },
+    {
+      "name": "unknown-read",
+      "changed": false,
+      "observed": {
+        "pairs": 131072,
+        "decimal_pairs": 65536,
+        "cycles": [
+          2359296,
+          2359296
+        ]
+      }
+    },
+    {
+      "name": "unknown-write",
+      "changed": false,
+      "observed": {
+        "pairs": 131072,
+        "decimal_pairs": 65536,
+        "cycles": [
+          2359296,
+          2359296
+        ]
+      }
+    },
+    {
+      "name": "label",
+      "changed": false,
+      "observed": {
+        "pairs": 131072,
+        "decimal_pairs": 65536,
+        "cycles": [
+          1835008,
+          1835008
+        ]
+      }
+    },
+    {
+      "name": "flag-consumer",
+      "changed": false,
+      "observed": {
+        "pairs": 131072,
+        "decimal_pairs": 65536,
+        "cycles": [
+          2884096,
+          2884096
+        ]
+      }
+    },
+    {
+      "name": "store-keeps-old-register",
+      "changed": false,
+      "observed": {
+        "pairs": 131072,
+        "decimal_pairs": 65536,
+        "cycles": [
+          2621440,
+          2621440
+        ]
+      }
+    },
+    {
+      "name": "mode-reset",
+      "changed": false,
+      "observed": {
+        "pairs": 131072,
+        "decimal_pairs": 65536,
+        "cycles": [
+          2097152,
+          2097152
+        ]
+      }
+    },
+    {
+      "name": "stack-reset",
+      "changed": false,
+      "observed": {
+        "pairs": 131072,
+        "decimal_pairs": 65536,
+        "cycles": [
+          2752512,
+          2752512
+        ]
+      }
+    }
+  ],
+  "method": "24 actual rewrite windows assembled with pinned 64tass, including 12 selections and 12 fallback controls. Every initial A/X byte pair in D0/D1; Y, status and five owned RAM bytes vary with the seed. Four entry-SP contexts, nonzero surrounding RAM, exact A/X/Y/P/SP, all ordinary RAM and live caller bytes, IO/port bus order. Executable byte ranges and inactive hardware-stack bytes excluded; storage addresses fixed and no stores removed. Complementary to CLI source benchmarks, not a source-language BCD claim.",
+  "sha256": {
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round156/native/packets.py": "d9b1b833ffb77d4620617376441f8a2c37be30d0f1844c1cd95400b11f0b5b4c",
+    "build/opt-after/round156/native/packet-generator.zig": "3aebba5fcb82092825a0232dd23579142ea31ce24f740d32641361ee3fe9274a",
+    "build/opt-after/round156/native/packet-generator.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "build/opt-after/round156/native/packets.cpp": "d12d4cd51da6d50cb4496e7d008da6cadac1c6a520f4ee4e2554d847e1817031",
+    "build/opt-after/round156/native/packets-compare": "ae70842ea612bdf80789b37ffbc8cc3e5a67d2bdf047727790edf402547e4828",
+    "src/codegen/tass64/register_values.zig": "a56e9c3cdf53472404abd8e79f80a019a9a19bfaaa67f91993eda91c34a0bd7a",
+    "build/opt-after/round156/native/packets/0-0.asm": "db326cb820a10d45e833e911c919fd5e83f4990f9116098175b6d925507d330c",
+    "build/opt-after/round156/native/packets/0-0.prg": "7362c9e439469c778c94df40372eff69ddd2e656510ab51b2e149994f24ccaea",
+    "build/opt-after/round156/native/packets/0-0.labels": "f5612f107dca8a5414a9596d7c329cd6ba5301b92a3e40d6b63498802674d89e",
+    "build/opt-after/round156/native/packets/0-1.asm": "b48eb3dc28a1c3da4912424b7bddce9d823b969070b0ab97bf34660c58856d61",
+    "build/opt-after/round156/native/packets/0-1.prg": "35e45c18ddc8f69e2a3b3ac2ffbb7cf4052cdd0c1e99019ff9d2e407ad864ba1",
+    "build/opt-after/round156/native/packets/0-1.labels": "c55315c8fd8637458b42c26682f3bc2f19bd8b64ae2dc4a192163feac4ca8bee",
+    "build/opt-after/round156/native/packets/a-x.log": "e1404397a5c13ccca3e0b446f10153767d2d1ce5c7b8b70d81d34fa657ab2ee0",
+    "build/opt-after/round156/native/packets/1-0.asm": "84f46845544211693a97324a083ccc3dbca2b5f5a906661cd8c665b0f964830c",
+    "build/opt-after/round156/native/packets/1-0.prg": "abf2871d528bb531d7d15aff0135d0b58f165280e6ed4a0145f3286cf221b39f",
+    "build/opt-after/round156/native/packets/1-0.labels": "f5612f107dca8a5414a9596d7c329cd6ba5301b92a3e40d6b63498802674d89e",
+    "build/opt-after/round156/native/packets/1-1.asm": "b9238f6a3fd0e3562ad12f2fafa59d77d3e5a2b886c4f0af50524f6b41f4ea2d",
+    "build/opt-after/round156/native/packets/1-1.prg": "573477e45a6a61a4ed132fe96609677a35d29927a0e9917f2f2a3323b14068c9",
+    "build/opt-after/round156/native/packets/1-1.labels": "c55315c8fd8637458b42c26682f3bc2f19bd8b64ae2dc4a192163feac4ca8bee",
+    "build/opt-after/round156/native/packets/a-y.log": "e1404397a5c13ccca3e0b446f10153767d2d1ce5c7b8b70d81d34fa657ab2ee0",
+    "build/opt-after/round156/native/packets/2-0.asm": "1f09374aeaa0a878a0a106edf16dc7b57cf732ff13e1d1eb32fcaf78b98e79d0",
+    "build/opt-after/round156/native/packets/2-0.prg": "d6e6ebf1af9260684e10a6dd0d626df6865967c7938d2861ccbed99c2fa270b5",
+    "build/opt-after/round156/native/packets/2-0.labels": "f5612f107dca8a5414a9596d7c329cd6ba5301b92a3e40d6b63498802674d89e",
+    "build/opt-after/round156/native/packets/2-1.asm": "643f157285eb0d042bcfc3dac0feac84b0f5e311a869dc7595e7c825aeac8bbf",
+    "build/opt-after/round156/native/packets/2-1.prg": "2a260bf946472c49a4dff6c724ab8d84cdef29d39bebfd3b27ce2c22ce35b787",
+    "build/opt-after/round156/native/packets/2-1.labels": "c55315c8fd8637458b42c26682f3bc2f19bd8b64ae2dc4a192163feac4ca8bee",
+    "build/opt-after/round156/native/packets/x-a.log": "e1404397a5c13ccca3e0b446f10153767d2d1ce5c7b8b70d81d34fa657ab2ee0",
+    "build/opt-after/round156/native/packets/3-0.asm": "0de9a1f2a9160aeb44ced3ad8d1922df9f8a3699e0a942e0feae70f5c8c3823a",
+    "build/opt-after/round156/native/packets/3-0.prg": "49eb054cecf1761ae3fe6b9614b53578b49a1b0ca399753877104df67cdb34ba",
+    "build/opt-after/round156/native/packets/3-0.labels": "f5612f107dca8a5414a9596d7c329cd6ba5301b92a3e40d6b63498802674d89e",
+    "build/opt-after/round156/native/packets/3-1.asm": "fe68694ae02b642d16cfe36016a81cef4e7b83ba270063fc06158a46130c5371",
+    "build/opt-after/round156/native/packets/3-1.prg": "d9162a82e159257148d8dc156e566ec6e82db75b8dd4d20c905a8af9efb520bd",
+    "build/opt-after/round156/native/packets/3-1.labels": "c55315c8fd8637458b42c26682f3bc2f19bd8b64ae2dc4a192163feac4ca8bee",
+    "build/opt-after/round156/native/packets/y-a.log": "e1404397a5c13ccca3e0b446f10153767d2d1ce5c7b8b70d81d34fa657ab2ee0",
+    "build/opt-after/round156/native/packets/4-0.asm": "34f16f00944c642663e0489e63bed05cb38d7d60eb0cd15db0589b0fd2ebeb7a",
+    "build/opt-after/round156/native/packets/4-0.prg": "96fcb0b9097945814bee359d26ad1858f1ed43822b91a0539d599c42e5766e0c",
+    "build/opt-after/round156/native/packets/4-0.labels": "8c0d217f902ddd049a098be64f34afeb91856ee04270ae3250859913640596d7",
+    "build/opt-after/round156/native/packets/4-1.asm": "87cfd2b2fd17872fc6051a2682456d71ab2c54f7d6582c071a254537e5a41d05",
+    "build/opt-after/round156/native/packets/4-1.prg": "ad41812a8fc75cfafbc7c4596e32ff4d1a99fe5395edf1bd9d3bd1cb2d51362e",
+    "build/opt-after/round156/native/packets/4-1.labels": "a6a3717ce9a10fda0cde3123eba5578fec640a6210e68ae2d3299787bf443013",
+    "build/opt-after/round156/native/packets/copied-values.log": "961cb9e42187256f9f3b28f3723d1291e543b2cb1c105e8150e7a2a86fdac7f4",
+    "build/opt-after/round156/native/packets/5-0.asm": "9fe965f865f79ba7a95a3cc23da6093192c3683adc120af1b92086d304f11658",
+    "build/opt-after/round156/native/packets/5-0.prg": "a1b6777bf9514ddb621c8c41e3dd22ecc9905087de5a89db0c9fa427ea616ef6",
+    "build/opt-after/round156/native/packets/5-0.labels": "357b323c1402a9fa288ccad7e693be805cae22597547c3057ebd18e2048c248e",
+    "build/opt-after/round156/native/packets/5-1.asm": "eda6dd76b70e6a217c0c2b27e5f3377a2c60807588dd009fc8ad3e4de63a6027",
+    "build/opt-after/round156/native/packets/5-1.prg": "1014c9d4a63ee53ae2a872e87524fd3f189c4458672d69bf47097abcbf9e55cc",
+    "build/opt-after/round156/native/packets/5-1.labels": "e8cbe514c93c92023862ae79bfd605bf72af92cfe17b776a371de08360315e7f",
+    "build/opt-after/round156/native/packets/alias-disjoint.log": "c397bee5906c0304574aebd79f9b4f736f8e6c952e02f013e2b7d1c777752c2b",
+    "build/opt-after/round156/native/packets/6-0.asm": "028e247f5bef2b1d4bc92442fe36e98e084dbacf1643244b96ba02e3ad80ce11",
+    "build/opt-after/round156/native/packets/6-0.prg": "d33774b031a981565daba12b7295c6431228d0b741216e53cdde5eec9f06aeef",
+    "build/opt-after/round156/native/packets/6-0.labels": "3b42706acc5e6d84abbc1fc6dac10ea50055f9f1a4319fa586cc689752293cc3",
+    "build/opt-after/round156/native/packets/6-1.asm": "028e247f5bef2b1d4bc92442fe36e98e084dbacf1643244b96ba02e3ad80ce11",
+    "build/opt-after/round156/native/packets/6-1.prg": "d33774b031a981565daba12b7295c6431228d0b741216e53cdde5eec9f06aeef",
+    "build/opt-after/round156/native/packets/6-1.labels": "3b42706acc5e6d84abbc1fc6dac10ea50055f9f1a4319fa586cc689752293cc3",
+    "build/opt-after/round156/native/packets/overwritten-alias.log": "951c4b149435b1849da4d750e44cc71cb17f99ab20cc14cfbd2a2ec3b5305983",
+    "build/opt-after/round156/native/packets/7-0.asm": "ca632ba892cd6531dea99c142f606e9a379f7b483a25220d65a3f37ad377d043",
+    "build/opt-after/round156/native/packets/7-0.prg": "5221aa3415f9bfec1910ff84328972516add0b105860da0b4d23496bc1700abf",
+    "build/opt-after/round156/native/packets/7-0.labels": "f5612f107dca8a5414a9596d7c329cd6ba5301b92a3e40d6b63498802674d89e",
+    "build/opt-after/round156/native/packets/7-1.asm": "ca632ba892cd6531dea99c142f606e9a379f7b483a25220d65a3f37ad377d043",
+    "build/opt-after/round156/native/packets/7-1.prg": "5221aa3415f9bfec1910ff84328972516add0b105860da0b4d23496bc1700abf",
+    "build/opt-after/round156/native/packets/7-1.labels": "f5612f107dca8a5414a9596d7c329cd6ba5301b92a3e40d6b63498802674d89e",
+    "build/opt-after/round156/native/packets/rmw-overlap.log": "e1f7e1e5444ac16fb7d6f29e42d0b2165cb4b5dcedc2be7efe2e19b74f126979",
+    "build/opt-after/round156/native/packets/8-0.asm": "35b7735ac4897e8085a34f60f0d5ef869f8d4a81accd4c0f5546fb6f9b9755e1",
+    "build/opt-after/round156/native/packets/8-0.prg": "22bab66a148fa4a1bfd9294a2b12ee9145c6c44e3034f60788af6e7f559ea702",
+    "build/opt-after/round156/native/packets/8-0.labels": "f5612f107dca8a5414a9596d7c329cd6ba5301b92a3e40d6b63498802674d89e",
+    "build/opt-after/round156/native/packets/8-1.asm": "003d4753765302999db6ee566e0068d10c74b973f2d9f6063a603b6ea6868442",
+    "build/opt-after/round156/native/packets/8-1.prg": "f2f8a061d445ed4346d5e172a016caa9803f4df9d6ffa1e461ba8a8be2bf1c6b",
+    "build/opt-after/round156/native/packets/8-1.labels": "c55315c8fd8637458b42c26682f3bc2f19bd8b64ae2dc4a192163feac4ca8bee",
+    "build/opt-after/round156/native/packets/rmw-disjoint.log": "ab290682b03745884fb2bc3a7be883a62c7ca6c52091ce476a8697037393274c",
+    "build/opt-after/round156/native/packets/9-0.asm": "498f195ea8753f2a13ccb5d07164a7d3ffd6ead565e52863b8bfc2110b2238dc",
+    "build/opt-after/round156/native/packets/9-0.prg": "af1f2ef4fe0a5d543572eb94a43d0c28eb1a062612a74a5424753d51b4ac1ac3",
+    "build/opt-after/round156/native/packets/9-0.labels": "e8cbe514c93c92023862ae79bfd605bf72af92cfe17b776a371de08360315e7f",
+    "build/opt-after/round156/native/packets/9-1.asm": "9288b90f1507505b2d49d1be787a8933637e4efcc8b615f893d5fe7c8707d136",
+    "build/opt-after/round156/native/packets/9-1.prg": "86d353a238c99fb52e5e77dcac1389be8df88b7e7520c7c1c13adc013e4f2670",
+    "build/opt-after/round156/native/packets/9-1.labels": "f5612f107dca8a5414a9596d7c329cd6ba5301b92a3e40d6b63498802674d89e",
+    "build/opt-after/round156/native/packets/constant-memory.log": "e1404397a5c13ccca3e0b446f10153767d2d1ce5c7b8b70d81d34fa657ab2ee0",
+    "build/opt-after/round156/native/packets/10-0.asm": "19f1c9bc24e93204d5509b1acbadd3a483ab74ab1f00264d4273e18bfbfb0456",
+    "build/opt-after/round156/native/packets/10-0.prg": "2d37ed04bf78483b9b6324614ca4e9148a4754d3aa7858160428ff316a29f989",
+    "build/opt-after/round156/native/packets/10-0.labels": "3abf3cdef870136360d4e98a2b5504eeaf54edf4249f08c16e39f02fa95024ac",
+    "build/opt-after/round156/native/packets/10-1.asm": "5af77037d1206dcc7fc87b80362c9694ab675909abeef360ba1d3f36d2399e08",
+    "build/opt-after/round156/native/packets/10-1.prg": "7e8e5dbc9e188d3581426b0e0a81e16154429f48d5b326db3f3c5bb7b2139fbe",
+    "build/opt-after/round156/native/packets/10-1.labels": "98609389a3b66c379b009ddfdf6a29fc37d28d905b394ef49bce8d10177f9e11",
+    "build/opt-after/round156/native/packets/literal-transfer.log": "60bf129ebc5b693d9f79108167ecc0ad640cd4c00c9715b80e768734f56782da",
+    "build/opt-after/round156/native/packets/11-0.asm": "a091f55e0a6599c2ea5b86befce592d60c0e24d700c0b9f7a74a448489551596",
+    "build/opt-after/round156/native/packets/11-0.prg": "00f9526b04994c3562102594d4e699004c1688a5c673faf0bb73918cd65ee017",
+    "build/opt-after/round156/native/packets/11-0.labels": "3abf3cdef870136360d4e98a2b5504eeaf54edf4249f08c16e39f02fa95024ac",
+    "build/opt-after/round156/native/packets/11-1.asm": "9da8db7438023cd2a23b53b19e3715ff1420de5d72d1962934dbe7259138cbd7",
+    "build/opt-after/round156/native/packets/11-1.prg": "4811b6b42f9d4e1b67c77ca4ff443e08946f68657d9fd1f229cc706f8e19b75a",
+    "build/opt-after/round156/native/packets/11-1.labels": "98609389a3b66c379b009ddfdf6a29fc37d28d905b394ef49bce8d10177f9e11",
+    "build/opt-after/round156/native/packets/zero-transfer.log": "60bf129ebc5b693d9f79108167ecc0ad640cd4c00c9715b80e768734f56782da",
+    "build/opt-after/round156/native/packets/12-0.asm": "1c89f1dba5cd2feec0de59504418021bfb36e1f9c65a6aed450156e77a84879c",
+    "build/opt-after/round156/native/packets/12-0.prg": "6b19ed3dc45b0db4fc1a3423381073084bcbc8ad64fa6b8c091a2f7a766e891b",
+    "build/opt-after/round156/native/packets/12-0.labels": "a6a3717ce9a10fda0cde3123eba5578fec640a6210e68ae2d3299787bf443013",
+    "build/opt-after/round156/native/packets/12-1.asm": "c0b4577a13775185c6f0003cc48b965065655bd3868d7d248d69e49dd624ef4d",
+    "build/opt-after/round156/native/packets/12-1.prg": "3fc8a4a419a0044a663b9a98c3d5fbee3a0ae41625e182d96f8e6bfb8b789224",
+    "build/opt-after/round156/native/packets/12-1.labels": "f6a80d3ced0a62307c798cc9243a6be7e42e3c08e2e40332d6a01befeb1568f1",
+    "build/opt-after/round156/native/packets/y-repeat.log": "cbeff6de189bd5f38f5a201153f5a2895fa5351aaab76dba80e940b82d09e87b",
+    "build/opt-after/round156/native/packets/13-0.asm": "047182dbf03e512808224585efdbcd943e91ad024981d54215f176c3624d4b0a",
+    "build/opt-after/round156/native/packets/13-0.prg": "9a4c69b9d5e5320bb4f69935bd83d93eab7f1de199e2fce7c8007a7471e6ca04",
+    "build/opt-after/round156/native/packets/13-0.labels": "f6a80d3ced0a62307c798cc9243a6be7e42e3c08e2e40332d6a01befeb1568f1",
+    "build/opt-after/round156/native/packets/13-1.asm": "7d8948790612926046288dd129ad3540707f6780fa40201c09322b9bb8ddbfca",
+    "build/opt-after/round156/native/packets/13-1.prg": "71e495bb6c10d751bf537f362e8c36eb6991e0474180c5485309993f7f53038e",
+    "build/opt-after/round156/native/packets/13-1.labels": "4b9f8b47d1544c4b2203939d4a47f961144541d61361bfd59bf9426b97317e63",
+    "build/opt-after/round156/native/packets/literal-repeat.log": "5045241648b33e98586acfd6ce777f5b652160102e12833c433ee74f2903c1cb",
+    "build/opt-after/round156/native/packets/14-0.asm": "156ab8858057f89fc7b230c52a5939e52f594bbf8bf0dacf20084b0f1e11715d",
+    "build/opt-after/round156/native/packets/14-0.prg": "18a959d23b3300cc510291b4edde8ac5af11782add91a0fbf5325e72509369af",
+    "build/opt-after/round156/native/packets/14-0.labels": "f5612f107dca8a5414a9596d7c329cd6ba5301b92a3e40d6b63498802674d89e",
+    "build/opt-after/round156/native/packets/14-1.asm": "156ab8858057f89fc7b230c52a5939e52f594bbf8bf0dacf20084b0f1e11715d",
+    "build/opt-after/round156/native/packets/14-1.prg": "18a959d23b3300cc510291b4edde8ac5af11782add91a0fbf5325e72509369af",
+    "build/opt-after/round156/native/packets/14-1.labels": "f5612f107dca8a5414a9596d7c329cd6ba5301b92a3e40d6b63498802674d89e",
+    "build/opt-after/round156/native/packets/live-nz.log": "ff406ba6c2f69b66e79ad4abc15ec8eed82850df37500a34cf6d99e7dc3e333a",
+    "build/opt-after/round156/native/packets/15-0.asm": "03f38ffa2560329352ce2a95e5c84e7695ebbd1f15c5b6100d749c19398d5b94",
+    "build/opt-after/round156/native/packets/15-0.prg": "c661c4fc6cc7037164f88ed17cc83f873f6afde1a5bf40a5202fa296abddf14e",
+    "build/opt-after/round156/native/packets/15-0.labels": "357b323c1402a9fa288ccad7e693be805cae22597547c3057ebd18e2048c248e",
+    "build/opt-after/round156/native/packets/15-1.asm": "03f38ffa2560329352ce2a95e5c84e7695ebbd1f15c5b6100d749c19398d5b94",
+    "build/opt-after/round156/native/packets/15-1.prg": "c661c4fc6cc7037164f88ed17cc83f873f6afde1a5bf40a5202fa296abddf14e",
+    "build/opt-after/round156/native/packets/15-1.labels": "357b323c1402a9fa288ccad7e693be805cae22597547c3057ebd18e2048c248e",
+    "build/opt-after/round156/native/packets/all-removed-nz.log": "d94715fe443bc45e695a2659115a78bf3b39194792406b243729b542300eeb74",
+    "build/opt-after/round156/native/packets/16-0.asm": "af010733665bc72cf0c815134521f5ae68450d24c47d41a8870aa3be4aa39e73",
+    "build/opt-after/round156/native/packets/16-0.prg": "c0db152ced31c216539b84035b27f3458906e3056589b7cb6a9c474975fd5d28",
+    "build/opt-after/round156/native/packets/16-0.labels": "f5612f107dca8a5414a9596d7c329cd6ba5301b92a3e40d6b63498802674d89e",
+    "build/opt-after/round156/native/packets/16-1.asm": "af010733665bc72cf0c815134521f5ae68450d24c47d41a8870aa3be4aa39e73",
+    "build/opt-after/round156/native/packets/16-1.prg": "c0db152ced31c216539b84035b27f3458906e3056589b7cb6a9c474975fd5d28",
+    "build/opt-after/round156/native/packets/16-1.labels": "f5612f107dca8a5414a9596d7c329cd6ba5301b92a3e40d6b63498802674d89e",
+    "build/opt-after/round156/native/packets/no-x-y.log": "ff406ba6c2f69b66e79ad4abc15ec8eed82850df37500a34cf6d99e7dc3e333a",
+    "build/opt-after/round156/native/packets/17-0.asm": "31aa3fc6ec426a85579eb15931ae3ae58dedc5cce419f99eb76e8082b2a36acb",
+    "build/opt-after/round156/native/packets/17-0.prg": "54cfc433b708c11ba845f99b66063db3b3af3e96a9a02c0e372f7037495fc4c8",
+    "build/opt-after/round156/native/packets/17-0.labels": "f5612f107dca8a5414a9596d7c329cd6ba5301b92a3e40d6b63498802674d89e",
+    "build/opt-after/round156/native/packets/17-1.asm": "31aa3fc6ec426a85579eb15931ae3ae58dedc5cce419f99eb76e8082b2a36acb",
+    "build/opt-after/round156/native/packets/17-1.prg": "54cfc433b708c11ba845f99b66063db3b3af3e96a9a02c0e372f7037495fc4c8",
+    "build/opt-after/round156/native/packets/17-1.labels": "f5612f107dca8a5414a9596d7c329cd6ba5301b92a3e40d6b63498802674d89e",
+    "build/opt-after/round156/native/packets/unknown-read.log": "ff406ba6c2f69b66e79ad4abc15ec8eed82850df37500a34cf6d99e7dc3e333a",
+    "build/opt-after/round156/native/packets/18-0.asm": "1b93e1e426f63d394885aa13b42d38e280f14d197de311aa89d8a27a16854ba3",
+    "build/opt-after/round156/native/packets/18-0.prg": "99ded044c221d11542bd4d5f7c033075bcf82e60600d2a11023f56807f3a3138",
+    "build/opt-after/round156/native/packets/18-0.labels": "f5612f107dca8a5414a9596d7c329cd6ba5301b92a3e40d6b63498802674d89e",
+    "build/opt-after/round156/native/packets/18-1.asm": "1b93e1e426f63d394885aa13b42d38e280f14d197de311aa89d8a27a16854ba3",
+    "build/opt-after/round156/native/packets/18-1.prg": "99ded044c221d11542bd4d5f7c033075bcf82e60600d2a11023f56807f3a3138",
+    "build/opt-after/round156/native/packets/18-1.labels": "f5612f107dca8a5414a9596d7c329cd6ba5301b92a3e40d6b63498802674d89e",
+    "build/opt-after/round156/native/packets/unknown-write.log": "ff406ba6c2f69b66e79ad4abc15ec8eed82850df37500a34cf6d99e7dc3e333a",
+    "build/opt-after/round156/native/packets/19-0.asm": "e969a933d12cefc6c8383dbd1bef270a7386d23fdb2821cc518b67e4d32cb7d5",
+    "build/opt-after/round156/native/packets/19-0.prg": "c913bcf944bcba2d0520ce29d9ef341f2ad195f8b16ed8f868533a2c18e111eb",
+    "build/opt-after/round156/native/packets/19-0.labels": "b81c42f11da23bea1bcab752e25c54f8e5efee8b85c5a37753c7247ef9ebe384",
+    "build/opt-after/round156/native/packets/19-1.asm": "e969a933d12cefc6c8383dbd1bef270a7386d23fdb2821cc518b67e4d32cb7d5",
+    "build/opt-after/round156/native/packets/19-1.prg": "c913bcf944bcba2d0520ce29d9ef341f2ad195f8b16ed8f868533a2c18e111eb",
+    "build/opt-after/round156/native/packets/19-1.labels": "b81c42f11da23bea1bcab752e25c54f8e5efee8b85c5a37753c7247ef9ebe384",
+    "build/opt-after/round156/native/packets/label.log": "b0c2fe0a8f8cecf88d48c38ff41c185d1396fc166cd6fe265b1c44c5248afa3f",
+    "build/opt-after/round156/native/packets/20-0.asm": "bd43356fdcda0f0a212732e4c06a5cd9ef8bdb2780702c4cecdf067e4b14f728",
+    "build/opt-after/round156/native/packets/20-0.prg": "111b12b16d69005a0f087954814ef2be38ac52237ae759d126d1901ea2569b86",
+    "build/opt-after/round156/native/packets/20-0.labels": "4fb861a3d01c01b550ffff1d2ad0a4e5a1914933e8426c8fe773732132877cae",
+    "build/opt-after/round156/native/packets/20-1.asm": "bd43356fdcda0f0a212732e4c06a5cd9ef8bdb2780702c4cecdf067e4b14f728",
+    "build/opt-after/round156/native/packets/20-1.prg": "111b12b16d69005a0f087954814ef2be38ac52237ae759d126d1901ea2569b86",
+    "build/opt-after/round156/native/packets/20-1.labels": "4fb861a3d01c01b550ffff1d2ad0a4e5a1914933e8426c8fe773732132877cae",
+    "build/opt-after/round156/native/packets/flag-consumer.log": "5d754a8282152d1427d30699f41dbb9b655402d4459800fe8c455ddf4946fe77",
+    "build/opt-after/round156/native/packets/21-0.asm": "c07890afeacb168335d67660bb4fd6d65bfdadbda700d70821ecd305c7560876",
+    "build/opt-after/round156/native/packets/21-0.prg": "96b261aa916b3476f4d6e2bc6cb85f97288afe8ceabc9b58aed1ca36f676adf6",
+    "build/opt-after/round156/native/packets/21-0.labels": "e8cbe514c93c92023862ae79bfd605bf72af92cfe17b776a371de08360315e7f",
+    "build/opt-after/round156/native/packets/21-1.asm": "c07890afeacb168335d67660bb4fd6d65bfdadbda700d70821ecd305c7560876",
+    "build/opt-after/round156/native/packets/21-1.prg": "96b261aa916b3476f4d6e2bc6cb85f97288afe8ceabc9b58aed1ca36f676adf6",
+    "build/opt-after/round156/native/packets/21-1.labels": "e8cbe514c93c92023862ae79bfd605bf72af92cfe17b776a371de08360315e7f",
+    "build/opt-after/round156/native/packets/store-keeps-old-register.log": "e1f7e1e5444ac16fb7d6f29e42d0b2165cb4b5dcedc2be7efe2e19b74f126979",
+    "build/opt-after/round156/native/packets/22-0.asm": "6d1e219d74a31c83af3690a10461cd5f81b2287bcad0d0e260b3a9c7676be53e",
+    "build/opt-after/round156/native/packets/22-0.prg": "1c8b1bbe97e43b8a244fedaa64167c2e699ba1b9fbce8aad738a78df89f5a1c1",
+    "build/opt-after/round156/native/packets/22-0.labels": "c55315c8fd8637458b42c26682f3bc2f19bd8b64ae2dc4a192163feac4ca8bee",
+    "build/opt-after/round156/native/packets/22-1.asm": "6d1e219d74a31c83af3690a10461cd5f81b2287bcad0d0e260b3a9c7676be53e",
+    "build/opt-after/round156/native/packets/22-1.prg": "1c8b1bbe97e43b8a244fedaa64167c2e699ba1b9fbce8aad738a78df89f5a1c1",
+    "build/opt-after/round156/native/packets/22-1.labels": "c55315c8fd8637458b42c26682f3bc2f19bd8b64ae2dc4a192163feac4ca8bee",
+    "build/opt-after/round156/native/packets/mode-reset.log": "8eb7808d52b98f9c26f15d5c40c6281d55ffe86db81d70d7d87d934668455a1a",
+    "build/opt-after/round156/native/packets/23-0.asm": "32b8f2644ff4667e739118965bf8a42acac3e27175717c4696d601ea372ed281",
+    "build/opt-after/round156/native/packets/23-0.prg": "5a67950a29c9bfb3886cdbd28a491bec0e26377cabb660e43c45f6c0850c4b87",
+    "build/opt-after/round156/native/packets/23-0.labels": "f6a80d3ced0a62307c798cc9243a6be7e42e3c08e2e40332d6a01befeb1568f1",
+    "build/opt-after/round156/native/packets/23-1.asm": "32b8f2644ff4667e739118965bf8a42acac3e27175717c4696d601ea372ed281",
+    "build/opt-after/round156/native/packets/23-1.prg": "5a67950a29c9bfb3886cdbd28a491bec0e26377cabb660e43c45f6c0850c4b87",
+    "build/opt-after/round156/native/packets/23-1.labels": "f6a80d3ced0a62307c798cc9243a6be7e42e3c08e2e40332d6a01befeb1568f1",
+    "build/opt-after/round156/native/packets/stack-reset.log": "3823bd8e9fc6182030784a46dd970b6d1073f544fe5f09ef6b8d61253ec36ec4"
+  }
+}

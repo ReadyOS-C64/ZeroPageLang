@@ -1,0 +1,131 @@
+{
+  "cases": [
+    {
+      "type": "u8",
+      "branch": false,
+      "before": {
+        "bytes": 49,
+        "cycles": 49,
+        "state": [
+          200,
+          0,
+          161,
+          249,
+          51455,
+          51455
+        ]
+      },
+      "after": {
+        "bytes": 39,
+        "cycles": 32,
+        "state": [
+          200,
+          0,
+          161,
+          249,
+          51455,
+          51455
+        ]
+      }
+    },
+    {
+      "type": "u8",
+      "branch": true,
+      "before": {
+        "bytes": 64,
+        "cycles": 55,
+        "state": [
+          200,
+          0,
+          161,
+          249,
+          51455,
+          51455
+        ]
+      },
+      "after": {
+        "bytes": 54,
+        "cycles": 38,
+        "state": [
+          200,
+          0,
+          161,
+          249,
+          51455,
+          51455
+        ]
+      }
+    },
+    {
+      "type": "u16",
+      "branch": false,
+      "before": {
+        "bytes": 60,
+        "cycles": 71,
+        "state": [
+          200,
+          129,
+          161,
+          249,
+          51455,
+          51455
+        ]
+      },
+      "after": {
+        "bytes": 41,
+        "cycles": 34,
+        "state": [
+          200,
+          129,
+          161,
+          249,
+          51455,
+          51455
+        ]
+      }
+    },
+    {
+      "type": "u16",
+      "branch": true,
+      "before": {
+        "bytes": 75,
+        "cycles": 77,
+        "state": [
+          200,
+          129,
+          161,
+          249,
+          51455,
+          51455
+        ]
+      },
+      "after": {
+        "bytes": 56,
+        "cycles": 40,
+        "state": [
+          200,
+          129,
+          161,
+          249,
+          51455,
+          51455
+        ]
+      }
+    }
+  ],
+  "sha256": {
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round140/native/check-main.py": "ecf3f0d509d6319718c938f8782404d4a1456380a3f262a698a06c9f0578b8a0",
+    "build/opt-after/round140/native/main-u8-False.zp64": "d7d6c9100bbb7781c6ae60144af3bbbc3d83c1415cd6f945e9408ac52a34eb0f",
+    "build/opt-after/round140/native/main-u8-False-before.prg": "abb72df103fcc967152b109d6be226281149252596700e908a3078428934f378",
+    "build/opt-after/round140/native/main-u8-False-after.prg": "fec8a217f0abfb7d33adb38d3fe8068b066e5424167e3a31bc35513b6f1f49ad",
+    "build/opt-after/round140/native/main-u8-True.zp64": "0bda3b2ddd3e265fea87f9fd3b8d1970871555fde2f1d837eaef7a1a4d8ba7d1",
+    "build/opt-after/round140/native/main-u8-True-before.prg": "cfa3bc5e4a8fd024e8fc1147021188ea89c3ce44482a3d49b7f896979feef4aa",
+    "build/opt-after/round140/native/main-u8-True-after.prg": "5538b141fdd0e293f3312d5ed09d1fc09f17b7bf88078884bef301421c74c924",
+    "build/opt-after/round140/native/main-u16-False.zp64": "87e78d7d6c6837579d71f9436f2bb58e1fd204682ff140593a1644bc2d212544",
+    "build/opt-after/round140/native/main-u16-False-before.prg": "e474dd387d8beae6655b53d872ffc897bbd8ab2afb93efc75e7cff6c0f994644",
+    "build/opt-after/round140/native/main-u16-False-after.prg": "2ea8729fef3811ee444d5ac2ece85879947890216e56da049d46e9ef086ab256",
+    "build/opt-after/round140/native/main-u16-True.zp64": "1baaa42b098037309f55417f2177ebc51284a37aea33eee4b4593a599c21b297",
+    "build/opt-after/round140/native/main-u16-True-before.prg": "a100eac57c47572389f09ee596733db6de4ef2a736c34c8c9b1b062b7f2401a3",
+    "build/opt-after/round140/native/main-u16-True-after.prg": "d08c821c74e93e204c9c4b8627d4241451d1cf40b001b61ad668263d8da0f156"
+  }
+}

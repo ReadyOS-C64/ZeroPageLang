@@ -1,0 +1,235 @@
+{
+  "status": "green",
+  "rows": [
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/stack_direct_word_compare.zp64",
+      "phases": [
+        {
+          "phase": "before",
+          "artifact": "build/opt-after/round164/artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_direct_word_compare_zp64.prg",
+          "prg_sha256": "ca74d934ab23f0695640b1f048ff23b827ff4ada9aa1e997074f4a725bf9f7dc",
+          "cycles": 24379,
+          "assertions": 8,
+          "categories": {
+            "other": 20692,
+            "indexed_base": 340,
+            "indexed_page": 18,
+            "branch_base": 2493,
+            "branch_page": 2,
+            "JMP_absolute": 834
+          },
+          "page_sites": [
+            {
+              "kind": "indexed",
+              "pc": 2366,
+              "extra_cycles": 1
+            },
+            {
+              "kind": "indexed",
+              "pc": 2370,
+              "extra_cycles": 1
+            },
+            {
+              "kind": "indexed",
+              "pc": 2411,
+              "extra_cycles": 1
+            },
+            {
+              "kind": "indexed",
+              "pc": 2415,
+              "extra_cycles": 1
+            },
+            {
+              "kind": "indexed",
+              "pc": 2442,
+              "extra_cycles": 1
+            },
+            {
+              "kind": "indexed",
+              "pc": 2456,
+              "extra_cycles": 1
+            },
+            {
+              "kind": "indexed",
+              "pc": 2460,
+              "extra_cycles": 1
+            },
+            {
+              "kind": "indexed",
+              "pc": 2487,
+              "extra_cycles": 1
+            },
+            {
+              "kind": "indexed",
+              "pc": 2501,
+              "extra_cycles": 1
+            },
+            {
+              "kind": "indexed",
+              "pc": 2505,
+              "extra_cycles": 1
+            },
+            {
+              "kind": "indexed",
+              "pc": 2534,
+              "extra_cycles": 1
+            },
+            {
+              "kind": "indexed",
+              "pc": 2548,
+              "extra_cycles": 1
+            },
+            {
+              "kind": "indexed",
+              "pc": 2552,
+              "extra_cycles": 1
+            },
+            {
+              "kind": "branch",
+              "pc": 2554,
+              "extra_cycles": 2
+            },
+            {
+              "kind": "indexed",
+              "pc": 2595,
+              "extra_cycles": 1
+            },
+            {
+              "kind": "indexed",
+              "pc": 2599,
+              "extra_cycles": 1
+            },
+            {
+              "kind": "indexed",
+              "pc": 2640,
+              "extra_cycles": 1
+            },
+            {
+              "kind": "indexed",
+              "pc": 2678,
+              "extra_cycles": 2
+            }
+          ]
+        },
+        {
+          "phase": "after",
+          "artifact": "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round165/trace-artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_direct_word_compare_zp64.prg",
+          "prg_sha256": "c5de8ca0f47984552785ea7d908f780115a92ed7a437045b3e3c22b826d5e2ff",
+          "cycles": 24508,
+          "assertions": 8,
+          "categories": {
+            "other": 20674,
+            "indexed_base": 235,
+            "indexed_page": 15,
+            "branch_base": 2493,
+            "branch_page": 257,
+            "JMP_absolute": 834
+          },
+          "page_sites": [
+            {
+              "kind": "indexed",
+              "pc": 2366,
+              "extra_cycles": 1
+            },
+            {
+              "kind": "indexed",
+              "pc": 2370,
+              "extra_cycles": 1
+            },
+            {
+              "kind": "indexed",
+              "pc": 2407,
+              "extra_cycles": 1
+            },
+            {
+              "kind": "indexed",
+              "pc": 2411,
+              "extra_cycles": 1
+            },
+            {
+              "kind": "indexed",
+              "pc": 2436,
+              "extra_cycles": 1
+            },
+            {
+              "kind": "indexed",
+              "pc": 2450,
+              "extra_cycles": 1
+            },
+            {
+              "kind": "indexed",
+              "pc": 2454,
+              "extra_cycles": 1
+            },
+            {
+              "kind": "indexed",
+              "pc": 2491,
+              "extra_cycles": 1
+            },
+            {
+              "kind": "indexed",
+              "pc": 2495,
+              "extra_cycles": 1
+            },
+            {
+              "kind": "indexed",
+              "pc": 2522,
+              "extra_cycles": 1
+            },
+            {
+              "kind": "indexed",
+              "pc": 2536,
+              "extra_cycles": 1
+            },
+            {
+              "kind": "indexed",
+              "pc": 2540,
+              "extra_cycles": 1
+            },
+            {
+              "kind": "indexed",
+              "pc": 2579,
+              "extra_cycles": 1
+            },
+            {
+              "kind": "indexed",
+              "pc": 2583,
+              "extra_cycles": 1
+            },
+            {
+              "kind": "indexed",
+              "pc": 2620,
+              "extra_cycles": 1
+            },
+            {
+              "kind": "branch",
+              "pc": 2810,
+              "extra_cycles": 257
+            }
+          ]
+        }
+      ],
+      "category_deltas": {
+        "JMP_absolute": 0,
+        "branch_base": 0,
+        "other": -18,
+        "indexed_page": -3,
+        "branch_page": 255,
+        "indexed_base": -105
+      }
+    }
+  ],
+  "sha256": {
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round165/trace-layout.py": "af3c992197c0871db2ba0b174b12054fa409b087f76bbcc62a72f1a94b1f9321",
+    "build/opt-after/round13/peddle-profile.dylib": "a16fc2bf1029caf7c2e4e8c75902e930780d722ff30029a4c170a6e1960ffe49",
+    "build/opt-after/round164/artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_direct_word_compare_zp64.prg": "ca74d934ab23f0695640b1f048ff23b827ff4ada9aa1e997074f4a725bf9f7dc",
+    "build/opt-after/round164/artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_direct_word_compare_zp64.prg.labels": "13df60164394ac61e4177d4834fdb1b7d25f2e4cdddc77e47962a51a092b51f3",
+    "build/opt-after/round164/artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_direct_word_compare_zp64.prg.asm": "8288e2070ac720178caf4241f9305a6f1d03a03f24197f8b84663127bbf9b202",
+    "build/opt-after/round164/artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_direct_word_compare_zp64.prg.zpmap.json": "e58127dbf96cfa840f289d3ffb20b5003ae8e01d9ff781398872e9603bb3dd94",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round165/trace-artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_direct_word_compare_zp64.prg": "c5de8ca0f47984552785ea7d908f780115a92ed7a437045b3e3c22b826d5e2ff",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round165/trace-artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_direct_word_compare_zp64.prg.labels": "e68d15e5decd19ae7ad820db84a5c252ae1861b37edd184a0d12777b5c822afb",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round165/trace-artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_direct_word_compare_zp64.prg.asm": "be985876526304fdb25b529689f643139a0c9d0376d2b3337cb9520f96fcc871",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round165/trace-artifacts/tests_fixtures_emu_lang_pass_parity_abi_stack_direct_word_compare_zp64.prg.zpmap.json": "e07d9472e700af7dfed6f7b4b1df2415350df93662256b81aa62b085b2c325bf"
+  },
+  "scope": "Two actual host-fixture executions, matching assertion counts and independently measured original/final metrics. Per-instruction timing buckets separate structural changes from branch/indexed page penalties in the smaller but slower image; not universal timing or ROM proof."
+}

@@ -1,0 +1,147 @@
+{
+  "status": "expected_rejection_evidence",
+  "emulator_sha256": "a16fc2bf1029caf7c2e4e8c75902e930780d722ff30029a4c170a6e1960ffe49",
+  "rows": [
+    {
+      "program": "tests_fixtures_emu_lang_pass_integration_tictactoe_core_zp64.prg",
+      "results": [
+        {
+          "result": 0,
+          "board": [
+            2,
+            4,
+            6,
+            6,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "state": [
+            0,
+            8,
+            6,
+            35,
+            249
+          ]
+        },
+        {
+          "result": 1,
+          "board": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            0,
+            0,
+            0
+          ],
+          "state": [
+            1,
+            0,
+            2,
+            33,
+            249
+          ]
+        }
+      ]
+    },
+    {
+      "program": "tests_fixtures_emu_lang_pass_optimization_reference_scalars_tictactoe_core_zp64.prg",
+      "results": [
+        {
+          "result": 0,
+          "board": [
+            2,
+            4,
+            6,
+            6,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "state": [
+            0,
+            8,
+            6,
+            35,
+            249
+          ]
+        },
+        {
+          "result": 1,
+          "board": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            0,
+            0,
+            0
+          ],
+          "state": [
+            1,
+            0,
+            2,
+            33,
+            249
+          ]
+        }
+      ]
+    },
+    {
+      "program": "tests_fixtures_emu_lang_pass_optimization_reference_zero_page_tictactoe_core_zp64.prg",
+      "results": [
+        {
+          "result": 0,
+          "board": [
+            2,
+            4,
+            6,
+            6,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "state": [
+            0,
+            8,
+            6,
+            35,
+            249
+          ]
+        },
+        {
+          "result": 1,
+          "board": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            0,
+            0,
+            0
+          ],
+          "state": [
+            1,
+            0,
+            2,
+            33,
+            249
+          ]
+        }
+      ]
+    }
+  ]
+}

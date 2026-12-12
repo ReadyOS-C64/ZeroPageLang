@@ -1,0 +1,266 @@
+{
+  "format": "zeropage-stride-address-equivalence-v1",
+  "status": "success",
+  "cases": 816896,
+  "decimal_cases": 15232,
+  "source": "tests/fixtures/optimization/stride_address_equivalence.zp64",
+  "source_sha256": "4710f9682f333c8a6979c696c3d53d0f0de88c7a3d5ff2a8655ce4e5fc56f175",
+  "before_sha256": "c6cd7478b5ba8fadd68ac35426a1925162ba800a7fd53750379d2b7f5218acc6",
+  "after_sha256": "1b99288ae21fb37c06edd48159374851d33ec29b1866dc80cd8ec8fcb024c0be",
+  "fixtures": [
+    {
+      "artifact": "/Users/karlprosserpp/dev/c64projects/zig64/build/stride-agent/integration/before.prg",
+      "prg_sha256": "c6cd7478b5ba8fadd68ac35426a1925162ba800a7fd53750379d2b7f5218acc6",
+      "prg_bytes": 9470,
+      "cycles": 97256,
+      "instructions": 23920,
+      "intercepted_calls": 9
+    },
+    {
+      "artifact": "/Users/karlprosserpp/dev/c64projects/zig64/build/stride-agent/integration/after.prg",
+      "prg_sha256": "1b99288ae21fb37c06edd48159374851d33ec29b1866dc80cd8ec8fcb024c0be",
+      "prg_bytes": 8632,
+      "cycles": 32968,
+      "instructions": 9584,
+      "intercepted_calls": 9
+    }
+  ],
+  "matrices": {
+    "production_binary:record3": {
+      "cases": 196608,
+      "decimal_cases": 0,
+      "before_cycles": 2375221248,
+      "after_cycles": 758317056,
+      "before_instructions": 582746112,
+      "after_instructions": 224133120,
+      "slower_cases": 0
+    },
+    "production_binary:record4": {
+      "cases": 196608,
+      "decimal_cases": 0,
+      "before_cycles": 2306015232,
+      "after_cycles": 723714048,
+      "before_instructions": 563871744,
+      "after_instructions": 211550208,
+      "slower_cases": 0
+    },
+    "production_binary:record5": {
+      "cases": 196608,
+      "decimal_cases": 0,
+      "before_cycles": 2394095616,
+      "after_cycles": 814940160,
+      "before_instructions": 589037568,
+      "after_instructions": 236716032,
+      "slower_cases": 0
+    },
+    "production_binary:record9": {
+      "cases": 196608,
+      "decimal_cases": 0,
+      "before_cycles": 2431844352,
+      "after_cycles": 890437632,
+      "before_instructions": 601620480,
+      "after_instructions": 255590400,
+      "slower_cases": 0
+    },
+    "normalized_frame_flags:record3": {
+      "cases": 7616,
+      "decimal_cases": 3808,
+      "before_cycles": 92008896,
+      "after_cycles": 29374912,
+      "before_instructions": 22573824,
+      "after_instructions": 8682240,
+      "slower_cases": 0
+    },
+    "normalized_frame_flags:record4": {
+      "cases": 7616,
+      "decimal_cases": 3808,
+      "before_cycles": 89328064,
+      "after_cycles": 28034496,
+      "before_instructions": 21842688,
+      "after_instructions": 8194816,
+      "slower_cases": 0
+    },
+    "normalized_frame_flags:record5": {
+      "cases": 7616,
+      "decimal_cases": 3808,
+      "before_cycles": 92740032,
+      "after_cycles": 31568320,
+      "before_instructions": 22817536,
+      "after_instructions": 9169664,
+      "slower_cases": 0
+    },
+    "normalized_frame_flags:record9": {
+      "cases": 7616,
+      "decimal_cases": 3808,
+      "before_cycles": 94202304,
+      "after_cycles": 34492864,
+      "before_instructions": 23304960,
+      "after_instructions": 9900800,
+      "slower_cases": 0
+    }
+  },
+  "frame_read_mode": "native C ABI read loop",
+  "normalized_probes": [
+    {
+      "artifact": "build/stride-agent/integration/matrix/before-normalized.prg",
+      "prg_sha256": "a03e3640379dd5d242935aa8b639e9e7e0c9461c256d7a2e77ac65962fe7797a"
+    },
+    {
+      "artifact": "build/stride-agent/integration/matrix/after-normalized.prg",
+      "prg_sha256": "a6c0b5ec1de80ef1cdfa16b4619ace83967f3d0b7272cecaf9f40133ce45c803"
+    }
+  ],
+  "production_decimal_probe": [
+    {
+      "factor": 3,
+      "equivalent": true,
+      "before": {
+        "state": [
+          140,
+          34,
+          1,
+          168,
+          249
+        ],
+        "pointer": [
+          "frame",
+          "function:record3",
+          21
+        ],
+        "frame_sha256": "de8a39f0b068d2caed7469f04c41dced16ae6465af913182623a761323eba16d"
+      },
+      "after": {
+        "state": [
+          140,
+          34,
+          1,
+          168,
+          249
+        ],
+        "pointer": [
+          "frame",
+          "function:record3",
+          21
+        ],
+        "frame_sha256": "de8a39f0b068d2caed7469f04c41dced16ae6465af913182623a761323eba16d"
+      }
+    },
+    {
+      "factor": 4,
+      "equivalent": false,
+      "before": {
+        "state": [
+          72,
+          25,
+          1,
+          40,
+          249
+        ],
+        "pointer": [
+          "absolute",
+          8263
+        ],
+        "frame_sha256": "0be525fbe5afb8904d3eb7e37f66a88ad93427ff4a5b47b3ee549f93007c0bbe"
+      },
+      "after": {
+        "state": [
+          146,
+          33,
+          1,
+          168,
+          249
+        ],
+        "pointer": [
+          "frame",
+          "function:record4",
+          120
+        ],
+        "frame_sha256": "216d481e5079786e743cbeffa7a7ef823c28d945b495f3ef1a1cab6c1597008e"
+      }
+    },
+    {
+      "factor": 5,
+      "equivalent": false,
+      "before": {
+        "state": [
+          146,
+          33,
+          1,
+          168,
+          249
+        ],
+        "pointer": [
+          "frame",
+          "function:record5",
+          129
+        ],
+        "frame_sha256": "dd24fc1076c1198ca76ab85d7e6c1a13ba8f131ea51446318bb98c2d36f36814"
+      },
+      "after": {
+        "state": [
+          30,
+          32,
+          1,
+          40,
+          249
+        ],
+        "pointer": [
+          "absolute",
+          9728
+        ],
+        "frame_sha256": "3e80918c88032c88c728d203583626473227203248df0d336bdf8ff96857f447"
+      }
+    },
+    {
+      "factor": 9,
+      "equivalent": false,
+      "before": {
+        "state": [
+          146,
+          33,
+          1,
+          168,
+          249
+        ],
+        "pointer": [
+          "absolute",
+          12900
+        ],
+        "frame_sha256": "6369ac28fa5d66aca341550096707046f26b39e009f205db1c8b40796da9c0d5"
+      },
+      "after": {
+        "state": [
+          146,
+          33,
+          1,
+          168,
+          249
+        ],
+        "pointer": [
+          "frame",
+          "function:record9",
+          141
+        ],
+        "frame_sha256": "42aa39b2d6b93e5df0daf9ac96b8177e8ca3f287330e9e49f67c9fd5dedf3b26"
+      }
+    }
+  ],
+  "checks": [
+    "actual production PRGs: every word input at three indexes",
+    "exact A/X/Y/P/SP",
+    "complete seeded current frames",
+    "independent binary return and every row/field oracle",
+    "binary guard bytes and adjacent-frame canaries",
+    "unowned ZP canaries",
+    "canonical pointer scratch identity",
+    "full flag cross products at word/BCD/page boundaries",
+    "high-word index masks",
+    "separate normalized-frame decimal source integration"
+  ],
+  "scopes": {
+    "production_binary": "Unmodified compiler PRGs, main hooks and full source state.",
+    "normalized_frame_flags": "64tass .logical moves only private static-frame run addresses to identical valid-BCD RAM. Not production PRG/startup or whole-application timing.",
+    "production_decimal_probe": "Diagnostic only, not equivalence invariant: existing decimal ADC of relocated frame bases is layout-dependent. Exact helper decimal proof is separate."
+  },
+  "cycle_scope": "Peddle CPU cycles excluding final outer RTS and intercepted fixture hooks; normalized metrics never mixed with production claims"
+}

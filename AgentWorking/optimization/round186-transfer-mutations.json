@@ -1,0 +1,200 @@
+{
+  "status": "green",
+  "prototype": false,
+  "mutation_cases": 28,
+  "rows": [
+    {
+      "profile": "primary",
+      "mutation": "public",
+      "detected": true,
+      "reason": ""
+    },
+    {
+      "profile": "primary",
+      "mutation": "foreign-root",
+      "detected": true,
+      "reason": ""
+    },
+    {
+      "profile": "primary",
+      "mutation": "image-observer",
+      "detected": true,
+      "reason": ""
+    },
+    {
+      "profile": "primary",
+      "mutation": "physical-observer",
+      "detected": true,
+      "reason": ""
+    },
+    {
+      "profile": "primary",
+      "mutation": "byte-clobber",
+      "detected": true,
+      "reason": "('nonidentical transfer byte', {'owner': 'function:workload_run', 'old_line': 75, 'op': 'tay'}, [('literal', 7), ('opaque', 101), ('opaque', 100)])"
+    },
+    {
+      "profile": "primary",
+      "mutation": "wrong-transfer",
+      "detected": true,
+      "reason": "('nonidentical transfer byte', {'owner': 'function:workload_run', 'old_line': 74, 'op': 'tax'}, [('opaque', 100), ('opaque', 101), ('opaque', 100)])"
+    },
+    {
+      "profile": "primary",
+      "mutation": "live-NZ",
+      "detected": true,
+      "reason": "('different live NZ', {'owner': 'function:workload_run', 'old_line': 75, 'op': 'tay'})"
+    },
+    {
+      "profile": "primary",
+      "mutation": "literal-live-NZ",
+      "detected": true,
+      "reason": "('different live NZ', {'owner': 'function:workload_run', 'old_line': 77, 'op': 'tay'})"
+    },
+    {
+      "profile": "primary",
+      "mutation": "entry-label",
+      "detected": true,
+      "reason": "('nonidentical transfer byte', {'owner': 'function:workload_run', 'old_line': 75, 'op': 'tay'}, [('opaque', 102), ('opaque', 103), ('opaque', 104)])"
+    },
+    {
+      "profile": "primary",
+      "mutation": "unknown-memory",
+      "detected": true,
+      "reason": "('nonidentical transfer byte', {'owner': 'function:workload_run', 'old_line': 75, 'op': 'tay'}, [('opaque', 102), ('opaque', 103), ('opaque', 104)])"
+    },
+    {
+      "profile": "primary",
+      "mutation": "missing-producer",
+      "detected": true,
+      "reason": "('nonidentical transfer byte', {'owner': 'function:workload_run', 'old_line': 72, 'op': 'tya'}, [('opaque', 101), ('opaque', 101), ('opaque', 100)])"
+    },
+    {
+      "profile": "primary",
+      "mutation": "non-transfer-edit",
+      "detected": true,
+      "reason": "('unexpected non-transfer/code edit', 73, '    clc')"
+    },
+    {
+      "profile": "primary",
+      "mutation": "one-edge-byte",
+      "detected": true,
+      "reason": "('nonidentical transfer byte', {'owner': 'function:workload_run', 'old_line': 79, 'op': 'tay'}, [('opaque', 111), ('opaque', 112), ('opaque', 113)])"
+    },
+    {
+      "profile": "primary",
+      "mutation": "one-edge-NZ",
+      "detected": true,
+      "reason": "('nonidentical transfer byte', {'owner': 'function:workload_run', 'old_line': 79, 'op': 'tay'}, [('opaque', 111), ('opaque', 112), ('opaque', 113)])"
+    },
+    {
+      "profile": "default",
+      "mutation": "public",
+      "detected": true,
+      "reason": ""
+    },
+    {
+      "profile": "default",
+      "mutation": "foreign-root",
+      "detected": true,
+      "reason": ""
+    },
+    {
+      "profile": "default",
+      "mutation": "image-observer",
+      "detected": true,
+      "reason": ""
+    },
+    {
+      "profile": "default",
+      "mutation": "physical-observer",
+      "detected": true,
+      "reason": ""
+    },
+    {
+      "profile": "default",
+      "mutation": "byte-clobber",
+      "detected": true,
+      "reason": "('nonidentical transfer byte', {'owner': 'function:workload_run', 'old_line': 72, 'op': 'tay'}, [('literal', 7), ('opaque', 107), ('opaque', 106)])"
+    },
+    {
+      "profile": "default",
+      "mutation": "wrong-transfer",
+      "detected": true,
+      "reason": "('nonidentical transfer byte', {'owner': 'function:workload_run', 'old_line': 71, 'op': 'tax'}, [('opaque', 106), ('opaque', 107), ('opaque', 106)])"
+    },
+    {
+      "profile": "default",
+      "mutation": "live-NZ",
+      "detected": true,
+      "reason": "('different live NZ', {'owner': 'function:workload_run', 'old_line': 72, 'op': 'tay'})"
+    },
+    {
+      "profile": "default",
+      "mutation": "literal-live-NZ",
+      "detected": true,
+      "reason": "('different live NZ', {'owner': 'function:workload_run', 'old_line': 74, 'op': 'tay'})"
+    },
+    {
+      "profile": "default",
+      "mutation": "entry-label",
+      "detected": true,
+      "reason": "('nonidentical transfer byte', {'owner': 'function:workload_run', 'old_line': 72, 'op': 'tay'}, [('opaque', 108), ('opaque', 109), ('opaque', 110)])"
+    },
+    {
+      "profile": "default",
+      "mutation": "unknown-memory",
+      "detected": true,
+      "reason": "('nonidentical transfer byte', {'owner': 'function:workload_run', 'old_line': 72, 'op': 'tay'}, [('opaque', 108), ('opaque', 109), ('opaque', 110)])"
+    },
+    {
+      "profile": "default",
+      "mutation": "missing-producer",
+      "detected": true,
+      "reason": "('nonidentical transfer byte', {'owner': 'function:workload_run', 'old_line': 65, 'op': 'tya'}, [('opaque', 107), ('opaque', 107), ('opaque', 106)])"
+    },
+    {
+      "profile": "default",
+      "mutation": "non-transfer-edit",
+      "detected": true,
+      "reason": "('unexpected non-transfer/code edit', 70, '    clc')"
+    },
+    {
+      "profile": "default",
+      "mutation": "one-edge-byte",
+      "detected": true,
+      "reason": "('nonidentical transfer byte', {'owner': 'function:workload_run', 'old_line': 76, 'op': 'tay'}, [('opaque', 117), ('opaque', 118), ('opaque', 119)])"
+    },
+    {
+      "profile": "default",
+      "mutation": "one-edge-NZ",
+      "detected": true,
+      "reason": "('nonidentical transfer byte', {'owner': 'function:workload_run', 'old_line': 76, 'op': 'tay'}, [('opaque', 117), ('opaque', 118), ('opaque', 119)])"
+    }
+  ],
+  "method": "Actual static leaf transfer edit in both entry profiles. Alter common byte/flag premises while retaining exact whole-transfer edit, force live NZ through PHP and test equal literals after CMP. Reject unknown memory, one-edge/entry labels, missing producer, wrong transfer and unrelated raw edits. Public/foreign/image/physical roots remain guarded. No production value certificate is used.",
+  "sha256": {
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round186/native/transfer-mutations.py": "a2e42cd9dd8fc1b58c4a71cc0632b2fa2e6c22757b8fe554699e062a815372fa",
+    "build/opt-after/round186/native/entry_audit.py": "2d67e172bc7794340b2e402f0798347d8f7b2230e6f3f859fe96f471c6e5e013",
+    "build/opt-after/round186/native/arena_addresses.py": "db1658888dad9f2ee9144285629fba87cbb26ce90a9cb717f7ff8e45bf52111e",
+    "build/opt-after/round186/native/legacy_shift_audit.py": "2c2ca4f9d7edb4b01db403e86eb529a6fcca6c9cfd91eabd03f2066289ec8af8",
+    "build/opt-after/round186/native/primary-zeropage-static-leaf-parameters.json": "65e39820d958a66149b9fdbdf858b870739658a080afbc5c485b8a62ffeaaf40",
+    "build/opt-after/round184/calls/artifacts/zeropage-static/leaf/workload.prg": "c5fe592e4531a3367087a61ae139f901aca10827324c5bdada4631d338873523",
+    "build/opt-after/round184/calls/artifacts/zeropage-static/leaf/workload.prg.asm": "647bc8787d4377f402f7f6fd544c96c322d023cd738bcf84486c4956a1d67433",
+    "build/opt-after/round184/calls/artifacts/zeropage-static/leaf/workload.prg.labels": "4f15ce37cc10bc14a37630037663a397d06a91d99bdbda0892754116d6002c3b",
+    "build/opt-after/round184/calls/artifacts/zeropage-static/leaf/workload.prg.zpmap.json": "d05f36184694e3fda7e33146dc3aba6761ff20d98b7faadf6cf531ca4ba403d1",
+    "build/opt-after/round186/calls/artifacts/zeropage-static/leaf/workload.prg": "dc0b6c1951f0402217508aa0fba685395a64ec50cb74f46dc13dbcfc5797b408",
+    "build/opt-after/round186/calls/artifacts/zeropage-static/leaf/workload.prg.asm": "46310bbdd5ef1b91b651b8ac25eac3dfd48f21cd4c58cffee8169a2529b4eb58",
+    "build/opt-after/round186/calls/artifacts/zeropage-static/leaf/workload.prg.labels": "8f41cb7137610b4512ea25ef4486667cb525db95484230c329f672042897b2cb",
+    "build/opt-after/round186/calls/artifacts/zeropage-static/leaf/workload.prg.zpmap.json": "41ccd4a1a046cb29468219b2985524f083883ab261ad8344ee81d2614a53c0e4",
+    "build/opt-after/round186/native/default-zeropage-default-static-leaf-parameters.json": "1569762a312edd7a9f0643bc095517d54104f2eb3bfbd3ee0e4c069e2a8e9334",
+    "build/opt-after/round184/controls-after/zeropage-default-static/leaf.prg": "b8ff158b28f696c3b1b965406766e97c85e8e81c773149d382cd5ab12da75c1d",
+    "build/opt-after/round184/controls-after/zeropage-default-static/leaf.prg.asm": "c81397110d5da74aa69b00cba50f5c468ee623db492d36ed4c82e41b7a5cdacb",
+    "build/opt-after/round184/controls-after/zeropage-default-static/leaf.prg.labels": "2ad820fe5c00f20f2d7c206f9c064b7f30d59f89357c23f317e17ca3921f58f2",
+    "build/opt-after/round184/controls-after/zeropage-default-static/leaf.prg.zpmap.json": "f14063cf4f894babc13d1f7a496a9bf83ed65db641c16780d1b3deaaca86be0a",
+    "build/opt-after/round186/controls-after/zeropage-default-static/leaf.prg": "c657c4b55cdb3a73d8ab00b82f3a38f0f8a06196335cbcad9e33bb3c50c68e31",
+    "build/opt-after/round186/controls-after/zeropage-default-static/leaf.prg.asm": "55b3c1dc7cd206e884ab98dfe1e8e7327cb11683e3e0b39603e6920bc2933c09",
+    "build/opt-after/round186/controls-after/zeropage-default-static/leaf.prg.labels": "77ade2b8d8827029f82bd9957e0d6f8d4393a142536c26e20d4107446f35824a",
+    "build/opt-after/round186/controls-after/zeropage-default-static/leaf.prg.zpmap.json": "bdc417ff8d041635870d7ff3ef80e73a9a4ca748223a7de8fa90c113c78406bc"
+  }
+}

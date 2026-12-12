@@ -1,0 +1,61 @@
+{
+  "status": "green",
+  "sources": 291,
+  "new_sources": [
+    "tests/fixtures/emu/lang/pass/parity/arrays_for_switch/compound_index_once.zp64"
+  ],
+  "complete_prior_PRGs_identical": 278,
+  "changed_prior_sources": [
+    "examples/small/15_array_lookup.zp64",
+    "examples/small/22_pointer_indexing.zp64",
+    "tests/fixtures/emu/lang/pass/optimization_reference/oscar64_records_soa.zp64",
+    "tests/fixtures/emu/lang/pass/optimization_reference/scalars_oscar64_records_soa.zp64",
+    "tests/fixtures/emu/lang/pass/optimization_reference/zero_page_oscar64_records_soa.zp64",
+    "tests/fixtures/emu/lang/pass/parity/arrays_for_switch/arrays.zp64",
+    "tests/fixtures/emu/lang/pass/parity/arrays_for_switch/for_loops.zp64",
+    "tests/fixtures/emu/lang/pass/parity/arrays_for_switch/recent_arrays_for_switch_extra.zp64",
+    "tests/fixtures/emu/lang/pass/parity/optionals/optional_pointers.zp64",
+    "tests/fixtures/emu/lang/pass/parity/pointers/many_item_pointers.zp64",
+    "tests/fixtures/emu/lang/pass/parity/pointers/volatile_pointer_indexing.zp64",
+    "tests/fixtures/emu/lang/pass/parity/unit_lowering/optimization_shifts.zp64"
+  ],
+  "full_prior_label_sequences_equal": 290,
+  "prior_zero_page_policy_records_equal": 288,
+  "saved_module_placement_PRGs_equal": 103,
+  "prior_zero_page_physical_policy_equal": 290,
+  "changed_zero_page_benefits": [
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/scalars_oscar64_records_soa.zp64",
+      "claim_benefit_changes": [
+        {
+          "label": "zeropage_math_tmp",
+          "before": 336,
+          "after": 272
+        }
+      ]
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/zero_page_oscar64_records_soa.zp64",
+      "claim_benefit_changes": [
+        {
+          "label": "zeropage_math_tmp",
+          "before": 336,
+          "after": 272
+        }
+      ]
+    }
+  ],
+  "same_input_and_frozen_PRG_hashes_verified": 290,
+  "relative_to_prior": {
+    "original_cases": 290,
+    "before_bytes": 338319,
+    "after_bytes": 337686,
+    "smaller": 12,
+    "same": 278,
+    "larger": 0,
+    "timed": 284,
+    "faster": 12,
+    "same_cycles": 272,
+    "slower": 0
+  }
+}

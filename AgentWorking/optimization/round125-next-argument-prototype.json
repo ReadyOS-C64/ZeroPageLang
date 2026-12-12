@@ -1,0 +1,31 @@
+{
+  "scope": "Hand-assembled nested ABI benchmark. Keeps caller-frame identifier loads and forwards them into the callee frame after the existing guard. Retains the caller frame allocation.",
+  "measurements": [
+    {
+      "prg": "build/opt-after/round125/next-before.prg",
+      "sha256": "d71d0db9d6e0615cb9287cd2e4bace4caebece2335d42af6e56cbef01431a108",
+      "bytes": 692,
+      "cycles": 52783,
+      "registers": [
+        66,
+        251,
+        14,
+        33,
+        255
+      ]
+    },
+    {
+      "prg": "build/opt-after/round125/next-after.prg",
+      "sha256": "3cdbb437d3277adbb1d60c994eb00ecf460d2ca6d229265126dff37a3790985c",
+      "bytes": 658,
+      "cycles": 49567,
+      "registers": [
+        66,
+        251,
+        14,
+        33,
+        255
+      ]
+    }
+  ]
+}

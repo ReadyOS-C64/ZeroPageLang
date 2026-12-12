@@ -1,0 +1,162 @@
+--- a/src/codegen/tass64/emitter.zig
++++ b/src/codegen/tass64/emitter.zig
+@@ -1683,6 +1683,16 @@
+             return;
+         try self.emitSoftwareStackExprExpected(function_name, layout, assign.value, slot.ty);
+         if (self.stackTyIsWide(slot.ty)) {
++            if (op == .add) if (frame_layout.selectDirectMathRhs(layout.slots, layout.byte_size, .{ .value = .{ .ident = assign.name } }, true)) |operand| {
++                if (try self.canSpillNestedStackReturn()) {
++                    // The original compound path evaluates RHS first, then
++                    // reads the destination. Keep that order and use the same
++                    // commutative low/high ADCs with the computed RHS in A/X.
++                    try self.out.writer.print("; zeropage_stack_word_accumulate owner={s} lhs={s} mode={s}\n", .{ function_name, assign.name, if (try self.knownStackFrameAddress(layout) != null) "absolute" else "relative" });
++                    try self.emitSoftwareStackDirectWordResult(layout, operand, op);
++                    return;
++                }
++            };
+             try self.storeSoftwareStackScratchAX(layout, "zeropage_math_tmp");
+             try self.loadSoftwareStackSlotAX(layout, assign.name);
+             try self.emitSoftwareStackMathScratchWord(layout, op, false);
+@@ -1926,6 +1936,7 @@
+                 if (binary.lhs.* == .value and binary.lhs.value == .ident and
+                     try self.tryEmitSoftwareStackDirectWord(layout, binary.lhs.value.ident, binary.rhs.*, op)) return;
+                 if (try self.tryEmitSoftwareStackLiteralMath(function_name, layout, binary, op, true)) return;
++                if (try self.tryEmitSoftwareStackWordOperand(function_name, layout, binary, op)) return;
+                 const zero_low = if (exprIntLiteral(binary.rhs.*)) |literal|
+                     @as(u8, @truncate(literal)) == 0 and try self.canRewritePrivateStackBridge()
+                 else
+@@ -2334,6 +2345,29 @@
+             return true;
+         }
+         try self.loadSoftwareStackSlotAX(layout, lhs);
++        try self.emitSoftwareStackDirectWordResult(layout, operand, op);
++        return true;
++    }
++
++    fn tryEmitSoftwareStackWordOperand(self: *Emitter, function_name: []const u8, layout: frame_layout.FrameLayout, binary: ast.BinaryExpr, op: StackMathOp) !bool {
++        const operand = frame_layout.selectDirectMathRhs(layout.slots, layout.byte_size, binary.rhs.*, true) orelse return false;
++        if (operand != .slot or !try self.canSpillNestedStackReturn()) return false;
++        // Preserve left-before-right evaluation, including real calls. The RHS
++        // is a full private source word, never a shared arithmetic scratch cell.
++        // Frame planning deliberately retains its established scratch reserve;
++        // relative FP still needs a low-result byte and children may need more.
++        try self.emitSoftwareStackExprAX(function_name, layout, binary.lhs.*);
++        try self.out.writer.print("; zeropage_stack_word_operand owner={s} rhs={s} op={s} mode={s}\n", .{ function_name, binary.rhs.value.ident, @tagName(op), if (try self.knownStackFrameAddress(layout) != null) "absolute" else "relative" });
++        try self.emitSoftwareStackDirectWordResult(layout, operand, op);
++        return true;
++    }
++
++    fn emitSoftwareStackDirectWordResult(self: *Emitter, layout: frame_layout.FrameLayout, operand: frame_layout.DirectOperand, op: StackMathOp) !void {
++        const w = &self.out.writer;
++        const carry, const mnemonic = switch (op) {
++            .add => .{ "clc", "adc" },
++            .sub => .{ "sec", "sbc" },
++        };
+         try w.print("    {s}\n", .{carry});
+         try self.emitSoftwareStackOperandByte(layout, operand, 0, mnemonic);
+         const low_in_y = try self.canRewritePrivateStackBridge() and
+@@ -2347,7 +2381,6 @@
+         if (low_in_y) {
+             try w.writeAll("    tya\n");
+         } else try self.loadSoftwareStackScratchA(layout, "zeropage_math_tmp");
+-        return true;
+     }
+ 
+     fn hasPrivateStackLayout(self: *Emitter) !bool {
+--- a/src/codegen/tass64/frame_layout.zig
++++ b/src/codegen/tass64/frame_layout.zig
+@@ -142,6 +142,12 @@
+ 
+ pub fn selectDirectMath(slots: []const FrameSlot, size: u16, lhs: []const u8, rhs: ast.Expr, wide: bool) ?DirectOperand {
+     _ = numericSlot(slots, size, lhs, wide) orelse return null;
++    return selectDirectMathRhs(slots, size, rhs, wide);
++}
++
++// A computed left value may already be in A/X. Use the identical source-slot
++// width/kind/bounds checks without manufacturing a left source identifier.
++pub fn selectDirectMathRhs(slots: []const FrameSlot, size: u16, rhs: ast.Expr, wide: bool) ?DirectOperand {
+     if (rhs != .value) return null;
+     return switch (rhs.value) {
+         .int => |n| .{ .literal = n },
+--- a/src/codegen/tass64/backend_tests.zig
++++ b/src/codegen/tass64/backend_tests.zig
+@@ -1529,20 +1529,22 @@
+     try expectContainsInOrder(assembly, &.{ "widen:\n    ldx #0\n    lda $c8ff\n    rts", "called:", "jsr narrow", "ldx #0\n    ora #0\n    rts" });
+ }
+ 
+-test "stack recursive operands protect values without extending software scratch" {
++test "stack recursive operands directly read word rights and protect compound rights" {
+     const a = std.testing.allocator;
+     const parsed = try parser.parseSource(a,
+         \\memory { region frames: c64 at 0xc8ff size 64; stack in frames; }
+         \\fn word(a: u16, b: u16, c: u16) callconv(.stack) u16 { return (a + b) - c; }
++        \\fn staged(a: u16, b: u16, c: u16) callconv(.stack) u16 { return (a + b) - (c + b); }
+         \\fn byte(a: u8, b: u8, c: u8) callconv(.stack) u8 { return ((a + b) + c) - b; }
+-        \\export fn main() void { _ = word(0x8000, 3, 1); _ = byte(128, 3, 5); }
++        \\export fn main() void { _ = word(0x8000, 3, 1); _ = staged(0x8000, 3, 1); _ = byte(128, 3, 5); }
+     );
+     defer parsed.deinit(a);
+     const assembly = try pipeline.emitUnoptimizedAssembly(a, parsed.program);
+     defer a.free(assembly);
+-    try expectContainsInOrder(assembly, &.{ "word:", "    pha\n    txa\n    pha\n", "stx $c906\n    pla\n    tax\n    pla\n", "byte:", "    pha\n", "sta $c902\n    pla\n" });
++    try expectContainsInOrder(assembly, &.{ "word:", "; zeropage_stack_word_operand owner=word rhs=c op=sub mode=absolute", "    sec\n    sbc $c903", "staged:", "    pha\n    txa\n    pha\n", "stx $c906\n    pla\n    tax\n    pla\n", "byte:", "    pha\n", "sta $c902\n    pla\n" });
+     for ([_]struct { name: []const u8, bytes: u16, scratch: u16 }{
+         .{ .name = "word", .bytes = 8, .scratch = 2 },
++        .{ .name = "staged", .bytes = 8, .scratch = 2 },
+         .{ .name = "byte", .bytes = 4, .scratch = 1 },
+     }) |expected| {
+         var layout = try frame_layout.planFunction(a, parsed.program, parsed.program.findFunction(expected.name).?, .stack);
+@@ -5905,3 +5907,53 @@
+         try std.testing.expect(std.mem.indexOf(u8, assembly, "; zeropage_stack_compare_width owner=call") == null);
+     }
+ }
++
++test "stack word expression consumes typed right slot without pending hardware saves" {
++    const a = std.testing.allocator;
++    for ([_][]const u8{ "+", "-" }) |op| {
++        const source = try std.fmt.allocPrint(a, "memory {{region frames:c64 at 0xc8ff size 128;stack in frames zp sp 0xe0 fp 0xe2;}}\n" ++
++            "fn mix(a:u16,b:u16,c:u16) callconv(.stack) u16 {{return (a{s}b){s}c;}}\n" ++
++            "export fn main() void {{_ = mix(65535,32768,257);}}", .{ op, op });
++        defer a.free(source);
++        const parsed = try parser.parseSource(a, source);
++        defer parsed.deinit(a);
++        const assembly = try pipeline.emitUnoptimizedAssembly(a, parsed.program);
++        defer a.free(assembly);
++        try std.testing.expect(std.mem.indexOf(u8, assembly, "; zeropage_stack_word_operand owner=mix rhs=c ") != null);
++        try std.testing.expect(std.mem.indexOf(u8, assembly, "    pha\n    txa\n    pha\n") == null);
++    }
++}
++
++test "stack word direct expression supports recursive relative frames and accumulation" {
++    const a = std.testing.allocator;
++    const parsed = try parser.parseSource(a,
++        \\memory {region frames:c64 at 0xc8ff size 128;stack in frames zp sp 0xe0 fp 0xe2;}
++        \\fn mix(a:u16,b:u16,n:u8) callconv(.stack) u16 {
++        \\    if(n==0){var total:u16=a;total+=(b+b)+a;return total;}
++        \\    return mix(a,b,n-1)+b;
++        \\}
++        \\export fn main() void {_ = mix(65535,257,2);}
++    );
++    defer parsed.deinit(a);
++    const assembly = try pipeline.emitUnoptimizedAssembly(a, parsed.program);
++    defer a.free(assembly);
++    try std.testing.expect(std.mem.indexOf(u8, assembly, "; zeropage_stack_word_operand owner=mix rhs=b op=add mode=relative") != null);
++    try std.testing.expect(std.mem.indexOf(u8, assembly, "; zeropage_stack_word_accumulate owner=mix lhs=total mode=relative") != null);
++}
++
++test "new stack word operands retain physical observers and non word right slots" {
++    const a = std.testing.allocator;
++    const source =
++        \\const test6502=@import("test6502");
++        \\memory {region frames:c64 at 0xc8ff size 128;stack in frames zp sp 0xe0 fp 0xe2;}
++        \\fn mix(a:u16,b:u16,c:u16) callconv(.stack) u16 {return (a+b)+c;}
++        \\export fn main() void {_ = mix(65535,257,2);test6502.expectY(1,0);}
++    ;
++    for ([_][]const u8{ source, "memory {region frames:c64 at 0xc8ff size 128;stack in frames zp sp 0xe0 fp 0xe2;} fn mix(a:u16,b:u16,c:u8) callconv(.stack) u16{return(a+b)+c;} export fn main() void{_=mix(65535,257,2);}" }) |text| {
++        const parsed = try parser.parseSource(a, text);
++        defer parsed.deinit(a);
++        const assembly = try pipeline.emitUnoptimizedAssembly(a, parsed.program);
++        defer a.free(assembly);
++        try std.testing.expect(std.mem.indexOf(u8, assembly, "; zeropage_stack_word_operand ") == null);
++    }
++}

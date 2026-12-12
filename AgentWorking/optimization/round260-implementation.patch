@@ -1,0 +1,287 @@
+--- a/src/codegen/tass64/loop_word_recurrence.zig
++++ b/src/codegen/tass64/loop_word_recurrence.zig
+@@ -244,8 +244,31 @@
+             if (entry_bytes != 53) continue;
+             const used = entry_bytes + @as(usize, count);
+             if (available < used or !privateGap(ctx, lookup.frame, available)) continue;
++            // Reuse address components only after the complete original
++            // loop/store/call certificate above. This consumer sees actual
++            // source JSRs, never the generated slow-path JMP as a fake call.
++            const reuse = try @import("pointer_store_reuse.zig").plan(a, ctx, graph, caller.name, try std.fmt.allocPrint(a, "{s}_{s}", .{ caller.name, first.name }), indirect, literals, call_at);
++            var reuse_safe = reuse != null;
++            if (reuse) |r| {
++                var seen_edit = false;
++                var candidate: std.Io.Writer.Allocating = .init(a);
++                for (graph.raw.items, 0..) |line, raw| {
++                    if (r.removed[raw]) {
++                        seen_edit = true;
++                        continue;
++                    }
++                    if (seen_edit) if (machine.Instruction.parse(trim(line))) |op| if (op.op == .jsr) {
++                        reuse_safe = false;
++                    };
++                    try candidate.writer.print("{s}\n", .{line});
++                }
++                const verified = try layout.parseForSize(a, candidate.written());
++                if (!branchesFit(verified) or graph.maxBytes(0, graph.nodes.items.len).? != verified.maxBytes(0, verified.nodes.items.len).? + r.max_bytes) reuse_safe = false;
++            }
+             var out: std.Io.Writer.Allocating = .init(a);
+             for (ctx.lines, 0..) |line, raw| {
++                if (reuse_safe and raw >= caller.first - 1 and raw <= caller.end and reuse.?.removed[raw - (caller.first - 1)]) continue;
++                if (reuse_safe and raw == caller.end + 1) try out.writer.print("; loop pointer reuse owner={s} pairs={d} bytes={d}\n    .fill {d},0\n", .{ caller.name, reuse.?.pairs, reuse.?.bytes, reuse.?.bytes });
+                 if (raw == call_raw) try out.writer.print("; loop word recurrence owner={s} callee={s} count={d} cache={s} width=2 dead_cv=1\n    jsr {s}entry\n", .{ caller.name, helper.name, count, state, prefix }) else if (raw == lookup.section_end + 1) {
+                     try out.writer.writeAll(code);
+                     try out.writer.print("; zeropage_section_begin owner=compiler:loop_step_{s} kind=rodata lifetime=static address=near\n{s}steps:\n    .byte 0", .{ helper.name, prefix });
+--- /dev/null
++++ b/src/codegen/tass64/pointer_store_reuse.zig
+@@ -0,0 +1,137 @@
++const std = @import("std");
++const machine = @import("instruction.zig");
++const layout = @import("branch_layout.zig");
++const storage = @import("storage_model.zig");
++const regions = @import("regional_control.zig");
++const finite = @import("finite_loop_control.zig");
++const formals = @import("loop_formal_invariants.zig");
++const predecessors = @import("cfg_predecessors.zig").Graph;
++const literals = @import("literal_formal_values.zig");
++fn same(a: []const u8, b: []const u8) bool {
++    return std.mem.eql(u8, a, b);
++}
++fn trim(s: []const u8) []const u8 {
++    return std.mem.trim(u8, s, " \t\r");
++}
++fn valueLoad(n: layout.Line) bool {
++    const op = machine.Instruction.parse(n.text) orelse return false;
++    return op.op == .lda and (lowLoad(n) != null or op.operand == .immediate and (machine.integer(op.operand.immediate) orelse 256) <= 255);
++}
++fn lowLoad(n: layout.Line) ?machine.Symbol {
++    const op = machine.Instruction.parse(n.text) orelse return null;
++    if (op.op != .lda or op.operand != .direct or !finite.direct(n, .lda, op.operand.direct.name, 0)) return null;
++    return op.operand.direct;
++}
++// Every incoming path must reach a retained X definition of this same byte.
++// The acyclic backward proof stops at the definition, never borrows a loop's
++// previous iteration. The caller separately certifies indirect stores and
++// complete source/frame/pointer ownership; no arbitrary call is crossed.
++fn highAvailable(a: std.mem.Allocator, ctx: regions.Context, graph: layout.Analysis, incoming: *predecessors, at: usize, ref: machine.Symbol, indirect: []const bool) !bool {
++    const target = ctx.model.resolveObject(ref, 1) orelse return false;
++    @memset(incoming.seen, false);
++    incoming.pending.clearRetainingCapacity();
++    try incoming.pending.append(a, at);
++    incoming.seen[at] = true;
++    while (incoming.pending.pop()) |node| {
++        var edge = incoming.heads[node];
++        if (edge == predecessors.absent) return false;
++        while (edge != predecessors.absent) {
++            const p = incoming.edges.items[edge].from;
++            edge = incoming.edges.items[edge].next;
++            if (p >= node or graph.nodes.items[p].scope != graph.nodes.items[at].scope) return false;
++            if (p + 1 == node) for (graph.raw.items[graph.nodes.items[p].index + 1 .. graph.nodes.items[node].index]) |raw| {
++                if (std.mem.startsWith(u8, trim(raw), "; zeropage_")) return false;
++            };
++            const n = graph.nodes.items[p];
++            if (layout.label(n.text) == null) {
++                const op = machine.Instruction.parse(n.text) orelse return false;
++                if ((finite.direct(n, .ldx, ref.name, ref.offset) or finite.direct(n, .stx, ref.name, ref.offset))) continue;
++                const effect = op.effects();
++                if ((effect.barrier and op.op != .jmp and !layout.conditional(op.op)) or op.op == .jsr or op.op == .rts or effect.writes & (machine.x | machine.d | machine.i | machine.sp) != 0 or effect.memory == .stack) return false;
++                if (effect.memory == .write or effect.memory == .read_write) {
++                    if (p < indirect.len and indirect[p]) {
++                        // Already coupled to actual supported source stores.
++                    } else if (op.operand == .direct) {
++                        const r = op.operand.direct;
++                        if (!(same(r.name, "zeropage_ptr_tmp") and (r.offset == 0 or r.offset == 1))) {
++                            const loc = ctx.model.resolveObject(r, 1) orelse return false;
++                            if (!ctx.model.disjoint(loc, 1, target, 1)) return false;
++                        }
++                    } else return false;
++                }
++            }
++            if (!incoming.seen[p]) {
++                incoming.seen[p] = true;
++                try incoming.pending.append(a, p);
++            }
++        }
++    }
++    return true;
++}
++/// Called only inside the complete R255 source/native loop certificate, BEFORE
++/// its actual call is redirected. `indirect` marks individually validated real
++/// source stores, not a comment or a pretend native CFG. All ALU operations and
++/// value/source writes stay. Drops only redundant X/Y loads and equal P-low
++/// publication between consecutive address packets. Every original call PC is
++/// before these edits. Returns raw-line removals and exact byte count.
++// The isolated size graph has no outer P equate and conservatively counts
++// its store as absolute (3B). The complete ownership gate proves the actual
++// opcode is zero-page (2B): retain both extents rather than padding by a guess.
++pub const Plan = struct { removed: []bool, pairs: usize, bytes: usize, max_bytes: usize };
++pub fn plan(a: std.mem.Allocator, ctx: regions.Context, graph: layout.Analysis, owner: []const u8, offset: []const u8, indirect: []const bool, values: []const literals.Value, call_at: usize) !?Plan {
++    if (!try @import("pointer_add_forwarding.zig").permitsStoreSchedulingScratch(a, ctx.program, ctx.lines, ctx.model)) return null;
++    const loc = ctx.model.resolveObject(.{ .name = offset }, 2) orelse return null;
++    if (!same(ctx.model.frames.items[loc.frame].owner, owner) or !formals.protectedOrigins(ctx, loc)) return null;
++    const removed = try a.alloc(bool, graph.raw.items.len);
++    @memset(removed, false);
++    var incoming = try predecessors.init(a, graph);
++    defer incoming.deinit(a);
++    const ns = graph.nodes.items;
++    var pairs: usize = 0;
++    for (ns, 0..) |_, at| {
++        if (at < 20 or at <= call_at or at >= indirect.len or !indirect[at] or !indirect[at - 11]) continue;
++        const first = at - 11;
++        // Adjacent canonical packets with no labels, notes, calls or other
++        // entries between the first low load and the second actual store.
++        var adjacent = true;
++        for (first - 9..at + 1) |i| if (ns[i].index != ns[first - 9].index + i - (first - 9) or layout.label(ns[i].text) != null) {
++            adjacent = false;
++            break;
++        };
++        if (!adjacent or !finite.direct(ns[at - 10], .ldx, offset, 1) or !finite.direct(ns[first - 9], .lda, offset, 0) or !finite.direct(ns[at - 9], .lda, offset, 0)) continue;
++        const low1 = machine.Instruction.parse(ns[first - 7].text) orelse continue;
++        const low2 = machine.Instruction.parse(ns[at - 7].text) orelse continue;
++        if (low1.op != .adc or low2.op != .adc or low1.operand != .immediate or low2.operand != .immediate) continue;
++        const low = machine.integer(low1.operand.immediate) orelse continue;
++        if (low > 255 or machine.integer(low2.operand.immediate) != low) continue;
++        const high = machine.Instruction.parse(ns[first - 4].text) orelse continue;
++        if (high.op != .adc or high.operand != .immediate) continue;
++        const h = machine.integer(high.operand.immediate) orelse continue;
++        if (h > 255) continue;
++        // An actual closed pointer formal must supply this literal full word.
++        // The whole-source index enclosure rules out wrap back into the
++        // compiler's page-zero pair; ordinary source-frame separation above
++        // protects the offset word. Source address ABI is D-clear.
++        const base = low + 256 * h;
++        var bound = false;
++        for (values) |v| if (same(v.owner, owner) and v.word == base and base >= 0x200 and @as(u64, base) + ctx.index_bytes < 65536) {
++            bound = true;
++        };
++        if (!bound or !try highAvailable(a, ctx, graph, &incoming, first - 9, .{ .name = offset, .offset = 1 }, indirect)) continue;
++        // Both full sourceIndirect certificates already establish CLC/ADC,
++        // TXA, both P stores, LDY0 and LDA-value/STA(P),Y. These explicit
++        // checks keep this API fail-closed even with an incorrect bit mask.
++        for ([_]usize{ first, at }) |store| {
++            if (!same(ns[store].text, "sta (zeropage_ptr_tmp),y") or !same(ns[store - 8].text, "clc") or !same(ns[store - 5].text, "txa") or !finite.direct(ns[store - 6], .sta, "zeropage_ptr_tmp", 0) or !finite.direct(ns[store - 3], .sta, "zeropage_ptr_tmp", 1) or !finite.immediate(ns[store - 2], .ldy, 0) or !valueLoad(ns[store - 1])) {
++                adjacent = false;
++                break;
++            }
++        }
++        if (!adjacent) continue;
++        removed[ns[at - 10].index] = true;
++        removed[ns[at - 6].index] = true;
++        removed[ns[at - 2].index] = true;
++        pairs += 1;
++    }
++    return if (pairs == 0) null else .{ .removed = removed, .pairs = pairs, .bytes = 7 * pairs, .max_bytes = 8 * pairs };
++}
+--- a/src/loop_word_recurrence_tests.zig
++++ b/src/loop_word_recurrence_tests.zig
+@@ -166,3 +166,110 @@
+     // 28cheap zero cases make the32trip recurrence slower in aggregate.
+     try std.testing.expect((try selector.recurrenceNative(a, f, 32, graph, "table")) == null);
+ }
++
++test "pointer store reuse keeps full applications source calls arithmetic and memory extents" {
++    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
++    defer arena.deinit();
++    const a = arena.allocator();
++    for ([_][]const u8{ "sampleapps/tictactoe/tictactoe.zp64", "sampleapps/tictactoe/tictactoe_idiomatic.zp64" }) |path| {
++        const source = try std.Io.Dir.cwd().readFileAlloc(std.testing.io, path, a, .limited(65536));
++        const p = try parser.parseSource(a, source);
++        const before = try pipeline.emitBeforeWordRecurrenceForTest(a, p.program);
++        const output = try @import("codegen/tass64/loop_word_recurrence.zig").rewrite(a, p.program, before) orelse return error.ExpectedRecurrence;
++        try std.testing.expect(std.mem.indexOf(u8, output, "; loop pointer reuse owner=drawCell pairs=2 bytes=14") != null);
++        const bstart = std.mem.indexOf(u8, before, "drawCell:\n").?;
++        const bend = std.mem.indexOfPos(u8, before, bstart, "; zeropage_section_end owner=function:drawCell kind=code").?;
++        const ostart = std.mem.indexOf(u8, output, "drawCell:\n").?;
++        const oend = std.mem.indexOfPos(u8, output, ostart, "; zeropage_section_end owner=function:drawCell kind=code").?;
++        for ([_][]const u8{ "    adc #0\n", "    adc #4\n", "    adc #216\n", "    sta (zeropage_ptr_tmp),y\n", "    jsr " }) |op| try std.testing.expectEqual(std.mem.count(u8, before[bstart..bend], op), std.mem.count(u8, output[ostart..oend], op));
++        try std.testing.expectEqual(std.mem.count(u8, before, "    sta zeropage_ptr_tmp\n") - 2, std.mem.count(u8, output, "    sta zeropage_ptr_tmp\n"));
++        try std.testing.expectEqual(std.mem.count(u8, before, "    ldx drawCell_offset+1\n") - 2, std.mem.count(u8, output, "    ldx drawCell_offset+1\n"));
++        try std.testing.expectEqual(std.mem.count(u8, before, "    ldy #0\n") - 2, std.mem.count(u8, output, "    ldy #0\n"));
++        try std.testing.expectEqualStrings(output, try pipeline.emitProgram(a, p.program));
++    }
++}
++
++test "pointer store reuse rejects changed native address packets register facts and later real calls" {
++    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
++    defer arena.deinit();
++    const a = arena.allocator();
++    const source = try std.Io.Dir.cwd().readFileAlloc(std.testing.io, "sampleapps/tictactoe/tictactoe.zp64", a, .limited(65536));
++    const p = try parser.parseSource(a, source);
++    const before = try pipeline.emitBeforeWordRecurrenceForTest(a, p.program);
++    for ([_][2][]const u8{
++        .{ "    sta (zeropage_ptr_tmp),y\n    ldx drawCell_offset+1\n", "    sta (zeropage_ptr_tmp),y\n    tax\n    ldx drawCell_offset+1\n" },
++        .{ "    sta (zeropage_ptr_tmp),y\n    ldx drawCell_offset+1\n", "    sta (zeropage_ptr_tmp),y\n; unknown pointer observer\n    ldx drawCell_offset+1\n" },
++        .{ "    sta (zeropage_ptr_tmp),y\n    ldx drawCell_offset+1\n", "    sta (zeropage_ptr_tmp),y\ninterior_packet:\n    ldx drawCell_offset+1\n" },
++        .{ "    stx drawCell_offset+1\n", "    sta drawCell_offset+1\n" },
++        .{ "    adc #0\n", "    adc #1\n" },
++        .{ "    ldy #0\n", "    ldy #1\n" },
++        .{ "    sta zeropage_ptr_tmp\n", "    sta @b zeropage_ptr_tmp\n" },
++        .{ "for_8_done:\n", "for_8_done:\n    jsr glyphColor\n" },
++    }) |change| {
++        try std.testing.expect(std.mem.indexOf(u8, before, change[0]) != null);
++        const altered = try std.mem.replaceOwned(u8, a, before, change[0], change[1]);
++        if (try @import("codegen/tass64/loop_word_recurrence.zig").rewrite(a, p.program, altered)) |output| try std.testing.expect(std.mem.indexOf(u8, output, "; loop pointer reuse ") == null);
++    }
++}
++
++test "pointer store reuse follows renamed source declarations and retains source ABI fallbacks" {
++    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
++    defer arena.deinit();
++    const a = arena.allocator();
++    const source = try std.Io.Dir.cwd().readFileAlloc(std.testing.io, "sampleapps/tictactoe/tictactoe.zp64", a, .limited(65536));
++    var renamed = try std.mem.replaceOwned(u8, a, source, "drawCell", "stampCell");
++    renamed = try std.mem.replaceOwned(u8, a, renamed, "pixelOffset", "locatePixel");
++    renamed = try std.mem.replaceOwned(u8, a, renamed, "offset", "displacement");
++    const p = try parser.parseSource(a, renamed);
++    const output = try pipeline.emitProgram(a, p.program);
++    try std.testing.expect(std.mem.indexOf(u8, output, "; loop pointer reuse owner=stampCell pairs=2 bytes=14") != null);
++    const unsafe = try std.mem.replaceOwned(u8, a, source, "0x0400", "0xff00");
++    const u = try parser.parseSource(a, unsafe);
++    try std.testing.expect(std.mem.indexOf(u8, try pipeline.emitProgram(a, u.program), "; loop pointer reuse ") == null);
++    const original = try parser.parseSource(a, source);
++    const before = try pipeline.emitBeforeWordRecurrenceForTest(a, original.program);
++    var configured = original.program;
++    configured.zeropage_options.zero_page.declared = true;
++    try std.testing.expect((try @import("codegen/tass64/loop_word_recurrence.zig").rewrite(a, configured, before)) == null);
++    configured = original.program;
++    configured.zeropage_options.abi.default_frame = .stack;
++    try std.testing.expect((try @import("codegen/tass64/loop_word_recurrence.zig").rewrite(a, configured, before)) == null);
++}
++
++test "pointer store reuse requires complete literal facts and nonwrapping source address bounds" {
++    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
++    defer arena.deinit();
++    const a = arena.allocator();
++    const source = try std.Io.Dir.cwd().readFileAlloc(std.testing.io, "sampleapps/tictactoe/tictactoe.zp64", a, .limited(65536));
++    const p = try parser.parseSource(a, source);
++    const before = try pipeline.emitBeforeWordRecurrenceForTest(a, p.program);
++    const ctx = try regions.prepare(a, p.program, before) orelse return error.ExpectedContext;
++    const functions = try loops.collectFunctions(a, ctx.lines);
++    const caller = for (functions.items) |f| {
++        if (std.mem.eql(u8, f.name, "drawCell")) break f;
++    } else return error.ExpectedCaller;
++    const graph = try layout.parseForSize(a, try std.mem.join(a, "\n", ctx.lines[caller.first - 1 .. caller.end + 1]));
++    const f = p.program.findFunction(caller.name).?;
++    const loop = for (f.body) |stmt| {
++        if (stmt == .for_stmt) break stmt.for_stmt;
++    } else return error.ExpectedLoop;
++    const facts = try @import("codegen/tass64/literal_formal_values.zig").collect(a, ctx);
++    const indirect = try a.alloc(bool, graph.nodes.items.len);
++    @memset(indirect, false);
++    var call_at: ?usize = null;
++    for (graph.nodes.items, 0..) |node, at| {
++        if (@import("codegen/tass64/finite_loop_control.zig").direct(node, .jsr, "pixelOffset", 0)) call_at = at;
++        if (std.mem.eql(u8, node.text, "sta (zeropage_ptr_tmp),y")) indirect[at] = try @import("codegen/tass64/loop_formal_invariants.zig").sourceIndirectWithLiterals(a, ctx, graph, f, loop.body, "offset", at, facts);
++    }
++    const pass = @import("codegen/tass64/pointer_store_reuse.zig");
++    const valid = try pass.plan(a, ctx, graph, caller.name, "drawCell_offset", indirect, facts, call_at.?) orelse return error.ExpectedReuse;
++    try std.testing.expectEqual(@as(usize, 2), valid.pairs);
++    try std.testing.expectEqual(@as(usize, 14), valid.bytes);
++    try std.testing.expectEqual(@as(usize, 16), valid.max_bytes);
++    try std.testing.expect((try pass.plan(a, ctx, graph, caller.name, "drawCell_offset", indirect, &.{}, call_at.?)) == null);
++    var wrapping = ctx;
++    wrapping.index_bytes = 65535;
++    try std.testing.expect((try pass.plan(a, wrapping, graph, caller.name, "drawCell_offset", indirect, facts, call_at.?)) == null);
++    @memset(indirect, false);
++    try std.testing.expect((try pass.plan(a, ctx, graph, caller.name, "drawCell_offset", indirect, facts, call_at.?)) == null);
++}

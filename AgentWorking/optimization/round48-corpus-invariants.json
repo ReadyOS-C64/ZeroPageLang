@@ -1,0 +1,30 @@
+{
+  "status": "green",
+  "sources": 291,
+  "complete_prior_PRGs_identical": 284,
+  "changed_prior_sources": [
+    "examples/small/22_pointer_indexing.zp64",
+    "tests/fixtures/emu/lang/pass/optimization_reference/oscar64_page_cross_copy.zp64",
+    "tests/fixtures/emu/lang/pass/optimization_reference/oscar64_wide_index_rebase.zp64",
+    "tests/fixtures/emu/lang/pass/optimization_reference/scalars_oscar64_page_cross_copy.zp64",
+    "tests/fixtures/emu/lang/pass/optimization_reference/scalars_oscar64_wide_index_rebase.zp64",
+    "tests/fixtures/emu/lang/pass/optimization_reference/zero_page_oscar64_page_cross_copy.zp64",
+    "tests/fixtures/emu/lang/pass/optimization_reference/zero_page_oscar64_wide_index_rebase.zp64"
+  ],
+  "full_prior_label_sequences_equal": 291,
+  "prior_zero_page_policy_records_equal": 291,
+  "saved_module_placement_PRGs_equal": 103,
+  "same_input_and_frozen_PRG_hashes_verified": 291,
+  "relative_to_prior": {
+    "original_cases": 291,
+    "before_bytes": 337047,
+    "after_bytes": 336644,
+    "smaller": 7,
+    "same": 284,
+    "larger": 0,
+    "timed": 285,
+    "faster": 7,
+    "same_cycles": 278,
+    "slower": 0
+  }
+}

@@ -1,0 +1,79 @@
+{
+  "status": "accepted",
+  "compiler_sha256": "ab822c696bcfa4dac1295d51afca4c92531150a734a4f91087cf8de1ca883932",
+  "prior_compiler_sha256": "991955236c846ddf79f8674ca73cea8e4f87bb5a977d8ec13dfc16a7907c8bef",
+  "units": 718,
+  "host": {
+    "language_pass": 173,
+    "compile_fail": 546,
+    "runtime_fail": 7,
+    "smoke": 109
+  },
+  "other": {
+    "sections": 74,
+    "demos": 96,
+    "report_tests": 8
+  },
+  "measurement": {
+    "sources": 288,
+    "smaller": 9,
+    "larger": 0,
+    "prg_delta": -136,
+    "faster": 8,
+    "slower": 0,
+    "core_default": {
+      "before_prg": 4332,
+      "after_prg": 4304,
+      "before_cycles": 552730,
+      "after_cycles": 551620
+    },
+    "core_scalars": {
+      "before_prg": 4017,
+      "after_prg": 3989,
+      "before_cycles": 537247,
+      "after_cycles": 536273
+    },
+    "core_scratch": {
+      "before_prg": 4343,
+      "after_prg": 4315,
+      "before_cycles": 551662,
+      "after_cycles": 550273
+    }
+  },
+  "proofs": {
+    "graph_native_pairs": 65536,
+    "graph_native_D_pairs": 32768,
+    "actual_CLI_source_native_pairs": 49152,
+    "actual_CLI_source_native_D_pairs": 24576,
+    "all_64k_ram_equal": true,
+    "RAM_masks": 0,
+    "independent_symbolic_cases_not_CPU": 65536,
+    "source_profiles_reused": 6,
+    "source_profile_binding_complete_core_triples": 3
+  },
+  "invariants": {
+    "all_label_sequences": 288,
+    "parameter_policy_arrays": 288,
+    "saved_module_placement_control_PRGs": 103
+  },
+  "scope": "Exact compact zero/nonzero value shapes before firstCFG. New inverse branch form and normalROL retain full finalflags for allbyte/Pinputs; global controls/sections/casefold validation and ASM/module/loader/placement guards. Fivecore inverses save25B plus3deadSEC bytes; structural1356cycles with measuredpage effects. Earlier inverseROL/EOR v1 rejected as slower; casefold control counterexample excluded. No localallocation/ABI/sourceflags/newsyntax. No freshVICE; latest actualROMR30.",
+  "sha256": {
+    "build/opt-after/round38/zp64c": "ab822c696bcfa4dac1295d51afca4c92531150a734a4f91087cf8de1ca883932",
+    "build/opt-after/round38/unit.log": "abd1d202ad5c0fdfa431695f6fa27d1a6dbcf6c67e952079588bc959c2ad4061",
+    "build/opt-after/round38/host.log": "ba11ce6a65431a98d06c19f0869ed1b65f1f0f7fceae580a939e82b2257903da",
+    "build/opt-after/round38/build.log": "ea46a419f23f0e5013cbdba244e0083a250b62f2bf718db7041272d01d09c2e5",
+    "build/opt-after/round38/sections-e2e-report.log": "655a818f25511e27868ccc17fe1837a0c4966c9eaf7da85da995f99dfdc20fc6",
+    "build/opt-after/round38/native-source-manifest.json": "2713a4d2f589fa0c84c8f965d0dc42e7bd6a2bcdd340a975b546e0a4926b7f3c",
+    "build/opt-after/round38/native-source-proof.json": "feb913cfda070eece22d1c3f325b2dcb45c5c17149dcf1a28d7a8c27e00c6896",
+    "AgentWorking/optimization/round38-source-freeze.json": "b441bff88b1992b694f02eac1f5a90b644ee4b693993f57f28861a9f1e1a0c0d",
+    "AgentWorking/optimization/round38-before.jsonl": "58acf848aa89b059a81cbd31b746e56a1db051260c0fd59c87e59e089e7f15db",
+    "AgentWorking/optimization/round38-after.jsonl": "649184944bf8d3f70027c4ed307e74b477e0f5debb75dd52a6ee0de865e4767a",
+    "AgentWorking/optimization/round38-comparison.md": "a39447fca06f542e91d37358ac1f21e889d3e427dda67c60d8d34c2537855d13",
+    "AgentWorking/optimization/round38-labels.json": "855a5bef98bc6352fa40afa59bf7466dd41522fe15f18874a20310e3a7abbae4",
+    "AgentWorking/optimization/round38-corpus-invariants.json": "4c3846179bb6bca7fdddd3f5b90c807b2a6380916f0a724d3257237fa705a208",
+    "AgentWorking/optimization/round38-native-provenance.json": "9dbb543ee6057a313014fa6a2bdd02389e39d27480e939df492ba9d16b013866",
+    "AgentWorking/optimization/round38-core-profile-binding.json": "8a2cbcff0a035403d2d1ea19ca3700cdf61d3ee4a4a6d3064a47b94627a84171",
+    "AgentWorking/optimization/round38-core-profiles.json": "f2a4fbbbb1d1219ffcd121cfe1a7e56d29fa423ab629a4525fbe35a7dc555dca",
+    "AgentWorking/optimization/round38-cumulative-summary.json": "3c6a4f327c5bf34a9e9c89fcd283960c6aa871b659d3d73c1b26c04f0245ce38"
+  }
+}

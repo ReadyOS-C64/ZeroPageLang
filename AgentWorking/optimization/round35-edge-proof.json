@@ -1,0 +1,56 @@
+{
+  "status": "frozen-private-R35-candidate",
+  "module": {
+    "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/general-a-implementation-agent/src/codegen/tass64/branch_a_forwarding.zig",
+    "sha256": "fe699fcd9e1bfd0dd97d278867dda86062b55603c1107406506b004cafb8174c"
+  },
+  "api": {
+    "legacy": "rewrite(allocator,assembly)",
+    "ordinary": "rewriteOrdinary(allocator,assembly)",
+    "result": "ownedResult{assembly,stats{reloads_replaced,bytes_saved}}"
+  },
+  "phase": "legacy beforebool unchanged; ordinary onceAFTERfirstCFG andbeforewordzero; secondCFGconditional onnewordinaryidentities; newcallerASTmodules/placement/module guards mandatory",
+  "unit_tests": 42,
+  "private_root_tests": 660,
+  "legacy_graph_outputs_exact": 42,
+  "native_pairs": 5931008,
+  "native_decimal_pairs": 2965504,
+  "native_bounded_cycle_pairs": 7552,
+  "native_graphs": 47,
+  "native_ram_masks": 0,
+  "authoritative_actual_core_stage_counts": [
+    {
+      "source": "tests/fixtures/emu/lang/pass/integration/tictactoe_core.zp64",
+      "legacy_before_boolean": 7,
+      "ordinary_before_boolean": 9,
+      "extra_after_boolean": 9,
+      "ordinary_after_first_cfg": 10
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/scalars_tictactoe_core.zp64",
+      "legacy_before_boolean": 7,
+      "ordinary_before_boolean": 9,
+      "extra_after_boolean": 9,
+      "ordinary_after_first_cfg": 10
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/zero_page_tictactoe_core.zp64",
+      "legacy_before_boolean": 7,
+      "ordinary_before_boolean": 9,
+      "extra_after_boolean": 9,
+      "ordinary_after_first_cfg": 10
+    }
+  ],
+  "superseded_probes": [
+    "stage-counts-before-api.jsonl",
+    "stage-counts-final.jsonl"
+  ],
+  "strategy_doc": {
+    "path": "AgentWorking/GENERAL_A_VALUE_FORWARDING_STRATEGY.md",
+    "sha256": "bc4cd0fff8792a79b4288acb858c2a8eea244666b99db444a65addfa29002092"
+  },
+  "native_proof_sha256": "bfd6f8d4135819c6e3875346cbec61cb2eaa9ff033a87e0f512e5c73eaf7027b",
+  "candidate_diff_sha256": "78598175aef68722c1baf3d5f641b068657a232b89a9db48d179abd525cb116b",
+  "production_changes": false,
+  "scope": "Standaloneproducer/fullmemoryequivalence andactualsource-stageopportunities. No integratedaftercompiler performance/size/ROM claim."
+}

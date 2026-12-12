@@ -1,0 +1,46 @@
+{
+  "functions": {
+    "add": {
+      "cases": 6936,
+      "cycle_savings": [
+        32,
+        34
+      ]
+    },
+    "sub": {
+      "cases": 6936,
+      "cycle_savings": [
+        32,
+        34
+      ]
+    },
+    "adjust": {
+      "cases": 6936,
+      "cycle_savings": [
+        62,
+        66
+      ]
+    },
+    "twice": {
+      "cases": 6936,
+      "cycle_savings": [
+        32,
+        33,
+        34
+      ]
+    }
+  },
+  "sha256": {
+    "build/opt-after/round127/zp64c-verified": "2d7ac03aa224ca4ae1b8133849c1bd21bae68441de0986cc120dce5e1ebe9a80",
+    "build/opt-after/round128/zp64c-final": "ada7c74906279adff75fe9f4ad4d288a52ce5aa2e53b346ee667a32b463538d6",
+    "build/opt-after/round13/peddle-profile.dylib": "a16fc2bf1029caf7c2e4e8c75902e930780d722ff30029a4c170a6e1960ffe49",
+    "tests/fixtures/emu/lang/pass/parity/abi/stack_direct_word_arithmetic.zp64": "d1fcb41d04850ae7af6118e7ee3b7d92cb8ac33d9df3322a2f6842691050c2bd",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round128/native/verify.py": "835ac49f17f7a5f4f15ec5f614a829e194b84173590db0d3d5907c3318387130",
+    "build/opt-after/round128/native/before.prg": "69955b87f81d350035273558851a18e282c217992c29ecb6ec95c71ec08b950f",
+    "build/opt-after/round128/native/before.prg.labels": "36c8c88452b4e1a4e192f43def462675c7c6bdf08e88e3a4be02819fdace184d",
+    "build/opt-after/round128/native/before.prg.asm": "da9a0f2d580d9bef15e98029597492e4778ab65c58c04839d7619f8203cd9d2c",
+    "build/opt-after/round128/native/after.prg": "ca9a8b80d29cbf7d164ee21979f0fd710181fbff536baa952a256b2713a4f558",
+    "build/opt-after/round128/native/after.prg.labels": "3ad6b50c3cd3c891a40dba0848f016bb738fcc3838c8d057404798d909d5d3c3",
+    "build/opt-after/round128/native/after.prg.asm": "a2f851c06cb902f05565f8605fb2db5155125c55406115343e43be80471b438e"
+  }
+}

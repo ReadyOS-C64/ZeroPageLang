@@ -3518,6 +3518,7 @@ const Parser = struct {
         else
             return error.UnsupportedBuiltin;
 
+        errdefer ast.freeStmt(self.allocator, .{ .test6502 = call });
         try self.expect(.r_paren);
         try self.expect(.semicolon);
         return .{ .test6502 = call };

@@ -35,7 +35,9 @@ test "literal increment compacts owned byte and word updates when outputs die" {
     try std.testing.expect(std.mem.indexOf(u8, assembly, "    inc word_value\n    bne zeropage_word_increment_") != null);
     try std.testing.expect(std.mem.indexOf(u8, assembly, "    inc word_value+1\n") != null);
     try std.testing.expect(std.mem.indexOf(u8, assembly, "    inc byte_value\n    lda byte_value\n") != null);
-    try std.testing.expect(std.mem.indexOf(u8, assembly, "    inc byteUnused_value\n    lda byteUnused_n\n") != null);
+    // A still holds n across the disjoint INC; late value forwarding removes
+    // its reload after the increment pass has established this packet.
+    try std.testing.expect(std.mem.indexOf(u8, assembly, "    inc byteUnused_value\n    clc\n    adc #1\n") != null);
 }
 
 test "literal increment keeps status at return and retains observable operand paths" {

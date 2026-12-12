@@ -182,6 +182,164 @@ pub fn rewriteWithDirectBases(allocator: std.mem.Allocator, program: ast.Program
     return rewriteInternal(allocator, program, assembly, true);
 }
 
+const layout = @import("branch_layout.zig");
+
+/// Shared canonical ownership gate for scheduling a delayed ordinary value
+/// load across the same compiler-only pointer arithmetic scratch stores.
+pub fn permitsStoreSchedulingScratch(a: std.mem.Allocator, program: ast.Program, lines: []const []const u8, model: storage.Model) !bool {
+    // Effect/origin parsing normalizes addressing hints. A forced byte base
+    // elsewhere must not masquerade as an ordinary frame while accessing a
+    // different physical page (including an indexed HW-stack observation).
+    for (lines) |raw| {
+        const text = trim(raw);
+        _ = machine.Instruction.parse(text) orelse continue;
+        const split = std.mem.indexOfAny(u8, text, " \t") orelse continue;
+        const operand = trim(text[split..]);
+        if (operand.len >= 3 and operand[0] == '@' and std.ascii.toLower(operand[1]) == 'b' and std.ascii.isWhitespace(operand[2])) return false;
+    }
+    return try fixedPair(a, program, lines) != null and valueWord(model, lines) != null;
+}
+
+// A size parse is not a control proof. A regional consumer permits only real
+// source calls, internal named branches and one externally callable entry.
+// All physical JSRs must precede EVERY edit; tail padding then preserves their
+// PCs/return bytes as well as following functions/data. This is deliberately
+// separate from the normal whole-image pass's opaque-assembly exclusion.
+pub fn regionControls(program: ast.Program, graph: layout.Analysis, lines: []const []const u8, first: usize, end: usize, first_edit: ?usize, owner: []const u8) bool {
+    if (!graph.complete or graph.nodes.items.len < 2 or !std.mem.eql(u8, layout.label(graph.nodes.items[0].text) orelse "", owner) or
+        !std.mem.eql(u8, graph.nodes.items[graph.nodes.items.len - 1].text, "rts")) return false;
+    for (graph.nodes.items) |node| {
+        if (layout.label(node.text)) |name| {
+            var definitions: usize = 0;
+            for (lines, 0..) |raw, i| {
+                const text = trim(raw);
+                if (layout.label(text)) |defined| {
+                    if (same(defined, name)) definitions += 1;
+                    continue;
+                }
+                if (text.len == 0 or text[0] == ';') continue;
+                if (machine.Instruction.parse(text)) |inst| {
+                    if ((inst.op == .jmp or inst.op == .jsr or layout.conditional(inst.op)) and inst.operand == .direct and
+                        inst.operand.direct.offset == 0 and same(inst.operand.direct.name, name) and
+                        ((i > first and i < end) or (std.mem.eql(u8, name, owner) and inst.op == .jsr))) continue;
+                }
+                if (layout.tokenPresent(text, name)) return false;
+            }
+            if (definitions != 1) return false;
+        } else {
+            const inst = machine.Instruction.parse(node.text) orelse return false;
+            if (inst.op == .brk or inst.op == .rti) return false;
+            if (inst.op != .jmp and inst.op != .jsr and !layout.conditional(inst.op)) continue;
+            if (inst.operand != .direct or inst.operand.direct.offset != 0) return false;
+            const split = std.mem.indexOfAny(u8, node.text, " \t") orelse return false;
+            if (!std.mem.eql(u8, trim(node.text[split..]), inst.operand.direct.name)) return false;
+            if (inst.op == .jsr) {
+                if ((if (first_edit) |edit| node.index >= edit else false) or program.findFunction(inst.operand.direct.name) == null) return false;
+                var definitions: usize = 0;
+                for (lines) |raw| if (layout.label(trim(raw))) |name| {
+                    if (same(name, inst.operand.direct.name)) definitions += 1;
+                };
+                if (definitions != 1) return false;
+            } else if (graph.target(inst.operand.direct.name) == null) return false;
+        }
+    }
+    return true;
+}
+
+/// Reuse the exact existing pointer arithmetic recipes in closed ordinary
+/// application regions. Original complete source/pointer origins and native
+/// value-carrying accesses must avoid the entire changed code extent. A
+/// following absolute-indexed data proof may classify ordinary ignored dummy
+/// reads separately, under the existing whole-source physical-observer guard.
+/// All calls retain their physical addresses;
+/// all endpoint registers/flags, V/final P words and source/HW writes stay.
+/// Direct-base folding omits only the two private transient P preloads. Source
+/// ZP/HW observers and opaque effects fail the existing R228 query. No changed
+/// source bounds, new arithmetic recipe or relaxed global admission is used.
+pub fn rewriteApplicationRegions(a: std.mem.Allocator, program: ast.Program, assembly: []const u8) !?[]u8 {
+    const options = program.zeropage_options;
+    if (program.zeropage_module != null or options.modules != null or options.stack != null or options.memory.placements.len != 0 or
+        options.abi.functions.len != 0 or options.abi.default_frame != .static or options.zero_page.declared or options.image.load_addr < 0x0801 or
+        std.mem.indexOf(u8, assembly, "; inline asm") == null or std.mem.indexOf(u8, assembly, "; fixed-extent regional pointer forwarding") != null) return null;
+    for (program.functions) |function| if (function.exported and !std.mem.eql(u8, function.name, "main")) return null;
+    var lines: std.ArrayList([]const u8) = .empty;
+    defer lines.deinit(a);
+    var split = std.mem.splitScalar(u8, assembly, '\n');
+    while (split.next()) |line| try lines.append(a, line);
+    if (!directBaseLayout(lines.items)) return null;
+    const pair = try fixedPair(a, program, lines.items) orelse return null;
+    if (pair > 0xfd) return null;
+    var model = storage.Model.init(a);
+    defer model.deinit();
+    try model.collect(assembly);
+    const value = valueWord(model, lines.items) orelse return null;
+    if (model.frames.items[value.frame].upper > 0x8000) return null;
+    const index_bytes = try @import("placement_domains.zig").boundedLeafIndexBytes(a, program, .{ .start = options.image.load_addr, .end = 0x8000 }) orelse return null;
+    var bounds = try @import("leaf_region_layout.zig").collect(a, lines.items, model) orelse return null;
+    defer bounds.deinit(a);
+    var output: std.Io.Writer.Allocating = .init(a);
+    defer output.deinit();
+    var copied: usize = 0;
+    var changed = false;
+    var i: usize = 0;
+    while (i < lines.items.len) : (i += 1) {
+        const owner = storage.sectionOwner(trim(lines.items[i]), "code") orelse continue;
+        const function = program.findFunction(owner) orelse continue;
+        if (function.exported) continue;
+        const region = bounds.function(owner) orelse continue;
+        if (region.first < 0x0801 or region.end >= 0x8000 or !bounds.disjointOriginsWithFollowingIndexed(model, lines.items, owner, index_bytes)) continue;
+        var end = i + 1;
+        while (end < lines.items.len and !std.mem.startsWith(u8, trim(lines.items[end]), "; zeropage_section_end ")) : (end += 1) {}
+        if (end == lines.items.len) return null;
+        const part = try std.mem.join(a, "\n", lines.items[i .. end + 1]);
+        defer a.free(part);
+        var graph = try layout.parseForSize(a, part);
+        defer graph.deinit(a);
+        var fragment: std.Io.Writer.Allocating = .init(a);
+        defer fragment.deinit();
+        var bytes: usize = 0;
+        var first_edit: ?usize = null;
+        var j = i;
+        while (j <= end) : (j += 1) {
+            if (j + 15 <= end) if (directBase(model, lines.items, j, owner, value, model.frames.items[value.frame].domain)) |base| {
+                // The shared ordinary recipe's13-byte saving relies on both
+                // source words/V being absolute and the canonical P being ZP.
+                const base_loc = model.resolve(.{ .name = base }, 2).?;
+                const index_name = loadedWord(lines.items[j + 4], lines.items[j + 5]).?;
+                const index_loc = model.resolve(.{ .name = index_name }, 2).?;
+                if (model.frames.items[base_loc.frame].lower >= 0x0200 and model.frames.items[base_loc.frame].upper <= 0x8000 and
+                    model.frames.items[index_loc.frame].lower >= 0x0200 and model.frames.items[index_loc.frame].upper <= 0x8000)
+                {
+                    try fragment.writer.print("{s}\n{s}\n", .{ lines.items[j + 4], lines.items[j + 5] });
+                    try writeForwarded(&fragment.writer, lines.items[j + 6 .. j + 15], base);
+                    bytes += 13;
+                    if (first_edit == null) first_edit = j - i;
+                    j += 14;
+                    continue;
+                }
+            };
+            if (j + 9 <= end and pattern(lines.items, j)) {
+                try writeForwarded(&fragment.writer, lines.items[j .. j + 9], Pointer);
+                bytes += 5;
+                if (first_edit == null) first_edit = j - i;
+                j += 8;
+                continue;
+            }
+            try fragment.writer.print("{s}\n", .{lines.items[j]});
+        }
+        if (bytes == 0 or !regionControls(program, graph, lines.items, i, end, first_edit.?, owner)) continue;
+        for (lines.items[copied..i]) |line| try output.writer.print("{s}\n", .{line});
+        try output.writer.writeAll(fragment.written());
+        try output.writer.print("; fixed-extent regional pointer forwarding owner={s} bytes={d}\n    .fill {d},0\n", .{ owner, bytes, bytes });
+        copied = end + 1;
+        changed = true;
+        i = end;
+    }
+    if (!changed) return null;
+    for (lines.items[copied..]) |line| try output.writer.print("{s}\n", .{line});
+    return try output.toOwnedSlice();
+}
+
 fn rewriteInternal(allocator: std.mem.Allocator, program: ast.Program, assembly: []const u8, fold_bases: bool) !Result {
     if (program.zeropage_module != null or program.zeropage_options.modules != null or program.zeropage_options.memory.placements.len != 0 or std.mem.indexOf(u8, assembly, "; inline asm") != null) return unchanged(allocator, assembly);
     var lines: std.ArrayList([]const u8) = .empty;

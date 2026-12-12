@@ -1,0 +1,51 @@
+{
+  "source": "build/opt-after/round144/native/existing-arithmetic.zp64",
+  "source_sha256": "51fe8f1dc410ea0c4b3207b118137981d5a2909be481b61e14f4bb6754356c1f",
+  "script_sha256": "1aa6ad64cfe1d2db97d10cfa84a734d7466467eef086e81e2a5a431fe609fd78",
+  "runs": [
+    {
+      "compiler": "build/opt-after/round144/zp64c-before",
+      "compiler_sha256": "7c94c488c6628b07f93d25b3bca93fb18119efd78df40f25df6ed9938a6d9cb5",
+      "artifact_sha256": "c5b5749730dd820748a3aec25d89c5c7d1d4aa51465edffc375842359034bebb",
+      "observed": [
+        {
+          "hook": "zeropage_test6502_expect_equal_u16_0001_005a",
+          "expected": 90,
+          "actual": 33114
+        },
+        {
+          "hook": "zeropage_test6502_expect_equal_u16_0002_8002",
+          "expected": 32770,
+          "actual": 32768
+        },
+        {
+          "hook": "zeropage_test6502_expect_equal_u8_0003_0082",
+          "expected": 130,
+          "actual": 130
+        }
+      ]
+    },
+    {
+      "compiler": "build/opt-after/round144/zp64c-after",
+      "compiler_sha256": "dd2d1d0b28ef29f98968a781a6f9631586fc339657ef6afa28c63ee98c195b02",
+      "artifact_sha256": "79a6ba9eea37e2316411416abe7274b52515e851d43a7e90063a8f491e0239c2",
+      "observed": [
+        {
+          "hook": "zeropage_test6502_expect_equal_u16_0001_005a",
+          "expected": 90,
+          "actual": 90
+        },
+        {
+          "hook": "zeropage_test6502_expect_equal_u16_0002_8002",
+          "expected": 32770,
+          "actual": 32770
+        },
+        {
+          "hook": "zeropage_test6502_expect_equal_u8_0003_0082",
+          "expected": 130,
+          "actual": 130
+        }
+      ]
+    }
+  ]
+}

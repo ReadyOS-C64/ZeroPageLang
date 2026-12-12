@@ -1,0 +1,110 @@
+{
+  "status": "prototype",
+  "compiler_sha256": "853c46d043949ae67ef9b369a9e77f7a53d54fbedb79743c0f53f3732a9c9d0d",
+  "scope": "Exact assembled final-code experiment. The current liveness pass understands literal absolute indexed LDA/STA. The pinned Peddle oracle replays all 575 calibration cases. Production layout and source observer eligibility is pending.",
+  "evidence": {
+    "build/opt-after/round80/late-cfg-prototype/late_cfg_probe": "468f087ea49f0010fa530683886039818ea2df6121e1486486682d655fd291e7",
+    "build/opt-after/round80/late-cfg-prototype/cfg_dead_values.zig": "fbae9b667b10ce8bbe03a11cecba8b00995f32da872e2d6a76b2474b8f8827c2",
+    "build/opt-after/round80/late-cfg-prototype/run_calibration.py": "99f938943feaf6d7c5c7616260b4bb282872d5b85afefb78f23a7c0f949065db",
+    "build/opt-after/round80/late-cfg-prototype/calibration.json": "4994661e461785f52ce51ea190296c674345e8ba7cbb2343fc74616b9fa49b1a",
+    "build/opt-after/round80/late_cfg_probe.zig": "6dfb7234c3a5a5fddea725762aca583f448763c620e2c7797eab1d055cc7fa53"
+  },
+  "rows": [
+    {
+      "profile": "default",
+      "workload": "odd_constant_multiply",
+      "cases": 262,
+      "stats": ".{ .removed = 10, .loads_removed = 5, .carry_removed = 0, .identities_removed = 5, .bytes_saved = 20 }",
+      "before": {
+        "prg_sha256": "43229a4d0b792c2429a84d04e7f5ca630f83009b15766955c1a307946559c15b",
+        "bytes": 429,
+        "cycles": 165846,
+        "peak_stack": 4
+      },
+      "after": {
+        "prg_sha256": "372f3207c53e9f2fd9dc199b7afc062c88dcac09b08223ba4efb2bee5c424bf5",
+        "bytes": 409,
+        "cycles": 160606,
+        "peak_stack": 4
+      },
+      "files": {
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round80/calibration/artifacts/odd_constant_multiply/workload.prg": "43229a4d0b792c2429a84d04e7f5ca630f83009b15766955c1a307946559c15b",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round80/late-cfg-prototype/default/odd_constant_multiply/workload.prg": "372f3207c53e9f2fd9dc199b7afc062c88dcac09b08223ba4efb2bee5c424bf5",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round80/late-cfg-prototype/default/odd_constant_multiply/workload.prg.asm": "66da0dacea4b83aa35c8337a2d4314059f5a0541e5570b568b04e6c4639255de",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round80/late-cfg-prototype/default/odd_constant_multiply/workload.prg.labels": "6b931ba550bb99b1f36a3ee229ed8d0c19802313ae85516fe5f4bd3e32fd3736"
+      }
+    },
+    {
+      "profile": "default",
+      "workload": "bounded_reduction",
+      "cases": 33,
+      "stats": ".{ .removed = 1, .loads_removed = 1, .carry_removed = 0, .identities_removed = 0, .bytes_saved = 2 }",
+      "before": {
+        "prg_sha256": "d0b08bbad42f348f144e1ffad353b7b0cb74f1fe170c68ec3ee3a6c9870febbc",
+        "bytes": 670,
+        "cycles": 141435,
+        "peak_stack": 5
+      },
+      "after": {
+        "prg_sha256": "4d4c0704839a4b5548cbef18a5f5900ffcdfae3cbbb6635a643f52b9d284d8c6",
+        "bytes": 668,
+        "cycles": 141417,
+        "peak_stack": 5
+      },
+      "files": {
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round80/calibration/artifacts/bounded_reduction/workload.prg": "d0b08bbad42f348f144e1ffad353b7b0cb74f1fe170c68ec3ee3a6c9870febbc",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round80/late-cfg-prototype/default/bounded_reduction/workload.prg": "4d4c0704839a4b5548cbef18a5f5900ffcdfae3cbbb6635a643f52b9d284d8c6",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round80/late-cfg-prototype/default/bounded_reduction/workload.prg.asm": "adfa4ce2429800501d2759d60355daa3644db980d049cbda63184d09a2ca1c08",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round80/late-cfg-prototype/default/bounded_reduction/workload.prg.labels": "7ebba8a6b643413810c72d8b0e98698157c67591249047b34af2429865ca3a0d"
+      }
+    },
+    {
+      "profile": "default",
+      "workload": "page_cross_copy",
+      "cases": 18,
+      "stats": ".{ .removed = 0, .loads_removed = 0, .carry_removed = 0, .identities_removed = 0, .bytes_saved = 0 }",
+      "before": {
+        "prg_sha256": "6c4feef818335a79eee94869c40de1e3f10d16a24a1df91b2c03a49a82ebb17c",
+        "bytes": 509,
+        "cycles": 48989,
+        "peak_stack": 6
+      },
+      "after": {
+        "prg_sha256": "6c4feef818335a79eee94869c40de1e3f10d16a24a1df91b2c03a49a82ebb17c",
+        "bytes": 509,
+        "cycles": 48989,
+        "peak_stack": 6
+      },
+      "files": {
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round80/calibration/artifacts/page_cross_copy/workload.prg": "6c4feef818335a79eee94869c40de1e3f10d16a24a1df91b2c03a49a82ebb17c",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round80/late-cfg-prototype/default/page_cross_copy/workload.prg": "6c4feef818335a79eee94869c40de1e3f10d16a24a1df91b2c03a49a82ebb17c",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round80/late-cfg-prototype/default/page_cross_copy/workload.prg.asm": "3709e939a917d4d199af8ef534a5e8267debc7a0111c01e3f53ffdf79ae77ebb",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round80/late-cfg-prototype/default/page_cross_copy/workload.prg.labels": "b60fcf51fb1192be56350f330e464058c7658c6b9927d2088d556f8207fff1da"
+      }
+    },
+    {
+      "profile": "managed",
+      "workload": "odd_constant_multiply",
+      "cases": 262,
+      "stats": ".{ .removed = 10, .loads_removed = 5, .carry_removed = 0, .identities_removed = 5, .bytes_saved = 20 }",
+      "before": {
+        "prg_sha256": "9768059c186f6b25bfe19d1dcf1bcfab93f35ca72ff03d76bf977b043116096f",
+        "bytes": 462,
+        "cycles": 154056,
+        "peak_stack": 6
+      },
+      "after": {
+        "prg_sha256": "89ea6aaf8adc2b389b923872c79a616c37f731063759d674bdd7d7c987ce1520",
+        "bytes": 442,
+        "cycles": 148816,
+        "peak_stack": 6
+      },
+      "files": {
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round80/managed-calibration/r80/workload.prg": "9768059c186f6b25bfe19d1dcf1bcfab93f35ca72ff03d76bf977b043116096f",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round80/late-cfg-prototype/managed/odd_constant_multiply/workload.prg": "89ea6aaf8adc2b389b923872c79a616c37f731063759d674bdd7d7c987ce1520",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round80/late-cfg-prototype/managed/odd_constant_multiply/workload.prg.asm": "a79f4a63c178c0bb6d3636692b34823ba8af3ac41a6ab7e8f7274260f49c9b10",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round80/late-cfg-prototype/managed/odd_constant_multiply/workload.prg.labels": "7609ec9bd314b79c0e7840b5b8734863565f70afe7595471da20acfc6efdc3fd"
+      }
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "status": "green",
+  "manifest": "/Users/karlprosserpp/dev/c64projects/zig64/logs/vice_auto_20261208_081008/manifest.json",
+  "steps": 2,
+  "expected": 62459,
+  "method": "Real-C64 original nested workload, seed FFFF and count FF, in an exact-fit twenty-byte C8FD arena crossing a page with E0/E2 software pointers. RAM result checked with normal interrupts; frozen R165 and R166 images are already independently executed by the overflow/native proof, and the canonical overflow packet remains unchanged.",
+  "sha256": {
+    "build/opt-after/round166/native/overflow-20-e0-255.zp64": "e67eae8dd03ea6cba3849d36e86971908037250ce80b1574261a509d3dd25024",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round166/vice/stack.py": "6e92f2395b1354228fbdebc0d377bdc406da66508bb1b3907c84a944754d07b3",
+    "examples/benchmarks/calls/nested_stack.zp64": "c6007fc7936f1602456021e49ea709e64e0486c1a2b12f34cb44772983aae9b7",
+    "build/opt-after/round166/native/overflow-proof.json": "1b6730102b80a7522398d6d3820ecbfe74020f2937150075b4dcc32ca424cc5a",
+    "build/opt-after/round166/native/overflow-20-e0-255-before.prg": "f099b37cff46b6378163aa4f2516cb9cdfd0b6af64dae8c1f73bbf373c73f26a",
+    "build/opt-after/round166/native/overflow-20-e0-255-before.prg.asm": "276aecda64a76272ca0a93bf630b4de8a129ef528edaa59638e91b5fff2dcdc0",
+    "build/opt-after/round166/zp64c-before": "768fec652dc734861056581e619ba452107870a1d8102b87ad3160373cba0bca",
+    "build/opt-after/round166/native/overflow-20-e0-255-after.prg": "d640ee93e9130ed24f5a8c34fc69c200a8bc665118c3084347dac791652f07ee",
+    "build/opt-after/round166/native/overflow-20-e0-255-after.prg.asm": "fa869ac2596c03a510dfd49e3d19bff7d7da6377c23f5ceb38ae10fdd58959d7",
+    "build/opt-after/round166/zp64c-after": "dfaa78e3248db5ea8f6435dada14467804578a9bc983dc8e37d0135ddef124eb",
+    "build/opt-after/round166/vice/arena-values.vice.yaml": "cf06ca4db02e02d53a73c7fba65d2292353d3aebfe8467131db8f7b77ffe066a",
+    "/Users/karlprosserpp/dev/c64projects/zig64/logs/vice_auto_20261208_081008/manifest.json": "19563997edede5bcf04df44ac5423ba6b8ce2b1434bec1825e36de777d1daba5"
+  }
+}

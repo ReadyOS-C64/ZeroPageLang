@@ -1,0 +1,4 @@
+"""Execute unmodified section-marker checks against frozen candidate in isolation."""
+import json,os,subprocess,tempfile
+from pathlib import Path
+w=Path('build/opt-after/round249');raw=Path('scripts/verify_section_markers.sh').read_text();raw=raw.replace('ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"','ROOT_DIR='+json.dumps(str(Path.cwd()))).replace('./zig-out/bin/zp64c',str((w/'zp64c-after').resolve())).replace('OUT_DIR="build/section-marker-test"','OUT_DIR="build/opt-after/round249/section-marker-test"');copy=w/'section-check.sh';copy.write_text(raw);q=subprocess.run(['bash',str(copy)],capture_output=True,text=True,env=dict(os.environ,ZEROPAGE_64TASS=str(Path('../zeropage-tooling/bin/64tass').resolve())));(w/'sections.log').write_text(q.stdout+q.stderr);q.check_returncode();print(q.stdout,end='')

@@ -1,0 +1,32 @@
+{
+  "status": "green",
+  "steps": 2,
+  "manifest": "/Users/karlprosserpp/dev/c64projects/zig64/logs/vice_auto_20261208_121210/manifest.json",
+  "expected": 62459,
+  "contract": {
+    "removed_stores": 10,
+    "logical_cells": 3,
+    "arena_cells": 3,
+    "retained_instructions_unchanged": true,
+    "code_owner_and_address_match": true,
+    "direct_read_absence": true
+  },
+  "method": "Actual C64 original primary stack nested algorithm with self-initialized FFFF/FF inputs and a status byte derived from the independent recurrence result. Normal interrupts remain enabled. Fresh R171/R172 variant images differ only by ten owned private local writes; original unchanged primary static benchmark inputs and all source assignments/returns are separately covered by the full native suite and strengthened replays.",
+  "sha256": {
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round172/vice/stack.py": "1cec141bad6eef2d9cbab9b2231227563b466eeed63b74d5d1f17654660aa3f7",
+    "/Users/karlprosserpp/dev/c64projects/zig64/logs/vice_auto_20261208_121210/manifest.json": "53fd16d0ecc2e06d56e60cb073c3a53bb91df776191ad7aeed964f1bd00ce048",
+    "build/opt-after/round172/vice/after.prg": "e0392777f2b9e380e1c51c66f4a566ba90b2358c0a086da2bd18e28aa792a60e",
+    "build/opt-after/round172/vice/after.prg.asm": "8e49882484cf60dbeaf2e90545720e0dd73ceadf33bc56b98c804a2ce0ab741d",
+    "build/opt-after/round172/vice/after.prg.labels": "ac5e04519b91fd67b01abf0092c9a33a4301c66e115aa8a4f5ee44cab7e152c6",
+    "build/opt-after/round172/vice/after.prg.zpmap.json": "57ed38079a7fa6f3d8449ea0e2a0b322e6532b0542dbea9dc29065ac94c8167d",
+    "build/opt-after/round172/vice/before.prg": "f608e951001c88c08909192c663506eb5e613dd186134d3a3ba7dc5ef6f82043",
+    "build/opt-after/round172/vice/before.prg.asm": "ef0c4bb11322620f2e05778aaec2042564571e8803a8ba7ac59431fa51cf22cb",
+    "build/opt-after/round172/vice/before.prg.labels": "590f6b20ebee366467731e031bdbc71b29fb4b19be8b8a7fdd4daa482a2e2845",
+    "build/opt-after/round172/vice/before.prg.zpmap.json": "bcbbdc637b7b4b7474c1e0a8a89c1242701147ad18020eb01289318b9d3bfa86",
+    "build/opt-after/round172/vice/private-stores.vice.yaml": "e23a02dac440cac7de8be87f6e2438414a1af499625301cabfc296cdaecec614",
+    "build/opt-after/round172/vice/stack.zp64": "09ea273fd4779d3ca0117a57d4871611cc0e18121b063c67de3b19d13b07f477",
+    "build/opt-after/round172/zp64c-after": "c04f7fd4a14f5245ed1f786516185c4a87fa0c95b631cb520128226b0e78df9d",
+    "build/opt-after/round172/zp64c-before": "d8d625a1f6f8544eac83ab5f17f4fbba99d8c8e06ddf2821dcf1c9e5a9277e40",
+    "examples/benchmarks/calls/nested_stack.zp64": "c6007fc7936f1602456021e49ea709e64e0486c1a2b12f34cb44772983aae9b7"
+  }
+}

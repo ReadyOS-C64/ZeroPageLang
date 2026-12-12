@@ -1,0 +1,94 @@
+{
+  "format": "zeropage-r25-real-rom-provenance-v1",
+  "status": "success",
+  "actual_app_roundtrips": 1,
+  "compiler": {
+    "path": "build/last-word-qa-agent/zp64c-after",
+    "sha256": "74043c800387a49afd1c7eb3a99939ab4a316e73d09fbc2bba2f34527fff4cfb",
+    "final_pin": "build/opt-after/round25/zp64c",
+    "final_pin_sha256": "74043c800387a49afd1c7eb3a99939ab4a316e73d09fbc2bba2f34527fff4cfb"
+  },
+  "source": {
+    "path": "tests/fixtures/optimization/last_word_argument_rom_roundtrip.zp64",
+    "sha256": "b9480571cabd64f5c1023bee0bb385a9e5a569e4d8ed94e4568a63e460e4651f",
+    "imports": [
+      {
+        "name": "c64",
+        "kind": "compiler builtin; frozen compiler hash identifies implementation"
+      }
+    ]
+  },
+  "program": {
+    "build/last-word-qa-agent/vice/last_word_argument_rom_roundtrip.prg": "62a1574b6ad481b7208a8cd55e698b8cf6819fa17fac25d93c6668fd3fdfa59c",
+    "build/last-word-qa-agent/vice/last_word_argument_rom_roundtrip.prg.asm": "5b2348ec3dff381398856c3442fcee57666c45debab9bd596f9760039196b952",
+    "build/last-word-qa-agent/vice/last_word_argument_rom_roundtrip.prg.labels": "639e28873af8bc5d35a0780ec3af7d35f8fa358a2d897e9927b0e3a994eaf521",
+    "build/last-word-qa-agent/vice/last_word_argument_rom_roundtrip.prg.zpmap.json": "37fa0462122681d6c3350abd78cab66e02ebb1a8e6fbdab9bdc880787613ef6a"
+  },
+  "proof": {
+    "path": "build/last-word-qa-agent/vice/real-rom-proof-final.json",
+    "sha256": "26da5760ac07e2b629aa5da6cebe748744833b387ae7205e7f81e287ded8edde"
+  },
+  "driver": {
+    "path": "build/last-word-qa-agent/vice/rom_roundtrips.py",
+    "sha256": "62a872eba5bc0a1afe3094686329a12883efd70516485f1ce299984fc4ee7e66",
+    "command": "/opt/homebrew/bin/python3 build/last-word-qa-agent/vice/rom_roundtrips.py"
+  },
+  "harness": {
+    "binary": "build/vice-harness/ViceTasks.Binary/bin/Debug/net8.0/ViceTasks.Binary.dll",
+    "sha256": "490f36a0740ec1739f4183146324b916021aa38745aeac47cd01a3d94c7cffe8",
+    "working_directory": "/Users/karlprosserpp/dev/c64projects/zig64/build/last-word-qa-agent/vice",
+    "manifest": "build/last-word-qa-agent/vice/logs/vice_auto_20261110_033105/manifest.json",
+    "manifest_sha256": "585f3b305e85b4e5a2c821d23422e209bc0e5074c1d9e7852c2be7f169fdc5d0",
+    "compiled_plan": "/Users/karlprosserpp/dev/c64projects/zig64/build/last-word-qa-agent/vice/logs/generated_runners/zeropage_last_word_rom_roundtrip_launch/20261110_033105/compiled_plan.json",
+    "compiled_runner": "/Users/karlprosserpp/dev/c64projects/zig64/build/last-word-qa-agent/vice/logs/generated_runners/zeropage_last_word_rom_roundtrip_launch/20261110_033105/runner.sh",
+    "command": "DEVELOPER_DIR=/Library/Developer/CommandLineTools PATH=/opt/homebrew/Cellar/vice/3.10/bin:$PATH dotnet /Users/karlprosserpp/dev/c64projects/zig64/build/vice-harness/ViceTasks.Binary/bin/Debug/net8.0/ViceTasks.Binary.dll run-plan --plan /Users/karlprosserpp/dev/c64projects/zig64/build/last-word-qa-agent/vice/launch.yaml --no-tui"
+  },
+  "vice": {
+    "path": "/opt/homebrew/Cellar/vice/3.10/bin/x64sc",
+    "sha256": "a183f1c9b09a2d3d617b71c298f564df7ee2c8e9c31e01949a2da4a60e45269f",
+    "launch": "-default stock C64 boot, loaded via monitor loadbasic; actual keyboard SYS2061 establishes ROM caller stack. No direct-PC entry.",
+    "monitor_binary_port": 7602,
+    "monitor_text_port": 7702
+  },
+  "actual_checks": [
+    "after CHROUT/GETIN and stockIRQ tick, liveAcrossRom_value81FF/maskDA5F still present",
+    "consume_value5BA0 and actual callee entry A=X=5B; N/Z/I/D clear",
+    "all 142 BASIC bytes02\u20138F and 12 claimed bytes across six claims restored",
+    "real RTS returnsE147, SP F7\u2192F9 expected pop2, IRQ I clear, port01=37",
+    "subsequent BASIC POKE markerA0 and PRINT1000/READY"
+  ],
+  "scope": "Only normal SYS return; ROM/IRQ legitimately mutate KERNAL workspace90\u2013FA, which is not required unchanged. Earlier boot-only cwd-correction artifacts private,0 app executions, not a passed gate.",
+  "shutdown": {
+    "owned_pids": {
+      "96628": "absent",
+      "96636": "absent",
+      "97404": "absent",
+      "97409": "absent"
+    },
+    "boot_only_aborted_pids": [
+      96628,
+      96636
+    ],
+    "actual_roundtrip_pids": [
+      97404,
+      97409
+    ],
+    "harness_exit_code": 0
+  },
+  "artifacts": {
+    "build/last-word-qa-agent/vice/real-rom-proof.json": "f26bae845d37eaf3a746ce1229ee2422dd78d80bfdc496e23c22e3873221f4e1",
+    "build/last-word-qa-agent/vice/shutdown-processes.json": "b563c99e8cf7835337dcfdf6725bf4f6fba570d7d0ae99cb4270aaae2bb2ed0a",
+    "build/last-word-qa-agent/vice/launch.log": "d6309af26f86901ac842c2f1d416122869437979f318980ce38ea6d82389c62e",
+    "build/last-word-qa-agent/vice/last_word_argument_rom_roundtrip.prg.asm": "5b2348ec3dff381398856c3442fcee57666c45debab9bd596f9760039196b952",
+    "build/last-word-qa-agent/vice/real-rom-proof-final.json": "26da5760ac07e2b629aa5da6cebe748744833b387ae7205e7f81e287ded8edde",
+    "build/last-word-qa-agent/vice/rom_roundtrips.py": "62a872eba5bc0a1afe3094686329a12883efd70516485f1ce299984fc4ee7e66",
+    "build/last-word-qa-agent/vice/1_kernal-zp-after.bin": "ff03895720c406123afd44694ea461d33784377043d609432ed550a58c9ae920",
+    "build/last-word-qa-agent/vice/monitor-transcript.txt": "539a16c5e16d277c96a3f3cee9cccc2d46c507d972c1fe8ef2af12cc86ec6759",
+    "build/last-word-qa-agent/vice/last_word_argument_rom_roundtrip.prg": "62a1574b6ad481b7208a8cd55e698b8cf6819fa17fac25d93c6668fd3fdfa59c",
+    "build/last-word-qa-agent/vice/last_word_argument_rom_roundtrip.prg.zpmap.json": "37fa0462122681d6c3350abd78cab66e02ebb1a8e6fbdab9bdc880787613ef6a",
+    "build/last-word-qa-agent/vice/1_kernal-zp-before.bin": "ceee4942822a5f0a272b8eb9c6f9ff27c14e01f0a3db9de8353ad920582c980d",
+    "build/last-word-qa-agent/vice/last_word_argument_rom_roundtrip.prg.labels": "639e28873af8bc5d35a0780ec3af7d35f8fa358a2d897e9927b0e3a994eaf521",
+    "build/last-word-qa-agent/vice/launch.yaml": "c1ac1260efa9f2bb268178162011c0a6aed48d9f8c0414a33def3bcb95c254cd",
+    "build/last-word-qa-agent/vice/1_kernal-screen.txt": "5500edc0ccb339343565afe6a216461f9d1a9d7c61ea44c9121aef2d891f274d"
+  }
+}

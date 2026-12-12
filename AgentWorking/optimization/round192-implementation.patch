@@ -1,0 +1,356 @@
+--- a/src/codegen/tass64/readonly_parameter_alias.zig
++++ b/src/codegen/tass64/readonly_parameter_alias.zig
+@@ -130,27 +130,55 @@
+     stores: usize,
+     definition: usize,
+     span: Span,
++    equality_mask: u2,
+ };
++
++const SnapshotSource = struct { name: []const u8, equality_mask: u2 };
+ 
+ // Earlier forwarding can keep a freshly published word in A/X instead of
+ // reloading it. Both complete adjacent recipes establish exactly the bytes
+ // consumed by the following formal STA/STX, without changing registers/flags.
+-fn snapshotSource(lines: []const []const u8, stores: usize) ?[]const u8 {
++fn snapshotSource(lines: []const []const u8, stores: usize) ?SnapshotSource {
+     if (stores < 2) return null;
++    // Word masks retain low A on the hardware stack while computing high X.
++    // Bind the complete original packet; do not delete or reconstruct a push,
++    // pop, flag producer or the (possibly distinct) logical high byte.
++    if (stores >= 7 and same(trim(lines[stores - 1]), "pla") and
++        same(trim(lines[stores - 2]), "tax") and same(trim(lines[stores - 4]), "txa") and
++        same(trim(lines[stores - 5]), "pha"))
++    {
++        const mask = machine.Instruction.parse(trim(lines[stores - 3])) orelse return null;
++        const low = machine.Instruction.parse(trim(lines[stores - 6])) orelse return null;
++        if (mask.op == .@"and" and mask.operand == .immediate and
++            (machine.integer(mask.operand.immediate) orelse return null) <= 255 and
++            low.op == .lda and low.operand == .direct and low.operand.direct.offset == 0 and
++            calls.exact(trim(lines[stores - 7]), .ldx, low.operand.direct.name, 1))
++            return .{ .name = low.operand.direct.name, .equality_mask = 1 };
++    }
+     const previous = machine.Instruction.parse(trim(lines[stores - 1])) orelse return null;
+     if (previous.operand != .direct) return null;
+     const reference = previous.operand.direct;
+-    if (previous.op == .lda and reference.offset == 0 and
+-        calls.exact(trim(lines[stores - 2]), .ldx, reference.name, 1)) return reference.name;
++    if (previous.op == .lda and reference.offset == 0) {
++        if (calls.exact(trim(lines[stores - 2]), .ldx, reference.name, 1))
++            return .{ .name = reference.name, .equality_mask = 3 };
++        // Only the low caller byte is equal here. The complete formal A/X
++        // snapshot still exists logically; X can differ from the caller high
++        // byte. A global read-footprint proof must rule out every high read.
++        const high = machine.Instruction.parse(trim(lines[stores - 2])) orelse return null;
++        if (high.op == .ldx and high.operand == .immediate and
++            (machine.integer(high.operand.immediate) orelse return null) <= 255)
++            return .{ .name = reference.name, .equality_mask = 1 };
++    }
+     if (previous.op == .stx and reference.offset == 1 and
+-        calls.exact(trim(lines[stores - 2]), .sta, reference.name, 0)) return reference.name;
++        calls.exact(trim(lines[stores - 2]), .sta, reference.name, 0)) return .{ .name = reference.name, .equality_mask = 3 };
+     return null;
+ }
+ 
+-fn verify(graph: layout.Analysis, model: storage.Model, span: Span, formal: []const u8, target: storage.Location, definition: usize, stores: usize, actual: []const u8, source: storage.Location) bool {
++fn verify(graph: layout.Analysis, model: storage.Model, span: Span, formal: []const u8, target: storage.Location, definition: usize, stores: usize, actual: SnapshotSource, source: storage.Location) bool {
+     const lines = graph.raw.items;
++    const snapshot = snapshotSource(lines, stores) orelse return false;
+     if (stores < 2 or stores + 1 >= span.begin or !model.disjoint(source, 2, target, 2) or
+-        !same(snapshotSource(lines, stores) orelse return false, actual) or
++        !same(snapshot.name, actual.name) or snapshot.equality_mask != actual.equality_mask or
+         !calls.exact(trim(lines[stores]), .sta, formal, 0) or !calls.exact(trim(lines[stores + 1]), .stx, formal, 1)) return false;
+     var reads: usize = 0;
+     // Every formal reference, including numeric/symbolic aliases and address
+@@ -177,6 +205,7 @@
+                         if (!same(ref.name, formal) or ref.offset < 0 or ref.offset > 1) return false;
+                         if (index != stores and index != stores + 1) {
+                             if (index <= span.begin or index >= span.end or effects.memory != .read) return false;
++                            if (ref.offset == 1 and actual.equality_mask & 2 == 0) return false;
+                             reads += 1;
+                         }
+                     } else if (token) return false;
+@@ -208,7 +237,8 @@
+     }
+     if (reads == 0) return false;
+     // Keep the validated source loads/publication and all raw producers. The
+-    // complete source word equals A/X immediately before the formal stores.
++    // certified read bytes equal the corresponding caller bytes. The full
++    // formal A/X value remains a source snapshot even in the low-only mode.
+     // Stability begins here, after both publication bytes exist; no control
+     // entry, call or later write may invalidate it through the last body read.
+     var stack_depth: usize = 0;
+@@ -285,16 +315,16 @@
+             for (graph.raw.items[0..span.begin], 0..) |line, stores| {
+                 if (!calls.exact(trim(line), .sta, formal, 0) or stores < 2) continue;
+                 const actual = snapshotSource(graph.raw.items, stores) orelse continue;
+-                const source = ownedWord(model, span.caller, actual) orelse continue;
++                const source = ownedWord(model, span.caller, actual.name) orelse continue;
+                 var typed = false;
+                 for (plan.slots) |slot| {
+                     if ((slot.kind == .local or slot.kind == .param) and slot.ty == .u16 and slot.size == 2) {
+                         const label = try std.fmt.allocPrint(temp, "{s}_{s}", .{ span.caller, slot.name });
+-                        if (same(label, actual)) typed = true;
++                        if (same(label, actual.name)) typed = true;
+                     }
+                 }
+-                if (!typed or allocation(graph, model, actual, source) == null or !verify(graph, model, span, formal, target, definition, stores, actual, source)) continue;
+-                try candidates.append(temp, .{ .caller = span.caller, .owner = function.name, .binding = param.name, .formal = formal, .actual = actual, .stores = stores, .definition = definition, .span = span });
++                if (!typed or allocation(graph, model, actual.name, source) == null or !verify(graph, model, span, formal, target, definition, stores, actual, source)) continue;
++                try candidates.append(temp, .{ .caller = span.caller, .owner = function.name, .binding = param.name, .formal = formal, .actual = actual.name, .stores = stores, .definition = definition, .span = span, .equality_mask = actual.equality_mask });
+             }
+         }
+     }
+@@ -309,7 +339,9 @@
+         var replacement: ?[]const u8 = null;
+         for (candidates.items) |candidate| {
+             if (index == candidate.definition) {
+-                replacement = try std.fmt.allocPrint(temp, "    ; zeropage_readonly_parameter_alias caller={s} owner={s} binding={s} label={s} actual={s} width=2\n    ; zeropage_elided_static_parameter owner={s} binding={s} label={s} width=2", .{ candidate.caller, candidate.owner, candidate.binding, candidate.formal, candidate.actual, candidate.owner, candidate.binding, candidate.formal });
++                const kind = if (candidate.equality_mask == 3) "alias" else "byte_alias";
++                const mask = if (candidate.equality_mask == 3) "" else " read_mask=1";
++                replacement = try std.fmt.allocPrint(temp, "    ; zeropage_readonly_parameter_{s} caller={s} owner={s} binding={s} label={s} actual={s} width=2{s}\n    ; zeropage_elided_static_parameter owner={s} binding={s} label={s} width=2", .{ kind, candidate.caller, candidate.owner, candidate.binding, candidate.formal, candidate.actual, mask, candidate.owner, candidate.binding, candidate.formal });
+             } else if (index == candidate.definition + 1) {
+                 replacement = "    ; zeropage_elided_static_allocation";
+             } else if (index == candidate.stores or index == candidate.stores + 1) {
+@@ -514,3 +546,103 @@
+         try check(test_source, text, false);
+     }
+ }
++
++const low_head = "* = $2000\n; zeropage_section_begin owner=function:run kind=code\nrun:\n    ldx #129\n    lda run_state\n    sta leaf_state\n    stx leaf_state+1\n";
++const low_body = "; zeropage_inline_begin function=leaf\n    lda leaf_state\n    clc\n    adc #5\n    tay\n    txa\n    adc #3\n    tax\n    tya\n; zeropage_inline_end function=leaf\n";
++fn checkLow(text: []const u8, expected: bool) !void {
++    const parsed = try parser.parseSource(test_allocator, test_source);
++    defer parsed.deinit(test_allocator);
++    const result = try rewrite(test_allocator, parsed.program, text);
++    defer if (result) |value| test_allocator.free(value);
++    try std.testing.expectEqual(expected, result != null);
++    if (result) |value| {
++        try std.testing.expect(std.mem.indexOf(u8, value, "; zeropage_readonly_parameter_byte_alias caller=run owner=leaf binding=state label=leaf_state actual=run_state width=2 read_mask=1") != null);
++        try std.testing.expect(std.mem.indexOf(u8, value, "    ; zeropage_private_parameter_store caller=run owner=leaf binding=state label=leaf_state byte=1 register=x") != null);
++        try std.testing.expect(std.mem.indexOf(u8, value, "    lda run_state\n    clc\n    adc #5\n") != null);
++        try std.testing.expect(std.mem.indexOf(u8, value, "    sta leaf_state\n") == null);
++        try std.testing.expect(std.mem.indexOf(u8, value, "leaf_state:\n") == null);
++        // Every raw producer and source/hardware operation remains. Only
++        // certified reads, the formal stores and exact data may change.
++        try std.testing.expect(std.mem.indexOf(u8, value, "    txa\n    adc #3\n    tax\n    tya\n") != null);
++        try std.testing.expect((try rewrite(test_allocator, parsed.program, value)) == null);
++    }
++}
++test "readonly low byte aliases preserve a complete distinct high snapshot" {
++    for ([_][]const u8{ "#0", "#129", "#$ff" }) |high| {
++        const prefix = try std.mem.replaceOwned(u8, test_allocator, low_head, "#129", high);
++        defer test_allocator.free(prefix);
++        const text = try std.mem.concat(test_allocator, u8, &.{ prefix, "    pha\n    lda #17\n    pla\n", low_body, test_tail });
++        defer test_allocator.free(text);
++        try checkLow(text, true);
++    }
++}
++test "readonly low byte requires the entire formal read footprint to be low" {
++    for ([_][]const u8{ "    lda leaf_state+1\n", "    adc leaf_state+1\n", "    ldx leaf_state+1\n", "    inc leaf_state\n", "    sta leaf_state+1\n", "entry:\n" }) |read| {
++        const text = try std.mem.concat(test_allocator, u8, &.{ low_head, "; zeropage_inline_begin function=leaf\n", read, "    lda leaf_state\n; zeropage_inline_end function=leaf\n", test_tail });
++        defer test_allocator.free(text);
++        try checkLow(text, false);
++    }
++    try checkLow(low_head ++ body ++ test_tail, false);
++}
++test "readonly low byte rejects incomplete producers snapshots and later source mutations" {
++    for ([_][]const u8{ "    ldx #256\n    lda run_state\n", "    ldx #<run_state\n    lda run_state\n", "    ldy #0\n    lda run_state\n", "    ldx #0\n    lda run_state+1\n", "    ldx #0\n    lda run_state\n    inx\n", "    ldx #0\nentry:\n    lda run_state\n" }) |producer| {
++        const text = try std.mem.concat(test_allocator, u8, &.{ "* = $2000\n; zeropage_section_begin owner=function:run kind=code\nrun:\n", producer, "    sta leaf_state\n    stx leaf_state+1\n", low_body, test_tail });
++        defer test_allocator.free(text);
++        try checkLow(text, false);
++    }
++    for ([_][]const u8{ "    inc run_state\n", "    inc run_state+1\n", "    php\n    plp\n", "    jsr helper\n" }) |mutation| {
++        const text = try std.mem.concat(test_allocator, u8, &.{ low_head, mutation, low_body, test_tail });
++        defer test_allocator.free(text);
++        try checkLow(text, false);
++    }
++    for ([_][]const u8{ "    stx leaf_state+1\n", "    sta leaf_state\n" }) |store| {
++        const text = try std.mem.replaceOwned(u8, test_allocator, low_head ++ low_body ++ test_tail, store, "");
++        defer test_allocator.free(text);
++        try checkLow(text, false);
++    }
++}
++test "readonly low byte retains source privacy types and exact allocation boundaries" {
++    const parsed = try parser.parseSource(test_allocator, test_source);
++    defer parsed.deinit(test_allocator);
++    var functions = try test_allocator.dupe(ast.Function, parsed.program.functions);
++    defer test_allocator.free(functions);
++    var program = parsed.program;
++    program.functions = functions;
++    functions[0].exported = true;
++    try std.testing.expect((try rewrite(test_allocator, program, low_head ++ low_body ++ test_tail)) == null);
++    functions[0].exported = false;
++    var policies = [_]ast.FunctionFramePolicy{.{ .name = "leaf", .frame = .static }};
++    program.zeropage_options.abi.functions = &policies;
++    try std.testing.expect((try rewrite(test_allocator, program, low_head ++ low_body ++ test_tail)) == null);
++    for ([_][]const u8{ "run_state:\n", "leaf_state:\n" }) |label| {
++        const text = try std.mem.replaceOwned(u8, test_allocator, low_head ++ low_body ++ test_tail, label, if (same(label, "run_state:\n")) "run_state:\nrun_alias:\n" else "leaf_state:\nleaf_alias:\n");
++        defer test_allocator.free(text);
++        try checkLow(text, false);
++    }
++}
++
++test "readonly low byte proves a retained word mask hardware packet" {
++    const begin = "* = $2000\n; zeropage_section_begin owner=function:run kind=code\nrun:\n";
++    const packet = "    ldx run_state+1\n    lda run_state\n    pha\n    txa\n    and #0\n    tax\n    pla\n";
++    const stores = "    sta leaf_state\n    stx leaf_state+1\n";
++    for ([_][]const u8{ "#0", "#129", "#$ff" }) |mask| {
++        const producer = try std.mem.replaceOwned(u8, test_allocator, packet, "#0", mask);
++        defer test_allocator.free(producer);
++        const text = try std.mem.concat(test_allocator, u8, &.{ begin, producer, stores, low_body, test_tail });
++        defer test_allocator.free(text);
++        try checkLow(text, true);
++        const parsed = try parser.parseSource(test_allocator, test_source);
++        defer parsed.deinit(test_allocator);
++        const output = (try rewrite(test_allocator, parsed.program, text)).?;
++        defer test_allocator.free(output);
++        try std.testing.expect(std.mem.indexOf(u8, output, producer) != null);
++    }
++    for ([_][2][]const u8{ .{ "pha\n", "php\n" }, .{ "pla\n", "plp\n" }, .{ "tax\n", "tay\n" }, .{ "txa\n", "tya\n" }, .{ "#0", "#256" }, .{ "#0", "#<run_state" }, .{ "    txa\n", "interior:\n    txa\n" } }) |edit| {
++        const producer = try std.mem.replaceOwned(u8, test_allocator, packet, edit[0], edit[1]);
++        defer test_allocator.free(producer);
++        const text = try std.mem.concat(test_allocator, u8, &.{ begin, producer, stores, low_body, test_tail });
++        defer test_allocator.free(text);
++        try checkLow(text, false);
++    }
++    try checkLow(begin ++ packet ++ stores ++ body ++ test_tail, false);
++}
+--- /dev/null
++++ b/scripts/run_masked_parameter_calibration.py
+@@ -0,0 +1,61 @@
++"""Measure matched static/stack calls with distinct caller/formal high bytes.
++
++The tagged caller word keeps the seed high byte; its masked argument has high
++zero. Both variants implement the existing independent leaf integer protocol.
++"""
++import argparse
++import json
++import os
++from pathlib import Path
++import shutil
++
++from call_calibration_measure import make_machine, run_workload
++from run_call_calibration import ROOT, command_tool, run, sha
++
++
++def main():
++    if not __debug__:
++        raise SystemExit('Verification requires assertions; do not use Python -O.')
++    parser = argparse.ArgumentParser(description=__doc__)
++    parser.add_argument('--output', type=Path, required=True)
++    parser.add_argument('--compiler', type=Path, default=ROOT / 'zig-out/bin/zp64c')
++    parser.add_argument('--library', type=Path, required=True)
++    args = parser.parse_args()
++    output = args.output.resolve()
++    output.mkdir(parents=True, exist_ok=True)
++    compiler = output / 'zp64c-frozen'
++    if compiler.exists():
++        if sha(compiler) != sha(args.compiler):
++            raise RuntimeError('output belongs to a different compiler; use another directory')
++    else:
++        shutil.copy2(args.compiler.resolve(), compiler)
++    env = dict(os.environ, ZEROPAGE_64TASS=str(command_tool('ZEROPAGE_64TASS', '64tass', '64tass')))
++    rows = []
++    for variant in ('static', 'stack'):
++        source = ROOT / f'examples/benchmarks/calls/masked_{variant}.zp64'
++        folder = output / variant
++        folder.mkdir(exist_ok=True)
++        artifact = folder / 'workload.prg'
++        command = [compiler, 'compile', source, '-o', artifact]
++        run(command, folder, folder / 'compile.log', env)
++        rows.append(dict(compiler='zeropage-masked-' + variant, compiler_sha256=sha(compiler),
++                         workload='leaf', source_profile='masked-word-parameters', source=str(source),
++                         source_sha256=sha(source), command=list(map(str, command)), artifact=str(artifact),
++                         software_stack=dict(base=0xC800, capacity=256, zp_sp=0xF7, zp_fp=0xF9) if variant == 'stack' else None,
++                         files={'workload.prg': sha(artifact)}))
++    manifest = output / 'masked-builds.json'
++    manifest.write_text(json.dumps(rows, indent=2) + '\n')
++    lib, machine = make_machine(args.library.resolve())
++    try:
++        measured = [run_workload(lib, machine, row) for row in rows]
++    finally:
++        lib.calibration_destroy(machine)
++    assert len(measured) == 2 and sum(row['cases'] for row in measured) == 450
++    (output / 'masked-measurements.json').write_text(json.dumps(dict(status='green',
++        runner_sha256=sha(args.library), manifest_sha256=sha(manifest), rows=measured), indent=2) + '\n')
++    for row in measured:
++        print(row['compiler'], row['cases'], row['footprint']['prg_bytes'], row['metrics']['cycles'])
++
++
++if __name__ == '__main__':
++    main()
+--- /dev/null
++++ b//Users/karlprosserpp/dev/c64projects/zig64/examples/benchmarks/calls/masked_static.zp64
+@@ -0,0 +1,33 @@
++memory {
++    region inputs: c64 at 0xc100 size 4;
++    region outputs: c64 at 0xc110 size 2;
++    image prg { address_limit = 0xc000; }
++}
++
++fn workload_step(state: u16, input: u16) u16 {
++    const changed: u16 = input + 0x8103;
++    return state + changed;
++}
++fn workload_run(seed: u16, count: u8) u16 {
++    var state: u16 = seed;
++    var i: u16 = 0;
++    while (i < count) {
++        // Retain a real word whose high byte varies independently of i.
++        const tagged: u16 = (seed & 0xff00) | i;
++        state = workload_step(state, tagged & 0x00ff);
++        i += 1;
++    }
++    return state;
++}
++
++// Keep the same word-returning API in both parameter-convention examples.
++fn workload_root(seed: u16, count: u8) callconv(.static) u16 {
++    return workload_run(seed, count);
++}
++fn benchmark() callconv(.static) void {
++    const seed: *volatile u16 = @ptrFromInt(0xc100);
++    const count: *volatile u8 = @ptrFromInt(0xc102);
++    const output: *volatile u16 = @ptrFromInt(0xc110);
++    output.* = workload_root(seed.*, count.*);
++}
++export fn main() void { benchmark(); }
+--- /dev/null
++++ b//Users/karlprosserpp/dev/c64projects/zig64/examples/benchmarks/calls/masked_stack.zp64
+@@ -0,0 +1,35 @@
++memory {
++    region inputs: c64 at 0xc100 size 4;
++    region outputs: c64 at 0xc110 size 2;
++    region frames: c64 at 0xc800 size 256;
++    stack in frames;
++    image prg { address_limit = 0xc000; }
++}
++
++fn workload_step(state: u16, input: u16) callconv(.stack) u16 {
++    const changed: u16 = input + 0x8103;
++    return state + changed;
++}
++fn workload_run(seed: u16, count: u8) u16 {
++    var state: u16 = seed;
++    var i: u16 = 0;
++    while (i < count) {
++        // Retain a real word whose high byte varies independently of i.
++        const tagged: u16 = (seed & 0xff00) | i;
++        state = workload_step(state, tagged & 0x00ff);
++        i += 1;
++    }
++    return state;
++}
++
++// Keep the same word-returning API in both parameter-convention examples.
++fn workload_root(seed: u16, count: u8) callconv(.static) u16 {
++    return workload_run(seed, count);
++}
++fn benchmark() callconv(.static) void {
++    const seed: *volatile u16 = @ptrFromInt(0xc100);
++    const count: *volatile u8 = @ptrFromInt(0xc102);
++    const output: *volatile u16 = @ptrFromInt(0xc110);
++    output.* = workload_root(seed.*, count.*);
++}
++export fn main() void { benchmark(); }

@@ -1,0 +1,226 @@
+{
+  "format": "zeropage-r30-independent-cfg-validator-mocks-v1",
+  "status": "success",
+  "rejected_cases": 24,
+  "accepted_controls": 5,
+  "rows": [
+    {
+      "name": "ora_return",
+      "rejected": true,
+      "reason": "(1, 'removed live physical outputs', 'ora #0', {'Z', 'N'})"
+    },
+    {
+      "name": "eor_store_flags_live",
+      "rejected": true,
+      "reason": "(1, 'removed live physical outputs', 'eor #0', {'Z', 'N'})"
+    },
+    {
+      "name": "and_php",
+      "rejected": true,
+      "reason": "(1, 'removed live physical outputs', 'and #255', {'Z', 'N'})"
+    },
+    {
+      "name": "z_read",
+      "rejected": true,
+      "reason": "(1, 'removed live physical outputs', 'ora #0', {'Z', 'N'})"
+    },
+    {
+      "name": "n_read",
+      "rejected": true,
+      "reason": "(1, 'removed live physical outputs', 'eor #0', {'Z', 'N'})"
+    },
+    {
+      "name": "diamond_one_live",
+      "rejected": true,
+      "reason": "(1, 'removed live physical outputs', 'ora #0', {'Z', 'N'})"
+    },
+    {
+      "name": "cycle",
+      "rejected": true,
+      "reason": "(1, 'removed live physical outputs', 'ora #0', {'Z', 'N'})"
+    },
+    {
+      "name": "call",
+      "rejected": true,
+      "reason": "(1, 'removed live physical outputs', 'ora #0', {'Z', 'N'})"
+    },
+    {
+      "name": "mode_D",
+      "rejected": true,
+      "reason": "(1, 'removed live physical outputs', 'ora #0', {'Z', 'N'})"
+    },
+    {
+      "name": "mode_I",
+      "rejected": true,
+      "reason": "(1, 'removed live physical outputs', 'eor #0', {'Z', 'N'})"
+    },
+    {
+      "name": "unknown",
+      "rejected": true,
+      "reason": "(1, 'removed live physical outputs', 'ora #0', {'Z', 'N'})"
+    },
+    {
+      "name": "offset_jump",
+      "rejected": true,
+      "reason": "(1, 'removed live physical outputs', 'ora #0', {'Z', 'N'})"
+    },
+    {
+      "name": "numeric_jump",
+      "rejected": true,
+      "reason": "(1, 'removed live physical outputs', 'ora #0', {'Z', 'N'})"
+    },
+    {
+      "name": "indirect_jump",
+      "rejected": true,
+      "reason": "(1, 'removed live physical outputs', 'ora #0', {'Z', 'N'})"
+    },
+    {
+      "name": "nonidentity",
+      "rejected": true,
+      "reason": "('removed instruction is not a numeric supported candidate', 'eor #1')"
+    },
+    {
+      "name": "volatile_producer",
+      "rejected": true,
+      "reason": "('removed instruction is not a numeric supported candidate', 'lda $dc04')"
+    },
+    {
+      "name": "formal_store",
+      "rejected": true,
+      "reason": "('removed instruction is not a numeric supported candidate', 'sta formal')"
+    },
+    {
+      "name": "source_rmw",
+      "rejected": true,
+      "reason": "('removed instruction is not a numeric supported candidate', 'inc formal')"
+    },
+    {
+      "name": "literal_A_live",
+      "rejected": true,
+      "reason": "(1, 'removed live physical outputs', 'lda #0', {'A', 'N', 'Z'})"
+    },
+    {
+      "name": "literal_X_index",
+      "rejected": true,
+      "reason": "(1, 'removed live physical outputs', 'ldx #7', {'N', 'X', 'Z'})"
+    },
+    {
+      "name": "literal_Y_store",
+      "rejected": true,
+      "reason": "(1, 'removed live physical outputs', 'ldy #0', {'N', 'Y', 'Z'})"
+    },
+    {
+      "name": "carry_ADC",
+      "rejected": true,
+      "reason": "(1, 'removed live physical outputs', 'clc', {'C'})"
+    },
+    {
+      "name": "A_BIT",
+      "rejected": true,
+      "reason": "(1, 'removed live physical outputs', 'lda #0', {'A', 'N', 'Z'})"
+    },
+    {
+      "name": "global_ASM",
+      "rejected": true,
+      "reason": ""
+    },
+    {
+      "name": "NZ_only_A_store",
+      "accepted": true,
+      "proof": [
+        {
+          "line": 1,
+          "text": "ora #0",
+          "kind": "identity",
+          "outputs": [
+            "N",
+            "Z"
+          ],
+          "visited_states": 2,
+          "all_successors_dead_before_read_on_final_survivors": true
+        }
+      ]
+    },
+    {
+      "name": "new_literal_progressive",
+      "accepted": true,
+      "proof": [
+        {
+          "line": 1,
+          "text": "lda #0",
+          "kind": "literal",
+          "outputs": [
+            "A",
+            "N",
+            "Z"
+          ],
+          "visited_states": 2,
+          "all_successors_dead_before_read_on_final_survivors": true
+        },
+        {
+          "line": 2,
+          "text": "ora #0",
+          "kind": "identity",
+          "outputs": [
+            "N",
+            "Z"
+          ],
+          "visited_states": 1,
+          "all_successors_dead_before_read_on_final_survivors": true
+        }
+      ]
+    },
+    {
+      "name": "source_literal_live",
+      "accepted": true,
+      "proof": [
+        {
+          "line": 2,
+          "text": "ora #0",
+          "kind": "identity",
+          "outputs": [
+            "N",
+            "Z"
+          ],
+          "visited_states": 1,
+          "all_successors_dead_before_read_on_final_survivors": true
+        }
+      ]
+    },
+    {
+      "name": "stack_A_reads",
+      "accepted": true,
+      "proof": [
+        {
+          "line": 1,
+          "text": "and #255",
+          "kind": "identity",
+          "outputs": [
+            "N",
+            "Z"
+          ],
+          "visited_states": 2,
+          "all_successors_dead_before_read_on_final_survivors": true
+        }
+      ]
+    },
+    {
+      "name": "both_paths",
+      "accepted": true,
+      "proof": [
+        {
+          "line": 1,
+          "text": "eor #0",
+          "kind": "identity",
+          "outputs": [
+            "N",
+            "Z"
+          ],
+          "visited_states": 4,
+          "all_successors_dead_before_read_on_final_survivors": true
+        }
+      ]
+    }
+  ],
+  "scope": "Text-only counterfactualverifier tests; not nativepairs. IncludesNZonly vsunchangedA, flagsreads/cycles/unknown/call/scope/mode boundaries, reverseprogressiveliteralliveness, sourceformal/volatile/RMW retention andcarry/index/register dependencies."
+}

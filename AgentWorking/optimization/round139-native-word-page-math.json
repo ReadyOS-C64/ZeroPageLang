@@ -1,0 +1,148 @@
+{
+  "cases": 1048576,
+  "rows": [
+    {
+      "function": "plus",
+      "base": 51200,
+      "cases": 65536,
+      "before_cycles": 2686976,
+      "after_cycles": 1310720,
+      "slower_cases": 0
+    },
+    {
+      "function": "minus",
+      "base": 51200,
+      "cases": 65536,
+      "before_cycles": 2686976,
+      "after_cycles": 1310720,
+      "slower_cases": 0
+    },
+    {
+      "function": "plus_wrap",
+      "base": 51200,
+      "cases": 65536,
+      "before_cycles": 2686976,
+      "after_cycles": 1310720,
+      "slower_cases": 0
+    },
+    {
+      "function": "minus_wrap",
+      "base": 51200,
+      "cases": 65536,
+      "before_cycles": 2686976,
+      "after_cycles": 1310720,
+      "slower_cases": 0
+    },
+    {
+      "function": "plus_zero",
+      "base": 51200,
+      "cases": 65536,
+      "before_cycles": 2686976,
+      "after_cycles": 1310720,
+      "slower_cases": 0
+    },
+    {
+      "function": "minus_zero",
+      "base": 51200,
+      "cases": 65536,
+      "before_cycles": 2686976,
+      "after_cycles": 1310720,
+      "slower_cases": 0
+    },
+    {
+      "function": "compound",
+      "base": 51200,
+      "cases": 65536,
+      "before_cycles": 11010048,
+      "after_cycles": 8257536,
+      "slower_cases": 0
+    },
+    {
+      "function": "nonpage",
+      "base": 51200,
+      "cases": 65536,
+      "before_cycles": 2686976,
+      "after_cycles": 2686976,
+      "slower_cases": 0
+    },
+    {
+      "function": "plus",
+      "base": 51455,
+      "cases": 65536,
+      "before_cycles": 2818048,
+      "after_cycles": 1376256,
+      "slower_cases": 0
+    },
+    {
+      "function": "minus",
+      "base": 51455,
+      "cases": 65536,
+      "before_cycles": 2818048,
+      "after_cycles": 1376256,
+      "slower_cases": 0
+    },
+    {
+      "function": "plus_wrap",
+      "base": 51455,
+      "cases": 65536,
+      "before_cycles": 2818048,
+      "after_cycles": 1376256,
+      "slower_cases": 0
+    },
+    {
+      "function": "minus_wrap",
+      "base": 51455,
+      "cases": 65536,
+      "before_cycles": 2818048,
+      "after_cycles": 1376256,
+      "slower_cases": 0
+    },
+    {
+      "function": "plus_zero",
+      "base": 51455,
+      "cases": 65536,
+      "before_cycles": 2818048,
+      "after_cycles": 1376256,
+      "slower_cases": 0
+    },
+    {
+      "function": "minus_zero",
+      "base": 51455,
+      "cases": 65536,
+      "before_cycles": 2818048,
+      "after_cycles": 1376256,
+      "slower_cases": 0
+    },
+    {
+      "function": "compound",
+      "base": 51455,
+      "cases": 65536,
+      "before_cycles": 11599872,
+      "after_cycles": 8716288,
+      "slower_cases": 0
+    },
+    {
+      "function": "nonpage",
+      "base": 51455,
+      "cases": 65536,
+      "before_cycles": 2818048,
+      "after_cycles": 2818048,
+      "slower_cases": 0
+    }
+  ],
+  "sha256": {
+    "tests/fixtures/emu/lang/pass/parity/abi/stack_word_page_math.zp64": "25f761b1306377b66ecdf1e32c8dca849048013412dae7e270bf7c4dd1d08a5a",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round139/native/verify.py": "92ccb47711b0f4ba0aa1e269ad427ea3496c4bda242bb286e0a921272866f8e1",
+    "build/opt-after/round13/peddle-profile.dylib": "a16fc2bf1029caf7c2e4e8c75902e930780d722ff30029a4c170a6e1960ffe49",
+    "build/opt-after/round139/zp64c-before": "dddfcaed2d1d635ae8a0e4210d0638ec14c9f8f4696eff4403ef79019e235d5f",
+    "build/opt-after/round139/native/before.prg": "67a8a03b4b37bf87e7d0903274b5f9042f42cded0bde14302d4c0206c70498c4",
+    "build/opt-after/round139/native/before.prg.asm": "d80f4345b602769a0e6b2b8c372d401115ef1ea208c48e22c363fb2477d05279",
+    "build/opt-after/round139/native/before.prg.labels": "b5d38aada52ef78bd99edea86de39eccfa23ca317dca733a4994e4129f84170f",
+    "build/opt-after/round139/native/before.prg.zpmap.json": "c54644e6af5211d509486371e037ebd60b2166c83d850a2b663c7565e7ea9f6d",
+    "build/opt-after/round139/zp64c-after": "737de57021ec546947d2c0fb0ca61117ef2685d26f1233a6643b0b6b8a510e77",
+    "build/opt-after/round139/native/after.prg": "39feb72b6178fa1197410c4afb547f6019bd142ee5d5f1256ec1d37df760c81c",
+    "build/opt-after/round139/native/after.prg.asm": "d92240edc6d182aead6f0872ca9832c53be0c4449721c53b9f05db562a848ae8",
+    "build/opt-after/round139/native/after.prg.labels": "dfd358fcbaec4e90ac139d802eff54798d0db02ce2232375e7bdc174a1613d39",
+    "build/opt-after/round139/native/after.prg.zpmap.json": "17e2d4ea28ca1b9e1378d34f940d6ef4118160e40e6f418e93bf6b7ce6199d0d"
+  }
+}

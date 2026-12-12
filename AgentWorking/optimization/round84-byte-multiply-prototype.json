@@ -1,0 +1,39 @@
+{
+  "status": "prototype",
+  "compiler_sha256": "428a958d16b2bdac3c29f986fd69a1792e349c612dc3e6793272ece098419cb4",
+  "source": "tests/fixtures/emu/lang/pass/parity/unit_lowering/optimization_constant_multiply_byte.zp64",
+  "size": [
+    624,
+    629
+  ],
+  "cycles": [
+    1493126,
+    895110
+  ],
+  "hooks": [
+    1806,
+    "defb08a2875a6bedc1947d8aa27d3929789e08e8efb815716d00aa11c17af4b7"
+  ],
+  "rewritten_sites": 2,
+  "files": {
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round84/byte-multiply-prototype/baseline.prg": "eff659b9c4a7bdd5f31b92aa44e141141a7936dfbecd148afb6010ea6c7e5391",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round84/byte-multiply-prototype/candidate.prg": "36a7ef6779f7d8e14a09e7d656f0cac6e7106c8025e97bb13dc94fa3f1bfa84c",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round84/byte-multiply-prototype/baseline.prg.asm": "15d160d09a32d8aea865929fb0fe9e231baa274e605b9dea26e27fa17a7d1537",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round84/byte-multiply-prototype/candidate.prg.asm": "79d10fcfa817025781f15bb739211655ed590d4c4ffa27bd93887ffcaa61814b",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round84/byte-multiply-prototype/baseline.prg.labels": "5514216fdb62b3ee4392ccb585b65e7d6d6599384ca3b2338a41e79d8224573c",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round84/byte-multiply-prototype/candidate.prg.labels": "61714f318ec5a94e9607d6d3e2e8b8e128dfbe983139c9fb6c452a39a2f77410",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round84/byte-multiply-prototype/native-plan.txt": "226bcbf5d2c3cc1e2f7c4571beac2d9c1d4b10b4828460f66e95f1b2450fd9cd"
+  },
+  "native": {
+    "pairs": 131072,
+    "decimal_pairs": 65536,
+    "cycles_saved_per_call": 292
+  },
+  "evidence": {
+    "build/opt-after/round84/byte-multiply-prototype/replay.py": "351454dedd8ecb4d8446bb44c442a735b971e5978d7651e840a15588837f6499",
+    "build/opt-after/round84/byte-multiply-prototype/replay.json": "cbb4cefc726c7e9ae5de4c90fc5dabcb0468ac254ed99fed6859442c9b4ff220",
+    "build/opt-after/round84/byte-multiply-prototype/native": "9c452be4ac6af75e494ce9100c3013ad0c9f1a3b3b73596fd7d7999fb6df6f1a",
+    "build/opt-after/round84/byte-multiply-prototype/native.cpp": "4eceebb4ae1ac612735c4a1543c42d6afec8370ab4635a7aa151c0ba3249166b",
+    "build/opt-after/round84/byte-multiply-prototype/native.log": "09b47705c60d96051f10aae4270cb6990551a2e464f312fbcc2baaea4ff9fdb6"
+  }
+}

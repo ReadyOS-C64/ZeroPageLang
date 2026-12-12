@@ -1,0 +1,217 @@
+{
+  "status": "green",
+  "compiler_sha256": "7640ee9b541d4b6328a67f4a330032aacfea86aebb43aaec8199b57f698759ba",
+  "prior_sha256": "e68e0919a3f2d0aea6d5d8e9ad37716b6e35394b9133c3c601423dfdf35ad6ed",
+  "oracle": "build/wide-index-read-strategy-agent/measure.py",
+  "oracle_sha256": "f3f3be87addaaea55cba2401127abffb97244a9360430aa5776a5231d8bc99e4",
+  "rows": [
+    {
+      "policy": "default",
+      "source": "build/wide-index-read-strategy-agent/default/control.zp64",
+      "source_sha256": "9e8e850637887ea334b14380a5a3c7cb9abfe5425bbb3afb266248920110809f",
+      "prg": "build/opt-after/round56/read-transform/default.prg",
+      "prg_sha256": "dcb2eac61ef722234996ea206d9b4e15f57e8120c8ecafbb0c2bf1bf424c3693",
+      "argv": [
+        "build/opt-after/round56/zp64c",
+        "compile",
+        "build/wide-index-read-strategy-agent/default/control.zp64",
+        "-o",
+        "build/opt-after/round56/read-transform/default.prg"
+      ],
+      "before_prg": "build/opt-after/round55/read-transform/default.prg",
+      "before_sha256": "f78329f6ac92f2529bf0d880436938f72729f0868463794a94f9919c7f010004",
+      "bytes": [
+        265,
+        247
+      ],
+      "cycles": [
+        319829,
+        291644
+      ],
+      "runs": [
+        {
+          "flags": 36,
+          "before": {
+            "cycles": 319829,
+            "instructions": 102940,
+            "state": [
+              0,
+              5,
+              0,
+              39,
+              251
+            ],
+            "scratch": {
+              "zeropage_ptr_tmp": "ff7a",
+              "zeropage_ptr_value": "ff04",
+              "zeropage_string_ptr": "6e45"
+            },
+            "memory_sha256": "cde018d455a817dba1e04dbf331235411a822049ea4f0f613fe5fbe27f3f17ba",
+            "checked": 0
+          },
+          "after": {
+            "cycles": 291644,
+            "instructions": 92700,
+            "state": [
+              0,
+              5,
+              0,
+              39,
+              251
+            ],
+            "scratch": {
+              "zeropage_ptr_tmp": "ff7a",
+              "zeropage_ptr_value": "ff04",
+              "zeropage_string_ptr": "6e45"
+            },
+            "memory_sha256": "cde018d455a817dba1e04dbf331235411a822049ea4f0f613fe5fbe27f3f17ba",
+            "checked": 0
+          }
+        },
+        {
+          "flags": 231,
+          "before": {
+            "cycles": 319829,
+            "instructions": 102940,
+            "state": [
+              0,
+              5,
+              0,
+              39,
+              251
+            ],
+            "scratch": {
+              "zeropage_ptr_tmp": "ff7a",
+              "zeropage_ptr_value": "ff04",
+              "zeropage_string_ptr": "012a"
+            },
+            "memory_sha256": "d58f8fc013480d3e7477f0039e43289577e6ffb0f189ecc33470dd0563877a54",
+            "checked": 0
+          },
+          "after": {
+            "cycles": 291644,
+            "instructions": 92700,
+            "state": [
+              0,
+              5,
+              0,
+              39,
+              251
+            ],
+            "scratch": {
+              "zeropage_ptr_tmp": "ff7a",
+              "zeropage_ptr_value": "ff04",
+              "zeropage_string_ptr": "012a"
+            },
+            "memory_sha256": "d58f8fc013480d3e7477f0039e43289577e6ffb0f189ecc33470dd0563877a54",
+            "checked": 0
+          }
+        }
+      ]
+    },
+    {
+      "policy": "managed",
+      "source": "build/wide-index-read-strategy-agent/managed/control.zp64",
+      "source_sha256": "52f544f74fcd57cd5d11f3d36d9930ec203c73c9420655c788a52179927fc200",
+      "prg": "build/opt-after/round56/read-transform/managed.prg",
+      "prg_sha256": "6348665435d057fb81f4c05ef89d0f24e2c07cf6adbd15746f09e870fde631c2",
+      "argv": [
+        "build/opt-after/round56/zp64c",
+        "compile",
+        "build/wide-index-read-strategy-agent/managed/control.zp64",
+        "-o",
+        "build/opt-after/round56/read-transform/managed.prg"
+      ],
+      "before_prg": "build/opt-after/round55/read-transform/managed.prg",
+      "before_sha256": "962d92a98ca957466857273258bdf158d16dd7afce33427a691437cf9ee45800",
+      "bytes": [
+        318,
+        304
+      ],
+      "cycles": [
+        309724,
+        286659
+      ],
+      "runs": [
+        {
+          "flags": 36,
+          "before": {
+            "cycles": 309724,
+            "instructions": 102980,
+            "state": [
+              0,
+              5,
+              0,
+              39,
+              251
+            ],
+            "scratch": {
+              "zeropage_ptr_tmp": "ff7a",
+              "zeropage_ptr_value": "86af",
+              "zeropage_string_ptr": "6e45"
+            },
+            "memory_sha256": "cde018d455a817dba1e04dbf331235411a822049ea4f0f613fe5fbe27f3f17ba",
+            "checked": 0
+          },
+          "after": {
+            "cycles": 286659,
+            "instructions": 92740,
+            "state": [
+              0,
+              5,
+              0,
+              39,
+              251
+            ],
+            "scratch": {
+              "zeropage_ptr_tmp": "ff7a",
+              "zeropage_ptr_value": "86af",
+              "zeropage_string_ptr": "6e45"
+            },
+            "memory_sha256": "cde018d455a817dba1e04dbf331235411a822049ea4f0f613fe5fbe27f3f17ba",
+            "checked": 0
+          }
+        },
+        {
+          "flags": 231,
+          "before": {
+            "cycles": 309724,
+            "instructions": 102980,
+            "state": [
+              0,
+              5,
+              0,
+              39,
+              251
+            ],
+            "scratch": {
+              "zeropage_ptr_tmp": "ff7a",
+              "zeropage_ptr_value": "e9c0",
+              "zeropage_string_ptr": "012a"
+            },
+            "memory_sha256": "d58f8fc013480d3e7477f0039e43289577e6ffb0f189ecc33470dd0563877a54",
+            "checked": 0
+          },
+          "after": {
+            "cycles": 286659,
+            "instructions": 92740,
+            "state": [
+              0,
+              5,
+              0,
+              39,
+              251
+            ],
+            "scratch": {
+              "zeropage_ptr_tmp": "ff7a",
+              "zeropage_ptr_value": "e9c0",
+              "zeropage_string_ptr": "012a"
+            },
+            "memory_sha256": "d58f8fc013480d3e7477f0039e43289577e6ffb0f189ecc33470dd0563877a54",
+            "checked": 0
+          }
+        }
+      ]
+    }
+  ]
+}

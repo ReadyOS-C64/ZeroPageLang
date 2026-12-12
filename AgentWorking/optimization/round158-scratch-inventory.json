@@ -1,0 +1,180 @@
+{
+  "method": "Current unchanged frame plans; scratch presence is an inventory, not proof that every slot is dead. Nonliteral and other uses require a shared planner/emitter eligibility analysis.",
+  "rows": [
+    {
+      "profile": "default-zeropage-default-stack-leaf-layouts",
+      "owner": "workload_step",
+      "frame_bytes": 7,
+      "scratch_offset": 6,
+      "scratch_bytes": 1
+    },
+    {
+      "profile": "default-zeropage-default-stack-nested-layouts",
+      "owner": "workload_mix",
+      "frame_bytes": 7,
+      "scratch_offset": 6,
+      "scratch_bytes": 1
+    },
+    {
+      "profile": "default-zeropage-default-stack-nested-layouts",
+      "owner": "workload_update",
+      "frame_bytes": 11,
+      "scratch_offset": 10,
+      "scratch_bytes": 1
+    },
+    {
+      "profile": "expression-chain-zeropage-expression-stack-leaf-layouts",
+      "owner": "workload_step",
+      "frame_bytes": 6,
+      "scratch_offset": 4,
+      "scratch_bytes": 2
+    },
+    {
+      "profile": "primary-zeropage-stack-leaf-layouts",
+      "owner": "workload_step",
+      "frame_bytes": 7,
+      "scratch_offset": 6,
+      "scratch_bytes": 1
+    },
+    {
+      "profile": "primary-zeropage-stack-nested-layouts",
+      "owner": "workload_mix",
+      "frame_bytes": 7,
+      "scratch_offset": 6,
+      "scratch_bytes": 1
+    },
+    {
+      "profile": "primary-zeropage-stack-nested-layouts",
+      "owner": "workload_update",
+      "frame_bytes": 11,
+      "scratch_offset": 10,
+      "scratch_bytes": 1
+    },
+    {
+      "profile": "words-known-layouts",
+      "owner": "generalAdd",
+      "frame_bytes": 4,
+      "scratch_offset": 2,
+      "scratch_bytes": 2
+    },
+    {
+      "profile": "words-known-layouts",
+      "owner": "pageAdd",
+      "frame_bytes": 4,
+      "scratch_offset": 2,
+      "scratch_bytes": 2
+    },
+    {
+      "profile": "words-known-layouts",
+      "owner": "generalSub",
+      "frame_bytes": 4,
+      "scratch_offset": 2,
+      "scratch_bytes": 2
+    },
+    {
+      "profile": "words-known-layouts",
+      "owner": "commuted",
+      "frame_bytes": 4,
+      "scratch_offset": 2,
+      "scratch_bytes": 2
+    },
+    {
+      "profile": "words-known-layouts",
+      "owner": "leftSubtract",
+      "frame_bytes": 4,
+      "scratch_offset": 2,
+      "scratch_bytes": 2
+    },
+    {
+      "profile": "words-known-layouts",
+      "owner": "nested",
+      "frame_bytes": 4,
+      "scratch_offset": 2,
+      "scratch_bytes": 2
+    },
+    {
+      "profile": "words-known-layouts",
+      "owner": "recursive",
+      "frame_bytes": 9,
+      "scratch_offset": 7,
+      "scratch_bytes": 2
+    },
+    {
+      "profile": "words-known-layouts",
+      "owner": "narrow",
+      "frame_bytes": 2,
+      "scratch_offset": 1,
+      "scratch_bytes": 1
+    },
+    {
+      "profile": "words-known-layouts",
+      "owner": "mixed",
+      "frame_bytes": 3,
+      "scratch_offset": 1,
+      "scratch_bytes": 2
+    },
+    {
+      "profile": "words-relative-layouts",
+      "owner": "generalAdd",
+      "frame_bytes": 4,
+      "scratch_offset": 2,
+      "scratch_bytes": 2
+    },
+    {
+      "profile": "words-relative-layouts",
+      "owner": "pageAdd",
+      "frame_bytes": 4,
+      "scratch_offset": 2,
+      "scratch_bytes": 2
+    },
+    {
+      "profile": "words-relative-layouts",
+      "owner": "generalSub",
+      "frame_bytes": 4,
+      "scratch_offset": 2,
+      "scratch_bytes": 2
+    },
+    {
+      "profile": "words-relative-layouts",
+      "owner": "commuted",
+      "frame_bytes": 4,
+      "scratch_offset": 2,
+      "scratch_bytes": 2
+    },
+    {
+      "profile": "words-relative-layouts",
+      "owner": "leftSubtract",
+      "frame_bytes": 4,
+      "scratch_offset": 2,
+      "scratch_bytes": 2
+    },
+    {
+      "profile": "words-relative-layouts",
+      "owner": "nested",
+      "frame_bytes": 4,
+      "scratch_offset": 2,
+      "scratch_bytes": 2
+    },
+    {
+      "profile": "words-relative-layouts",
+      "owner": "recursive",
+      "frame_bytes": 9,
+      "scratch_offset": 7,
+      "scratch_bytes": 2
+    },
+    {
+      "profile": "words-relative-layouts",
+      "owner": "narrow",
+      "frame_bytes": 2,
+      "scratch_offset": 1,
+      "scratch_bytes": 1
+    },
+    {
+      "profile": "words-relative-layouts",
+      "owner": "mixed",
+      "frame_bytes": 3,
+      "scratch_offset": 1,
+      "scratch_bytes": 2
+    }
+  ]
+}

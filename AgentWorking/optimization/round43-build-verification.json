@@ -1,0 +1,38 @@
+{
+  "status": "accepted",
+  "compiler_sha256": "bc78d912d847b29eac2d3e51d321fb116016deda52f3ad135aad4cbff59fe31e",
+  "units": 798,
+  "host": {
+    "language": 175,
+    "compile_fail": 546,
+    "runtime_fail": 7,
+    "smoke": 109
+  },
+  "section_fixtures": 74,
+  "demos": 96,
+  "sample_apps": 2,
+  "report_tests": 8,
+  "executed_instruction_counts_identical": 284,
+  "vice": {
+    "executed_at_round": 42,
+    "plans_bound_by_identity": 97,
+    "input_artifact_count": 416
+  },
+  "artifacts": {
+    "build/opt-after/round43/build.log": "2d36ae47513374a209bf3093dc1228922cd34d280dd9210bbd67369cfa0fcc4c",
+    "build/opt-after/round43/gates.log": "bd8f266c1bf3eb9f135553d7f97d3fdf8a4a6fb63ca8ff713ff300624d4d7fa3",
+    "build/opt-after/round43/host.log": "ee35b4e88117b737df277fd769c5f8caaddf14efc636e22d34a99b556996d0e1",
+    "build/opt-after/round43/sampleapps.log": "b20d26f493ccceb35594352464323b0ff564a874225a37814c43d7442ecb939b",
+    "build/opt-after/round43/corpus-freeze.log": "d9276d48bd12427038227223ca90c818b19e7ae88ef45126370388b093961269",
+    "AgentWorking/optimization/round43-after.jsonl": "049b73c682150ffe29cc904320f45059173ca0279c393a7c31a4700192df7857",
+    "AgentWorking/optimization/round43-before.jsonl": "52a630cee3e32c7eb21bb8312c91f609f19210fe80fc77708c0bc5d16bdfc65c",
+    "AgentWorking/optimization/round43-comparison.md": "18971eff92ee1f6ab80c8dafbaae7928c06b6b36fd3e8de49ce4796aa43ca3f9",
+    "AgentWorking/optimization/round43-cumulative-summary.json": "288983d907d6499efe4054f11454d1bbaf1ee756f313d94ba44b551f1d2c6f09",
+    "AgentWorking/optimization/round43-corpus-invariants.json": "d9276d48bd12427038227223ca90c818b19e7ae88ef45126370388b093961269",
+    "AgentWorking/optimization/round43-source-freeze.json": "987492aa36cc7177fe909f930fccb189666de8cb1fe8662a91f5c0ac1bc48d64",
+    "AgentWorking/optimization/round43-native-provenance.json": "0a5b01f74bcb018737f164b2fe1da506b87f5fd975c45de0e8baa95227827052",
+    "AgentWorking/optimization/round43-core-page-provenance.json": "6da2bcb8fd7b435783c035d638523ba69b8ac8c32af689c4c224074ab57b2d49",
+    "AgentWorking/optimization/round43-core-memory.json": "a156fdbf79f1308faa235917ced670554dd031e4d1509db558655639700add86",
+    "AgentWorking/optimization/round43-vice-identity.json": "ea434229de401cb46862580e2fabe2b48161601053eeffb86ece8acb898a239c"
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "scope": "Exact emitted publish entry to RTS, all word inputs in both decimal modes, same registers/flags/stack/RAM and all bus accesses in $c000-$cfff.",
+  "compiler_sha256": "e45489050c8e3ebacc155f2b90bb8d7268ea1e5ae47f60af870699457f5e6734",
+  "baseline_sha256": "0936130e45ab2f17dc6043b8fbab3d4630bb2ed47a5166588ed2a9c8c3aa6f62",
+  "observed": {
+    "pairs": 131072,
+    "bus_accesses": 1966080,
+    "gain": [
+      6,
+      6
+    ]
+  },
+  "files": {
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round89/native/verify_streaming.py": "6215712bbb22fe0bb03c433e5cf41e7598801b16cfac1e456eb170e21efbb09e",
+    "build/opt-after/round89/fixed-store-prototype/native": "9e54f80f042f982b7f8ada988e5035b2bc1f32f810b0681bf958a91da92971cd",
+    "build/opt-after/round89/native/streaming.txt": "9f0178a48aab51e42f68508c82674083b4c74e90d44a5ddcad681a8b2ca88f20",
+    "build/opt-after/round89/vice/dead_transfers.zp64": "f153aeba1350e0d2a5a7a9d7b25a12ca825e9c39e64b6c442ef9732c453fe12a",
+    "build/opt-after/round89/vice/baseline.prg": "8d16373a042d95ae134e6443144b214db63223afe1051d7c6412f9570f707e14",
+    "build/opt-after/round89/vice/baseline.prg.asm": "6f81755bbf6586c24224c3bfa5d75577a96d1f985b4c8839e9fad91f8a9789c2",
+    "build/opt-after/round89/vice/baseline.prg.labels": "71fb0b347e3b608a83b7b4bb0360dac769e833709ff1b8721646f289b0c4f5c5",
+    "build/opt-after/round89/vice/baseline.prg.zpmap.json": "df1998cb802bcad0508471ddac5596c872f15c067bdffdef7cf35045399844f8",
+    "build/opt-after/round89/native/streaming-final.prg": "d7041def22f8859d73a3f18802f1bfd272e9a0ea29da740caba4a615a420e33a",
+    "build/opt-after/round89/native/streaming-final.prg.asm": "1bba0bc91173be60948b7766ecf3f35ea1480728d9042473b085c515e8e9bbf0",
+    "build/opt-after/round89/native/streaming-final.prg.labels": "f2f20072d32aed32de08b34b40ec6f8149a81e3208dadb9aad95b713dc590444",
+    "build/opt-after/round89/native/streaming-final.prg.zpmap.json": "5aaaf72f7aa6186f0a6b32b1b75cf86970660ccade6f3fd0a2b52e47eb1bd218"
+  }
+}

@@ -1,0 +1,125 @@
+{
+  "status": "green",
+  "rows": [
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/stack_literal_expressions.zp64",
+      "phases": [
+        {
+          "phase": "before",
+          "artifact": "build/opt-after/round161/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_stack_literal_expressions_zp64.prg",
+          "prg_sha256": "7d7976490a92c6f228153302a4a37ab724df184600665b34130d39f7010d1111",
+          "cycles": 2676,
+          "assertions": 9,
+          "categories": {
+            "other": 2300,
+            "branch_base": 57,
+            "branch_page": 0,
+            "indexed_base": 310,
+            "indexed_page": 0,
+            "JMP_absolute": 9
+          },
+          "page_sites": []
+        },
+        {
+          "phase": "after",
+          "artifact": "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round162/trace-artifacts/tests_fixtures_emu_lang_pass_optimization_reference_stack_literal_expressions_zp64.prg",
+          "prg_sha256": "67bec14273863ffcf15d0b8afc7ab617debb230197e78c1681383465fb6d838e",
+          "cycles": 2679,
+          "assertions": 9,
+          "categories": {
+            "other": 2300,
+            "branch_base": 57,
+            "branch_page": 3,
+            "indexed_base": 310,
+            "indexed_page": 0,
+            "JMP_absolute": 9
+          },
+          "page_sites": [
+            {
+              "kind": "branch",
+              "pc": 3324,
+              "extra_cycles": 3
+            }
+          ]
+        }
+      ],
+      "category_deltas": {
+        "indexed_base": 0,
+        "branch_page": 3,
+        "indexed_page": 0,
+        "other": 0,
+        "branch_base": 0,
+        "JMP_absolute": 0
+      }
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/word_low_zero.zp64",
+      "phases": [
+        {
+          "phase": "before",
+          "artifact": "build/opt-after/round161/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_word_low_zero_zp64.prg",
+          "prg_sha256": "6789a88d3b01caab8d6324a396523066cda3abccac646cd116d8527f8de8f793",
+          "cycles": 2643,
+          "assertions": 11,
+          "categories": {
+            "other": 2290,
+            "branch_base": 53,
+            "branch_page": 0,
+            "indexed_base": 300,
+            "indexed_page": 0
+          },
+          "page_sites": []
+        },
+        {
+          "phase": "after",
+          "artifact": "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round162/trace-artifacts/tests_fixtures_emu_lang_pass_optimization_reference_word_low_zero_zp64.prg",
+          "prg_sha256": "e71300dc65b78a26c25fd0aaeb2f7ff6d83c20c9b715e6c69852aa51e611410c",
+          "cycles": 2646,
+          "assertions": 11,
+          "categories": {
+            "other": 2290,
+            "branch_base": 53,
+            "branch_page": 3,
+            "indexed_base": 300,
+            "indexed_page": 0
+          },
+          "page_sites": [
+            {
+              "kind": "branch",
+              "pc": 2805,
+              "extra_cycles": 3
+            }
+          ]
+        }
+      ],
+      "category_deltas": {
+        "indexed_base": 0,
+        "branch_page": 3,
+        "indexed_page": 0,
+        "other": 0,
+        "branch_base": 0
+      }
+    }
+  ],
+  "sha256": {
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round162/trace-layout.py": "f0db1fb312e2dbbe13a999af833f43ebbeab744daa59eee852437e9369e27eb6",
+    "build/opt-after/round13/peddle-profile.dylib": "a16fc2bf1029caf7c2e4e8c75902e930780d722ff30029a4c170a6e1960ffe49",
+    "build/opt-after/round161/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_stack_literal_expressions_zp64.prg": "7d7976490a92c6f228153302a4a37ab724df184600665b34130d39f7010d1111",
+    "build/opt-after/round161/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_stack_literal_expressions_zp64.prg.labels": "ec9bda64b31555271bc150467618fa4730c7c905f8029883e8b4294c8f890877",
+    "build/opt-after/round161/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_stack_literal_expressions_zp64.prg.asm": "cae719fb91d66c69145e938f9a8afe5fac763795fae392e715404e084cbad1e7",
+    "build/opt-after/round161/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_stack_literal_expressions_zp64.prg.zpmap.json": "706e223efe6dd62bce7fb3dd0879ded9933735f80c5c397dbf9d8eec6ac50382",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round162/trace-artifacts/tests_fixtures_emu_lang_pass_optimization_reference_stack_literal_expressions_zp64.prg": "67bec14273863ffcf15d0b8afc7ab617debb230197e78c1681383465fb6d838e",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round162/trace-artifacts/tests_fixtures_emu_lang_pass_optimization_reference_stack_literal_expressions_zp64.prg.labels": "8f768187afbbd1ef90e5d36ddad8f130f65ea4e379bf487f607267fbc762fb18",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round162/trace-artifacts/tests_fixtures_emu_lang_pass_optimization_reference_stack_literal_expressions_zp64.prg.asm": "f03eb227fcd526b1bf231764d45b8d34c1e40b01183207dd91eeadabf468f393",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round162/trace-artifacts/tests_fixtures_emu_lang_pass_optimization_reference_stack_literal_expressions_zp64.prg.zpmap.json": "46a133edbf3e69ff2c5bff684d1d6e4e5a4fff67a3418d3eb53a432f197b9c6a",
+    "build/opt-after/round161/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_word_low_zero_zp64.prg": "6789a88d3b01caab8d6324a396523066cda3abccac646cd116d8527f8de8f793",
+    "build/opt-after/round161/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_word_low_zero_zp64.prg.labels": "f867171cf938f860ac865830a6f5f75549ca922ed1139feba1aeddbf89222a0b",
+    "build/opt-after/round161/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_word_low_zero_zp64.prg.asm": "716fae2ab160ebf6c4ea50e8cfe99fccb92c9f502b540c13d9d382de1d01eb59",
+    "build/opt-after/round161/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_word_low_zero_zp64.prg.zpmap.json": "7c5e375facd06562f238ba726b8d3eea31b7cf6832badbe08eefb28a1a451b67",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round162/trace-artifacts/tests_fixtures_emu_lang_pass_optimization_reference_word_low_zero_zp64.prg": "e71300dc65b78a26c25fd0aaeb2f7ff6d83c20c9b715e6c69852aa51e611410c",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round162/trace-artifacts/tests_fixtures_emu_lang_pass_optimization_reference_word_low_zero_zp64.prg.labels": "d9ba6552d359b15b760c4519bcc9197227ca68a416e1de54d1cb92002ea8dc65",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round162/trace-artifacts/tests_fixtures_emu_lang_pass_optimization_reference_word_low_zero_zp64.prg.asm": "9cb71956e7e01e3ca939f9cc65f37ea197cfef60466b9a788e3e5437750ad43e",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round162/trace-artifacts/tests_fixtures_emu_lang_pass_optimization_reference_word_low_zero_zp64.prg.zpmap.json": "6e0ac67d508945c6bf99cf105d2fa15068adaf832fd0762ae31481f41fb74194"
+  },
+  "scope": "Four actual host-fixture executions, matching assertion counts and independently measured original/final metrics. Per-instruction timing buckets separate structural changes from branch/indexed page penalties in the two smaller but slower images; not universal timing or ROM proof."
+}

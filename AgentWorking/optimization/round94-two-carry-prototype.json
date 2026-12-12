@@ -1,0 +1,80 @@
+{
+  "scope": "Hand-assembled two adjacent shifts using the low-byte carries to form the two-bit high result in X.",
+  "baseline_compiler_sha256": "d766acd46eb582501504868cfa00bb7a05b419201477384ec8581cd00cb0d067",
+  "rows": [
+    {
+      "profile": "default",
+      "cases": 262,
+      "shared_instructions": 1,
+      "prg_bytes": [
+        322,
+        321
+      ],
+      "cycles": [
+        122616,
+        120913
+      ],
+      "files": {
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round94/calibration/artifacts/odd_constant_multiply/workload.prg": "f3bc15a331f88f212fe47be28bd00e1c29e44336dc047e49dce9a8872d6cc831",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round94/two-carry-prototype/default/workload.prg": "0eaf05941261b273de3d2ea10257529defc26822babc7c18fa0fc2bdee15b924",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round94/two-carry-prototype/default/workload.prg.asm": "b222e6d7f3e4d12be3dce8b74598683dccad16fc0def762c05ab1bf4c0a3f02a",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round94/two-carry-prototype/default/workload.prg.labels": "4f1cebb4566bd4eb03921dbabd0fb7c67a57b5fd151ee5fb43149ac283ca0e2f",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round94/two-carry-prototype/default/workload.prg.zpmap.json": "74b72ec090a6f16ceb5194d3362b0f73b9d364d6503e8dc75ac8bd8829ef6522",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round94/two-carry-prototype/default/native.txt": "34d88173fcafc2df3324937e3adad780ce8e1ca355086ddc3e1a7651b28410b0",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round94/two-carry-prototype/default/native.log": "71347d0844c2dc57d309fd7c1d0112b0fb43e8413362d400f7453ea60b5629c6",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round94/calibration/artifacts/odd_constant_multiply/workload.prg.labels": "e8f64ceaa85794b338c893489466d24a2d8e0bab5d64b6f7456efcdf3425f962",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round94/calibration/artifacts/odd_constant_multiply/workload.prg.zpmap.json": "9f368ce74d4209797457930ef99ccdd44465f6f6805a1dbbe4c0dab78e9f959d"
+      },
+      "native": {
+        "pairs": 131072,
+        "bus_accesses": 3538944,
+        "verified_boundaries": 0,
+        "gain": [
+          6,
+          7
+        ]
+      }
+    },
+    {
+      "profile": "managed",
+      "cases": 262,
+      "shared_instructions": 1,
+      "prg_bytes": [
+        358,
+        357
+      ],
+      "cycles": [
+        109516,
+        107813
+      ],
+      "files": {
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round94/managed-calibration/r94/workload.prg": "4d7dbb03b50f8670924d136d1340b9473276ae25a5258ac27e6088f36cbf7656",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round94/two-carry-prototype/managed/workload.prg": "3f5c6de7b7d3cca9b2a2797fed31b6b98b01fe3b696faed263cccc52027893d0",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round94/two-carry-prototype/managed/workload.prg.asm": "fce18a19c8e4c270a31dc803bb55ab9edb0eac4a6a56f5ed317b4dbc28c427ac",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round94/two-carry-prototype/managed/workload.prg.labels": "babceb84a023cf90aa48978e864462d6c93dcb92c68f5837ccae22ccb958e29b",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round94/two-carry-prototype/managed/workload.prg.zpmap.json": "996e20fb795a24f9c978d0777c3b54c7015abb366736a68453d10000ec455582",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round94/two-carry-prototype/managed/native.txt": "f385c37ca378ba9265a0602787bb417325e154bb288c4b9b71854a5d7828f8a5",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round94/two-carry-prototype/managed/native.log": "71347d0844c2dc57d309fd7c1d0112b0fb43e8413362d400f7453ea60b5629c6",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round94/managed-calibration/r94/workload.prg.labels": "ed601c4069892447c46657fceecbf632f4917ecb89e37777a0ece2b8d989c214",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round94/managed-calibration/r94/workload.prg.zpmap.json": "bfd044b990bcb1f2c6ad118c53f795067e9fdd5fc3f90b00a05ef5577937a40c"
+      },
+      "native": {
+        "pairs": 131072,
+        "bus_accesses": 3538944,
+        "verified_boundaries": 0,
+        "gain": [
+          6,
+          7
+        ]
+      }
+    }
+  ],
+  "evidence": {
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round94/two-carry-prototype/replay.py": "70dde3331a8cdd41fc915c9638ab9e8a8f8fab8c852cc5caef38432405d0cb96",
+    "/opt/homebrew/Cellar/tass64/1.60.3243/bin/64tass": "dec9a69ac468394f015a7ec7cd528f0a04aaa79b540df619170852c3fd5b6360",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round90/native/compare.cpp": "e308ff447c57ffded00931e23fdfe3f984d957f9e817b4afe663b3e393bb7e48",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round90/native/compare": "cf2c4294f92458a0f34220220e98d883dc41bd862ce046b047faf6ce665ea7c1",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round94/two-carry-prototype/native.py": "a4085fbe104aeeeb871ce1a1b96a29158c5ddee8758292fbf8918202fe963b4f"
+  },
+  "native_scope": "Full SYS entry through RTS, all word inputs in both decimal modes. Registers, flags, stack and RAM match, including all read/write events in $c000-$cfff."
+}

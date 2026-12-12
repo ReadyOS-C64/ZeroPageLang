@@ -1,0 +1,3 @@
+import subprocess,os,sys
+from pathlib import Path
+w=Path('build/opt-after/round243');cmd=['../zeropage-tooling/bin/zig','test','src/root.zig','--test-filter',sys.argv[1] if len(sys.argv)>1 else 'loop byte formals','--sysroot','/Library/Developer/CommandLineTools/SDKs/MacOSX26.5.sdk','--libc',str(Path('build/opt-after/round137/libc-sdk26.txt').resolve())];q=subprocess.run(cmd,capture_output=True,text=True,env=dict(os.environ,DEVELOPER_DIR='/Library/Developer/CommandLineTools'));(w/('targeted-'+('byte' if len(sys.argv)==1 else 'word')+'-unit.log')).write_text(q.stdout+q.stderr);print((q.stdout+q.stderr)[-6000:]);q.check_returncode()

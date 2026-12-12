@@ -2298,7 +2298,7 @@ test "local imports preserve source module rodata owners" {
     try std.testing.expect(std.mem.indexOf(u8, asm_text, "owner=module:flattened") == null);
 }
 
-test "static ZeroPage options are assembly-neutral" {
+test "static defaults are assembly-neutral while explicit ABI roots retain entry loads" {
     const without_options =
         \\fn helper(value: u8) u8 {
         \\    return value + 1;
@@ -2339,7 +2339,17 @@ test "static ZeroPage options are assembly-neutral" {
     const asm_with = try lowerSourceToAsm(std.testing.allocator, "tests/fixtures/pass/static_options.zp64", with_options, &stderr_with.writer);
     defer std.testing.allocator.free(asm_with);
 
-    try std.testing.expectEqualStrings(asm_without, asm_with);
+    // An explicit function ABI is a root even when its frame is static.
+    // Only its now-proved entry load differs; default static/unused arena
+    // declarations remain assembly-neutral.
+    const expected_root = try std.mem.replaceOwned(u8, std.testing.allocator, asm_without, "helper:\n", "helper:\n    lda helper_value\n");
+    defer std.testing.allocator.free(expected_root);
+    try std.testing.expectEqualStrings(expected_root, asm_with);
+    const defaults = try std.mem.replaceOwned(u8, std.testing.allocator, with_options, "        .helper = .{ .frame = .static },\n", "");
+    defer std.testing.allocator.free(defaults);
+    const asm_defaults = try lowerSourceToAsm(std.testing.allocator, "tests/fixtures/pass/default_static_options.zp64", defaults, &stderr_with.writer);
+    defer std.testing.allocator.free(asm_defaults);
+    try std.testing.expectEqualStrings(asm_without, asm_defaults);
 }
 
 test "ZeroPage options validate emitted function labels and reserved frame policies" {
@@ -2446,7 +2456,7 @@ test "small demos lower to expected assembly features" {
         .{ .path = "examples/small/24_optional_union_event.zp64", .expected = &.{ "switch_", "zeropage_optional_tmp", "zeropage_union_switch_payload", "consolePutHexByte" } },
         .{ .path = "examples/small/25_struct_array_table.zp64", .expected = &.{ "zeropage_arr_table", "main_rows", "tableValue", "consolePutHexByte" } },
         .{ .path = "examples/small/26_static_abi_metadata.zp64", .expected = &.{ "jsr helper", "consolePutString", "sta $d020" } },
-        .{ .path = "examples/small/27_stack_main_border.zp64", .expected = &.{ "zeropage_stack_sp = $f7", "zeropage_stack_fp = $f9", "sta (zeropage_stack_fp),y", "sta $d020" } },
+        .{ .path = "examples/small/27_stack_main_border.zp64", .expected = &.{ "zeropage_stack_sp = $f7", "zeropage_stack_fp = $f9", "sta $c800", "sta $d020" } },
         .{ .path = "examples/small/28_static_calls_stack_helper.zp64", .expected = &.{ "zeropage_stack_sp = $f7", "zeropage_stack_fp = $f9", "jsr borderFrom", "sty zeropage_stack_sp+1", "sta $d020" } },
         .{ .path = "examples/small/29_module_rodata_assets.zp64", .expected = &.{ "owner=module:assets", "zeropage_str_assets_title", "zeropage_arr_assets_values", "consolePutString", "sta $d020" } },
         .{ .path = "examples/small/30_stack_main_calls_static_helper.zp64", .expected = &.{ "zeropage_stack_sp = $f7", "zeropage_stack_fp = $f9", "sta borderFrom_a", "sta (zeropage_stack_sp),y", "jsr borderFrom", "sta zeropage_stack_ret_lo", "lda (zeropage_stack_sp),y", "sta $d020" } },

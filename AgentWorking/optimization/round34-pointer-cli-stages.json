@@ -1,0 +1,2139 @@
+{
+  "format": "zeropage-r34-independent-actual-pointer-add-proof-v1",
+  "status": "success",
+  "totals": {
+    "setups": 105,
+    "changed_images": 11,
+    "source_pairs": 15,
+    "stage_phase_programs": 30
+  },
+  "rows": [
+    {
+      "name": "focused_default",
+      "family": "focused",
+      "exact_pre_stage_identity": true,
+      "exact_predicted_post_stage": true,
+      "all_memory_writes_unchanged_in_order": true,
+      "changes": [
+        {
+          "line": 58,
+          "old_lines": [
+            "    sta zeropage_ptr_value",
+            "    stx zeropage_ptr_value+1",
+            "    clc",
+            "    lda zeropage_ptr_tmp",
+            "    adc zeropage_ptr_value",
+            "    sta zeropage_ptr_tmp",
+            "    lda zeropage_ptr_tmp+1",
+            "    adc zeropage_ptr_value+1",
+            "    sta zeropage_ptr_tmp+1"
+          ],
+          "planned_P": 251,
+          "input_P": 251,
+          "V_address": 2961,
+          "V_owner": "compiler",
+          "V_size": 2
+        },
+        {
+          "line": 78,
+          "old_lines": [
+            "    sta zeropage_ptr_value",
+            "    stx zeropage_ptr_value+1",
+            "    clc",
+            "    lda zeropage_ptr_tmp",
+            "    adc zeropage_ptr_value",
+            "    sta zeropage_ptr_tmp",
+            "    lda zeropage_ptr_tmp+1",
+            "    adc zeropage_ptr_value+1",
+            "    sta zeropage_ptr_tmp+1"
+          ],
+          "planned_P": 251,
+          "input_P": 251,
+          "V_address": 2961,
+          "V_owner": "compiler",
+          "V_size": 2
+        },
+        {
+          "line": 138,
+          "old_lines": [
+            "    sta zeropage_ptr_value",
+            "    stx zeropage_ptr_value+1",
+            "    clc",
+            "    lda zeropage_ptr_tmp",
+            "    adc zeropage_ptr_value",
+            "    sta zeropage_ptr_tmp",
+            "    lda zeropage_ptr_tmp+1",
+            "    adc zeropage_ptr_value+1",
+            "    sta zeropage_ptr_tmp+1"
+          ],
+          "planned_P": 251,
+          "input_P": 251,
+          "V_address": 2961,
+          "V_owner": "compiler",
+          "V_size": 2
+        },
+        {
+          "line": 267,
+          "old_lines": [
+            "    sta zeropage_ptr_value",
+            "    stx zeropage_ptr_value+1",
+            "    clc",
+            "    lda zeropage_ptr_tmp",
+            "    adc zeropage_ptr_value",
+            "    sta zeropage_ptr_tmp",
+            "    lda zeropage_ptr_tmp+1",
+            "    adc zeropage_ptr_value+1",
+            "    sta zeropage_ptr_tmp+1"
+          ],
+          "planned_P": 251,
+          "input_P": 251,
+          "V_address": 2961,
+          "V_owner": "compiler",
+          "V_size": 2
+        },
+        {
+          "line": 285,
+          "old_lines": [
+            "    sta zeropage_ptr_value",
+            "    stx zeropage_ptr_value+1",
+            "    clc",
+            "    lda zeropage_ptr_tmp",
+            "    adc zeropage_ptr_value",
+            "    sta zeropage_ptr_tmp",
+            "    lda zeropage_ptr_tmp+1",
+            "    adc zeropage_ptr_value+1",
+            "    sta zeropage_ptr_tmp+1"
+          ],
+          "planned_P": 251,
+          "input_P": 251,
+          "V_address": 2961,
+          "V_owner": "compiler",
+          "V_size": 2
+        },
+        {
+          "line": 324,
+          "old_lines": [
+            "    sta zeropage_ptr_value",
+            "    stx zeropage_ptr_value+1",
+            "    clc",
+            "    lda zeropage_ptr_tmp",
+            "    adc zeropage_ptr_value",
+            "    sta zeropage_ptr_tmp",
+            "    lda zeropage_ptr_tmp+1",
+            "    adc zeropage_ptr_value+1",
+            "    sta zeropage_ptr_tmp+1"
+          ],
+          "planned_P": 251,
+          "input_P": 251,
+          "V_address": 2961,
+          "V_owner": "compiler",
+          "V_size": 2
+        },
+        {
+          "line": 359,
+          "old_lines": [
+            "    sta zeropage_ptr_value",
+            "    stx zeropage_ptr_value+1",
+            "    clc",
+            "    lda zeropage_ptr_tmp",
+            "    adc zeropage_ptr_value",
+            "    sta zeropage_ptr_tmp",
+            "    lda zeropage_ptr_tmp+1",
+            "    adc zeropage_ptr_value+1",
+            "    sta zeropage_ptr_tmp+1"
+          ],
+          "planned_P": 251,
+          "input_P": 251,
+          "V_address": 2961,
+          "V_owner": "compiler",
+          "V_size": 2
+        },
+        {
+          "line": 395,
+          "old_lines": [
+            "    sta zeropage_ptr_value",
+            "    stx zeropage_ptr_value+1",
+            "    clc",
+            "    lda zeropage_ptr_tmp",
+            "    adc zeropage_ptr_value",
+            "    sta zeropage_ptr_tmp",
+            "    lda zeropage_ptr_tmp+1",
+            "    adc zeropage_ptr_value+1",
+            "    sta zeropage_ptr_tmp+1"
+          ],
+          "planned_P": 251,
+          "input_P": 251,
+          "V_address": 2961,
+          "V_owner": "compiler",
+          "V_size": 2
+        },
+        {
+          "line": 413,
+          "old_lines": [
+            "    sta zeropage_ptr_value",
+            "    stx zeropage_ptr_value+1",
+            "    clc",
+            "    lda zeropage_ptr_tmp",
+            "    adc zeropage_ptr_value",
+            "    sta zeropage_ptr_tmp",
+            "    lda zeropage_ptr_tmp+1",
+            "    adc zeropage_ptr_value+1",
+            "    sta zeropage_ptr_tmp+1"
+          ],
+          "planned_P": 251,
+          "input_P": 251,
+          "V_address": 2961,
+          "V_owner": "compiler",
+          "V_size": 2
+        }
+      ]
+    },
+    {
+      "name": "focused_remap",
+      "family": "focused",
+      "exact_pre_stage_identity": true,
+      "exact_predicted_post_stage": true,
+      "all_memory_writes_unchanged_in_order": true,
+      "changes": [
+        {
+          "line": 58,
+          "old_lines": [
+            "    sta zeropage_ptr_value",
+            "    stx zeropage_ptr_value+1",
+            "    clc",
+            "    lda zeropage_ptr_tmp",
+            "    adc zeropage_ptr_value",
+            "    sta zeropage_ptr_tmp",
+            "    lda zeropage_ptr_tmp+1",
+            "    adc zeropage_ptr_value+1",
+            "    sta zeropage_ptr_tmp+1"
+          ],
+          "planned_P": 36,
+          "input_P": 251,
+          "V_address": 2961,
+          "V_owner": "compiler",
+          "V_size": 2
+        },
+        {
+          "line": 78,
+          "old_lines": [
+            "    sta zeropage_ptr_value",
+            "    stx zeropage_ptr_value+1",
+            "    clc",
+            "    lda zeropage_ptr_tmp",
+            "    adc zeropage_ptr_value",
+            "    sta zeropage_ptr_tmp",
+            "    lda zeropage_ptr_tmp+1",
+            "    adc zeropage_ptr_value+1",
+            "    sta zeropage_ptr_tmp+1"
+          ],
+          "planned_P": 36,
+          "input_P": 251,
+          "V_address": 2961,
+          "V_owner": "compiler",
+          "V_size": 2
+        },
+        {
+          "line": 138,
+          "old_lines": [
+            "    sta zeropage_ptr_value",
+            "    stx zeropage_ptr_value+1",
+            "    clc",
+            "    lda zeropage_ptr_tmp",
+            "    adc zeropage_ptr_value",
+            "    sta zeropage_ptr_tmp",
+            "    lda zeropage_ptr_tmp+1",
+            "    adc zeropage_ptr_value+1",
+            "    sta zeropage_ptr_tmp+1"
+          ],
+          "planned_P": 36,
+          "input_P": 251,
+          "V_address": 2961,
+          "V_owner": "compiler",
+          "V_size": 2
+        },
+        {
+          "line": 267,
+          "old_lines": [
+            "    sta zeropage_ptr_value",
+            "    stx zeropage_ptr_value+1",
+            "    clc",
+            "    lda zeropage_ptr_tmp",
+            "    adc zeropage_ptr_value",
+            "    sta zeropage_ptr_tmp",
+            "    lda zeropage_ptr_tmp+1",
+            "    adc zeropage_ptr_value+1",
+            "    sta zeropage_ptr_tmp+1"
+          ],
+          "planned_P": 36,
+          "input_P": 251,
+          "V_address": 2961,
+          "V_owner": "compiler",
+          "V_size": 2
+        },
+        {
+          "line": 285,
+          "old_lines": [
+            "    sta zeropage_ptr_value",
+            "    stx zeropage_ptr_value+1",
+            "    clc",
+            "    lda zeropage_ptr_tmp",
+            "    adc zeropage_ptr_value",
+            "    sta zeropage_ptr_tmp",
+            "    lda zeropage_ptr_tmp+1",
+            "    adc zeropage_ptr_value+1",
+            "    sta zeropage_ptr_tmp+1"
+          ],
+          "planned_P": 36,
+          "input_P": 251,
+          "V_address": 2961,
+          "V_owner": "compiler",
+          "V_size": 2
+        },
+        {
+          "line": 324,
+          "old_lines": [
+            "    sta zeropage_ptr_value",
+            "    stx zeropage_ptr_value+1",
+            "    clc",
+            "    lda zeropage_ptr_tmp",
+            "    adc zeropage_ptr_value",
+            "    sta zeropage_ptr_tmp",
+            "    lda zeropage_ptr_tmp+1",
+            "    adc zeropage_ptr_value+1",
+            "    sta zeropage_ptr_tmp+1"
+          ],
+          "planned_P": 36,
+          "input_P": 251,
+          "V_address": 2961,
+          "V_owner": "compiler",
+          "V_size": 2
+        },
+        {
+          "line": 359,
+          "old_lines": [
+            "    sta zeropage_ptr_value",
+            "    stx zeropage_ptr_value+1",
+            "    clc",
+            "    lda zeropage_ptr_tmp",
+            "    adc zeropage_ptr_value",
+            "    sta zeropage_ptr_tmp",
+            "    lda zeropage_ptr_tmp+1",
+            "    adc zeropage_ptr_value+1",
+            "    sta zeropage_ptr_tmp+1"
+          ],
+          "planned_P": 36,
+          "input_P": 251,
+          "V_address": 2961,
+          "V_owner": "compiler",
+          "V_size": 2
+        },
+        {
+          "line": 395,
+          "old_lines": [
+            "    sta zeropage_ptr_value",
+            "    stx zeropage_ptr_value+1",
+            "    clc",
+            "    lda zeropage_ptr_tmp",
+            "    adc zeropage_ptr_value",
+            "    sta zeropage_ptr_tmp",
+            "    lda zeropage_ptr_tmp+1",
+            "    adc zeropage_ptr_value+1",
+            "    sta zeropage_ptr_tmp+1"
+          ],
+          "planned_P": 36,
+          "input_P": 251,
+          "V_address": 2961,
+          "V_owner": "compiler",
+          "V_size": 2
+        },
+        {
+          "line": 413,
+          "old_lines": [
+            "    sta zeropage_ptr_value",
+            "    stx zeropage_ptr_value+1",
+            "    clc",
+            "    lda zeropage_ptr_tmp",
+            "    adc zeropage_ptr_value",
+            "    sta zeropage_ptr_tmp",
+            "    lda zeropage_ptr_tmp+1",
+            "    adc zeropage_ptr_value+1",
+            "    sta zeropage_ptr_tmp+1"
+          ],
+          "planned_P": 36,
+          "input_P": 251,
+          "V_address": 2961,
+          "V_owner": "compiler",
+          "V_size": 2
+        }
+      ]
+    },
+    {
+      "name": "focused_tight",
+      "family": "focused",
+      "exact_pre_stage_identity": true,
+      "exact_predicted_post_stage": true,
+      "all_memory_writes_unchanged_in_order": true,
+      "changes": [
+        {
+          "line": 58,
+          "old_lines": [
+            "    sta zeropage_ptr_value",
+            "    stx zeropage_ptr_value+1",
+            "    clc",
+            "    lda zeropage_ptr_tmp",
+            "    adc zeropage_ptr_value",
+            "    sta zeropage_ptr_tmp",
+            "    lda zeropage_ptr_tmp+1",
+            "    adc zeropage_ptr_value+1",
+            "    sta zeropage_ptr_tmp+1"
+          ],
+          "planned_P": 32,
+          "input_P": 251,
+          "V_address": 2961,
+          "V_owner": "compiler",
+          "V_size": 2
+        },
+        {
+          "line": 78,
+          "old_lines": [
+            "    sta zeropage_ptr_value",
+            "    stx zeropage_ptr_value+1",
+            "    clc",
+            "    lda zeropage_ptr_tmp",
+            "    adc zeropage_ptr_value",
+            "    sta zeropage_ptr_tmp",
+            "    lda zeropage_ptr_tmp+1",
+            "    adc zeropage_ptr_value+1",
+            "    sta zeropage_ptr_tmp+1"
+          ],
+          "planned_P": 32,
+          "input_P": 251,
+          "V_address": 2961,
+          "V_owner": "compiler",
+          "V_size": 2
+        },
+        {
+          "line": 138,
+          "old_lines": [
+            "    sta zeropage_ptr_value",
+            "    stx zeropage_ptr_value+1",
+            "    clc",
+            "    lda zeropage_ptr_tmp",
+            "    adc zeropage_ptr_value",
+            "    sta zeropage_ptr_tmp",
+            "    lda zeropage_ptr_tmp+1",
+            "    adc zeropage_ptr_value+1",
+            "    sta zeropage_ptr_tmp+1"
+          ],
+          "planned_P": 32,
+          "input_P": 251,
+          "V_address": 2961,
+          "V_owner": "compiler",
+          "V_size": 2
+        },
+        {
+          "line": 267,
+          "old_lines": [
+            "    sta zeropage_ptr_value",
+            "    stx zeropage_ptr_value+1",
+            "    clc",
+            "    lda zeropage_ptr_tmp",
+            "    adc zeropage_ptr_value",
+            "    sta zeropage_ptr_tmp",
+            "    lda zeropage_ptr_tmp+1",
+            "    adc zeropage_ptr_value+1",
+            "    sta zeropage_ptr_tmp+1"
+          ],
+          "planned_P": 32,
+          "input_P": 251,
+          "V_address": 2961,
+          "V_owner": "compiler",
+          "V_size": 2
+        },
+        {
+          "line": 285,
+          "old_lines": [
+            "    sta zeropage_ptr_value",
+            "    stx zeropage_ptr_value+1",
+            "    clc",
+            "    lda zeropage_ptr_tmp",
+            "    adc zeropage_ptr_value",
+            "    sta zeropage_ptr_tmp",
+            "    lda zeropage_ptr_tmp+1",
+            "    adc zeropage_ptr_value+1",
+            "    sta zeropage_ptr_tmp+1"
+          ],
+          "planned_P": 32,
+          "input_P": 251,
+          "V_address": 2961,
+          "V_owner": "compiler",
+          "V_size": 2
+        },
+        {
+          "line": 324,
+          "old_lines": [
+            "    sta zeropage_ptr_value",
+            "    stx zeropage_ptr_value+1",
+            "    clc",
+            "    lda zeropage_ptr_tmp",
+            "    adc zeropage_ptr_value",
+            "    sta zeropage_ptr_tmp",
+            "    lda zeropage_ptr_tmp+1",
+            "    adc zeropage_ptr_value+1",
+            "    sta zeropage_ptr_tmp+1"
+          ],
+          "planned_P": 32,
+          "input_P": 251,
+          "V_address": 2961,
+          "V_owner": "compiler",
+          "V_size": 2
+        },
+        {
+          "line": 359,
+          "old_lines": [
+            "    sta zeropage_ptr_value",
+            "    stx zeropage_ptr_value+1",
+            "    clc",
+            "    lda zeropage_ptr_tmp",
+            "    adc zeropage_ptr_value",
+            "    sta zeropage_ptr_tmp",
+            "    lda zeropage_ptr_tmp+1",
+            "    adc zeropage_ptr_value+1",
+            "    sta zeropage_ptr_tmp+1"
+          ],
+          "planned_P": 32,
+          "input_P": 251,
+          "V_address": 2961,
+          "V_owner": "compiler",
+          "V_size": 2
+        },
+        {
+          "line": 395,
+          "old_lines": [
+            "    sta zeropage_ptr_value",
+            "    stx zeropage_ptr_value+1",
+            "    clc",
+            "    lda zeropage_ptr_tmp",
+            "    adc zeropage_ptr_value",
+            "    sta zeropage_ptr_tmp",
+            "    lda zeropage_ptr_tmp+1",
+            "    adc zeropage_ptr_value+1",
+            "    sta zeropage_ptr_tmp+1"
+          ],
+          "planned_P": 32,
+          "input_P": 251,
+          "V_address": 2961,
+          "V_owner": "compiler",
+          "V_size": 2
+        },
+        {
+          "line": 413,
+          "old_lines": [
+            "    sta zeropage_ptr_value",
+            "    stx zeropage_ptr_value+1",
+            "    clc",
+            "    lda zeropage_ptr_tmp",
+            "    adc zeropage_ptr_value",
+            "    sta zeropage_ptr_tmp",
+            "    lda zeropage_ptr_tmp+1",
+            "    adc zeropage_ptr_value+1",
+            "    sta zeropage_ptr_tmp+1"
+          ],
+          "planned_P": 32,
+          "input_P": 251,
+          "V_address": 2961,
+          "V_owner": "compiler",
+          "V_size": 2
+        }
+      ]
+    },
+    {
+      "name": "focused_reserved",
+      "family": "focused",
+      "exact_pre_stage_identity": true,
+      "exact_predicted_post_stage": true,
+      "all_memory_writes_unchanged_in_order": true,
+      "changes": [
+        {
+          "line": 71,
+          "old_lines": [
+            "    sta zeropage_ptr_value",
+            "    stx zeropage_ptr_value+1",
+            "    clc",
+            "    lda zeropage_ptr_tmp",
+            "    adc zeropage_ptr_value",
+            "    sta zeropage_ptr_tmp",
+            "    lda zeropage_ptr_tmp+1",
+            "    adc zeropage_ptr_value+1",
+            "    sta zeropage_ptr_tmp+1"
+          ],
+          "planned_P": 52,
+          "input_P": 251,
+          "V_address": 2995,
+          "V_owner": "compiler",
+          "V_size": 2
+        },
+        {
+          "line": 91,
+          "old_lines": [
+            "    sta zeropage_ptr_value",
+            "    stx zeropage_ptr_value+1",
+            "    clc",
+            "    lda zeropage_ptr_tmp",
+            "    adc zeropage_ptr_value",
+            "    sta zeropage_ptr_tmp",
+            "    lda zeropage_ptr_tmp+1",
+            "    adc zeropage_ptr_value+1",
+            "    sta zeropage_ptr_tmp+1"
+          ],
+          "planned_P": 52,
+          "input_P": 251,
+          "V_address": 2995,
+          "V_owner": "compiler",
+          "V_size": 2
+        },
+        {
+          "line": 151,
+          "old_lines": [
+            "    sta zeropage_ptr_value",
+            "    stx zeropage_ptr_value+1",
+            "    clc",
+            "    lda zeropage_ptr_tmp",
+            "    adc zeropage_ptr_value",
+            "    sta zeropage_ptr_tmp",
+            "    lda zeropage_ptr_tmp+1",
+            "    adc zeropage_ptr_value+1",
+            "    sta zeropage_ptr_tmp+1"
+          ],
+          "planned_P": 52,
+          "input_P": 251,
+          "V_address": 2995,
+          "V_owner": "compiler",
+          "V_size": 2
+        },
+        {
+          "line": 280,
+          "old_lines": [
+            "    sta zeropage_ptr_value",
+            "    stx zeropage_ptr_value+1",
+            "    clc",
+            "    lda zeropage_ptr_tmp",
+            "    adc zeropage_ptr_value",
+            "    sta zeropage_ptr_tmp",
+            "    lda zeropage_ptr_tmp+1",
+            "    adc zeropage_ptr_value+1",
+            "    sta zeropage_ptr_tmp+1"
+          ],
+          "planned_P": 52,
+          "input_P": 251,
+          "V_address": 2995,
+          "V_owner": "compiler",
+          "V_size": 2
+        },
+        {
+          "line": 298,
+          "old_lines": [
+            "    sta zeropage_ptr_value",
+            "    stx zeropage_ptr_value+1",
+            "    clc",
+            "    lda zeropage_ptr_tmp",
+            "    adc zeropage_ptr_value",
+            "    sta zeropage_ptr_tmp",
+            "    lda zeropage_ptr_tmp+1",
+            "    adc zeropage_ptr_value+1",
+            "    sta zeropage_ptr_tmp+1"
+          ],
+          "planned_P": 52,
+          "input_P": 251,
+          "V_address": 2995,
+          "V_owner": "compiler",
+          "V_size": 2
+        },
+        {
+          "line": 339,
+          "old_lines": [
+            "    sta zeropage_ptr_value",
+            "    stx zeropage_ptr_value+1",
+            "    clc",
+            "    lda zeropage_ptr_tmp",
+            "    adc zeropage_ptr_value",
+            "    sta zeropage_ptr_tmp",
+            "    lda zeropage_ptr_tmp+1",
+            "    adc zeropage_ptr_value+1",
+            "    sta zeropage_ptr_tmp+1"
+          ],
+          "planned_P": 52,
+          "input_P": 251,
+          "V_address": 2995,
+          "V_owner": "compiler",
+          "V_size": 2
+        },
+        {
+          "line": 374,
+          "old_lines": [
+            "    sta zeropage_ptr_value",
+            "    stx zeropage_ptr_value+1",
+            "    clc",
+            "    lda zeropage_ptr_tmp",
+            "    adc zeropage_ptr_value",
+            "    sta zeropage_ptr_tmp",
+            "    lda zeropage_ptr_tmp+1",
+            "    adc zeropage_ptr_value+1",
+            "    sta zeropage_ptr_tmp+1"
+          ],
+          "planned_P": 52,
+          "input_P": 251,
+          "V_address": 2995,
+          "V_owner": "compiler",
+          "V_size": 2
+        },
+        {
+          "line": 410,
+          "old_lines": [
+            "    sta zeropage_ptr_value",
+            "    stx zeropage_ptr_value+1",
+            "    clc",
+            "    lda zeropage_ptr_tmp",
+            "    adc zeropage_ptr_value",
+            "    sta zeropage_ptr_tmp",
+            "    lda zeropage_ptr_tmp+1",
+            "    adc zeropage_ptr_value+1",
+            "    sta zeropage_ptr_tmp+1"
+          ],
+          "planned_P": 52,
+          "input_P": 251,
+          "V_address": 2995,
+          "V_owner": "compiler",
+          "V_size": 2
+        },
+        {
+          "line": 428,
+          "old_lines": [
+            "    sta zeropage_ptr_value",
+            "    stx zeropage_ptr_value+1",
+            "    clc",
+            "    lda zeropage_ptr_tmp",
+            "    adc zeropage_ptr_value",
+            "    sta zeropage_ptr_tmp",
+            "    lda zeropage_ptr_tmp+1",
+            "    adc zeropage_ptr_value+1",
+            "    sta zeropage_ptr_tmp+1"
+          ],
+          "planned_P": 52,
+          "input_P": 251,
+          "V_address": 2995,
+          "V_owner": "compiler",
+          "V_size": 2
+        }
+      ]
+    },
+    {
+      "name": "focused_scratch",
+      "family": "focused",
+      "exact_pre_stage_identity": true,
+      "exact_predicted_post_stage": true,
+      "all_memory_writes_unchanged_in_order": true,
+      "changes": [
+        {
+          "line": 58,
+          "old_lines": [
+            "    sta zeropage_ptr_value",
+            "    stx zeropage_ptr_value+1",
+            "    clc",
+            "    lda zeropage_ptr_tmp",
+            "    adc zeropage_ptr_value",
+            "    sta zeropage_ptr_tmp",
+            "    lda zeropage_ptr_tmp+1",
+            "    adc zeropage_ptr_value+1",
+            "    sta zeropage_ptr_tmp+1"
+          ],
+          "planned_P": 251,
+          "input_P": 251,
+          "V_address": 2961,
+          "V_owner": "compiler",
+          "V_size": 2
+        },
+        {
+          "line": 78,
+          "old_lines": [
+            "    sta zeropage_ptr_value",
+            "    stx zeropage_ptr_value+1",
+            "    clc",
+            "    lda zeropage_ptr_tmp",
+            "    adc zeropage_ptr_value",
+            "    sta zeropage_ptr_tmp",
+            "    lda zeropage_ptr_tmp+1",
+            "    adc zeropage_ptr_value+1",
+            "    sta zeropage_ptr_tmp+1"
+          ],
+          "planned_P": 251,
+          "input_P": 251,
+          "V_address": 2961,
+          "V_owner": "compiler",
+          "V_size": 2
+        },
+        {
+          "line": 138,
+          "old_lines": [
+            "    sta zeropage_ptr_value",
+            "    stx zeropage_ptr_value+1",
+            "    clc",
+            "    lda zeropage_ptr_tmp",
+            "    adc zeropage_ptr_value",
+            "    sta zeropage_ptr_tmp",
+            "    lda zeropage_ptr_tmp+1",
+            "    adc zeropage_ptr_value+1",
+            "    sta zeropage_ptr_tmp+1"
+          ],
+          "planned_P": 251,
+          "input_P": 251,
+          "V_address": 2961,
+          "V_owner": "compiler",
+          "V_size": 2
+        },
+        {
+          "line": 267,
+          "old_lines": [
+            "    sta zeropage_ptr_value",
+            "    stx zeropage_ptr_value+1",
+            "    clc",
+            "    lda zeropage_ptr_tmp",
+            "    adc zeropage_ptr_value",
+            "    sta zeropage_ptr_tmp",
+            "    lda zeropage_ptr_tmp+1",
+            "    adc zeropage_ptr_value+1",
+            "    sta zeropage_ptr_tmp+1"
+          ],
+          "planned_P": 251,
+          "input_P": 251,
+          "V_address": 2961,
+          "V_owner": "compiler",
+          "V_size": 2
+        },
+        {
+          "line": 285,
+          "old_lines": [
+            "    sta zeropage_ptr_value",
+            "    stx zeropage_ptr_value+1",
+            "    clc",
+            "    lda zeropage_ptr_tmp",
+            "    adc zeropage_ptr_value",
+            "    sta zeropage_ptr_tmp",
+            "    lda zeropage_ptr_tmp+1",
+            "    adc zeropage_ptr_value+1",
+            "    sta zeropage_ptr_tmp+1"
+          ],
+          "planned_P": 251,
+          "input_P": 251,
+          "V_address": 2961,
+          "V_owner": "compiler",
+          "V_size": 2
+        },
+        {
+          "line": 324,
+          "old_lines": [
+            "    sta zeropage_ptr_value",
+            "    stx zeropage_ptr_value+1",
+            "    clc",
+            "    lda zeropage_ptr_tmp",
+            "    adc zeropage_ptr_value",
+            "    sta zeropage_ptr_tmp",
+            "    lda zeropage_ptr_tmp+1",
+            "    adc zeropage_ptr_value+1",
+            "    sta zeropage_ptr_tmp+1"
+          ],
+          "planned_P": 251,
+          "input_P": 251,
+          "V_address": 2961,
+          "V_owner": "compiler",
+          "V_size": 2
+        },
+        {
+          "line": 359,
+          "old_lines": [
+            "    sta zeropage_ptr_value",
+            "    stx zeropage_ptr_value+1",
+            "    clc",
+            "    lda zeropage_ptr_tmp",
+            "    adc zeropage_ptr_value",
+            "    sta zeropage_ptr_tmp",
+            "    lda zeropage_ptr_tmp+1",
+            "    adc zeropage_ptr_value+1",
+            "    sta zeropage_ptr_tmp+1"
+          ],
+          "planned_P": 251,
+          "input_P": 251,
+          "V_address": 2961,
+          "V_owner": "compiler",
+          "V_size": 2
+        },
+        {
+          "line": 395,
+          "old_lines": [
+            "    sta zeropage_ptr_value",
+            "    stx zeropage_ptr_value+1",
+            "    clc",
+            "    lda zeropage_ptr_tmp",
+            "    adc zeropage_ptr_value",
+            "    sta zeropage_ptr_tmp",
+            "    lda zeropage_ptr_tmp+1",
+            "    adc zeropage_ptr_value+1",
+            "    sta zeropage_ptr_tmp+1"
+          ],
+          "planned_P": 251,
+          "input_P": 251,
+          "V_address": 2961,
+          "V_owner": "compiler",
+          "V_size": 2
+        },
+        {
+          "line": 413,
+          "old_lines": [
+            "    sta zeropage_ptr_value",
+            "    stx zeropage_ptr_value+1",
+            "    clc",
+            "    lda zeropage_ptr_tmp",
+            "    adc zeropage_ptr_value",
+            "    sta zeropage_ptr_tmp",
+            "    lda zeropage_ptr_tmp+1",
+            "    adc zeropage_ptr_value+1",
+            "    sta zeropage_ptr_tmp+1"
+          ],
+          "planned_P": 251,
+          "input_P": 251,
+          "V_address": 2961,
+          "V_owner": "compiler",
+          "V_size": 2
+        }
+      ]
+    },
+    {
+      "name": "focused_asm",
+      "family": "focused",
+      "exact_pre_stage_identity": true,
+      "exact_predicted_post_stage": true,
+      "all_memory_writes_unchanged_in_order": true,
+      "changes": []
+    },
+    {
+      "name": "core_default",
+      "family": "corpus",
+      "exact_pre_stage_identity": true,
+      "exact_predicted_post_stage": true,
+      "all_memory_writes_unchanged_in_order": true,
+      "changes": []
+    },
+    {
+      "name": "core_scalars",
+      "family": "corpus",
+      "exact_pre_stage_identity": true,
+      "exact_predicted_post_stage": true,
+      "all_memory_writes_unchanged_in_order": true,
+      "changes": []
+    },
+    {
+      "name": "core_scratch",
+      "family": "corpus",
+      "exact_pre_stage_identity": true,
+      "exact_predicted_post_stage": true,
+      "all_memory_writes_unchanged_in_order": true,
+      "changes": []
+    },
+    {
+      "name": "page_cross_copy_scalars",
+      "family": "corpus",
+      "exact_pre_stage_identity": true,
+      "exact_predicted_post_stage": true,
+      "all_memory_writes_unchanged_in_order": true,
+      "changes": [
+        {
+          "line": 118,
+          "old_lines": [
+            "    sta zeropage_ptr_value",
+            "    stx zeropage_ptr_value+1",
+            "    clc",
+            "    lda zeropage_ptr_tmp",
+            "    adc zeropage_ptr_value",
+            "    sta zeropage_ptr_tmp",
+            "    lda zeropage_ptr_tmp+1",
+            "    adc zeropage_ptr_value+1",
+            "    sta zeropage_ptr_tmp+1"
+          ],
+          "planned_P": 251,
+          "input_P": 251,
+          "V_address": 2916,
+          "V_owner": "compiler",
+          "V_size": 2
+        },
+        {
+          "line": 138,
+          "old_lines": [
+            "    sta zeropage_ptr_value",
+            "    stx zeropage_ptr_value+1",
+            "    clc",
+            "    lda zeropage_ptr_tmp",
+            "    adc zeropage_ptr_value",
+            "    sta zeropage_ptr_tmp",
+            "    lda zeropage_ptr_tmp+1",
+            "    adc zeropage_ptr_value+1",
+            "    sta zeropage_ptr_tmp+1"
+          ],
+          "planned_P": 251,
+          "input_P": 251,
+          "V_address": 2916,
+          "V_owner": "compiler",
+          "V_size": 2
+        },
+        {
+          "line": 254,
+          "old_lines": [
+            "    sta zeropage_ptr_value",
+            "    stx zeropage_ptr_value+1",
+            "    clc",
+            "    lda zeropage_ptr_tmp",
+            "    adc zeropage_ptr_value",
+            "    sta zeropage_ptr_tmp",
+            "    lda zeropage_ptr_tmp+1",
+            "    adc zeropage_ptr_value+1",
+            "    sta zeropage_ptr_tmp+1"
+          ],
+          "planned_P": 251,
+          "input_P": 251,
+          "V_address": 2916,
+          "V_owner": "compiler",
+          "V_size": 2
+        },
+        {
+          "line": 276,
+          "old_lines": [
+            "    sta zeropage_ptr_value",
+            "    stx zeropage_ptr_value+1",
+            "    clc",
+            "    lda zeropage_ptr_tmp",
+            "    adc zeropage_ptr_value",
+            "    sta zeropage_ptr_tmp",
+            "    lda zeropage_ptr_tmp+1",
+            "    adc zeropage_ptr_value+1",
+            "    sta zeropage_ptr_tmp+1"
+          ],
+          "planned_P": 251,
+          "input_P": 251,
+          "V_address": 2916,
+          "V_owner": "compiler",
+          "V_size": 2
+        },
+        {
+          "line": 367,
+          "old_lines": [
+            "    sta zeropage_ptr_value",
+            "    stx zeropage_ptr_value+1",
+            "    clc",
+            "    lda zeropage_ptr_tmp",
+            "    adc zeropage_ptr_value",
+            "    sta zeropage_ptr_tmp",
+            "    lda zeropage_ptr_tmp+1",
+            "    adc zeropage_ptr_value+1",
+            "    sta zeropage_ptr_tmp+1"
+          ],
+          "planned_P": 251,
+          "input_P": 251,
+          "V_address": 2916,
+          "V_owner": "compiler",
+          "V_size": 2
+        },
+        {
+          "line": 385,
+          "old_lines": [
+            "    sta zeropage_ptr_value",
+            "    stx zeropage_ptr_value+1",
+            "    clc",
+            "    lda zeropage_ptr_tmp",
+            "    adc zeropage_ptr_value",
+            "    sta zeropage_ptr_tmp",
+            "    lda zeropage_ptr_tmp+1",
+            "    adc zeropage_ptr_value+1",
+            "    sta zeropage_ptr_tmp+1"
+          ],
+          "planned_P": 251,
+          "input_P": 251,
+          "V_address": 2916,
+          "V_owner": "compiler",
+          "V_size": 2
+        }
+      ]
+    },
+    {
+      "name": "page_cross_copy_scratch",
+      "family": "corpus",
+      "exact_pre_stage_identity": true,
+      "exact_predicted_post_stage": true,
+      "all_memory_writes_unchanged_in_order": true,
+      "changes": [
+        {
+          "line": 118,
+          "old_lines": [
+            "    sta zeropage_ptr_value",
+            "    stx zeropage_ptr_value+1",
+            "    clc",
+            "    lda zeropage_ptr_tmp",
+            "    adc zeropage_ptr_value",
+            "    sta zeropage_ptr_tmp",
+            "    lda zeropage_ptr_tmp+1",
+            "    adc zeropage_ptr_value+1",
+            "    sta zeropage_ptr_tmp+1"
+          ],
+          "planned_P": 251,
+          "input_P": 251,
+          "V_address": 2916,
+          "V_owner": "compiler",
+          "V_size": 2
+        },
+        {
+          "line": 138,
+          "old_lines": [
+            "    sta zeropage_ptr_value",
+            "    stx zeropage_ptr_value+1",
+            "    clc",
+            "    lda zeropage_ptr_tmp",
+            "    adc zeropage_ptr_value",
+            "    sta zeropage_ptr_tmp",
+            "    lda zeropage_ptr_tmp+1",
+            "    adc zeropage_ptr_value+1",
+            "    sta zeropage_ptr_tmp+1"
+          ],
+          "planned_P": 251,
+          "input_P": 251,
+          "V_address": 2916,
+          "V_owner": "compiler",
+          "V_size": 2
+        },
+        {
+          "line": 254,
+          "old_lines": [
+            "    sta zeropage_ptr_value",
+            "    stx zeropage_ptr_value+1",
+            "    clc",
+            "    lda zeropage_ptr_tmp",
+            "    adc zeropage_ptr_value",
+            "    sta zeropage_ptr_tmp",
+            "    lda zeropage_ptr_tmp+1",
+            "    adc zeropage_ptr_value+1",
+            "    sta zeropage_ptr_tmp+1"
+          ],
+          "planned_P": 251,
+          "input_P": 251,
+          "V_address": 2916,
+          "V_owner": "compiler",
+          "V_size": 2
+        },
+        {
+          "line": 276,
+          "old_lines": [
+            "    sta zeropage_ptr_value",
+            "    stx zeropage_ptr_value+1",
+            "    clc",
+            "    lda zeropage_ptr_tmp",
+            "    adc zeropage_ptr_value",
+            "    sta zeropage_ptr_tmp",
+            "    lda zeropage_ptr_tmp+1",
+            "    adc zeropage_ptr_value+1",
+            "    sta zeropage_ptr_tmp+1"
+          ],
+          "planned_P": 251,
+          "input_P": 251,
+          "V_address": 2916,
+          "V_owner": "compiler",
+          "V_size": 2
+        },
+        {
+          "line": 367,
+          "old_lines": [
+            "    sta zeropage_ptr_value",
+            "    stx zeropage_ptr_value+1",
+            "    clc",
+            "    lda zeropage_ptr_tmp",
+            "    adc zeropage_ptr_value",
+            "    sta zeropage_ptr_tmp",
+            "    lda zeropage_ptr_tmp+1",
+            "    adc zeropage_ptr_value+1",
+            "    sta zeropage_ptr_tmp+1"
+          ],
+          "planned_P": 251,
+          "input_P": 251,
+          "V_address": 2916,
+          "V_owner": "compiler",
+          "V_size": 2
+        },
+        {
+          "line": 385,
+          "old_lines": [
+            "    sta zeropage_ptr_value",
+            "    stx zeropage_ptr_value+1",
+            "    clc",
+            "    lda zeropage_ptr_tmp",
+            "    adc zeropage_ptr_value",
+            "    sta zeropage_ptr_tmp",
+            "    lda zeropage_ptr_tmp+1",
+            "    adc zeropage_ptr_value+1",
+            "    sta zeropage_ptr_tmp+1"
+          ],
+          "planned_P": 251,
+          "input_P": 251,
+          "V_address": 2916,
+          "V_owner": "compiler",
+          "V_size": 2
+        }
+      ]
+    },
+    {
+      "name": "wide_index_rebase_scalars",
+      "family": "corpus",
+      "exact_pre_stage_identity": true,
+      "exact_predicted_post_stage": true,
+      "all_memory_writes_unchanged_in_order": true,
+      "changes": [
+        {
+          "line": 52,
+          "old_lines": [
+            "    sta zeropage_ptr_value",
+            "    stx zeropage_ptr_value+1",
+            "    clc",
+            "    lda zeropage_ptr_tmp",
+            "    adc zeropage_ptr_value",
+            "    sta zeropage_ptr_tmp",
+            "    lda zeropage_ptr_tmp+1",
+            "    adc zeropage_ptr_value+1",
+            "    sta zeropage_ptr_tmp+1"
+          ],
+          "planned_P": 251,
+          "input_P": 251,
+          "V_address": 3407,
+          "V_owner": "compiler",
+          "V_size": 2
+        },
+        {
+          "line": 72,
+          "old_lines": [
+            "    sta zeropage_ptr_value",
+            "    stx zeropage_ptr_value+1",
+            "    clc",
+            "    lda zeropage_ptr_tmp",
+            "    adc zeropage_ptr_value",
+            "    sta zeropage_ptr_tmp",
+            "    lda zeropage_ptr_tmp+1",
+            "    adc zeropage_ptr_value+1",
+            "    sta zeropage_ptr_tmp+1"
+          ],
+          "planned_P": 251,
+          "input_P": 251,
+          "V_address": 3407,
+          "V_owner": "compiler",
+          "V_size": 2
+        },
+        {
+          "line": 219,
+          "old_lines": [
+            "    sta zeropage_ptr_value",
+            "    stx zeropage_ptr_value+1",
+            "    clc",
+            "    lda zeropage_ptr_tmp",
+            "    adc zeropage_ptr_value",
+            "    sta zeropage_ptr_tmp",
+            "    lda zeropage_ptr_tmp+1",
+            "    adc zeropage_ptr_value+1",
+            "    sta zeropage_ptr_tmp+1"
+          ],
+          "planned_P": 251,
+          "input_P": 251,
+          "V_address": 3407,
+          "V_owner": "compiler",
+          "V_size": 2
+        },
+        {
+          "line": 245,
+          "old_lines": [
+            "    sta zeropage_ptr_value",
+            "    stx zeropage_ptr_value+1",
+            "    clc",
+            "    lda zeropage_ptr_tmp",
+            "    adc zeropage_ptr_value",
+            "    sta zeropage_ptr_tmp",
+            "    lda zeropage_ptr_tmp+1",
+            "    adc zeropage_ptr_value+1",
+            "    sta zeropage_ptr_tmp+1"
+          ],
+          "planned_P": 251,
+          "input_P": 251,
+          "V_address": 3407,
+          "V_owner": "compiler",
+          "V_size": 2
+        },
+        {
+          "line": 288,
+          "old_lines": [
+            "    sta zeropage_ptr_value",
+            "    stx zeropage_ptr_value+1",
+            "    clc",
+            "    lda zeropage_ptr_tmp",
+            "    adc zeropage_ptr_value",
+            "    sta zeropage_ptr_tmp",
+            "    lda zeropage_ptr_tmp+1",
+            "    adc zeropage_ptr_value+1",
+            "    sta zeropage_ptr_tmp+1"
+          ],
+          "planned_P": 251,
+          "input_P": 251,
+          "V_address": 3407,
+          "V_owner": "compiler",
+          "V_size": 2
+        },
+        {
+          "line": 306,
+          "old_lines": [
+            "    sta zeropage_ptr_value",
+            "    stx zeropage_ptr_value+1",
+            "    clc",
+            "    lda zeropage_ptr_tmp",
+            "    adc zeropage_ptr_value",
+            "    sta zeropage_ptr_tmp",
+            "    lda zeropage_ptr_tmp+1",
+            "    adc zeropage_ptr_value+1",
+            "    sta zeropage_ptr_tmp+1"
+          ],
+          "planned_P": 251,
+          "input_P": 251,
+          "V_address": 3407,
+          "V_owner": "compiler",
+          "V_size": 2
+        },
+        {
+          "line": 351,
+          "old_lines": [
+            "    sta zeropage_ptr_value",
+            "    stx zeropage_ptr_value+1",
+            "    clc",
+            "    lda zeropage_ptr_tmp",
+            "    adc zeropage_ptr_value",
+            "    sta zeropage_ptr_tmp",
+            "    lda zeropage_ptr_tmp+1",
+            "    adc zeropage_ptr_value+1",
+            "    sta zeropage_ptr_tmp+1"
+          ],
+          "planned_P": 251,
+          "input_P": 251,
+          "V_address": 3407,
+          "V_owner": "compiler",
+          "V_size": 2
+        },
+        {
+          "line": 377,
+          "old_lines": [
+            "    sta zeropage_ptr_value",
+            "    stx zeropage_ptr_value+1",
+            "    clc",
+            "    lda zeropage_ptr_tmp",
+            "    adc zeropage_ptr_value",
+            "    sta zeropage_ptr_tmp",
+            "    lda zeropage_ptr_tmp+1",
+            "    adc zeropage_ptr_value+1",
+            "    sta zeropage_ptr_tmp+1"
+          ],
+          "planned_P": 251,
+          "input_P": 251,
+          "V_address": 3407,
+          "V_owner": "compiler",
+          "V_size": 2
+        },
+        {
+          "line": 409,
+          "old_lines": [
+            "    sta zeropage_ptr_value",
+            "    stx zeropage_ptr_value+1",
+            "    clc",
+            "    lda zeropage_ptr_tmp",
+            "    adc zeropage_ptr_value",
+            "    sta zeropage_ptr_tmp",
+            "    lda zeropage_ptr_tmp+1",
+            "    adc zeropage_ptr_value+1",
+            "    sta zeropage_ptr_tmp+1"
+          ],
+          "planned_P": 251,
+          "input_P": 251,
+          "V_address": 3407,
+          "V_owner": "compiler",
+          "V_size": 2
+        },
+        {
+          "line": 427,
+          "old_lines": [
+            "    sta zeropage_ptr_value",
+            "    stx zeropage_ptr_value+1",
+            "    clc",
+            "    lda zeropage_ptr_tmp",
+            "    adc zeropage_ptr_value",
+            "    sta zeropage_ptr_tmp",
+            "    lda zeropage_ptr_tmp+1",
+            "    adc zeropage_ptr_value+1",
+            "    sta zeropage_ptr_tmp+1"
+          ],
+          "planned_P": 251,
+          "input_P": 251,
+          "V_address": 3407,
+          "V_owner": "compiler",
+          "V_size": 2
+        },
+        {
+          "line": 482,
+          "old_lines": [
+            "    sta zeropage_ptr_value",
+            "    stx zeropage_ptr_value+1",
+            "    clc",
+            "    lda zeropage_ptr_tmp",
+            "    adc zeropage_ptr_value",
+            "    sta zeropage_ptr_tmp",
+            "    lda zeropage_ptr_tmp+1",
+            "    adc zeropage_ptr_value+1",
+            "    sta zeropage_ptr_tmp+1"
+          ],
+          "planned_P": 251,
+          "input_P": 251,
+          "V_address": 3407,
+          "V_owner": "compiler",
+          "V_size": 2
+        },
+        {
+          "line": 502,
+          "old_lines": [
+            "    sta zeropage_ptr_value",
+            "    stx zeropage_ptr_value+1",
+            "    clc",
+            "    lda zeropage_ptr_tmp",
+            "    adc zeropage_ptr_value",
+            "    sta zeropage_ptr_tmp",
+            "    lda zeropage_ptr_tmp+1",
+            "    adc zeropage_ptr_value+1",
+            "    sta zeropage_ptr_tmp+1"
+          ],
+          "planned_P": 251,
+          "input_P": 251,
+          "V_address": 3407,
+          "V_owner": "compiler",
+          "V_size": 2
+        },
+        {
+          "line": 632,
+          "old_lines": [
+            "    sta zeropage_ptr_value",
+            "    stx zeropage_ptr_value+1",
+            "    clc",
+            "    lda zeropage_ptr_tmp",
+            "    adc zeropage_ptr_value",
+            "    sta zeropage_ptr_tmp",
+            "    lda zeropage_ptr_tmp+1",
+            "    adc zeropage_ptr_value+1",
+            "    sta zeropage_ptr_tmp+1"
+          ],
+          "planned_P": 251,
+          "input_P": 251,
+          "V_address": 3407,
+          "V_owner": "compiler",
+          "V_size": 2
+        },
+        {
+          "line": 656,
+          "old_lines": [
+            "    sta zeropage_ptr_value",
+            "    stx zeropage_ptr_value+1",
+            "    clc",
+            "    lda zeropage_ptr_tmp",
+            "    adc zeropage_ptr_value",
+            "    sta zeropage_ptr_tmp",
+            "    lda zeropage_ptr_tmp+1",
+            "    adc zeropage_ptr_value+1",
+            "    sta zeropage_ptr_tmp+1"
+          ],
+          "planned_P": 251,
+          "input_P": 251,
+          "V_address": 3407,
+          "V_owner": "compiler",
+          "V_size": 2
+        }
+      ]
+    },
+    {
+      "name": "wide_index_rebase_scratch",
+      "family": "corpus",
+      "exact_pre_stage_identity": true,
+      "exact_predicted_post_stage": true,
+      "all_memory_writes_unchanged_in_order": true,
+      "changes": [
+        {
+          "line": 52,
+          "old_lines": [
+            "    sta zeropage_ptr_value",
+            "    stx zeropage_ptr_value+1",
+            "    clc",
+            "    lda zeropage_ptr_tmp",
+            "    adc zeropage_ptr_value",
+            "    sta zeropage_ptr_tmp",
+            "    lda zeropage_ptr_tmp+1",
+            "    adc zeropage_ptr_value+1",
+            "    sta zeropage_ptr_tmp+1"
+          ],
+          "planned_P": 251,
+          "input_P": 251,
+          "V_address": 3407,
+          "V_owner": "compiler",
+          "V_size": 2
+        },
+        {
+          "line": 72,
+          "old_lines": [
+            "    sta zeropage_ptr_value",
+            "    stx zeropage_ptr_value+1",
+            "    clc",
+            "    lda zeropage_ptr_tmp",
+            "    adc zeropage_ptr_value",
+            "    sta zeropage_ptr_tmp",
+            "    lda zeropage_ptr_tmp+1",
+            "    adc zeropage_ptr_value+1",
+            "    sta zeropage_ptr_tmp+1"
+          ],
+          "planned_P": 251,
+          "input_P": 251,
+          "V_address": 3407,
+          "V_owner": "compiler",
+          "V_size": 2
+        },
+        {
+          "line": 219,
+          "old_lines": [
+            "    sta zeropage_ptr_value",
+            "    stx zeropage_ptr_value+1",
+            "    clc",
+            "    lda zeropage_ptr_tmp",
+            "    adc zeropage_ptr_value",
+            "    sta zeropage_ptr_tmp",
+            "    lda zeropage_ptr_tmp+1",
+            "    adc zeropage_ptr_value+1",
+            "    sta zeropage_ptr_tmp+1"
+          ],
+          "planned_P": 251,
+          "input_P": 251,
+          "V_address": 3407,
+          "V_owner": "compiler",
+          "V_size": 2
+        },
+        {
+          "line": 245,
+          "old_lines": [
+            "    sta zeropage_ptr_value",
+            "    stx zeropage_ptr_value+1",
+            "    clc",
+            "    lda zeropage_ptr_tmp",
+            "    adc zeropage_ptr_value",
+            "    sta zeropage_ptr_tmp",
+            "    lda zeropage_ptr_tmp+1",
+            "    adc zeropage_ptr_value+1",
+            "    sta zeropage_ptr_tmp+1"
+          ],
+          "planned_P": 251,
+          "input_P": 251,
+          "V_address": 3407,
+          "V_owner": "compiler",
+          "V_size": 2
+        },
+        {
+          "line": 288,
+          "old_lines": [
+            "    sta zeropage_ptr_value",
+            "    stx zeropage_ptr_value+1",
+            "    clc",
+            "    lda zeropage_ptr_tmp",
+            "    adc zeropage_ptr_value",
+            "    sta zeropage_ptr_tmp",
+            "    lda zeropage_ptr_tmp+1",
+            "    adc zeropage_ptr_value+1",
+            "    sta zeropage_ptr_tmp+1"
+          ],
+          "planned_P": 251,
+          "input_P": 251,
+          "V_address": 3407,
+          "V_owner": "compiler",
+          "V_size": 2
+        },
+        {
+          "line": 306,
+          "old_lines": [
+            "    sta zeropage_ptr_value",
+            "    stx zeropage_ptr_value+1",
+            "    clc",
+            "    lda zeropage_ptr_tmp",
+            "    adc zeropage_ptr_value",
+            "    sta zeropage_ptr_tmp",
+            "    lda zeropage_ptr_tmp+1",
+            "    adc zeropage_ptr_value+1",
+            "    sta zeropage_ptr_tmp+1"
+          ],
+          "planned_P": 251,
+          "input_P": 251,
+          "V_address": 3407,
+          "V_owner": "compiler",
+          "V_size": 2
+        },
+        {
+          "line": 351,
+          "old_lines": [
+            "    sta zeropage_ptr_value",
+            "    stx zeropage_ptr_value+1",
+            "    clc",
+            "    lda zeropage_ptr_tmp",
+            "    adc zeropage_ptr_value",
+            "    sta zeropage_ptr_tmp",
+            "    lda zeropage_ptr_tmp+1",
+            "    adc zeropage_ptr_value+1",
+            "    sta zeropage_ptr_tmp+1"
+          ],
+          "planned_P": 251,
+          "input_P": 251,
+          "V_address": 3407,
+          "V_owner": "compiler",
+          "V_size": 2
+        },
+        {
+          "line": 377,
+          "old_lines": [
+            "    sta zeropage_ptr_value",
+            "    stx zeropage_ptr_value+1",
+            "    clc",
+            "    lda zeropage_ptr_tmp",
+            "    adc zeropage_ptr_value",
+            "    sta zeropage_ptr_tmp",
+            "    lda zeropage_ptr_tmp+1",
+            "    adc zeropage_ptr_value+1",
+            "    sta zeropage_ptr_tmp+1"
+          ],
+          "planned_P": 251,
+          "input_P": 251,
+          "V_address": 3407,
+          "V_owner": "compiler",
+          "V_size": 2
+        },
+        {
+          "line": 409,
+          "old_lines": [
+            "    sta zeropage_ptr_value",
+            "    stx zeropage_ptr_value+1",
+            "    clc",
+            "    lda zeropage_ptr_tmp",
+            "    adc zeropage_ptr_value",
+            "    sta zeropage_ptr_tmp",
+            "    lda zeropage_ptr_tmp+1",
+            "    adc zeropage_ptr_value+1",
+            "    sta zeropage_ptr_tmp+1"
+          ],
+          "planned_P": 251,
+          "input_P": 251,
+          "V_address": 3407,
+          "V_owner": "compiler",
+          "V_size": 2
+        },
+        {
+          "line": 427,
+          "old_lines": [
+            "    sta zeropage_ptr_value",
+            "    stx zeropage_ptr_value+1",
+            "    clc",
+            "    lda zeropage_ptr_tmp",
+            "    adc zeropage_ptr_value",
+            "    sta zeropage_ptr_tmp",
+            "    lda zeropage_ptr_tmp+1",
+            "    adc zeropage_ptr_value+1",
+            "    sta zeropage_ptr_tmp+1"
+          ],
+          "planned_P": 251,
+          "input_P": 251,
+          "V_address": 3407,
+          "V_owner": "compiler",
+          "V_size": 2
+        },
+        {
+          "line": 482,
+          "old_lines": [
+            "    sta zeropage_ptr_value",
+            "    stx zeropage_ptr_value+1",
+            "    clc",
+            "    lda zeropage_ptr_tmp",
+            "    adc zeropage_ptr_value",
+            "    sta zeropage_ptr_tmp",
+            "    lda zeropage_ptr_tmp+1",
+            "    adc zeropage_ptr_value+1",
+            "    sta zeropage_ptr_tmp+1"
+          ],
+          "planned_P": 251,
+          "input_P": 251,
+          "V_address": 3407,
+          "V_owner": "compiler",
+          "V_size": 2
+        },
+        {
+          "line": 502,
+          "old_lines": [
+            "    sta zeropage_ptr_value",
+            "    stx zeropage_ptr_value+1",
+            "    clc",
+            "    lda zeropage_ptr_tmp",
+            "    adc zeropage_ptr_value",
+            "    sta zeropage_ptr_tmp",
+            "    lda zeropage_ptr_tmp+1",
+            "    adc zeropage_ptr_value+1",
+            "    sta zeropage_ptr_tmp+1"
+          ],
+          "planned_P": 251,
+          "input_P": 251,
+          "V_address": 3407,
+          "V_owner": "compiler",
+          "V_size": 2
+        },
+        {
+          "line": 632,
+          "old_lines": [
+            "    sta zeropage_ptr_value",
+            "    stx zeropage_ptr_value+1",
+            "    clc",
+            "    lda zeropage_ptr_tmp",
+            "    adc zeropage_ptr_value",
+            "    sta zeropage_ptr_tmp",
+            "    lda zeropage_ptr_tmp+1",
+            "    adc zeropage_ptr_value+1",
+            "    sta zeropage_ptr_tmp+1"
+          ],
+          "planned_P": 251,
+          "input_P": 251,
+          "V_address": 3407,
+          "V_owner": "compiler",
+          "V_size": 2
+        },
+        {
+          "line": 656,
+          "old_lines": [
+            "    sta zeropage_ptr_value",
+            "    stx zeropage_ptr_value+1",
+            "    clc",
+            "    lda zeropage_ptr_tmp",
+            "    adc zeropage_ptr_value",
+            "    sta zeropage_ptr_tmp",
+            "    lda zeropage_ptr_tmp+1",
+            "    adc zeropage_ptr_value+1",
+            "    sta zeropage_ptr_tmp+1"
+          ],
+          "planned_P": 251,
+          "input_P": 251,
+          "V_address": 3407,
+          "V_owner": "compiler",
+          "V_size": 2
+        }
+      ]
+    },
+    {
+      "name": "page_cross_copy_default",
+      "family": "corpus",
+      "exact_pre_stage_identity": true,
+      "exact_predicted_post_stage": true,
+      "all_memory_writes_unchanged_in_order": true,
+      "changes": [
+        {
+          "line": 118,
+          "old_lines": [
+            "    sta zeropage_ptr_value",
+            "    stx zeropage_ptr_value+1",
+            "    clc",
+            "    lda zeropage_ptr_tmp",
+            "    adc zeropage_ptr_value",
+            "    sta zeropage_ptr_tmp",
+            "    lda zeropage_ptr_tmp+1",
+            "    adc zeropage_ptr_value+1",
+            "    sta zeropage_ptr_tmp+1"
+          ],
+          "planned_P": 251,
+          "input_P": 251,
+          "V_address": 2916,
+          "V_owner": "compiler",
+          "V_size": 2
+        },
+        {
+          "line": 138,
+          "old_lines": [
+            "    sta zeropage_ptr_value",
+            "    stx zeropage_ptr_value+1",
+            "    clc",
+            "    lda zeropage_ptr_tmp",
+            "    adc zeropage_ptr_value",
+            "    sta zeropage_ptr_tmp",
+            "    lda zeropage_ptr_tmp+1",
+            "    adc zeropage_ptr_value+1",
+            "    sta zeropage_ptr_tmp+1"
+          ],
+          "planned_P": 251,
+          "input_P": 251,
+          "V_address": 2916,
+          "V_owner": "compiler",
+          "V_size": 2
+        },
+        {
+          "line": 254,
+          "old_lines": [
+            "    sta zeropage_ptr_value",
+            "    stx zeropage_ptr_value+1",
+            "    clc",
+            "    lda zeropage_ptr_tmp",
+            "    adc zeropage_ptr_value",
+            "    sta zeropage_ptr_tmp",
+            "    lda zeropage_ptr_tmp+1",
+            "    adc zeropage_ptr_value+1",
+            "    sta zeropage_ptr_tmp+1"
+          ],
+          "planned_P": 251,
+          "input_P": 251,
+          "V_address": 2916,
+          "V_owner": "compiler",
+          "V_size": 2
+        },
+        {
+          "line": 276,
+          "old_lines": [
+            "    sta zeropage_ptr_value",
+            "    stx zeropage_ptr_value+1",
+            "    clc",
+            "    lda zeropage_ptr_tmp",
+            "    adc zeropage_ptr_value",
+            "    sta zeropage_ptr_tmp",
+            "    lda zeropage_ptr_tmp+1",
+            "    adc zeropage_ptr_value+1",
+            "    sta zeropage_ptr_tmp+1"
+          ],
+          "planned_P": 251,
+          "input_P": 251,
+          "V_address": 2916,
+          "V_owner": "compiler",
+          "V_size": 2
+        },
+        {
+          "line": 367,
+          "old_lines": [
+            "    sta zeropage_ptr_value",
+            "    stx zeropage_ptr_value+1",
+            "    clc",
+            "    lda zeropage_ptr_tmp",
+            "    adc zeropage_ptr_value",
+            "    sta zeropage_ptr_tmp",
+            "    lda zeropage_ptr_tmp+1",
+            "    adc zeropage_ptr_value+1",
+            "    sta zeropage_ptr_tmp+1"
+          ],
+          "planned_P": 251,
+          "input_P": 251,
+          "V_address": 2916,
+          "V_owner": "compiler",
+          "V_size": 2
+        },
+        {
+          "line": 385,
+          "old_lines": [
+            "    sta zeropage_ptr_value",
+            "    stx zeropage_ptr_value+1",
+            "    clc",
+            "    lda zeropage_ptr_tmp",
+            "    adc zeropage_ptr_value",
+            "    sta zeropage_ptr_tmp",
+            "    lda zeropage_ptr_tmp+1",
+            "    adc zeropage_ptr_value+1",
+            "    sta zeropage_ptr_tmp+1"
+          ],
+          "planned_P": 251,
+          "input_P": 251,
+          "V_address": 2916,
+          "V_owner": "compiler",
+          "V_size": 2
+        }
+      ]
+    },
+    {
+      "name": "wide_index_rebase_default",
+      "family": "corpus",
+      "exact_pre_stage_identity": true,
+      "exact_predicted_post_stage": true,
+      "all_memory_writes_unchanged_in_order": true,
+      "changes": [
+        {
+          "line": 52,
+          "old_lines": [
+            "    sta zeropage_ptr_value",
+            "    stx zeropage_ptr_value+1",
+            "    clc",
+            "    lda zeropage_ptr_tmp",
+            "    adc zeropage_ptr_value",
+            "    sta zeropage_ptr_tmp",
+            "    lda zeropage_ptr_tmp+1",
+            "    adc zeropage_ptr_value+1",
+            "    sta zeropage_ptr_tmp+1"
+          ],
+          "planned_P": 251,
+          "input_P": 251,
+          "V_address": 3407,
+          "V_owner": "compiler",
+          "V_size": 2
+        },
+        {
+          "line": 72,
+          "old_lines": [
+            "    sta zeropage_ptr_value",
+            "    stx zeropage_ptr_value+1",
+            "    clc",
+            "    lda zeropage_ptr_tmp",
+            "    adc zeropage_ptr_value",
+            "    sta zeropage_ptr_tmp",
+            "    lda zeropage_ptr_tmp+1",
+            "    adc zeropage_ptr_value+1",
+            "    sta zeropage_ptr_tmp+1"
+          ],
+          "planned_P": 251,
+          "input_P": 251,
+          "V_address": 3407,
+          "V_owner": "compiler",
+          "V_size": 2
+        },
+        {
+          "line": 219,
+          "old_lines": [
+            "    sta zeropage_ptr_value",
+            "    stx zeropage_ptr_value+1",
+            "    clc",
+            "    lda zeropage_ptr_tmp",
+            "    adc zeropage_ptr_value",
+            "    sta zeropage_ptr_tmp",
+            "    lda zeropage_ptr_tmp+1",
+            "    adc zeropage_ptr_value+1",
+            "    sta zeropage_ptr_tmp+1"
+          ],
+          "planned_P": 251,
+          "input_P": 251,
+          "V_address": 3407,
+          "V_owner": "compiler",
+          "V_size": 2
+        },
+        {
+          "line": 245,
+          "old_lines": [
+            "    sta zeropage_ptr_value",
+            "    stx zeropage_ptr_value+1",
+            "    clc",
+            "    lda zeropage_ptr_tmp",
+            "    adc zeropage_ptr_value",
+            "    sta zeropage_ptr_tmp",
+            "    lda zeropage_ptr_tmp+1",
+            "    adc zeropage_ptr_value+1",
+            "    sta zeropage_ptr_tmp+1"
+          ],
+          "planned_P": 251,
+          "input_P": 251,
+          "V_address": 3407,
+          "V_owner": "compiler",
+          "V_size": 2
+        },
+        {
+          "line": 288,
+          "old_lines": [
+            "    sta zeropage_ptr_value",
+            "    stx zeropage_ptr_value+1",
+            "    clc",
+            "    lda zeropage_ptr_tmp",
+            "    adc zeropage_ptr_value",
+            "    sta zeropage_ptr_tmp",
+            "    lda zeropage_ptr_tmp+1",
+            "    adc zeropage_ptr_value+1",
+            "    sta zeropage_ptr_tmp+1"
+          ],
+          "planned_P": 251,
+          "input_P": 251,
+          "V_address": 3407,
+          "V_owner": "compiler",
+          "V_size": 2
+        },
+        {
+          "line": 306,
+          "old_lines": [
+            "    sta zeropage_ptr_value",
+            "    stx zeropage_ptr_value+1",
+            "    clc",
+            "    lda zeropage_ptr_tmp",
+            "    adc zeropage_ptr_value",
+            "    sta zeropage_ptr_tmp",
+            "    lda zeropage_ptr_tmp+1",
+            "    adc zeropage_ptr_value+1",
+            "    sta zeropage_ptr_tmp+1"
+          ],
+          "planned_P": 251,
+          "input_P": 251,
+          "V_address": 3407,
+          "V_owner": "compiler",
+          "V_size": 2
+        },
+        {
+          "line": 351,
+          "old_lines": [
+            "    sta zeropage_ptr_value",
+            "    stx zeropage_ptr_value+1",
+            "    clc",
+            "    lda zeropage_ptr_tmp",
+            "    adc zeropage_ptr_value",
+            "    sta zeropage_ptr_tmp",
+            "    lda zeropage_ptr_tmp+1",
+            "    adc zeropage_ptr_value+1",
+            "    sta zeropage_ptr_tmp+1"
+          ],
+          "planned_P": 251,
+          "input_P": 251,
+          "V_address": 3407,
+          "V_owner": "compiler",
+          "V_size": 2
+        },
+        {
+          "line": 377,
+          "old_lines": [
+            "    sta zeropage_ptr_value",
+            "    stx zeropage_ptr_value+1",
+            "    clc",
+            "    lda zeropage_ptr_tmp",
+            "    adc zeropage_ptr_value",
+            "    sta zeropage_ptr_tmp",
+            "    lda zeropage_ptr_tmp+1",
+            "    adc zeropage_ptr_value+1",
+            "    sta zeropage_ptr_tmp+1"
+          ],
+          "planned_P": 251,
+          "input_P": 251,
+          "V_address": 3407,
+          "V_owner": "compiler",
+          "V_size": 2
+        },
+        {
+          "line": 409,
+          "old_lines": [
+            "    sta zeropage_ptr_value",
+            "    stx zeropage_ptr_value+1",
+            "    clc",
+            "    lda zeropage_ptr_tmp",
+            "    adc zeropage_ptr_value",
+            "    sta zeropage_ptr_tmp",
+            "    lda zeropage_ptr_tmp+1",
+            "    adc zeropage_ptr_value+1",
+            "    sta zeropage_ptr_tmp+1"
+          ],
+          "planned_P": 251,
+          "input_P": 251,
+          "V_address": 3407,
+          "V_owner": "compiler",
+          "V_size": 2
+        },
+        {
+          "line": 427,
+          "old_lines": [
+            "    sta zeropage_ptr_value",
+            "    stx zeropage_ptr_value+1",
+            "    clc",
+            "    lda zeropage_ptr_tmp",
+            "    adc zeropage_ptr_value",
+            "    sta zeropage_ptr_tmp",
+            "    lda zeropage_ptr_tmp+1",
+            "    adc zeropage_ptr_value+1",
+            "    sta zeropage_ptr_tmp+1"
+          ],
+          "planned_P": 251,
+          "input_P": 251,
+          "V_address": 3407,
+          "V_owner": "compiler",
+          "V_size": 2
+        },
+        {
+          "line": 482,
+          "old_lines": [
+            "    sta zeropage_ptr_value",
+            "    stx zeropage_ptr_value+1",
+            "    clc",
+            "    lda zeropage_ptr_tmp",
+            "    adc zeropage_ptr_value",
+            "    sta zeropage_ptr_tmp",
+            "    lda zeropage_ptr_tmp+1",
+            "    adc zeropage_ptr_value+1",
+            "    sta zeropage_ptr_tmp+1"
+          ],
+          "planned_P": 251,
+          "input_P": 251,
+          "V_address": 3407,
+          "V_owner": "compiler",
+          "V_size": 2
+        },
+        {
+          "line": 502,
+          "old_lines": [
+            "    sta zeropage_ptr_value",
+            "    stx zeropage_ptr_value+1",
+            "    clc",
+            "    lda zeropage_ptr_tmp",
+            "    adc zeropage_ptr_value",
+            "    sta zeropage_ptr_tmp",
+            "    lda zeropage_ptr_tmp+1",
+            "    adc zeropage_ptr_value+1",
+            "    sta zeropage_ptr_tmp+1"
+          ],
+          "planned_P": 251,
+          "input_P": 251,
+          "V_address": 3407,
+          "V_owner": "compiler",
+          "V_size": 2
+        },
+        {
+          "line": 632,
+          "old_lines": [
+            "    sta zeropage_ptr_value",
+            "    stx zeropage_ptr_value+1",
+            "    clc",
+            "    lda zeropage_ptr_tmp",
+            "    adc zeropage_ptr_value",
+            "    sta zeropage_ptr_tmp",
+            "    lda zeropage_ptr_tmp+1",
+            "    adc zeropage_ptr_value+1",
+            "    sta zeropage_ptr_tmp+1"
+          ],
+          "planned_P": 251,
+          "input_P": 251,
+          "V_address": 3407,
+          "V_owner": "compiler",
+          "V_size": 2
+        },
+        {
+          "line": 656,
+          "old_lines": [
+            "    sta zeropage_ptr_value",
+            "    stx zeropage_ptr_value+1",
+            "    clc",
+            "    lda zeropage_ptr_tmp",
+            "    adc zeropage_ptr_value",
+            "    sta zeropage_ptr_tmp",
+            "    lda zeropage_ptr_tmp+1",
+            "    adc zeropage_ptr_value+1",
+            "    sta zeropage_ptr_tmp+1"
+          ],
+          "planned_P": 251,
+          "input_P": 251,
+          "V_address": 3407,
+          "V_owner": "compiler",
+          "V_size": 2
+        }
+      ]
+    }
+  ],
+  "scope": "Complete actual CLI pre/post pointer stages bound by triple complete PRG identity. Independent exact adjacent nine-op grammar, canonical unique visible ordinary-RAM two-byte compiler V definition, verified numeric canonical P alias/nonwrap and actual source policy planned-pointer claim/disjointness. Predict entire post-stage text exactly and preserve every original memory write/order. After-pointer\u2192pre-ZP uses unchanged previously proved passes plus separate native composition; no new static whole-composer proof. No code/data/state masks."
+}

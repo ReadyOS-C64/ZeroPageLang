@@ -1,0 +1,87 @@
+{
+  "runs": [
+    {
+      "phase": "before-stack",
+      "source_sha256": "e169ba4e80a7a017f7347b8e573d1a2022054bb4084ebe9a6aa85673b8b0b1dc",
+      "compiler_sha256": "dd2d1d0b28ef29f98968a781a6f9631586fc339657ef6afa28c63ee98c195b02",
+      "prg_sha256": "479b5f0a8b4f1c12a69fc81799789f8dd2c58702ec61b8a9512de02097c91642",
+      "observed": [
+        {
+          "case": 1,
+          "expected": 0,
+          "actual": 1
+        },
+        {
+          "case": 2,
+          "expected": 0,
+          "actual": 1
+        },
+        {
+          "case": 3,
+          "expected": 255,
+          "actual": 511
+        }
+      ]
+    },
+    {
+      "phase": "after-stack",
+      "source_sha256": "e169ba4e80a7a017f7347b8e573d1a2022054bb4084ebe9a6aa85673b8b0b1dc",
+      "compiler_sha256": "03889acb249c5f454a3db82f76aca282902f9b3c9a742fe22debd02bd62d3938",
+      "prg_sha256": "c025a45cb1d5f5d3887888c1ed957516405e0084c0f2c348e6ca1e0591a7aade",
+      "observed": [
+        {
+          "case": 1,
+          "expected": 0,
+          "actual": 1
+        },
+        {
+          "case": 2,
+          "expected": 0,
+          "actual": 1
+        },
+        {
+          "case": 3,
+          "expected": 255,
+          "actual": 511
+        }
+      ]
+    },
+    {
+      "phase": "after-static",
+      "source_sha256": "c6c889febe75f452dca7ff61367681da2c8d5f12e92b2982ac24b05268715bad",
+      "compiler_sha256": "03889acb249c5f454a3db82f76aca282902f9b3c9a742fe22debd02bd62d3938",
+      "prg_sha256": "be0dae963ade079c0d19f03c6875cbe085133acd2e4af306ba22d2a182367037",
+      "observed": [
+        {
+          "case": 1,
+          "expected": 0,
+          "actual": 0
+        },
+        {
+          "case": 2,
+          "expected": 0,
+          "actual": 0
+        },
+        {
+          "case": 3,
+          "expected": 255,
+          "actual": 255
+        }
+      ]
+    }
+  ],
+  "signed_order_source_sha256": "f778a0caf64d4eeac5ec2ecb54ca8a41dcc7a591ac65841943ab8c372d2e7192",
+  "signed_order": [
+    {
+      "phase": "before",
+      "accepted": true,
+      "stderr": "64tass Turbo Assembler Macro V1.60.3243\n64TASS comes with ABSOLUTELY NO WARRANTY; This is free software, and you\nare welcome to redistribute it under certain conditions; See LICENSE!\n\nAssembling file:   build/opt-after/round145/native/signed-order-before.prg.asm\nOutput file:       build/opt-after/round145/native/signed-order-before.prg\nData:         86   $0801-$0856   $0056\nPasses:            2\n"
+    },
+    {
+      "phase": "after",
+      "accepted": true,
+      "stderr": "64tass Turbo Assembler Macro V1.60.3243\n64TASS comes with ABSOLUTELY NO WARRANTY; This is free software, and you\nare welcome to redistribute it under certain conditions; See LICENSE!\n\nAssembling file:   build/opt-after/round145/native/signed-order-after.prg.asm\nOutput file:       build/opt-after/round145/native/signed-order-after.prg\nData:         83   $0801-$0853   $0053\nPasses:            2\n"
+    }
+  ],
+  "script_sha256": "4fd04ca4c4c6bcdc612f0da34882c7e8ba68023c1ceb160a5a3593e43771ed5b"
+}

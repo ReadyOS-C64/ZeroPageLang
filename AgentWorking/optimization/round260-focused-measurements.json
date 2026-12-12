@@ -1,0 +1,159 @@
+{
+  "status": "green",
+  "total_pairs": 163840,
+  "rows": [
+    {
+      "name": "original",
+      "result": {
+        "status": "green",
+        "pairs": 81920,
+        "cycles": [
+          195729096,
+          189093576
+        ],
+        "regressions": 0,
+        "worst_positive_delta": 0,
+        "hardware_peak": [
+          4,
+          4
+        ],
+        "source_boundaries": [
+          3440640,
+          3440640
+        ],
+        "full_parameter_bytes": [
+          10485760,
+          10485760
+        ],
+        "observed_source_masks": [
+          16252928,
+          16252928
+        ],
+        "real_jsrs": [
+          983040,
+          983040
+        ],
+        "validated_return_payload_bytes": [
+          1966080,
+          1966080
+        ],
+        "actual_raw_hardware_byte_differences": 0,
+        "independent_board_oracles": [
+          0,
+          0
+        ],
+        "private_scratch_write_events": [
+          0,
+          0
+        ],
+        "private_scratch_value_changes": [
+          0,
+          0
+        ],
+        "private_scratch_read_events": [
+          0,
+          0
+        ],
+        "delta_range": [
+          -81,
+          -81
+        ]
+      }
+    },
+    {
+      "name": "idiomatic",
+      "result": {
+        "status": "green",
+        "pairs": 81920,
+        "cycles": [
+          196794056,
+          190158536
+        ],
+        "regressions": 0,
+        "worst_positive_delta": 0,
+        "hardware_peak": [
+          4,
+          4
+        ],
+        "source_boundaries": [
+          3440640,
+          3440640
+        ],
+        "full_parameter_bytes": [
+          10485760,
+          10485760
+        ],
+        "observed_source_masks": [
+          16252928,
+          16252928
+        ],
+        "real_jsrs": [
+          983040,
+          983040
+        ],
+        "validated_return_payload_bytes": [
+          1966080,
+          1966080
+        ],
+        "actual_raw_hardware_byte_differences": 0,
+        "independent_board_oracles": [
+          0,
+          0
+        ],
+        "private_scratch_write_events": [
+          0,
+          0
+        ],
+        "private_scratch_value_changes": [
+          0,
+          0
+        ],
+        "private_scratch_read_events": [
+          0,
+          0
+        ],
+        "delta_range": [
+          -81,
+          -81
+        ]
+      }
+    }
+  ],
+  "method": "Full actual current normal CLI drawCell functions; complete source call/parameter/raw CPU/flags/stack/writes/IO/finalRAM/ownreturn comparisons and extra decimal/status/SP inputs. Old actually redundant P-low stores alone have opcode/address/actualequalvalue checks and separate counts, no CPU/read/memory substitution.81920pairs/app eachdelta-81; no new mode masks. Unrelated Board-argument oracle absent for this function only, allactual4000writes/finalbytes compare. Source D-clear ABI retained.",
+  "sha256": {
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round260/focused.py": "b7ffcf732360cf3415e081c9175210b77171977586c127b37a3ca147d89e7582",
+    "build/opt-after/round260/native.cpp": "f975e68814df9c9309eb10ad52531746e964f0c6b03adc8aa1b20d1613e5ca29",
+    "build/opt-after/round260/focused-final.cpp": "41e31e880f32235da9d9084224ca43b4702240125ed279ae53846f8c98e7eca6",
+    "build/opt-after/round260/focused-final": "35eeb04fecda741ae7d5f3f845d129a3daa636d4c5965ff227ac9c3de54f557c",
+    "third_party/peddle/Peddle/Peddle.cpp": "ffedff83b4bcce1a698e2a98ef4fd04b6d6a8f3858aaae243b376cbefa8d269f",
+    "third_party/peddle/Peddle/PeddleExec_cpp.h": "a934618eef43a234578e9d8f32632af7357296277b78c2d561031c7266c43581",
+    "third_party/peddle/Peddle/PeddleDebugger.cpp": "3e1df70e137946707a42c2ece3ae95bfd29f15d6af71d60c429b6301ba631d12",
+    "third_party/peddle/Peddle/PeddleDisassembler.cpp": "c3d9bc13bff7af84f7822a5d1e3eccfe3b7a5116a654c751eb713d647bf090f5",
+    "third_party/peddle/Peddle/StrWriter.cpp": "6762cedf870935db3c05c8ddd8d64f800caf6f760a9951a6bac9766200e14f1f",
+    "third_party/peddle/zeropage_peddle.cpp": "03f9dba3029d025c8185a1237e0feb15dbb7752c5687897921bb9e379adfb063",
+    "build/opt-after/round260/focused-original.jsonl": "5d5de51e8b4354da464617910107cc21dfc9ef989c6b5f6aeb9fd16f6349516c",
+    "build/opt-after/round260/focused-original.log": "b48f21466b64e273a1fa52acb795e38ed03cfb408f1963a7bd7145d4a068499f",
+    "build/opt-after/round260/focused-original-diagnostics.log": "5c77f57604d8606624043b0666c3b286110b4c5763a2160de2adeebcb084a98d",
+    "build/opt-after/round260/prototype/original.plan": "79e47fd1a6c3084b836a37cb0a69ffe018ce2617fe5251bbe5b181ba43ca876c",
+    "build/opt-after/round260/applications/tictactoe_original-before.prg": "06b3bda3a76bfbee253a16c4f701e03534ff343dbbb47b303466f3fe41845847",
+    "build/opt-after/round260/applications/tictactoe_original-before.prg.asm": "33afb1a4739da0286878ea33fbef5ab39bfdaa58eae5352486971c559c48d766",
+    "build/opt-after/round260/applications/tictactoe_original-before.prg.labels": "5727a217dedfb796a840fa6ab6ad54fb6915e1e064b6907796cdb4659393f910",
+    "build/opt-after/round260/applications/tictactoe_original-before.prg.zpmap.json": "1e69a97274cc2543e5c1f276190484923f35162c405041a20f7220c4331f33a9",
+    "build/opt-after/round260/applications/tictactoe_original-after.prg": "54ae23200f5b6df248e972e14654f7faa3751bf031c79ff0189188aded5fa05c",
+    "build/opt-after/round260/applications/tictactoe_original-after.prg.asm": "1244d57c2e6317502d17aabf1adf2b813ec3c646aaf57ef3b199ba4862520580",
+    "build/opt-after/round260/applications/tictactoe_original-after.prg.labels": "01a89eb11edace38d570016996605152c1e4470a71fc02aa09535c5b97f93007",
+    "build/opt-after/round260/applications/tictactoe_original-after.prg.zpmap.json": "fee688710ed696b201ffb28e5c12624cdff3f0a82fb47e6ab7b45fa72e8a77eb",
+    "build/opt-after/round260/focused-idiomatic.jsonl": "ddb5eba0cb69841b4c235a77d437285bd8fe6a047d0a97e83040904be1e6a085",
+    "build/opt-after/round260/focused-idiomatic.log": "bf07bb5201702c485db71eaa20473fc3cd2b5b5f16f5276a749043366a50f6cb",
+    "build/opt-after/round260/focused-idiomatic-diagnostics.log": "5c77f57604d8606624043b0666c3b286110b4c5763a2160de2adeebcb084a98d",
+    "build/opt-after/round260/prototype/idiomatic.plan": "ce244b4fa685f297ffd671f62245e7a631f36f56e73c6efaa471e1596967842a",
+    "build/opt-after/round260/applications/tictactoe_idiomatic-before.prg": "d485306558ed54fda3c43aeecb9d7df8ca5cd753fc4633a6c4c268c0cb498f1d",
+    "build/opt-after/round260/applications/tictactoe_idiomatic-before.prg.asm": "0eaa7103de96cf9d37434cc62adb37ce5cc46687101efe2a9b14bf5b816b40f3",
+    "build/opt-after/round260/applications/tictactoe_idiomatic-before.prg.labels": "8d01ac9e2464094861c94400e13933f78c340ed8639210cba9b1559f3987cd26",
+    "build/opt-after/round260/applications/tictactoe_idiomatic-before.prg.zpmap.json": "92638f02b29fc4c366da82f2ac57e77e2608e1a5ae4b40c83097152b23e21e59",
+    "build/opt-after/round260/applications/tictactoe_idiomatic-after.prg": "19c50b091bd817e5de6c39c043413940316ba1a966b79b0e2129ae26c49c3d40",
+    "build/opt-after/round260/applications/tictactoe_idiomatic-after.prg.asm": "c740167541e893c78e9f8699457c39cf68eca72e96005a90b85e324b60d667ed",
+    "build/opt-after/round260/applications/tictactoe_idiomatic-after.prg.labels": "a54a4d1d8b8346845e978bd2ad3369584ca8c09d049afccf3556d83c469b7e4f",
+    "build/opt-after/round260/applications/tictactoe_idiomatic-after.prg.zpmap.json": "85872f1e8ff0626fa16a471da2a13cf7c94acdcfb6ba1d71e116c396faee261d"
+  }
+}

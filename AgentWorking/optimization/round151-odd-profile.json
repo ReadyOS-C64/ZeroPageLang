@@ -1,0 +1,3997 @@
+{
+  "cases": 262,
+  "cycles": 115673,
+  "groups": {
+    "loads": 17554,
+    "stores": 27772,
+    "shifts_rotates": 15720,
+    "transfers": 19912,
+    "control_flags": 6681,
+    "alu_compare": 20960,
+    "hardware_saves": 5502,
+    "calls_returns": 1572
+  },
+  "inline_owners": {
+    "benchmark": 13100,
+    "times3": 8908,
+    "times5": 8908,
+    "times7": 14672,
+    "times9": 5240,
+    "times10": 15196,
+    "masked": 49649
+  },
+  "memory_operand_cycles": {
+    "input_ports": 2096,
+    "resident_values": 23056,
+    "output_ports": 12576,
+    "compiler_scratch": 24628,
+    "zero_page": 1572
+  },
+  "mnemonic_cycles": {
+    "lda": 12576,
+    "ldx": 3930,
+    "sta": 22008,
+    "stx": 4978,
+    "asl": 8384,
+    "tay": 4192,
+    "rol": 7336,
+    "tax": 5240,
+    "tya": 4192,
+    "clc": 3668,
+    "adc": 14672,
+    "txa": 6288,
+    "sec": 1048,
+    "sbc": 3668,
+    "and": 1572,
+    "pha": 2358,
+    "bcc": 1965,
+    "pla": 3144,
+    "ldy": 1048,
+    "sty": 786,
+    "ora": 524,
+    "rts": 1572,
+    "inx": 524
+  },
+  "rows": [
+    {
+      "case": "value_0",
+      "cycles": 440,
+      "instructions": 150,
+      "groups": {
+        "loads": 66,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 27,
+        "alu_compare": 78,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_1",
+      "cycles": 440,
+      "instructions": 150,
+      "groups": {
+        "loads": 66,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 27,
+        "alu_compare": 78,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_2",
+      "cycles": 440,
+      "instructions": 150,
+      "groups": {
+        "loads": 66,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 27,
+        "alu_compare": 78,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_3",
+      "cycles": 440,
+      "instructions": 150,
+      "groups": {
+        "loads": 66,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 27,
+        "alu_compare": 78,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_4",
+      "cycles": 440,
+      "instructions": 150,
+      "groups": {
+        "loads": 66,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 27,
+        "alu_compare": 78,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_5",
+      "cycles": 440,
+      "instructions": 150,
+      "groups": {
+        "loads": 66,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 27,
+        "alu_compare": 78,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_6",
+      "cycles": 440,
+      "instructions": 150,
+      "groups": {
+        "loads": 66,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 27,
+        "alu_compare": 78,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_7",
+      "cycles": 440,
+      "instructions": 150,
+      "groups": {
+        "loads": 66,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 27,
+        "alu_compare": 78,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_8",
+      "cycles": 440,
+      "instructions": 150,
+      "groups": {
+        "loads": 66,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 27,
+        "alu_compare": 78,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_9",
+      "cycles": 440,
+      "instructions": 150,
+      "groups": {
+        "loads": 66,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 27,
+        "alu_compare": 78,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_10",
+      "cycles": 440,
+      "instructions": 150,
+      "groups": {
+        "loads": 66,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 27,
+        "alu_compare": 78,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_11",
+      "cycles": 440,
+      "instructions": 150,
+      "groups": {
+        "loads": 66,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 27,
+        "alu_compare": 78,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_12",
+      "cycles": 440,
+      "instructions": 150,
+      "groups": {
+        "loads": 66,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 27,
+        "alu_compare": 78,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_13",
+      "cycles": 440,
+      "instructions": 150,
+      "groups": {
+        "loads": 66,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 27,
+        "alu_compare": 78,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_14",
+      "cycles": 440,
+      "instructions": 150,
+      "groups": {
+        "loads": 66,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 27,
+        "alu_compare": 78,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_15",
+      "cycles": 440,
+      "instructions": 150,
+      "groups": {
+        "loads": 66,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 27,
+        "alu_compare": 78,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_16",
+      "cycles": 440,
+      "instructions": 150,
+      "groups": {
+        "loads": 66,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 27,
+        "alu_compare": 78,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_17",
+      "cycles": 440,
+      "instructions": 150,
+      "groups": {
+        "loads": 66,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 27,
+        "alu_compare": 78,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_18",
+      "cycles": 440,
+      "instructions": 150,
+      "groups": {
+        "loads": 66,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 27,
+        "alu_compare": 78,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_19",
+      "cycles": 440,
+      "instructions": 150,
+      "groups": {
+        "loads": 66,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 27,
+        "alu_compare": 78,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_20",
+      "cycles": 440,
+      "instructions": 150,
+      "groups": {
+        "loads": 66,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 27,
+        "alu_compare": 78,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_21",
+      "cycles": 440,
+      "instructions": 150,
+      "groups": {
+        "loads": 66,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 27,
+        "alu_compare": 78,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_22",
+      "cycles": 440,
+      "instructions": 150,
+      "groups": {
+        "loads": 66,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 27,
+        "alu_compare": 78,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_23",
+      "cycles": 440,
+      "instructions": 150,
+      "groups": {
+        "loads": 66,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 27,
+        "alu_compare": 78,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_24",
+      "cycles": 440,
+      "instructions": 150,
+      "groups": {
+        "loads": 66,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 27,
+        "alu_compare": 78,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_25",
+      "cycles": 440,
+      "instructions": 150,
+      "groups": {
+        "loads": 66,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 27,
+        "alu_compare": 78,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_26",
+      "cycles": 440,
+      "instructions": 150,
+      "groups": {
+        "loads": 66,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 27,
+        "alu_compare": 78,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_27",
+      "cycles": 440,
+      "instructions": 150,
+      "groups": {
+        "loads": 66,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 27,
+        "alu_compare": 78,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_28",
+      "cycles": 440,
+      "instructions": 150,
+      "groups": {
+        "loads": 66,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 27,
+        "alu_compare": 78,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_29",
+      "cycles": 440,
+      "instructions": 150,
+      "groups": {
+        "loads": 66,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 27,
+        "alu_compare": 78,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_30",
+      "cycles": 440,
+      "instructions": 150,
+      "groups": {
+        "loads": 66,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 27,
+        "alu_compare": 78,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_31",
+      "cycles": 440,
+      "instructions": 150,
+      "groups": {
+        "loads": 66,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 27,
+        "alu_compare": 78,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_32",
+      "cycles": 442,
+      "instructions": 152,
+      "groups": {
+        "loads": 66,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 25,
+        "alu_compare": 82,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_33",
+      "cycles": 442,
+      "instructions": 152,
+      "groups": {
+        "loads": 66,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 25,
+        "alu_compare": 82,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_34",
+      "cycles": 442,
+      "instructions": 152,
+      "groups": {
+        "loads": 66,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 25,
+        "alu_compare": 82,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_35",
+      "cycles": 442,
+      "instructions": 152,
+      "groups": {
+        "loads": 66,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 25,
+        "alu_compare": 82,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_36",
+      "cycles": 442,
+      "instructions": 152,
+      "groups": {
+        "loads": 66,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 25,
+        "alu_compare": 82,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_37",
+      "cycles": 442,
+      "instructions": 152,
+      "groups": {
+        "loads": 66,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 25,
+        "alu_compare": 82,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_38",
+      "cycles": 442,
+      "instructions": 152,
+      "groups": {
+        "loads": 66,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 25,
+        "alu_compare": 82,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_39",
+      "cycles": 442,
+      "instructions": 152,
+      "groups": {
+        "loads": 66,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 25,
+        "alu_compare": 82,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_40",
+      "cycles": 442,
+      "instructions": 152,
+      "groups": {
+        "loads": 66,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 25,
+        "alu_compare": 82,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_41",
+      "cycles": 442,
+      "instructions": 152,
+      "groups": {
+        "loads": 66,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 25,
+        "alu_compare": 82,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_42",
+      "cycles": 442,
+      "instructions": 152,
+      "groups": {
+        "loads": 66,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 25,
+        "alu_compare": 82,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_43",
+      "cycles": 442,
+      "instructions": 152,
+      "groups": {
+        "loads": 66,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 25,
+        "alu_compare": 82,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_44",
+      "cycles": 442,
+      "instructions": 152,
+      "groups": {
+        "loads": 66,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 25,
+        "alu_compare": 82,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_45",
+      "cycles": 442,
+      "instructions": 152,
+      "groups": {
+        "loads": 66,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 25,
+        "alu_compare": 82,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_46",
+      "cycles": 442,
+      "instructions": 152,
+      "groups": {
+        "loads": 66,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 25,
+        "alu_compare": 82,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_47",
+      "cycles": 442,
+      "instructions": 152,
+      "groups": {
+        "loads": 66,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 25,
+        "alu_compare": 82,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_48",
+      "cycles": 442,
+      "instructions": 152,
+      "groups": {
+        "loads": 66,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 25,
+        "alu_compare": 82,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_49",
+      "cycles": 442,
+      "instructions": 152,
+      "groups": {
+        "loads": 66,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 25,
+        "alu_compare": 82,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_50",
+      "cycles": 442,
+      "instructions": 152,
+      "groups": {
+        "loads": 66,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 25,
+        "alu_compare": 82,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_51",
+      "cycles": 442,
+      "instructions": 152,
+      "groups": {
+        "loads": 66,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 25,
+        "alu_compare": 82,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_52",
+      "cycles": 442,
+      "instructions": 152,
+      "groups": {
+        "loads": 66,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 25,
+        "alu_compare": 82,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_53",
+      "cycles": 442,
+      "instructions": 152,
+      "groups": {
+        "loads": 66,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 25,
+        "alu_compare": 82,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_54",
+      "cycles": 442,
+      "instructions": 152,
+      "groups": {
+        "loads": 66,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 25,
+        "alu_compare": 82,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_55",
+      "cycles": 442,
+      "instructions": 152,
+      "groups": {
+        "loads": 66,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 25,
+        "alu_compare": 82,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_56",
+      "cycles": 442,
+      "instructions": 152,
+      "groups": {
+        "loads": 66,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 25,
+        "alu_compare": 82,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_57",
+      "cycles": 442,
+      "instructions": 152,
+      "groups": {
+        "loads": 66,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 25,
+        "alu_compare": 82,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_58",
+      "cycles": 442,
+      "instructions": 152,
+      "groups": {
+        "loads": 66,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 25,
+        "alu_compare": 82,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_59",
+      "cycles": 442,
+      "instructions": 152,
+      "groups": {
+        "loads": 66,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 25,
+        "alu_compare": 82,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_60",
+      "cycles": 442,
+      "instructions": 152,
+      "groups": {
+        "loads": 66,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 25,
+        "alu_compare": 82,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_61",
+      "cycles": 442,
+      "instructions": 152,
+      "groups": {
+        "loads": 66,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 25,
+        "alu_compare": 82,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_62",
+      "cycles": 442,
+      "instructions": 152,
+      "groups": {
+        "loads": 66,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 25,
+        "alu_compare": 82,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_63",
+      "cycles": 442,
+      "instructions": 152,
+      "groups": {
+        "loads": 66,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 25,
+        "alu_compare": 82,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_64",
+      "cycles": 441,
+      "instructions": 151,
+      "groups": {
+        "loads": 68,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 26,
+        "alu_compare": 78,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_65",
+      "cycles": 441,
+      "instructions": 151,
+      "groups": {
+        "loads": 68,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 26,
+        "alu_compare": 78,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_66",
+      "cycles": 441,
+      "instructions": 151,
+      "groups": {
+        "loads": 68,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 26,
+        "alu_compare": 78,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_67",
+      "cycles": 441,
+      "instructions": 151,
+      "groups": {
+        "loads": 68,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 26,
+        "alu_compare": 78,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_68",
+      "cycles": 441,
+      "instructions": 151,
+      "groups": {
+        "loads": 68,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 26,
+        "alu_compare": 78,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_69",
+      "cycles": 441,
+      "instructions": 151,
+      "groups": {
+        "loads": 68,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 26,
+        "alu_compare": 78,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_70",
+      "cycles": 441,
+      "instructions": 151,
+      "groups": {
+        "loads": 68,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 26,
+        "alu_compare": 78,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_71",
+      "cycles": 441,
+      "instructions": 151,
+      "groups": {
+        "loads": 68,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 26,
+        "alu_compare": 78,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_72",
+      "cycles": 441,
+      "instructions": 151,
+      "groups": {
+        "loads": 68,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 26,
+        "alu_compare": 78,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_73",
+      "cycles": 441,
+      "instructions": 151,
+      "groups": {
+        "loads": 68,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 26,
+        "alu_compare": 78,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_74",
+      "cycles": 441,
+      "instructions": 151,
+      "groups": {
+        "loads": 68,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 26,
+        "alu_compare": 78,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_75",
+      "cycles": 441,
+      "instructions": 151,
+      "groups": {
+        "loads": 68,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 26,
+        "alu_compare": 78,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_76",
+      "cycles": 441,
+      "instructions": 151,
+      "groups": {
+        "loads": 68,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 26,
+        "alu_compare": 78,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_77",
+      "cycles": 441,
+      "instructions": 151,
+      "groups": {
+        "loads": 68,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 26,
+        "alu_compare": 78,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_78",
+      "cycles": 441,
+      "instructions": 151,
+      "groups": {
+        "loads": 68,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 26,
+        "alu_compare": 78,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_79",
+      "cycles": 441,
+      "instructions": 151,
+      "groups": {
+        "loads": 68,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 26,
+        "alu_compare": 78,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_80",
+      "cycles": 441,
+      "instructions": 151,
+      "groups": {
+        "loads": 68,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 26,
+        "alu_compare": 78,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_81",
+      "cycles": 441,
+      "instructions": 151,
+      "groups": {
+        "loads": 68,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 26,
+        "alu_compare": 78,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_82",
+      "cycles": 441,
+      "instructions": 151,
+      "groups": {
+        "loads": 68,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 26,
+        "alu_compare": 78,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_83",
+      "cycles": 441,
+      "instructions": 151,
+      "groups": {
+        "loads": 68,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 26,
+        "alu_compare": 78,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_84",
+      "cycles": 441,
+      "instructions": 151,
+      "groups": {
+        "loads": 68,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 26,
+        "alu_compare": 78,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_85",
+      "cycles": 441,
+      "instructions": 151,
+      "groups": {
+        "loads": 68,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 26,
+        "alu_compare": 78,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_86",
+      "cycles": 441,
+      "instructions": 151,
+      "groups": {
+        "loads": 68,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 26,
+        "alu_compare": 78,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_87",
+      "cycles": 441,
+      "instructions": 151,
+      "groups": {
+        "loads": 68,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 26,
+        "alu_compare": 78,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_88",
+      "cycles": 441,
+      "instructions": 151,
+      "groups": {
+        "loads": 68,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 26,
+        "alu_compare": 78,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_89",
+      "cycles": 441,
+      "instructions": 151,
+      "groups": {
+        "loads": 68,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 26,
+        "alu_compare": 78,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_90",
+      "cycles": 441,
+      "instructions": 151,
+      "groups": {
+        "loads": 68,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 26,
+        "alu_compare": 78,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_91",
+      "cycles": 441,
+      "instructions": 151,
+      "groups": {
+        "loads": 68,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 26,
+        "alu_compare": 78,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_92",
+      "cycles": 441,
+      "instructions": 151,
+      "groups": {
+        "loads": 68,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 26,
+        "alu_compare": 78,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_93",
+      "cycles": 441,
+      "instructions": 151,
+      "groups": {
+        "loads": 68,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 26,
+        "alu_compare": 78,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_94",
+      "cycles": 441,
+      "instructions": 151,
+      "groups": {
+        "loads": 68,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 26,
+        "alu_compare": 78,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_95",
+      "cycles": 441,
+      "instructions": 151,
+      "groups": {
+        "loads": 68,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 26,
+        "alu_compare": 78,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_96",
+      "cycles": 443,
+      "instructions": 153,
+      "groups": {
+        "loads": 68,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 24,
+        "alu_compare": 82,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_97",
+      "cycles": 443,
+      "instructions": 153,
+      "groups": {
+        "loads": 68,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 24,
+        "alu_compare": 82,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_98",
+      "cycles": 443,
+      "instructions": 153,
+      "groups": {
+        "loads": 68,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 24,
+        "alu_compare": 82,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_99",
+      "cycles": 443,
+      "instructions": 153,
+      "groups": {
+        "loads": 68,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 24,
+        "alu_compare": 82,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_100",
+      "cycles": 443,
+      "instructions": 153,
+      "groups": {
+        "loads": 68,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 24,
+        "alu_compare": 82,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_101",
+      "cycles": 443,
+      "instructions": 153,
+      "groups": {
+        "loads": 68,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 24,
+        "alu_compare": 82,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_102",
+      "cycles": 443,
+      "instructions": 153,
+      "groups": {
+        "loads": 68,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 24,
+        "alu_compare": 82,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_103",
+      "cycles": 443,
+      "instructions": 153,
+      "groups": {
+        "loads": 68,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 24,
+        "alu_compare": 82,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_104",
+      "cycles": 443,
+      "instructions": 153,
+      "groups": {
+        "loads": 68,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 24,
+        "alu_compare": 82,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_105",
+      "cycles": 443,
+      "instructions": 153,
+      "groups": {
+        "loads": 68,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 24,
+        "alu_compare": 82,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_106",
+      "cycles": 443,
+      "instructions": 153,
+      "groups": {
+        "loads": 68,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 24,
+        "alu_compare": 82,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_107",
+      "cycles": 443,
+      "instructions": 153,
+      "groups": {
+        "loads": 68,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 24,
+        "alu_compare": 82,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_108",
+      "cycles": 443,
+      "instructions": 153,
+      "groups": {
+        "loads": 68,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 24,
+        "alu_compare": 82,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_109",
+      "cycles": 443,
+      "instructions": 153,
+      "groups": {
+        "loads": 68,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 24,
+        "alu_compare": 82,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_110",
+      "cycles": 443,
+      "instructions": 153,
+      "groups": {
+        "loads": 68,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 24,
+        "alu_compare": 82,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_111",
+      "cycles": 443,
+      "instructions": 153,
+      "groups": {
+        "loads": 68,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 24,
+        "alu_compare": 82,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_112",
+      "cycles": 443,
+      "instructions": 153,
+      "groups": {
+        "loads": 68,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 24,
+        "alu_compare": 82,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_113",
+      "cycles": 443,
+      "instructions": 153,
+      "groups": {
+        "loads": 68,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 24,
+        "alu_compare": 82,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_114",
+      "cycles": 443,
+      "instructions": 153,
+      "groups": {
+        "loads": 68,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 24,
+        "alu_compare": 82,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_115",
+      "cycles": 443,
+      "instructions": 153,
+      "groups": {
+        "loads": 68,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 24,
+        "alu_compare": 82,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_116",
+      "cycles": 443,
+      "instructions": 153,
+      "groups": {
+        "loads": 68,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 24,
+        "alu_compare": 82,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_117",
+      "cycles": 443,
+      "instructions": 153,
+      "groups": {
+        "loads": 68,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 24,
+        "alu_compare": 82,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_118",
+      "cycles": 443,
+      "instructions": 153,
+      "groups": {
+        "loads": 68,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 24,
+        "alu_compare": 82,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_119",
+      "cycles": 443,
+      "instructions": 153,
+      "groups": {
+        "loads": 68,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 24,
+        "alu_compare": 82,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_120",
+      "cycles": 443,
+      "instructions": 153,
+      "groups": {
+        "loads": 68,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 24,
+        "alu_compare": 82,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_121",
+      "cycles": 443,
+      "instructions": 153,
+      "groups": {
+        "loads": 68,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 24,
+        "alu_compare": 82,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_122",
+      "cycles": 443,
+      "instructions": 153,
+      "groups": {
+        "loads": 68,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 24,
+        "alu_compare": 82,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_123",
+      "cycles": 443,
+      "instructions": 153,
+      "groups": {
+        "loads": 68,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 24,
+        "alu_compare": 82,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_124",
+      "cycles": 443,
+      "instructions": 153,
+      "groups": {
+        "loads": 68,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 24,
+        "alu_compare": 82,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_125",
+      "cycles": 443,
+      "instructions": 153,
+      "groups": {
+        "loads": 68,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 24,
+        "alu_compare": 82,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_126",
+      "cycles": 443,
+      "instructions": 153,
+      "groups": {
+        "loads": 68,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 24,
+        "alu_compare": 82,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_127",
+      "cycles": 443,
+      "instructions": 153,
+      "groups": {
+        "loads": 68,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 24,
+        "alu_compare": 82,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_128",
+      "cycles": 440,
+      "instructions": 150,
+      "groups": {
+        "loads": 66,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 27,
+        "alu_compare": 78,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_129",
+      "cycles": 440,
+      "instructions": 150,
+      "groups": {
+        "loads": 66,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 27,
+        "alu_compare": 78,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_130",
+      "cycles": 440,
+      "instructions": 150,
+      "groups": {
+        "loads": 66,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 27,
+        "alu_compare": 78,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_131",
+      "cycles": 440,
+      "instructions": 150,
+      "groups": {
+        "loads": 66,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 27,
+        "alu_compare": 78,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_132",
+      "cycles": 440,
+      "instructions": 150,
+      "groups": {
+        "loads": 66,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 27,
+        "alu_compare": 78,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_133",
+      "cycles": 440,
+      "instructions": 150,
+      "groups": {
+        "loads": 66,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 27,
+        "alu_compare": 78,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_134",
+      "cycles": 440,
+      "instructions": 150,
+      "groups": {
+        "loads": 66,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 27,
+        "alu_compare": 78,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_135",
+      "cycles": 440,
+      "instructions": 150,
+      "groups": {
+        "loads": 66,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 27,
+        "alu_compare": 78,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_136",
+      "cycles": 440,
+      "instructions": 150,
+      "groups": {
+        "loads": 66,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 27,
+        "alu_compare": 78,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_137",
+      "cycles": 440,
+      "instructions": 150,
+      "groups": {
+        "loads": 66,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 27,
+        "alu_compare": 78,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_138",
+      "cycles": 440,
+      "instructions": 150,
+      "groups": {
+        "loads": 66,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 27,
+        "alu_compare": 78,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_139",
+      "cycles": 440,
+      "instructions": 150,
+      "groups": {
+        "loads": 66,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 27,
+        "alu_compare": 78,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_140",
+      "cycles": 440,
+      "instructions": 150,
+      "groups": {
+        "loads": 66,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 27,
+        "alu_compare": 78,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_141",
+      "cycles": 440,
+      "instructions": 150,
+      "groups": {
+        "loads": 66,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 27,
+        "alu_compare": 78,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_142",
+      "cycles": 440,
+      "instructions": 150,
+      "groups": {
+        "loads": 66,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 27,
+        "alu_compare": 78,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_143",
+      "cycles": 440,
+      "instructions": 150,
+      "groups": {
+        "loads": 66,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 27,
+        "alu_compare": 78,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_144",
+      "cycles": 440,
+      "instructions": 150,
+      "groups": {
+        "loads": 66,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 27,
+        "alu_compare": 78,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_145",
+      "cycles": 440,
+      "instructions": 150,
+      "groups": {
+        "loads": 66,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 27,
+        "alu_compare": 78,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_146",
+      "cycles": 440,
+      "instructions": 150,
+      "groups": {
+        "loads": 66,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 27,
+        "alu_compare": 78,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_147",
+      "cycles": 440,
+      "instructions": 150,
+      "groups": {
+        "loads": 66,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 27,
+        "alu_compare": 78,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_148",
+      "cycles": 440,
+      "instructions": 150,
+      "groups": {
+        "loads": 66,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 27,
+        "alu_compare": 78,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_149",
+      "cycles": 440,
+      "instructions": 150,
+      "groups": {
+        "loads": 66,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 27,
+        "alu_compare": 78,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_150",
+      "cycles": 440,
+      "instructions": 150,
+      "groups": {
+        "loads": 66,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 27,
+        "alu_compare": 78,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_151",
+      "cycles": 440,
+      "instructions": 150,
+      "groups": {
+        "loads": 66,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 27,
+        "alu_compare": 78,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_152",
+      "cycles": 440,
+      "instructions": 150,
+      "groups": {
+        "loads": 66,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 27,
+        "alu_compare": 78,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_153",
+      "cycles": 440,
+      "instructions": 150,
+      "groups": {
+        "loads": 66,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 27,
+        "alu_compare": 78,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_154",
+      "cycles": 440,
+      "instructions": 150,
+      "groups": {
+        "loads": 66,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 27,
+        "alu_compare": 78,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_155",
+      "cycles": 440,
+      "instructions": 150,
+      "groups": {
+        "loads": 66,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 27,
+        "alu_compare": 78,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_156",
+      "cycles": 440,
+      "instructions": 150,
+      "groups": {
+        "loads": 66,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 27,
+        "alu_compare": 78,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_157",
+      "cycles": 440,
+      "instructions": 150,
+      "groups": {
+        "loads": 66,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 27,
+        "alu_compare": 78,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_158",
+      "cycles": 440,
+      "instructions": 150,
+      "groups": {
+        "loads": 66,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 27,
+        "alu_compare": 78,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_159",
+      "cycles": 440,
+      "instructions": 150,
+      "groups": {
+        "loads": 66,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 27,
+        "alu_compare": 78,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_160",
+      "cycles": 442,
+      "instructions": 152,
+      "groups": {
+        "loads": 66,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 25,
+        "alu_compare": 82,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_161",
+      "cycles": 442,
+      "instructions": 152,
+      "groups": {
+        "loads": 66,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 25,
+        "alu_compare": 82,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_162",
+      "cycles": 442,
+      "instructions": 152,
+      "groups": {
+        "loads": 66,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 25,
+        "alu_compare": 82,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_163",
+      "cycles": 442,
+      "instructions": 152,
+      "groups": {
+        "loads": 66,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 25,
+        "alu_compare": 82,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_164",
+      "cycles": 442,
+      "instructions": 152,
+      "groups": {
+        "loads": 66,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 25,
+        "alu_compare": 82,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_165",
+      "cycles": 442,
+      "instructions": 152,
+      "groups": {
+        "loads": 66,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 25,
+        "alu_compare": 82,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_166",
+      "cycles": 442,
+      "instructions": 152,
+      "groups": {
+        "loads": 66,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 25,
+        "alu_compare": 82,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_167",
+      "cycles": 442,
+      "instructions": 152,
+      "groups": {
+        "loads": 66,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 25,
+        "alu_compare": 82,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_168",
+      "cycles": 442,
+      "instructions": 152,
+      "groups": {
+        "loads": 66,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 25,
+        "alu_compare": 82,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_169",
+      "cycles": 442,
+      "instructions": 152,
+      "groups": {
+        "loads": 66,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 25,
+        "alu_compare": 82,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_170",
+      "cycles": 442,
+      "instructions": 152,
+      "groups": {
+        "loads": 66,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 25,
+        "alu_compare": 82,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_171",
+      "cycles": 442,
+      "instructions": 152,
+      "groups": {
+        "loads": 66,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 25,
+        "alu_compare": 82,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_172",
+      "cycles": 442,
+      "instructions": 152,
+      "groups": {
+        "loads": 66,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 25,
+        "alu_compare": 82,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_173",
+      "cycles": 442,
+      "instructions": 152,
+      "groups": {
+        "loads": 66,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 25,
+        "alu_compare": 82,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_174",
+      "cycles": 442,
+      "instructions": 152,
+      "groups": {
+        "loads": 66,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 25,
+        "alu_compare": 82,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_175",
+      "cycles": 442,
+      "instructions": 152,
+      "groups": {
+        "loads": 66,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 25,
+        "alu_compare": 82,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_176",
+      "cycles": 442,
+      "instructions": 152,
+      "groups": {
+        "loads": 66,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 25,
+        "alu_compare": 82,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_177",
+      "cycles": 442,
+      "instructions": 152,
+      "groups": {
+        "loads": 66,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 25,
+        "alu_compare": 82,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_178",
+      "cycles": 442,
+      "instructions": 152,
+      "groups": {
+        "loads": 66,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 25,
+        "alu_compare": 82,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_179",
+      "cycles": 442,
+      "instructions": 152,
+      "groups": {
+        "loads": 66,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 25,
+        "alu_compare": 82,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_180",
+      "cycles": 442,
+      "instructions": 152,
+      "groups": {
+        "loads": 66,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 25,
+        "alu_compare": 82,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_181",
+      "cycles": 442,
+      "instructions": 152,
+      "groups": {
+        "loads": 66,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 25,
+        "alu_compare": 82,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_182",
+      "cycles": 442,
+      "instructions": 152,
+      "groups": {
+        "loads": 66,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 25,
+        "alu_compare": 82,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_183",
+      "cycles": 442,
+      "instructions": 152,
+      "groups": {
+        "loads": 66,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 25,
+        "alu_compare": 82,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_184",
+      "cycles": 442,
+      "instructions": 152,
+      "groups": {
+        "loads": 66,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 25,
+        "alu_compare": 82,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_185",
+      "cycles": 442,
+      "instructions": 152,
+      "groups": {
+        "loads": 66,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 25,
+        "alu_compare": 82,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_186",
+      "cycles": 442,
+      "instructions": 152,
+      "groups": {
+        "loads": 66,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 25,
+        "alu_compare": 82,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_187",
+      "cycles": 442,
+      "instructions": 152,
+      "groups": {
+        "loads": 66,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 25,
+        "alu_compare": 82,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_188",
+      "cycles": 442,
+      "instructions": 152,
+      "groups": {
+        "loads": 66,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 25,
+        "alu_compare": 82,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_189",
+      "cycles": 442,
+      "instructions": 152,
+      "groups": {
+        "loads": 66,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 25,
+        "alu_compare": 82,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_190",
+      "cycles": 442,
+      "instructions": 152,
+      "groups": {
+        "loads": 66,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 25,
+        "alu_compare": 82,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_191",
+      "cycles": 442,
+      "instructions": 152,
+      "groups": {
+        "loads": 66,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 25,
+        "alu_compare": 82,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_192",
+      "cycles": 441,
+      "instructions": 151,
+      "groups": {
+        "loads": 68,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 26,
+        "alu_compare": 78,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_193",
+      "cycles": 441,
+      "instructions": 151,
+      "groups": {
+        "loads": 68,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 26,
+        "alu_compare": 78,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_194",
+      "cycles": 441,
+      "instructions": 151,
+      "groups": {
+        "loads": 68,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 26,
+        "alu_compare": 78,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_195",
+      "cycles": 441,
+      "instructions": 151,
+      "groups": {
+        "loads": 68,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 26,
+        "alu_compare": 78,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_196",
+      "cycles": 441,
+      "instructions": 151,
+      "groups": {
+        "loads": 68,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 26,
+        "alu_compare": 78,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_197",
+      "cycles": 441,
+      "instructions": 151,
+      "groups": {
+        "loads": 68,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 26,
+        "alu_compare": 78,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_198",
+      "cycles": 441,
+      "instructions": 151,
+      "groups": {
+        "loads": 68,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 26,
+        "alu_compare": 78,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_199",
+      "cycles": 441,
+      "instructions": 151,
+      "groups": {
+        "loads": 68,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 26,
+        "alu_compare": 78,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_200",
+      "cycles": 441,
+      "instructions": 151,
+      "groups": {
+        "loads": 68,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 26,
+        "alu_compare": 78,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_201",
+      "cycles": 441,
+      "instructions": 151,
+      "groups": {
+        "loads": 68,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 26,
+        "alu_compare": 78,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_202",
+      "cycles": 441,
+      "instructions": 151,
+      "groups": {
+        "loads": 68,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 26,
+        "alu_compare": 78,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_203",
+      "cycles": 441,
+      "instructions": 151,
+      "groups": {
+        "loads": 68,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 26,
+        "alu_compare": 78,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_204",
+      "cycles": 441,
+      "instructions": 151,
+      "groups": {
+        "loads": 68,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 26,
+        "alu_compare": 78,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_205",
+      "cycles": 441,
+      "instructions": 151,
+      "groups": {
+        "loads": 68,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 26,
+        "alu_compare": 78,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_206",
+      "cycles": 441,
+      "instructions": 151,
+      "groups": {
+        "loads": 68,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 26,
+        "alu_compare": 78,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_207",
+      "cycles": 441,
+      "instructions": 151,
+      "groups": {
+        "loads": 68,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 26,
+        "alu_compare": 78,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_208",
+      "cycles": 441,
+      "instructions": 151,
+      "groups": {
+        "loads": 68,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 26,
+        "alu_compare": 78,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_209",
+      "cycles": 441,
+      "instructions": 151,
+      "groups": {
+        "loads": 68,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 26,
+        "alu_compare": 78,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_210",
+      "cycles": 441,
+      "instructions": 151,
+      "groups": {
+        "loads": 68,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 26,
+        "alu_compare": 78,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_211",
+      "cycles": 441,
+      "instructions": 151,
+      "groups": {
+        "loads": 68,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 26,
+        "alu_compare": 78,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_212",
+      "cycles": 441,
+      "instructions": 151,
+      "groups": {
+        "loads": 68,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 26,
+        "alu_compare": 78,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_213",
+      "cycles": 441,
+      "instructions": 151,
+      "groups": {
+        "loads": 68,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 26,
+        "alu_compare": 78,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_214",
+      "cycles": 441,
+      "instructions": 151,
+      "groups": {
+        "loads": 68,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 26,
+        "alu_compare": 78,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_215",
+      "cycles": 441,
+      "instructions": 151,
+      "groups": {
+        "loads": 68,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 26,
+        "alu_compare": 78,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_216",
+      "cycles": 441,
+      "instructions": 151,
+      "groups": {
+        "loads": 68,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 26,
+        "alu_compare": 78,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_217",
+      "cycles": 441,
+      "instructions": 151,
+      "groups": {
+        "loads": 68,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 26,
+        "alu_compare": 78,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_218",
+      "cycles": 441,
+      "instructions": 151,
+      "groups": {
+        "loads": 68,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 26,
+        "alu_compare": 78,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_219",
+      "cycles": 441,
+      "instructions": 151,
+      "groups": {
+        "loads": 68,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 26,
+        "alu_compare": 78,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_220",
+      "cycles": 441,
+      "instructions": 151,
+      "groups": {
+        "loads": 68,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 26,
+        "alu_compare": 78,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_221",
+      "cycles": 441,
+      "instructions": 151,
+      "groups": {
+        "loads": 68,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 26,
+        "alu_compare": 78,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_222",
+      "cycles": 441,
+      "instructions": 151,
+      "groups": {
+        "loads": 68,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 26,
+        "alu_compare": 78,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_223",
+      "cycles": 441,
+      "instructions": 151,
+      "groups": {
+        "loads": 68,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 26,
+        "alu_compare": 78,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_224",
+      "cycles": 443,
+      "instructions": 153,
+      "groups": {
+        "loads": 68,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 24,
+        "alu_compare": 82,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_225",
+      "cycles": 443,
+      "instructions": 153,
+      "groups": {
+        "loads": 68,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 24,
+        "alu_compare": 82,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_226",
+      "cycles": 443,
+      "instructions": 153,
+      "groups": {
+        "loads": 68,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 24,
+        "alu_compare": 82,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_227",
+      "cycles": 443,
+      "instructions": 153,
+      "groups": {
+        "loads": 68,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 24,
+        "alu_compare": 82,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_228",
+      "cycles": 443,
+      "instructions": 153,
+      "groups": {
+        "loads": 68,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 24,
+        "alu_compare": 82,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_229",
+      "cycles": 443,
+      "instructions": 153,
+      "groups": {
+        "loads": 68,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 24,
+        "alu_compare": 82,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_230",
+      "cycles": 443,
+      "instructions": 153,
+      "groups": {
+        "loads": 68,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 24,
+        "alu_compare": 82,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_231",
+      "cycles": 443,
+      "instructions": 153,
+      "groups": {
+        "loads": 68,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 24,
+        "alu_compare": 82,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_232",
+      "cycles": 443,
+      "instructions": 153,
+      "groups": {
+        "loads": 68,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 24,
+        "alu_compare": 82,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_233",
+      "cycles": 443,
+      "instructions": 153,
+      "groups": {
+        "loads": 68,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 24,
+        "alu_compare": 82,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_234",
+      "cycles": 443,
+      "instructions": 153,
+      "groups": {
+        "loads": 68,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 24,
+        "alu_compare": 82,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_235",
+      "cycles": 443,
+      "instructions": 153,
+      "groups": {
+        "loads": 68,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 24,
+        "alu_compare": 82,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_236",
+      "cycles": 443,
+      "instructions": 153,
+      "groups": {
+        "loads": 68,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 24,
+        "alu_compare": 82,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_237",
+      "cycles": 443,
+      "instructions": 153,
+      "groups": {
+        "loads": 68,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 24,
+        "alu_compare": 82,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_238",
+      "cycles": 443,
+      "instructions": 153,
+      "groups": {
+        "loads": 68,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 24,
+        "alu_compare": 82,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_239",
+      "cycles": 443,
+      "instructions": 153,
+      "groups": {
+        "loads": 68,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 24,
+        "alu_compare": 82,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_240",
+      "cycles": 443,
+      "instructions": 153,
+      "groups": {
+        "loads": 68,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 24,
+        "alu_compare": 82,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_241",
+      "cycles": 443,
+      "instructions": 153,
+      "groups": {
+        "loads": 68,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 24,
+        "alu_compare": 82,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_242",
+      "cycles": 443,
+      "instructions": 153,
+      "groups": {
+        "loads": 68,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 24,
+        "alu_compare": 82,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_243",
+      "cycles": 443,
+      "instructions": 153,
+      "groups": {
+        "loads": 68,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 24,
+        "alu_compare": 82,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_244",
+      "cycles": 443,
+      "instructions": 153,
+      "groups": {
+        "loads": 68,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 24,
+        "alu_compare": 82,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_245",
+      "cycles": 443,
+      "instructions": 153,
+      "groups": {
+        "loads": 68,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 24,
+        "alu_compare": 82,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_246",
+      "cycles": 443,
+      "instructions": 153,
+      "groups": {
+        "loads": 68,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 24,
+        "alu_compare": 82,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_247",
+      "cycles": 443,
+      "instructions": 153,
+      "groups": {
+        "loads": 68,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 24,
+        "alu_compare": 82,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_248",
+      "cycles": 443,
+      "instructions": 153,
+      "groups": {
+        "loads": 68,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 24,
+        "alu_compare": 82,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_249",
+      "cycles": 443,
+      "instructions": 153,
+      "groups": {
+        "loads": 68,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 24,
+        "alu_compare": 82,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_250",
+      "cycles": 443,
+      "instructions": 153,
+      "groups": {
+        "loads": 68,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 24,
+        "alu_compare": 82,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_251",
+      "cycles": 443,
+      "instructions": 153,
+      "groups": {
+        "loads": 68,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 24,
+        "alu_compare": 82,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_252",
+      "cycles": 443,
+      "instructions": 153,
+      "groups": {
+        "loads": 68,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 24,
+        "alu_compare": 82,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_253",
+      "cycles": 443,
+      "instructions": 153,
+      "groups": {
+        "loads": 68,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 24,
+        "alu_compare": 82,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_254",
+      "cycles": 443,
+      "instructions": 153,
+      "groups": {
+        "loads": 68,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 24,
+        "alu_compare": 82,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_255",
+      "cycles": 443,
+      "instructions": 153,
+      "groups": {
+        "loads": 68,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 24,
+        "alu_compare": 82,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_256",
+      "cycles": 440,
+      "instructions": 150,
+      "groups": {
+        "loads": 66,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 27,
+        "alu_compare": 78,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_257",
+      "cycles": 440,
+      "instructions": 150,
+      "groups": {
+        "loads": 66,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 27,
+        "alu_compare": 78,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_32767",
+      "cycles": 443,
+      "instructions": 153,
+      "groups": {
+        "loads": 68,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 24,
+        "alu_compare": 82,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_32768",
+      "cycles": 440,
+      "instructions": 150,
+      "groups": {
+        "loads": 66,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 27,
+        "alu_compare": 78,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_65534",
+      "cycles": 443,
+      "instructions": 153,
+      "groups": {
+        "loads": 68,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 24,
+        "alu_compare": 82,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    },
+    {
+      "case": "value_65535",
+      "cycles": 443,
+      "instructions": 153,
+      "groups": {
+        "loads": 68,
+        "stores": 106,
+        "shifts_rotates": 60,
+        "transfers": 76,
+        "control_flags": 24,
+        "alu_compare": 82,
+        "hardware_saves": 21,
+        "calls_returns": 6
+      }
+    }
+  ],
+  "method": "Instruction-level replay of every frozen R150 odd-factor input. Exact reassembled bytes and per-case cycles/instructions/output match the independent native calibration. Inline source spans come from numbered 64tass listing; high output stores outside an inline marker remain benchmark-owned. Memory categories attribute instruction cycles, not separate bus accesses.",
+  "sha256": {
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round151/profile.py": "e3cf07c3b8618b6a9acdd434ef71c5fb5ac028cf6542c335d12853d0a5212931",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round150/calibration/artifacts/zeropage-r150/odd_constant_multiply/workload.prg": "e61dfac2a7932322413f8cc5dd636dcf3c3cb44b63f0989546b94130d55c853b",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round150/calibration/artifacts/zeropage-r150/odd_constant_multiply/workload.prg.asm": "daf8f89cbb54bb6a37b4df117a084c156fce7a77dd5fe907e3abea4700afb7f6",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round150/calibration/artifacts/zeropage-r150/odd_constant_multiply/workload.prg.labels": "7fa21f32c04f5d43bc2c22d2dfcb865d456efb6d8e75532887ef27e67e5909e1",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round151/profile/odd.lst": "b21480e7df1fa75d8f16f50a9a10cf6b5e5cf7711413fb92cef9a6853eaae596",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round150/calibration/measurements.json": "6d4e161c89f674ae60b1ba1ba92b2bd60afd3a9dd1504f3575b5263c7359f815",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round13/peddle-profile.dylib": "a16fc2bf1029caf7c2e4e8c75902e930780d722ff30029a4c170a6e1960ffe49"
+  }
+}

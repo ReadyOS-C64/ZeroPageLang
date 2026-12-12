@@ -1,0 +1,390 @@
+--- a/src/codegen/tass64/affine_reduction.zig
++++ b/src/codegen/tass64/affine_reduction.zig
+@@ -473,6 +473,10 @@
+ // odd n: n*(a*(n/2)+b); even n: (n/2)*(a*(n-1)+2*b).
+ // No new RAM, narrowed source objects, Y use, division or helper calls.
+ fn writeClosedLoop(w: *std.Io.Writer, function: []const u8, loop: Loop, shape: Shape, slots: Slots) !void {
++    try writeClosedLoopForExit(w, function, loop, shape, slots, false);
++}
++
++fn writeClosedLoopForExit(w: *std.Io.Writer, function: []const u8, loop: Loop, shape: Shape, slots: Slots, stack_exit: bool) !void {
+     const p = closed_prefix;
+     try w.print("{s}:\n    ldx {s}\n    txa\n    sec\n    bne " ++ closed_prefix ++ "init_{s}\n    jmp {s}\n" ++ closed_prefix ++ "init_{s}:\n{s}:\n{s}:\n", .{ loop.top, slots.count, loop.top, loop.done, loop.top, loop.compare, loop.body });
+     try w.print("; zeropage_recurrence_values_unavailable owner={s} state={s} counter={s} reason=private_closed_affine_reduction\n", .{ function, slots.total, slots.index });
+@@ -485,6 +489,14 @@
+     try writeWordBias(w, slots.index, shape.bias *% 2);
+     try w.print(p ++ "product_{s}:\n    txa\n    lsr\n    tax\n    bcc " ++ p ++ "skip_{s}\n    lda {s}\n    clc\n    adc {s}\n    sta {s}\n    lda {s}+1\n    adc {s}+1\n    sta {s}+1\n", .{ loop.top, loop.top, slots.total, slots.index, slots.total, slots.total, slots.index, slots.total });
+     try w.print(p ++ "skip_{s}:\n    txa\n    beq " ++ p ++ "last_{s}\n    asl {s}\n    rol {s}+1\n    jmp " ++ p ++ "product_{s}\n" ++ p ++ "last_{s}:\n", .{ loop.top, loop.top, slots.index, slots.index, loop.top, loop.top });
++    if (stack_exit) {
++        // The matched stack latch publishes index+1 in Y and leaves V clear.
++        // Its word bridges have no pending hardware spill. The iteration-local
++        // temporary has ended; only the full index/total regain RAM values.
++        try w.print("    lda {s}\n    sta {s}\n    stx {s}+1\n    ldy {s}\n    cpx #0\n    clv\n", .{ slots.count, slots.index, slots.index, slots.count });
++        try w.print("; zeropage_recurrence_values_available owner={s} state={s} counter={s} width=2 source=actual_ram\n", .{ function, slots.total, slots.index });
++        return;
++    }
+     // Reconstruct the final original affine term, including its last actual
+     // PHA/PLA byte. Earlier running-term code already kept only this spill.
+     if (loop.inc_label != null or shape.factor & 255 != 0) try w.print("    lda {s}\n    sec\n    sbc #1\n", .{slots.count});
+@@ -765,3 +777,222 @@
+     }
+     return preferred;
+ }
++
++const stack_prefix = "zeropage_affine_stack_";
++const frames = @import("frame_layout.zig");
++const private_stack = @import("private_stack_memory.zig");
++const stack_pointers = @import("stack_pointer_proof.zig");
++
++const StackSlots = struct {
++    aliases: Slots,
++    addresses: [4]u16, // index, total, count, seed
++    fp: u16,
++    bytes: u16,
++};
++
++fn resolveStackSlots(a: std.mem.Allocator, program: ast.Program, function: ast.Function, id: usize, shape: Shape, offset: u16) !?StackSlots {
++    const arena = program.zeropage_options.stack.?;
++    var plan = try frames.planFunction(a, program, function, .stack);
++    defer plan.deinit(a);
++    if (@as(u32, offset) + plan.byte_size > arena.size) return null;
++    const names = [_][]const u8{ shape.index, shape.total, shape.count, shape.seed };
++    const widths = [_]u16{ 2, 2, 1, 2 };
++    var addresses: [4]u16 = undefined;
++    var aliases: [4][]const u8 = undefined;
++    for (names, widths, 0..) |name, width, i| {
++        const slot = plan.findSlot(name) orelse return null;
++        if (slot.size != width or slot.offset + width > plan.byte_size or
++            (i < 2 and slot.kind != .local) or (i >= 2 and slot.kind != .param) or
++            (width == 1 and slot.ty != .u8) or (width == 2 and slot.ty != .u16)) return null;
++        addresses[i] = @intCast(@as(u32, arena.base) + offset + slot.offset);
++        for (addresses[0..i], widths[0..i]) |other, other_width| {
++            if (@as(u32, addresses[i]) < @as(u32, other) + other_width and
++                @as(u32, other) < @as(u32, addresses[i]) + width) return null;
++        }
++        aliases[i] = try std.fmt.allocPrint(a, stack_prefix ++ "{d}_{d}", .{ id, i });
++    }
++    if (shape.temporary) |name| {
++        const slot = plan.findSlot(name) orelse return null;
++        if (slot.kind != .local or slot.ty != .u16 or slot.size != 2 or slot.offset + 2 > plan.byte_size) return null;
++        const address = @as(u32, arena.base) + offset + slot.offset;
++        for (addresses, widths) |other, width| {
++            if (address < @as(u32, other) + width and @as(u32, other) < address + 2) return null;
++        }
++    }
++    return .{ .aliases = .{ .index = aliases[0], .total = aliases[1], .count = aliases[2], .seed = aliases[3] }, .addresses = addresses, .fp = arena.base + offset, .bytes = plan.byte_size };
++}
++
++fn stackAddress(c: *Cursor, op: machine.Op, address: u16) bool {
++    const inst = machine.Instruction.parse(c.next() orelse return false) orelse return false;
++    return inst.op == op and inst.operand == .address and inst.operand.address == address;
++}
++
++fn stackAdd(c: *Cursor, low: u16) bool {
++    return c.exact("clc") and stackAddress(c, .adc, low) and c.sequence(&.{ "tay", "txa" }) and
++        stackAddress(c, .adc, low + 1) and c.sequence(&.{ "tax", "tya" });
++}
++
++fn stackLiteral(c: *Cursor, value: u16) bool {
++    if (!c.exact("clc")) return false;
++    if (value & 255 != 0) {
++        if (!c.literal(.adc, value & 255)) return false;
++    } else {
++        const before = c.*;
++        if (!c.literal(.adc, 0)) c.* = before;
++    }
++    return c.sequence(&.{ "tay", "txa" }) and c.literal(.adc, value >> 8) and c.sequence(&.{ "tax", "tya" });
++}
++
++fn stackLoop(graph: layout.Analysis, function: []const u8, shape: Shape, slots: StackSlots) ?Loop {
++    const entry = graph.target(function) orelse return null;
++    const node = graph.nodes.items[entry];
++    if (node.zone != .code or node.index == 0 or
++        !same(storage.sectionOwner(graph.raw.items[node.index - 1], "code") orelse return null, function)) return null;
++    const index, const total, const count, const seed = slots.addresses;
++    var c: Cursor = .{ .lines = graph.nodes.items, .index = entry + 1, .scope = node.scope };
++    if (!c.literal(.ldx, 0)) return null;
++    const zero = c;
++    if (!c.exact("txa")) {
++        c = zero;
++        if (!c.literal(.lda, 0)) return null;
++    }
++    if (!stackAddress(&c, .sta, index) or !stackAddress(&c, .stx, index + 1) or
++        !stackAddress(&c, .ldx, seed + 1) or !stackAddress(&c, .lda, seed) or
++        !stackAddress(&c, .sta, total) or !stackAddress(&c, .stx, total + 1)) return null;
++    const first = c.index;
++    const top = c.label() orelse return null;
++    if (!std.mem.startsWith(u8, top, "while_") or !std.mem.endsWith(u8, top, "_start")) return null;
++    if (!stackAddress(&c, .lda, index + 1) or !c.literal(.cmp, 0)) return null;
++    const compare = c.target(.bne) orelse return null;
++    if (!stackAddress(&c, .lda, index) or !stackAddress(&c, .cmp, count) or
++        !same(c.label() orelse return null, compare)) return null;
++    const yes = c.target(.bcc) orelse return null;
++    const no = c.label() orelse return null;
++    if (!std.mem.startsWith(u8, compare, "stack_cmp_") or !std.mem.endsWith(u8, compare, "_flags") or
++        !std.mem.startsWith(u8, no, "stack_cmp_") or !std.mem.endsWith(u8, no, "_false") or !c.exact("sec")) return null;
++    const done = c.target(.jmp) orelse return null;
++    if (!same(c.label() orelse return null, yes)) return null;
++    const join = c.label() orelse return null;
++    const body = c.label() orelse return null;
++    if (!std.mem.startsWith(u8, yes, "stack_cmp_") or !std.mem.endsWith(u8, yes, "_true") or
++        !std.mem.startsWith(u8, join, "stack_cmp_") or !std.mem.endsWith(u8, join, "_done") or
++        !std.mem.startsWith(u8, body, "zeropage_stack_cond_") or !std.mem.endsWith(u8, body, "_body") or
++        !hasSuffix(done, top[0 .. top.len - 5], "end")) return null;
++    if (!stackAddress(&c, .ldx, index + 1) or !stackAddress(&c, .lda, index)) return null;
++    if (shape.addition_chain) {
++        for (1..shape.factor) |_| if (!stackAdd(&c, index)) return null;
++    } else if (shape.temporary != null) {
++        for (0..shape.doublings) |_| if (!c.sequence(&.{ "asl", "tay", "txa", "rol", "tax", "tya" })) return null;
++    } else return null;
++    if (!stackLiteral(&c, shape.bias) or !stackAdd(&c, total) or
++        !stackAddress(&c, .sta, total) or !stackAddress(&c, .stx, total + 1) or
++        !stackAddress(&c, .ldx, index + 1) or !stackAddress(&c, .lda, index) or !stackLiteral(&c, 1) or
++        !stackAddress(&c, .sta, index) or !stackAddress(&c, .stx, index + 1) or
++        !same(c.target(.jmp) orelse return null, top)) return null;
++    const last = c.index;
++    if (!same(c.label() orelse return null, done) or !stackAddress(&c, .ldx, total + 1) or
++        !stackAddress(&c, .lda, total) or !c.exact("rts")) return null;
++    // Every removed local label must be closed, not merely the selected three.
++    for (graph.nodes.items[first..last]) |local| if (layout.label(local.text)) |name| {
++        for (graph.nodes.items, 0..) |outside, i| {
++            if (i >= first and i < last) continue;
++            if (layout.tokenPresent(outside.text, name)) return null;
++        }
++    };
++    return .{ .first = first, .last = last, .top = top, .compare = compare, .body = body, .done = done, .inc_label = null };
++}
++
++fn exactStackBound(bound: stack_pointers.PointerBounds, address: u32) bool {
++    return bound == .known and bound.known.minimum == address and bound.known.maximum == address;
++}
++
++fn stackImage(a: std.mem.Allocator, program: ast.Program, assembly: []const u8) !bool {
++    var graph = try layout.parseForSize(a, assembly);
++    defer graph.deinit(a);
++    if (!graph.complete or !try image.permitsPrivateStackRewriteWithOverflowTrap(a, graph, program)) return false;
++    const domain = (try private_stack.prove(a, program, graph.raw.items)) orelse return false;
++    const upper = (try image.residentLayoutUpperBound(a, assembly)) orelse return false;
++    if (upper > program.zeropage_options.image.address_limit or
++        !(upper <= domain.start or program.zeropage_options.image.load_addr >= domain.end)) return false;
++    var model = storage.Model.init(a);
++    defer model.deinit();
++    try model.collectWithPromotedParameters(assembly, graph.raw.items);
++    var functions = try @import("loop_invariants.zig").collectFunctions(a, graph.raw.items);
++    defer functions.deinit(a);
++    const proof = (try stack_pointers.prove(a, graph, &model, domain, functions.items)) orelse return false;
++    proof.deinit(a);
++    return true;
++}
++
++/// Closed stack sums reuse the source matcher and arithmetic recipe. Actual
++/// original source contexts AND native FP/SP facts must agree. Full frames,
++/// capacity/traps, real entries/calls and all physical-observer guards stay.
++pub fn rewriteStack(a: std.mem.Allocator, program: ast.Program, assembly: []const u8) !?[]u8 {
++    if (program.zeropage_options.stack == null or
++        std.ascii.indexOfIgnoreCase(assembly, stack_prefix) != null or
++        std.ascii.indexOfIgnoreCase(assembly, closed_prefix) != null or
++        std.mem.indexOf(u8, assembly, "; inline asm") != null) return null;
++    var have_shape = false;
++    for (program.functions) |f| if (frames.effectivePolicy(program, f.name) == .stack and f.body.len == 4 and sourceShape(f) != null) {
++        have_shape = true;
++    };
++    if (!have_shape or !try frames.canElideLiteralMathScratch(a, program)) return null;
++    var graph = try layout.parseForSize(a, assembly);
++    defer graph.deinit(a);
++    if (!graph.complete or !try image.permitsPrivateStackRewriteWithOverflowTrap(a, graph, program)) return null;
++    for (graph.nodes.items) |node| if (machine.Instruction.parse(node.text)) |inst| switch (inst.op) {
++        .sed, .cli, .sei, .rti, .txs => return null,
++        else => {},
++    };
++    const domain = (try private_stack.prove(a, program, graph.raw.items)) orelse return null;
++    const contexts = try @import("stack_states.zig").knownFrameOffsets(a, program);
++    defer a.free(contexts);
++    var model = storage.Model.init(a);
++    defer model.deinit();
++    try model.collectWithPromotedParameters(assembly, graph.raw.items);
++    var functions = try @import("loop_invariants.zig").collectFunctions(a, graph.raw.items);
++    defer functions.deinit(a);
++    const proof = (try stack_pointers.prove(a, graph, &model, domain, functions.items)) orelse return null;
++    defer proof.deinit(a);
++    var arena = std.heap.ArenaAllocator.init(a);
++    defer arena.deinit();
++    const temp = arena.allocator();
++    var edits: std.ArrayList(Edit) = .empty;
++    var definitions: std.Io.Writer.Allocating = .init(temp);
++    for (program.functions, 0..) |function, id| {
++        if (frames.effectivePolicy(program, function.name) != .stack or function.body.len != 4) continue;
++        const shape = sourceShape(function) orelse continue;
++        if (shape.grouped or (!shape.addition_chain and shape.temporary == null)) continue;
++        const offset = contexts[id] orelse continue;
++        const slots = (try resolveStackSlots(temp, program, function, id, shape, offset)) orelse continue;
++        const entry = graph.target(function.name) orelse continue;
++        if (entry + 1 >= graph.nodes.items.len) continue;
++        const raw = graph.nodes.items[entry + 1].index;
++        if (!exactStackBound(proof.frame_pointer_bounds[raw], slots.fp) or
++            !exactStackBound(proof.stack_pointer_bounds[raw], @as(u32, slots.fp) + slots.bytes)) continue;
++        const loop = stackLoop(graph, function.name, shape, slots) orelse continue;
++        var text: std.Io.Writer.Allocating = .init(temp);
++        try text.writer.print("; zeropage_stack_affine_closed_summary owner={s} fp={d} frame_bytes={d} count_width=1 seed_width=2 index_width=2 state_width=2\n", .{ function.name, slots.fp, slots.bytes });
++        try writeClosedLoopForExit(&text.writer, function.name, loop, shape, slots.aliases, true);
++        const fragment = try layout.parseForSize(temp, text.written());
++        const before = graph.maxBytes(loop.first, loop.last) orelse continue;
++        const after = fragment.maxBytes(0, fragment.nodes.items.len) orelse continue;
++        if (!fragment.complete or after > before + 128 or !shortBranchesFit(fragment, loop.done)) continue;
++        // Equates belong outside code sections. They allocate no target RAM
++        // and keep the shared symbolic +1 operands fully parseable/provable.
++        for ([_][]const u8{ slots.aliases.index, slots.aliases.total, slots.aliases.count, slots.aliases.seed }, slots.addresses) |name, address| {
++            try definitions.writer.print("{s} = ${x:0>4}\n", .{ name, address });
++        }
++        try edits.append(temp, .{ .start = graph.nodes.items[loop.first].index, .end = graph.nodes.items[loop.last].index, .text = text.written(), .fallback = "" });
++    }
++    if (edits.items.len == 0) return null;
++    std.mem.sort(Edit, edits.items, {}, Edit.lessThan);
++    const body = (try applyEdits(temp, graph, edits.items, true)) orelse return null;
++    const result = try std.mem.concat(a, u8, &.{ definitions.written(), body });
++    errdefer a.free(result);
++    if (!try stackImage(a, program, result)) {
++        a.free(result);
++        return null;
++    }
++    return result;
++}
+--- a/src/codegen/tass64/pipeline.zig
++++ b/src/codegen/tass64/pipeline.zig
+@@ -98,7 +98,11 @@
+ 
+ // The final-only bypass is an internal test view of earlier value passes.
+ // Ordinary CLI emission always uses .final and includes structural recurrence.
+-const Stop = enum { before_unreachable, before_single_call_leaf, without_closed_recurrence, without_closed_affine, final };
++const Stop = enum { before_unreachable, before_single_call_leaf, without_closed_recurrence, without_closed_affine, before_stack_affine, final };
++
++pub fn emitBeforeStackAffineForTest(allocator: std.mem.Allocator, program: ast.Program) ![]u8 {
++    return emitProgramInternal(allocator, program, .{}, null, .before_stack_affine);
++}
+ 
+ pub fn emitRunningAffineForTest(allocator: std.mem.Allocator, program: ast.Program) ![]u8 {
+     std.debug.assert(@import("builtin").is_test);
+@@ -967,6 +971,17 @@
+     if (available_reloads) |text| {
+         allocator.free(optimized);
+         optimized = text;
++    }
++    if (@import("builtin").is_test and stop == .before_stack_affine) return optimized;
++    if (!@import("builtin").is_test or stop != .without_closed_affine) {
++        const stack_sums = affine_reduction.rewriteStack(allocator, program, optimized) catch |err| {
++            allocator.free(optimized);
++            return err;
++        };
++        if (stack_sums) |text| {
++            allocator.free(optimized);
++            optimized = text;
++        }
+     }
+     return optimized;
+ }
+--- a/src/affine_reduction_tests.zig
++++ b/src/affine_reduction_tests.zig
+@@ -356,3 +356,103 @@
+         try std.testing.expect(std.mem.indexOf(u8, assembly, "; zeropage_affine_closed_summary ") == null);
+     }
+ }
++
++test "stack affine uses closed sums with original full word frames and real calls" {
++    const source = try std.Io.Dir.cwd().readFileAlloc(std.testing.io, "examples/benchmarks/loops/affine_sum_additions_stack.zp64", a, .limited(1024 * 1024));
++    defer a.free(source);
++    const parsed = try parser.parseSource(a, source);
++    defer parsed.deinit(a);
++    const assembly = try pipeline.emitProgram(a, parsed.program);
++    defer a.free(assembly);
++    for ([_][]const u8{ "sum3", "sum7", "sum256" }, [_]u16{ 9, 9, 11 }) |name, bytes| {
++        const marker = try std.fmt.allocPrint(a, "; zeropage_stack_affine_closed_summary owner={s} ", .{name});
++        defer a.free(marker);
++        try std.testing.expect(std.mem.indexOf(u8, assembly, marker) != null);
++        const function = parsed.program.findFunction(name).?;
++        try std.testing.expect(function.params[0].ty == .u8 and function.params[1].ty == .u16);
++        var frame = try @import("codegen/tass64/frame_layout.zig").planFunction(a, parsed.program, function, .stack);
++        defer frame.deinit(a);
++        try std.testing.expectEqual(bytes, frame.byte_size);
++        const call = try std.fmt.allocPrint(a, "    jsr {s}\n", .{name});
++        defer a.free(call);
++        try std.testing.expectEqual(@as(usize, 2), std.mem.count(u8, assembly, call));
++    }
++}
++
++test "stack affine keeps physical observers and all context unknown frames" {
++    const original = try std.Io.Dir.cwd().readFileAlloc(std.testing.io, "examples/benchmarks/loops/affine_sum_additions_stack.zp64", a, .limited(1024 * 1024));
++    defer a.free(original);
++    const observed = try std.mem.replaceOwned(u8, a, original, "benchmark(); }", "benchmark(); test6502.expectY(1,0); }");
++    defer a.free(observed);
++    const source = try std.mem.concat(a, u8, &.{ "const test6502=@import(\"test6502\");\n", observed });
++    defer a.free(source);
++    const parsed = try parser.parseSource(a, source);
++    defer parsed.deinit(a);
++    const assembly = try pipeline.emitProgram(a, parsed.program);
++    defer a.free(assembly);
++    try std.testing.expect(std.mem.indexOf(u8, assembly, "; zeropage_stack_affine_closed_summary ") == null);
++    const calls = try std.mem.replaceOwned(u8, a, original, "benchmark(); }", "benchmark(); _ = through(1,2); }");
++    defer a.free(calls);
++    const joined = try std.mem.concat(a, u8, &.{ calls, "\nfn through(n:u8,s:u16) callconv(.stack) u16 {var extra:u16=s;return sum3(n,extra);}\n" });
++    defer a.free(joined);
++    const unknown = try parser.parseSource(a, joined);
++    defer unknown.deinit(a);
++    const retained = try pipeline.emitProgram(a, unknown.program);
++    defer a.free(retained);
++    try std.testing.expect(std.mem.indexOf(u8, retained, "; zeropage_stack_affine_closed_summary owner=sum3 ") == null);
++}
++
++test "stack affine requires original complete native word and actual SP packets" {
++    const source = try std.Io.Dir.cwd().readFileAlloc(std.testing.io, "examples/benchmarks/loops/affine_sum_additions_stack.zp64", a, .limited(1024 * 1024));
++    defer a.free(source);
++    const parsed = try parser.parseSource(a, source);
++    defer parsed.deinit(a);
++    const before = try pipeline.emitBeforeStackAffineForTest(a, parsed.program);
++    defer a.free(before);
++    for ([_][2][]const u8{
++        .{ "    adc $c8fc\n", "    adc $c8fa\n" },
++        .{ "    cmp $c8f9\n", "    cmp $c8fa\n" },
++        .{ "    lda #$02\n    sta zeropage_stack_sp\n", "    lda #$03\n    sta zeropage_stack_sp\n" },
++    }) |change| {
++        const altered = try std.mem.replaceOwned(u8, a, before, change[0], change[1]);
++        defer a.free(altered);
++        try std.testing.expect(!std.mem.eql(u8, altered, before));
++        const rewritten = try @import("codegen/tass64/affine_reduction.zig").rewriteStack(a, parsed.program, altered);
++        defer if (rewritten) |text| a.free(text);
++        const result = rewritten orelse altered;
++        try std.testing.expect(std.mem.indexOf(u8, result, "; zeropage_stack_affine_closed_summary owner=sum3 ") == null);
++    }
++}
++
++test "stack affine keeps full word count interfaces and unchanged fallback image limit" {
++    const original = try std.Io.Dir.cwd().readFileAlloc(std.testing.io, "examples/benchmarks/loops/affine_sum_additions_stack.zp64", a, .limited(1024 * 1024));
++    defer a.free(original);
++    const source = try std.mem.replaceOwned(u8, a, original, "count: u8", "count: u16");
++    defer a.free(source);
++    const parsed = try parser.parseSource(a, source);
++    defer parsed.deinit(a);
++    const actual = try pipeline.emitProgram(a, parsed.program);
++    defer a.free(actual);
++    const retained = try pipeline.emitBeforeStackAffineForTest(a, parsed.program);
++    defer a.free(retained);
++    try std.testing.expectEqualStrings(retained, actual);
++    const plain = try parser.parseSource(a, original);
++    defer plain.deinit(a);
++    const old = try pipeline.emitBeforeStackAffineForTest(a, plain.program);
++    defer a.free(old);
++    const upper = (try @import("codegen/tass64/unreachable_code.zig").residentLayoutUpperBound(a, old)).?;
++    const configured = try std.fmt.allocPrint(a, "address_limit = 0x{x}", .{upper});
++    defer a.free(configured);
++    const limited = try std.mem.replaceOwned(u8, a, original, "address_limit = 0xc000", configured);
++    defer a.free(limited);
++    const bounded = try parser.parseSource(a, limited);
++    defer bounded.deinit(a);
++    const kept = try pipeline.emitBeforeStackAffineForTest(a, bounded.program);
++    defer a.free(kept);
++    const output = try pipeline.emitProgram(a, bounded.program);
++    defer a.free(output);
++    // A growing aggregate must retain its actual original emission.
++    if (std.mem.indexOf(u8, output, "; zeropage_stack_affine_closed_summary ") == null)
++        try std.testing.expectEqualStrings(kept, output);
++    try std.testing.expect(((try @import("codegen/tass64/unreachable_code.zig").residentLayoutUpperBound(a, output)).?) <= upper);
++}

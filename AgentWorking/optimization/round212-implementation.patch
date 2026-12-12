@@ -1,0 +1,984 @@
+--- a/src/codegen/tass64/pipeline.zig
++++ b/src/codegen/tass64/pipeline.zig
+@@ -883,6 +883,14 @@
+         allocator.free(optimized);
+         optimized = text;
+     }
++    const recurrence = @import("closed_word_recurrence.zig").rewrite(allocator, program, optimized) catch |err| {
++        allocator.free(optimized);
++        return err;
++    };
++    if (recurrence) |text| {
++        allocator.free(optimized);
++        optimized = text;
++    }
+     return optimized;
+ }
+ 
+@@ -1076,7 +1084,13 @@
+         defer a.free(path);
+         const raw = try std.Io.Dir.cwd().readFileAlloc(std.testing.io, path, a, .limited(1024 * 1024));
+         defer a.free(raw);
+-        const source = try std.mem.replaceOwned(u8, a, raw, "fn benchmark() callconv(.static)", "fn benchmark()");
++        const entry = try std.mem.replaceOwned(u8, a, raw, "fn benchmark() callconv(.static)", "fn benchmark()");
++        defer a.free(entry);
++        // A distinct final expression isolates late mutable-store DSE from loop summarization.
++        const source = if (std.mem.eql(u8, convention, "static"))
++            try std.mem.replaceOwned(u8, a, entry, "return state;", "return state + 1;")
++        else
++            try a.dupe(u8, entry);
+         defer a.free(source);
+         const parsed = try @import("../../parser.zig").parseSource(a, source);
+         defer parsed.deinit(a);
+--- a/src/codegen/tass64/closed_word_recurrence.zig
++++ b/src/codegen/tass64/closed_word_recurrence.zig
+@@ -0,0 +1,540 @@
++const std = @import("std");
++const ast = @import("../../ast.zig");
++const recurrence = @import("loop_recurrence.zig");
++const layout = @import("branch_layout.zig");
++const storage = @import("storage_model.zig");
++const machine = @import("instruction.zig");
++const image = @import("unreachable_code.zig");
++const frames = @import("frame_layout.zig");
++const pruning = @import("private_function_pruning.zig");
++const closed = @import("readonly_parameter_alias.zig");
++fn same(a: []const u8, b: []const u8) bool {
++    return std.mem.eql(u8, a, b);
++}
++fn direct(text: []const u8, op: machine.Op, name: []const u8, offset: i64) bool {
++    const i = machine.Instruction.parse(text) orelse return false;
++    return i.op == op and i.operand == .direct and i.operand.direct.offset == offset and same(i.operand.direct.name, name);
++}
++fn returnLowInY(graph: layout.Analysis, program: ast.Program, text: []const u8) bool {
++    if (same(text, "tya")) return true;
++    const call = machine.Instruction.parse(text) orelse return false;
++    if (call.op != .jsr or call.operand != .direct or call.operand.direct.offset != 0) return false;
++    const f = program.findFunction(call.operand.direct.name) orelse return false;
++    if (f.return_type != .u16 or @import("reachability.zig").rootReason(program, f) != null) return false;
++    const entry = graph.target(f.name) orelse return false;
++    const scope = graph.nodes.items[entry].scope;
++    var returns: usize = 0;
++    var exit: ?usize = null;
++    for (graph.nodes.items[entry + 1 ..], entry + 1..) |n, i| {
++        if (n.scope != scope) break;
++        if (same(n.text, "rts")) {
++            returns += 1;
++            exit = i;
++        }
++    }
++    const last = exit orelse return false;
++    return returns == 1 and last > entry + 1 and same(graph.nodes.items[last - 1].text, "tya") and (last + 1 == graph.nodes.items.len or graph.nodes.items[last + 1].scope != scope);
++}
++
++fn inClosure(shape: recurrence.Shape, owner: []const u8, root: []const u8) bool {
++    if (same(owner, root)) return true;
++    for (shape.helpers[0..shape.helper_count]) |name| if (same(name.?, owner)) return true;
++    return false;
++}
++
++fn balancedSpills(a: std.mem.Allocator, graph: layout.Analysis, first: usize, end: usize) !bool {
++    const levels = try a.alloc(u8, end - first + 1);
++    defer a.free(levels);
++    levels[0] = 0;
++    for (graph.nodes.items[first..end], 0..) |node, j| {
++        var depth = levels[j];
++        if (machine.Instruction.parse(node.text)) |inst| {
++            if (inst.op == .pha) {
++                if (depth == 16) return false;
++                depth += 1;
++            }
++            if (inst.op == .pla) {
++                if (depth == 0) return false;
++                depth -= 1;
++            }
++        }
++        levels[j + 1] = depth;
++    }
++    if (levels[end - first] != 0) return false;
++    for (graph.nodes.items[first..end], first..) |node, i| {
++        const inst = machine.Instruction.parse(node.text) orelse continue;
++        if (!layout.conditional(inst.op) and inst.op != .jmp) continue;
++        if (inst.operand != .direct or inst.operand.direct.offset != 0) return false;
++        const target = graph.target(inst.operand.direct.name) orelse return false;
++        if (target < first or target >= end or levels[target - first] != levels[i - first + 1]) return false;
++    }
++    return true;
++}
++fn ordinaryWindow(a: std.mem.Allocator, graph: layout.Analysis, model: storage.Model, shape: recurrence.Shape, root: []const u8, first: usize, end: usize, depth: usize, steps: *usize, y_preserved: *bool) anyerror!bool {
++    if (depth >= 32 or first >= end or !try balancedSpills(a, graph, first, end)) return false;
++    const nodes = graph.nodes.items;
++    const scope = nodes[first].scope;
++    for (nodes[first..end]) |n| {
++        steps.* += 1;
++        if (steps.* > 16384) return false;
++        if (n.zone != .code or n.scope != scope) return false;
++        if (layout.label(n.text) != null) continue;
++        const inst = machine.Instruction.parse(n.text) orelse return false;
++        if (inst.op == .jsr) {
++            if (inst.operand != .direct or inst.operand.direct.offset != 0 or !inClosure(shape, inst.operand.direct.name, root) or same(inst.operand.direct.name, root)) return false;
++            const entry = graph.target(inst.operand.direct.name) orelse return false;
++            const child_scope = nodes[entry].scope;
++            var stop = entry + 1;
++            while (stop < nodes.len and nodes[stop].scope == child_scope and !same(nodes[stop].text, "rts")) : (stop += 1) {}
++            if (stop == nodes.len or nodes[stop].scope != child_scope or (stop + 1 < nodes.len and nodes[stop + 1].scope == child_scope) or !try ordinaryWindow(a, graph, model, shape, root, entry + 1, stop, depth + 1, steps, y_preserved)) return false;
++            continue;
++        }
++        if (layout.conditional(inst.op) or inst.op == .jmp) {
++            if (inst.operand != .direct or inst.operand.direct.offset != 0) return false;
++            const target = graph.target(inst.operand.direct.name) orelse return false;
++            if (target < first or target >= end) return false;
++            continue;
++        }
++        const effect = inst.effects();
++        if (effect.writes & machine.y != 0) y_preserved.* = false;
++        if (inst.op == .pha or inst.op == .pla) {
++            if (inst.operand != .none) return false;
++            continue;
++        }
++        if (effect.barrier or effect.memory == .stack or (effect.reads | effect.writes) & machine.sp != 0) return false;
++        switch (inst.operand) {
++            .none => {},
++            .immediate => |value| {
++                if ((machine.integer(value) orelse return false) > 255) return false;
++            },
++            .direct => |ref| {
++                const pos = model.resolve(ref, 1) orelse return false;
++                const frame = model.frames.items[pos.frame];
++                if (!frame.valid or !frame.ordinary_ram or frame.lower < 0x200 or frame.upper > 0xa000 or !inClosure(shape, frame.owner, root)) return false;
++            },
++            else => return false,
++        }
++    }
++    return true;
++}
++
++fn internalAlias(text: []const u8, program: ast.Program, shape: recurrence.Shape, root: []const u8, actual: []const u8) ?[]const u8 {
++    const word = std.mem.startsWith(u8, text, "; zeropage_readonly_parameter_word_alias ");
++    if (!word and !std.mem.startsWith(u8, text, "; zeropage_readonly_parameter_alias ")) return null;
++    var tokens = std.mem.tokenizeAny(u8, text, " \t");
++    _ = tokens.next();
++    _ = tokens.next();
++    const names = [_][]const u8{ "caller", "owner", "binding", "label", "actual", "width", "read_mask" };
++    var fields: [7]?[]const u8 = @splat(null);
++    while (tokens.next()) |token| {
++        const eq = std.mem.indexOfScalar(u8, token, '=') orelse return null;
++        var known = false;
++        for (names, 0..) |name, i| if (same(token[0..eq], name)) {
++            if (fields[i] != null or eq + 1 == token.len) return null;
++            fields[i] = token[eq + 1 ..];
++            known = true;
++            break;
++        };
++        if (!known) return null;
++    }
++    for (fields[0..6]) |value| if (value == null) return null;
++    const c = fields[0].?;
++    const o = fields[1].?;
++    const b = fields[2].?;
++    const l = fields[3].?;
++    if (!same(fields[4].?, actual) or !same(fields[5].?, "2") or (word != (fields[6] != null))) return null;
++    if (fields[6]) |mask| if (!same(mask, "1") and !same(mask, "2") and !same(mask, "3")) return null;
++    if (!inClosure(shape, c, root) or !inClosure(shape, o, root) or same(o, root) or l.len != o.len + 1 + b.len or !std.mem.startsWith(u8, l, o) or l[o.len] != '_' or !same(l[o.len + 1 ..], b)) return null;
++    const f = program.findFunction(o) orelse return null;
++    for (f.params) |param| if (same(param.name, b) and param.ty == .u16) return l;
++    return null;
++}
++fn privateReferences(a: std.mem.Allocator, program: ast.Program, graph: layout.Analysis, model: storage.Model, shape: recurrence.Shape, root: []const u8, begin: usize, end: usize) !bool {
++    const allowed = try a.alloc(bool, graph.raw.items.len);
++    defer a.free(allowed);
++    @memset(allowed, false);
++    @memset(allowed[begin..end], true);
++    var active = false;
++    for (graph.raw.items, 0..) |rawline, i| {
++        const text = std.mem.trim(u8, rawline, " \t\r");
++        if (storage.sectionOwner(text, "code")) |owner| active = inClosure(shape, owner, root) and !same(owner, root) else if (std.mem.startsWith(u8, text, "; zeropage_section_end ")) active = false;
++        if (active) allowed[i] = true;
++    }
++    // Private helper code, including interior labels, cannot be an entry or
++    // address observed by a retained caller outside this closed computation.
++    for (graph.nodes.items) |node| {
++        const label = layout.label(node.text) orelse continue;
++        if (!allowed[node.index]) continue;
++        for (graph.raw.items, 0..) |rawline, at| {
++            if (allowed[at]) continue;
++            const text = std.mem.trim(u8, rawline, " \t\r");
++            if (text.len != 0 and text[0] != ';' and layout.tokenPresent(text, label)) return false;
++        }
++    }
++    var labels = model.labels.iterator();
++    while (labels.next()) |label| {
++        const frame = model.frames.items[label.value_ptr.frame];
++        if (same(frame.owner, root) or !inClosure(shape, frame.owner, root)) continue;
++        for (graph.raw.items, 0..) |rawline, i| {
++            if (allowed[i]) continue;
++            const text = std.mem.trim(u8, rawline, " \t\r");
++            if (text.len == 0 or !layout.tokenPresent(text, label.key_ptr.*)) continue;
++            if (layout.label(text)) |defined| {
++                if (same(defined, label.key_ptr.*)) continue;
++            }
++
++            if (internalAlias(text, program, shape, root, label.key_ptr.*)) |formal| {
++                // A definition is not a value snapshot. Its formal must have
++                // no retained physical or metadata consumer outside the closed computation.
++                var private = true;
++                for (graph.raw.items, 0..) |other, j| {
++                    if (allowed[j] or j == i) continue;
++                    const use = std.mem.trim(u8, other, " \t\r");
++                    if (use.len == 0 or !layout.tokenPresent(use, formal)) continue;
++                    if (use[0] != ';' or std.mem.startsWith(u8, use, "; zeropage_private_") or std.mem.startsWith(u8, use, "; zeropage_readonly_parameter_")) private = false;
++                }
++                if (private) continue;
++            }
++
++            if (text[0] != ';' or std.mem.startsWith(u8, text, "; zeropage_private_") or std.mem.startsWith(u8, text, "; zeropage_readonly_parameter_")) return false;
++        }
++    }
++    return true;
++}
++
++fn reclaimHelperFrames(a: std.mem.Allocator, program: ast.Program, assembly: []const u8, shape: recurrence.Shape) !?[]u8 {
++    var graph = try layout.parseForSize(a, assembly);
++    defer graph.deinit(a);
++    if (!graph.complete) return null;
++    const drop = try a.alloc(bool, graph.raw.items.len);
++    defer a.free(drop);
++    @memset(drop, false);
++    var changed = false;
++    for (shape.helpers[0..shape.helper_count]) |maybe_name| {
++        const name = maybe_name.?;
++        if (graph.target(name) != null) continue;
++        const f = program.findFunction(name) orelse return null;
++        if (@import("reachability.zig").rootReason(program, f) != null) return null;
++        var plan = try frames.planFunction(a, program, f, .static);
++        defer plan.deinit(a);
++        var first: ?usize = null;
++        var last: ?usize = null;
++        for (graph.raw.items, 0..) |rawline, i| {
++            const text = std.mem.trim(u8, rawline, " \t\r");
++            if (storage.sectionOwner(text, "static_frame")) |owner| {
++                if (same(owner, name)) {
++                    if (first != null) return null;
++                    first = i;
++                }
++            } else if (first != null and last == null and std.mem.startsWith(u8, text, "; zeropage_section_end ")) last = i + 1;
++        }
++        if (first == null or last == null) continue;
++        for (graph.raw.items[first.?..last.?]) |rawline| if (layout.label(std.mem.trim(u8, rawline, " \t\r"))) |label| {
++            var found = false;
++            for (plan.slots) |slot| {
++                const owned = try std.fmt.allocPrint(a, "{s}_{s}", .{ name, slot.name });
++                defer a.free(owned);
++                if (same(owned, label) and (slot.kind == .param or slot.kind == .local or slot.kind == .compiler_scratch) and slot.size > 0 and slot.size <= 2) {
++                    found = true;
++                    break;
++                }
++            }
++            if (!found) return null;
++        };
++        @memset(drop[first.?..last.?], true);
++        changed = true;
++    }
++    if (!changed) return null;
++    // Remove a frame only as a closed group. No retained address, real value
++    // publication or alias root may still name any physical label it contains.
++    for (graph.raw.items, 0..) |rawline, i| {
++        if (!drop[i]) continue;
++        const label = layout.label(std.mem.trim(u8, rawline, " \t\r")) orelse continue;
++        for (graph.raw.items, 0..) |other, j| {
++            if (drop[j]) continue;
++            const text = std.mem.trim(u8, other, " \t\r");
++            if (text.len == 0 or !layout.tokenPresent(text, label)) continue;
++            if (text[0] != ';' or std.mem.startsWith(u8, text, "; zeropage_private_") or std.mem.startsWith(u8, text, "; zeropage_readonly_parameter_")) return null;
++        }
++    }
++    var out: std.Io.Writer.Allocating = .init(a);
++    defer out.deinit();
++    for (graph.raw.items, 0..) |line, i| {
++        if (drop[i]) {
++            if (storage.sectionOwner(std.mem.trim(u8, line, " \t\r"), "static_frame")) |owner| try out.writer.print("; zeropage_recurrence_frame_elided owner={s} reason=orphan_private_helper\n", .{owner});
++            continue;
++        }
++        try out.writer.print("{s}\n", .{line});
++    }
++    return try out.toOwnedSlice();
++}
++fn raw(w: *std.Io.Writer, graph: layout.Analysis, first: usize, last: usize) !void {
++    for (graph.raw.items[first..last]) |line| try w.print("{s}\n", .{line});
++}
++fn body(w: *std.Io.Writer, owner: []const u8, state: []const u8, index: []const u8, count: []const u8, shift: u4, k: u16, preserve_y: bool) !void {
++    const prefix = "zeropage_recurrence_";
++    const factor = (@as(u16, 1) << shift) + 1;
++    try w.print("; zeropage_recurrence_summary owner={s} counter={s} state={s} count={s} multiplier=2 index_factor={d} addend={d} shift_bias={d}\n", .{ owner, index, state, count, factor, k -% factor, k });
++    try w.print("; zeropage_recurrence_values_unavailable owner={s} state={s} counter={s} reason=private_closed_recurrence\n", .{ owner, state, index });
++    // s[n] = 2^n*(seed+a+b) - a*n - (a+b), modulo 65536.
++    if (preserve_y) try w.print("    sty {s}+1\n", .{index});
++    try w.print("    clc\n    lda {s}\n    adc #{d}\n    sta {s}\n    lda {s}+1\n    adc #{d}\n    sta {s}+1\n", .{ state, k & 255, state, state, k >> 8, state });
++    try w.print("    lda {s}\n    cmp #16\n    bcs " ++ prefix ++ "zero_{s}\n    tay\n" ++ prefix ++ "shift_{s}:\n    asl {s}\n    rol {s}+1\n    dey\n    bne " ++ prefix ++ "shift_{s}\n    jmp " ++ prefix ++ "scaled_{s}\n" ++ prefix ++ "zero_{s}:\n    stx {s}\n    stx {s}+1\n" ++ prefix ++ "scaled_{s}:\n", .{ count, index, index, state, state, index, index, index, state, state, index });
++    // The initial zero-X counter definition dominates both paths. Memory
++    // shifts keep A=count, and zeroing via X keeps that same actual A value.
++    // Preserve count in free Y while deriving the product high byte in X.
++    try w.writeAll("    tay\n");
++    // a=2^shift+1. Form a*n+k with two independently carried byte adds.
++    for (0..8 - shift) |_| try w.writeAll("    lsr\n");
++    try w.print("    clc\n    adc #{d}\n    tax\n    tya\n", .{k >> 8});
++    for (0..shift) |_| try w.writeAll("    asl\n");
++    try w.print("    clc\n    adc {s}\n    bcc " ++ prefix ++ "low_{s}\n    inx\n" ++ prefix ++ "low_{s}:\n    clc\n    adc #{d}\n    bcc " ++ prefix ++ "bias_{s}\n    inx\n" ++ prefix ++ "bias_{s}:\n    sta {s}\n", .{ count, index, index, k & 255, index, index, index });
++    // Keep the product high byte in X; the original index high stays zero.
++    try w.print("    txa\n    eor #255\n    tax\n    sec\n    lda {s}\n    eor #255\n    adc {s}\n    tay\n    txa\n    adc {s}+1\n    tax\n    tya\n    sta {s}\n    stx {s}+1\n", .{ index, state, state, state, state });
++    if (preserve_y) try w.print("    ldy {s}+1\n    lda #0\n    sta {s}+1\n", .{ index, index });
++    // Restore original final induction storage and exact normal-loop flags/Y.
++    try w.print("    lda {s}\n    sta {s}\n    clv\n    sec\n", .{ count, index });
++    try w.print("; zeropage_recurrence_values_available owner={s} state={s} counter={s} width=2 source=actual_ram\n", .{ owner, state, index });
++}
++pub fn rewrite(a: std.mem.Allocator, program: ast.Program, assembly: []const u8) !?[]u8 {
++    const options = program.zeropage_options;
++    if (program.zeropage_module != null or options.modules != null or options.stack != null or options.memory.placements.len != 0 or options.abi.default_frame != .static or std.mem.indexOf(u8, assembly, "; inline asm") != null or std.mem.indexOf(u8, assembly, "zeropage_recurrence_summary") != null) return null;
++    for (program.functions) |f| if (frames.effectivePolicy(program, f.name) != .static or (f.exported and !same(f.name, "main"))) return null;
++    var graph = try layout.parseForSize(a, assembly);
++    defer graph.deinit(a);
++    if (!graph.complete or !try image.permitsPrivateStackRewrite(a, graph, program)) {
++        return null;
++    }
++    for (graph.nodes.items) |n| if (same(n.text, "sed")) return null;
++    var model = storage.Model.init(a);
++    defer model.deinit();
++    try model.collectWithPromotedParameters(assembly, graph.raw.items);
++    for (program.functions) |f| {
++        const s = (try recurrence.analyze(a, program, f)) orelse continue;
++        if (s.update.state != 2 or s.update.index < 3 or s.update.index > 129 or !std.math.isPowerOfTwo(s.update.index - 1)) continue;
++        const shift: u4 = @intCast(@ctz(s.update.index - 1));
++        const state = try std.fmt.allocPrint(a, "{s}_{s}", .{ f.name, s.state });
++        defer a.free(state);
++        const index = try std.fmt.allocPrint(a, "{s}_{s}", .{ f.name, s.index });
++        defer a.free(index);
++        const count = try std.fmt.allocPrint(a, "{s}_{s}", .{ f.name, s.count });
++        defer a.free(count);
++        var locations: [3]storage.Location = undefined;
++        var okay = true;
++        for ([_][]const u8{ state, index, count }, [_]u2{ 2, 2, 1 }, 0..) |name, width, j| {
++            const p = model.resolveObject(.{ .name = name }, width) orelse {
++                okay = false;
++                break;
++            };
++            const frame = model.frames.items[p.frame];
++            if (!same(frame.owner, f.name) or !frame.ordinary_ram or frame.lower < 0x200 or frame.upper > 0xa000 or closed.allocation(graph, model, name, p, width) == null) {
++                okay = false;
++                break;
++            }
++            for (locations[0..j], ([_]u2{ 2, 2, 1 })[0..j]) |other, w| {
++                if (!model.disjoint(p, width, other, w)) okay = false;
++            }
++            locations[j] = p;
++        }
++        if (!okay) {
++            continue;
++        }
++        const ns = graph.nodes.items;
++        for (ns, 0..) |n, i| {
++            const top = layout.label(n.text) orelse continue;
++            if (!std.mem.startsWith(u8, top, "while_") or !std.mem.endsWith(u8, top, "_top") or i < 4 or i + 7 >= ns.len) continue;
++            if (!same(ns[i - 4].text, "ldx #0") or !same(ns[i - 3].text, "txa") or !direct(ns[i - 2].text, .sta, index, 0) or !direct(ns[i - 1].text, .stx, index, 1)) continue;
++            if (!direct(ns[i + 1].text, .lda, index, 0) or !direct(ns[i + 2].text, .cmp, count, 0) or layout.label(ns[i + 3].text) == null) continue;
++            const branch = machine.Instruction.parse(ns[i + 4].text) orelse continue;
++            if (branch.op != .bcs or branch.operand != .direct or branch.operand.direct.offset != 0) continue;
++            const done = graph.target(branch.operand.direct.name) orelse continue;
++            if (done <= i + 11 or done + 2 >= ns.len or ns[done].scope != n.scope or layout.label(ns[i + 5].text) == null) continue;
++            if (!direct(ns[done - 1].text, .jmp, top, 0) or !same(ns[done - 2].text, "clv") or !direct(ns[done - 3].text, .inc, index, 0) or !direct(ns[done - 4].text, .stx, state, 1) or !direct(ns[done - 5].text, .sta, state, 0) or !direct(ns[done + 1].text, .ldx, state, 1) or !direct(ns[done + 2].text, .lda, state, 0)) continue;
++            var audit_steps: usize = 0;
++            var y_preserved = true;
++            if (!try ordinaryWindow(a, graph, model, s, f.name, i + 6, done - 3, 0, &audit_steps, &y_preserved)) continue;
++            if (!y_preserved and !returnLowInY(graph, program, ns[done - 6].text)) continue;
++            const begin = ns[i + 5].index + 1;
++            const end = ns[done].index;
++            if (!try privateReferences(a, program, graph, model, s, f.name, begin, end)) continue;
++            // No foreign entry/address may refer to a discarded internal label.
++            var sealed = true;
++            const body_label = layout.label(ns[i + 5].text).?;
++            for (graph.raw.items, 0..) |line, at| {
++                const text = std.mem.trim(u8, line, " \t\r");
++                if (at >= n.index and at < end) continue;
++                if (text.len != 0 and text[0] != ';' and (layout.tokenPresent(text, top) or layout.tokenPresent(text, body_label))) sealed = false;
++            }
++
++            for (ns[i + 6 .. done]) |inside| if (layout.label(inside.text)) |label| {
++                for (graph.raw.items, 0..) |line, at| {
++                    if ((at < begin or at >= end) and line.len != 0 and line[0] != ';' and layout.tokenPresent(line, label)) sealed = false;
++                }
++            };
++            if (!sealed) {
++                continue;
++            }
++            var fragment: std.Io.Writer.Allocating = .init(a);
++            defer fragment.deinit();
++            try body(&fragment.writer, f.name, state, index, count, shift, s.update.index +% s.update.constant, y_preserved);
++            // Bound code growth explicitly; the actual linked size is measured too.
++            var out: std.Io.Writer.Allocating = .init(a);
++            defer out.deinit();
++            try raw(&out.writer, graph, 0, begin);
++            try out.writer.writeAll(fragment.written());
++            try raw(&out.writer, graph, end, graph.raw.items.len);
++            var candidate = try out.toOwnedSlice();
++            errdefer a.free(candidate);
++            if (try pruning.rewrite(a, program, candidate)) |pruned| {
++                a.free(candidate);
++                candidate = pruned;
++            }
++            if (try reclaimHelperFrames(a, program, candidate, s)) |reclaimed| {
++                a.free(candidate);
++                candidate = reclaimed;
++            }
++            var final = try layout.parseForSize(a, candidate);
++            defer final.deinit(a);
++            const before_upper = (try image.residentLayoutUpperBound(a, assembly)) orelse {
++                a.free(candidate);
++                continue;
++            };
++            const upper = (try image.residentLayoutUpperBound(a, candidate)) orelse {
++                a.free(candidate);
++                continue;
++            };
++            if (upper > before_upper + 32) {
++                a.free(candidate);
++                continue;
++            }
++            if (!final.complete or upper > options.image.address_limit or !try image.permitsPrivateStackRewrite(a, final, program)) {
++                a.free(candidate);
++                continue;
++            }
++            return candidate;
++        }
++    }
++    return null;
++}
++
++// Frozen R211 native inputs isolate machine guards from later pipeline choices.
++const parser = @import("../../parser.zig");
++const before = struct {
++    fn emitProgram(a: std.mem.Allocator, program: ast.Program) ![]u8 {
++        const policy = @import("reachability.zig").rootReason(program, program.findFunction("benchmark").?);
++        return a.dupe(u8, if (policy != null) @embedFile("testdata/closed_word_recurrence_primary.asm") else @embedFile("testdata/closed_word_recurrence_default.asm"));
++    }
++};
++const pass = struct {
++    const rewrite = @import("closed_word_recurrence.zig").rewrite;
++};
++const ta = std.testing.allocator;
++fn input() ![]u8 {
++    return std.Io.Dir.cwd().readFileAlloc(std.testing.io, "examples/benchmarks/calls/nested_static.zp64", ta, .limited(1024 * 1024));
++}
++fn emitted(src: []const u8, want: bool, private_body: bool) !void {
++    const p = try parser.parseSource(ta, src);
++    defer p.deinit(ta);
++    const assembly = try before.emitProgram(ta, p.program);
++    defer ta.free(assembly);
++    const result = try pass.rewrite(ta, p.program, assembly);
++    defer if (result) |s| ta.free(s);
++    try std.testing.expectEqual(want, result != null);
++    if (result) |s| {
++        try std.testing.expect(std.mem.indexOf(u8, s, "zeropage_recurrence_summary") != null);
++        try std.testing.expect(std.mem.indexOf(u8, s, "while_0_top:\n") != null);
++        try std.testing.expect(std.mem.indexOf(u8, s, "while_0_done:\n") != null);
++        try std.testing.expect(std.mem.indexOf(u8, s, "workload_run_state:\n    .word 0\n") != null);
++        try std.testing.expect(std.mem.indexOf(u8, s, "workload_run_i:\n    .word 0\n") != null);
++        if (private_body) try std.testing.expect(std.mem.indexOf(u8, s, "\nworkload_update:\n") == null);
++        const original = p.program.findFunction("workload_update").?;
++        try std.testing.expect(original.params[0].ty == .u16);
++        try std.testing.expect(original.body[0].var_decl.mutable);
++        try std.testing.expectEqual(@as(usize, 2), p.program.zeropage_options.memory.regions.len);
++    }
++}
++test "r212 source guarded recurrence keeps original regions types mutability and stable loop labels" {
++    const src = try input();
++    defer ta.free(src);
++    try emitted(src, true, false);
++    const default = try std.mem.replaceOwned(u8, ta, src, "fn benchmark() callconv(.static)", "fn benchmark()");
++    defer ta.free(default);
++    try emitted(default, true, true);
++}
++test "r212 recurrence retains public static stack and source image or hardware observers" {
++    const source_text = try input();
++    defer ta.free(source_text);
++    for ([_][2][]const u8{
++        .{ "fn workload_run(seed: u16, count: u8) u16", "fn workload_run(seed: u16, count: u8) callconv(.static) u16" },
++        .{ "fn workload_mix(word: u16, salt: u16)  u16", "fn workload_mix(word: u16, salt: u16) callconv(.static) u16" },
++        .{ "fn workload_mix", "export fn workload_mix" },
++        .{ "export fn main() void { benchmark(); }", "export fn main() void { const p:*volatile u8=@ptrFromInt(0x0805);_=p.*;benchmark(); }" },
++        .{ "export fn main() void { benchmark(); }", "export fn main() void { const p:*volatile u8=@ptrFromInt(0x0105);_=p.*;benchmark(); }" },
++    }) |edit| {
++        const src = try std.mem.replaceOwned(u8, ta, source_text, edit[0], edit[1]);
++        defer ta.free(src);
++        try emitted(src, false, false);
++    }
++}
++test "r212 recurrence retains a legal first class software stack declaration" {
++    const source = try std.Io.Dir.cwd().readFileAlloc(std.testing.io, "examples/benchmarks/calls/nested_stack.zp64", ta, .limited(1024 * 1024));
++    defer ta.free(source);
++    try emitted(source, false, false);
++}
++test "r212 recurrence rejects native alternate entries and nonzero initial counters" {
++    const src = try input();
++    defer ta.free(src);
++    const p = try parser.parseSource(ta, src);
++    defer p.deinit(ta);
++    const asmtext = try before.emitProgram(ta, p.program);
++    defer ta.free(asmtext);
++    for ([_][2][]const u8{
++        .{ "main:\n", "main:\n    jsr while_0_body\n" },
++        .{ "main:\n", "main:\n    jsr while_0_top\n" },
++        .{ "main:\n", "main:\n    lda workload_update_left\n" },
++        .{ "main:\n", "main:\n; zeropage_private_parameter_store caller=main owner=other binding=x label=other_x byte=0 memory=workload_update_left\n" },
++        .{ "main:\n", "main:\n; zeropage_private_parameter_store caller=main owner=other binding=x label=other_x byte=0 memory=workload_mix_word\n" },
++        .{ "actual=workload_update_left width=2", "actual=workload_update_left width=1" },
++        .{ "actual=workload_update_left width=2", "actual=workload_update_left width=2 memory=workload_update_left" },
++        .{ "    ldx #0\n    txa\n    sta workload_run_i\n", "    ldx #1\n    txa\n    sta workload_run_i\n" },
++    }) |edit| {
++        const changed = try std.mem.replaceOwned(u8, ta, asmtext, edit[0], edit[1]);
++        defer ta.free(changed);
++        const out = try pass.rewrite(ta, p.program, changed);
++        defer if (out) |s| ta.free(s);
++        try std.testing.expect(out == null);
++    }
++}
++
++test "r212 recurrence rejects unbalanced spills foreign effects and native private entries" {
++    const src = try input();
++    defer ta.free(src);
++    const p = try parser.parseSource(ta, src);
++    defer p.deinit(ta);
++    const assembly = try before.emitProgram(ta, p.program);
++    defer ta.free(assembly);
++    for ([_][]const u8{
++        "    pla\n",       "    pha\n",       "    php\n",                      "    sed\n",
++        "    lda $d012\n", "    sta $0400\n", "    lda (zeropage_ptr_tmp),y\n", "    pha\n    bcc r212_spill_skip\n    pla\nr212_spill_skip:\n",
++    }) |injection| {
++        const body_text = try std.mem.concat(ta, u8, &.{ "while_0_body:\n", injection });
++        defer ta.free(body_text);
++        const changed = try std.mem.replaceOwned(u8, ta, assembly, "while_0_body:\n", body_text);
++        defer ta.free(changed);
++        const result = try pass.rewrite(ta, p.program, changed);
++        defer if (result) |text| ta.free(text);
++        try std.testing.expect(result == null);
++    }
++    // Default-entry policy leaves a real private helper body_text to audit.
++    const source = try std.mem.replaceOwned(u8, ta, src, "fn benchmark() callconv(.static)", "fn benchmark()");
++    defer ta.free(source);
++    const parsed = try parser.parseSource(ta, source);
++    defer parsed.deinit(ta);
++    const native = try before.emitProgram(ta, parsed.program);
++    defer ta.free(native);
++    const changed = try std.mem.replaceOwned(u8, ta, native, "main:\n", "main:\n    jsr workload_update\n");
++    defer ta.free(changed);
++    const result = try pass.rewrite(ta, parsed.program, changed);
++    defer if (result) |text| ta.free(text);
++    try std.testing.expect(result == null);
++}
+--- a/src/codegen/tass64/loop_recurrence.zig
++++ b/src/codegen/tass64/loop_recurrence.zig
+@@ -0,0 +1,230 @@
++const std = @import("std");
++const ast = @import("../../ast.zig");
++const frames = @import("frame_layout.zig");
++const roots = @import("reachability.zig");
++
++/// Coefficients describe ordinary u16 wrapping arithmetic, not CPU flags.
++/// The original AST/types remain authoritative and are never rewritten here.
++pub const Form = struct {
++    state: u16 = 0,
++    index: u16 = 0,
++    constant: u16 = 0,
++    fn add(a: Form, b: Form) Form {
++        return .{ .state = a.state +% b.state, .index = a.index +% b.index, .constant = a.constant +% b.constant };
++    }
++    fn scale(a: Form, k: u16) Form {
++        return .{ .state = a.state *% k, .index = a.index *% k, .constant = a.constant *% k };
++    }
++    fn literal(a: Form) bool {
++        return a.state == 0 and a.index == 0;
++    }
++};
++pub const Shape = struct {
++    state: []const u8,
++    index: []const u8,
++    count: []const u8,
++    seed: []const u8,
++    update: Form,
++    helpers: [32]?[]const u8 = @splat(null),
++    helper_count: usize = 0,
++};
++const Binding = struct { form: Form, mutable: bool = false };
++const Env = std.StringHashMap(Binding);
++const Summary = struct {
++    a: std.mem.Allocator,
++    program: ast.Program,
++    helpers: *std.ArrayList([]const u8),
++    steps: *usize,
++    fn expr(self: Summary, env: Env, e: ast.Expr, active: []const []const u8) anyerror!?Form {
++        self.steps.* += 1;
++        if (self.steps.* > 8192) return null;
++        return switch (e) {
++            .value => |v| switch (v) {
++                .int => |n| Form{ .constant = n },
++                .ident => |name| if (env.get(name)) |b| b.form else null,
++                else => null,
++            },
++            .add, .sub, .mul => |b| blk: {
++                const left = (try self.expr(env, b.lhs.*, active)) orelse break :blk null;
++                const right = (try self.expr(env, b.rhs.*, active)) orelse break :blk null;
++                break :blk switch (e) {
++                    .add => left.add(right),
++                    .sub => left.add(right.scale(65535)),
++                    .mul => if (left.literal()) right.scale(left.constant) else if (right.literal()) left.scale(right.constant) else null,
++                    else => unreachable,
++                };
++            },
++            .shl => |b| blk: {
++                const left = (try self.expr(env, b.lhs.*, active)) orelse break :blk null;
++                const right = (try self.expr(env, b.rhs.*, active)) orelse break :blk null;
++                if (!right.literal() or right.constant >= 16) break :blk null;
++                break :blk left.scale(@as(u16, 1) << @as(u4, @intCast(right.constant)));
++            },
++            .as_cast => |c| if (c.ty == .u16) self.expr(env, c.expr.*, active) else null,
++            .call => |c| self.call(env, c, active),
++            else => null,
++        };
++    }
++    fn call(self: Summary, env: Env, c: ast.CallExpr, active: []const []const u8) anyerror!?Form {
++        if (active.len >= 32) return null;
++        for (active) |name| if (std.mem.eql(u8, name, c.target)) return null;
++        const f = self.program.findFunction(c.target) orelse return null;
++        if (f.return_type != .u16 or roots.rootReason(self.program, f) != null or
++            frames.effectivePolicy(self.program, f.name) != .static or f.params.len != c.args.len or f.body.len == 0) return null;
++        var recorded = false;
++        for (self.helpers.items) |name| if (std.mem.eql(u8, name, f.name)) {
++            recorded = true;
++        };
++        if (!recorded) {
++            if (self.helpers.items.len == 32) return null;
++            try self.helpers.append(self.a, f.name);
++        }
++        var locals = Env.init(self.a);
++        const chain = try self.a.alloc([]const u8, active.len + 1);
++        @memcpy(chain[0..active.len], active);
++        chain[active.len] = f.name;
++        for (f.params, c.args) |p, e| {
++            if (p.ty != .u16 or locals.contains(p.name)) return null;
++            const form = (try self.expr(env, e, active)) orelse return null;
++            // Parameters are immutable bindings in the supported source model.
++            try locals.put(p.name, .{ .form = form });
++        }
++        for (f.body, 0..) |stmt, i| switch (stmt) {
++            .var_decl => |v| {
++                if (v.ty == null or v.ty.? != .u16 or locals.contains(v.name)) return null;
++                const form = (try self.expr(locals, v.init, chain)) orelse return null;
++                try locals.put(v.name, .{ .form = form, .mutable = v.mutable });
++            },
++            .assign => |v| {
++                const binding = locals.get(v.name) orelse return null;
++                if (!binding.mutable) return null;
++                const form = (try self.expr(locals, v.value, chain)) orelse return null;
++                try locals.put(v.name, .{ .form = form, .mutable = true });
++            },
++            .return_expr => |e| return if (i + 1 == f.body.len) self.expr(locals, e, chain) else null,
++            else => return null,
++        };
++        return null;
++    }
++};
++fn ident(e: ast.Expr) ?[]const u8 {
++    return if (e == .value and e.value == .ident) e.value.ident else null;
++}
++fn integer(e: ast.Expr, n: u16) bool {
++    return e == .value and e.value == .int and e.value.int == n;
++}
++fn same(a: ?[]const u8, b: []const u8) bool {
++    return if (a) |s| std.mem.eql(u8, s, b) else false;
++}
++
++/// Summarize a bounded scalar recurrence and its acyclic private helper closure.
++/// This is a source algebra proof only; it authorizes no machine edit or
++/// deletion of public interfaces, frame bytes, source events or real IO.
++pub fn analyze(a: std.mem.Allocator, program: ast.Program, f: ast.Function) !?Shape {
++    if (f.return_type != .u16 or f.params.len != 2 or f.body.len != 4 or
++        roots.rootReason(program, f) != null or frames.effectivePolicy(program, f.name) != .static) return null;
++    const ss = f.body;
++    if (ss[0] != .var_decl or ss[1] != .var_decl or ss[2] != .while_stmt or ss[3] != .return_expr) return null;
++    const state = ss[0].var_decl;
++    const index = ss[1].var_decl;
++    if (!state.mutable or !index.mutable or state.ty == null or state.ty.? != .u16 or
++        index.ty == null or index.ty.? != .u16 or !integer(index.init, 0) or !same(ident(ss[3].return_expr), state.name)) return null;
++    const seed = ident(state.init) orelse return null;
++    const loop = ss[2].while_stmt;
++    if (loop.condition != .lt or !same(ident(loop.condition.lt.lhs.*), index.name) or loop.body.len != 2) return null;
++    const count = ident(loop.condition.lt.rhs.*) orelse return null;
++    for (f.params) |p| {
++        if (!(p.ty == .u16 and std.mem.eql(u8, p.name, seed)) and !(p.ty == .u8 and std.mem.eql(u8, p.name, count))) return null;
++    }
++    if (std.mem.eql(u8, state.name, index.name) or std.mem.eql(u8, seed, count) or
++        loop.body[0] != .assign or !std.mem.eql(u8, loop.body[0].assign.name, state.name) or
++        loop.body[1] != .add_assign or !std.mem.eql(u8, loop.body[1].add_assign.name, index.name) or !integer(loop.body[1].add_assign.value, 1)) return null;
++    var arena = std.heap.ArenaAllocator.init(a);
++    defer arena.deinit();
++    const temp = arena.allocator();
++    var env = Env.init(temp);
++    try env.put(state.name, .{ .form = .{ .state = 1 }, .mutable = true });
++    try env.put(index.name, .{ .form = .{ .index = 1 }, .mutable = true });
++    var helpers: std.ArrayList([]const u8) = .empty;
++    var steps: usize = 0;
++    const summary: Summary = .{ .a = temp, .program = program, .helpers = &helpers, .steps = &steps };
++    const form = (try summary.expr(env, loop.body[0].assign.value, &.{f.name})) orelse return null;
++    if (form.state != 1 and form.state != 2) return null;
++    var result: Shape = .{ .state = state.name, .index = index.name, .count = count, .seed = seed, .update = form, .helper_count = helpers.items.len };
++    for (helpers.items, 0..) |name, i| result.helpers[i] = name;
++    return result;
++}
++
++const parser = @import("../../parser.zig");
++const ta = std.testing.allocator;
++const head = "fn run(seed:u16,count:u8)u16{var state:u16=seed;var i:u16=0;while(i<count){";
++const tail = "i+=1;}return state;}export fn main()void{_=run(3,7);}";
++fn check(src: []const u8, expected: ?Form) !void {
++    const p = try parser.parseSource(ta, src);
++    defer p.deinit(ta);
++    const actual = try analyze(ta, p.program, p.program.findFunction("run").?);
++    try std.testing.expectEqual(expected != null, actual != null);
++    if (actual) |s| try std.testing.expectEqualDeep(expected.?, s.update);
++}
++test "recurrence summary follows complete word arithmetic and private nested mutable helpers" {
++    try check(head ++ "state=state+i+0x8103;" ++ tail, .{ .state = 1, .index = 1, .constant = 0x8103 });
++    try check("fn mix(word:u16,salt:u16)u16{const adjusted:u16=salt+0x305;return word+adjusted;}fn update(s:u16,x:u16)u16{var delta:u16=x;delta=delta+delta;delta=delta+delta;const left:u16=s+delta;const right:u16=mix(left,x);return right+left;}" ++ head ++ "state=update(state,i);" ++ tail, .{ .state = 2, .index = 9, .constant = 0x305 });
++    try check(head ++ "state=state+(i<<3)+i-65535;" ++ tail, .{ .state = 1, .index = 9, .constant = 1 });
++}
++test "recurrence summary preserves wrapping coefficients instead of host integer arithmetic" {
++    try check(head ++ "state=state+i*65535+i*2+65535+2;" ++ tail, .{ .state = 1, .index = 1, .constant = 1 });
++}
++test "recurrence summary rejects nonlinear narrowing masks count dependencies and source effects" {
++    for ([_][]const u8{
++        "state=state*i;", "state=state+count;", "state=state+@as(u8,i);", "state=state+(i&255);", "state=state+unknown(i);", "state=state*3;",
++    }) |body| {
++        const src = try std.mem.concat(ta, u8, &.{ head, body, tail });
++        defer ta.free(src);
++        try check(src, null);
++    }
++}
++test "recurrence summary retains public configured stack recursive and pointer helper interfaces" {
++    for ([_][]const u8{
++        "export fn step(x:u16)u16{return x+3;}",
++        "fn step(x:u16)callconv(.static)u16{return x+3;}",
++        "fn step(x:u16)callconv(.stack)u16{return x+3;}",
++        "fn step(x:u16)u16{return step(x);}",
++        "fn step(x:u16)u16{const p:*u16=&x;return p.*;}",
++        "fn step(x:u16)u16{const y:u8=3;return x+@as(u16,y);}",
++    }) |helper| {
++        const src = try std.mem.concat(ta, u8, &.{ helper, head, "state=state+step(i);", tail });
++        defer ta.free(src);
++        try check(src, null);
++    }
++}
++test "recurrence summary rejects changed bounds widths escapes and visible loop results" {
++    for ([_][2][]const u8{
++        .{ "i<count", "i<=count" },              .{ "var i:u16", "var i:u8" },                                                         .{ "i+=1", "i+=2" },
++        .{ "return state;", "return state+i;" }, .{ "fn run(seed:u16,count:u8)u16", "fn run(seed:u16,count:u8)callconv(.static)u16" }, .{ "fn run", "export fn run" },
++        .{ "var state:u16", "var state:u8" },
++    }) |edit| {
++        const src = try std.mem.replaceOwned(u8, ta, head ++ "state=state+i;" ++ tail, edit[0], edit[1]);
++        defer ta.free(src);
++        try check(src, null);
++    }
++}
++
++test "recurrence summary recognizes the original nested static benchmark source" {
++    const text = try std.Io.Dir.cwd().readFileAlloc(std.testing.io, "examples/benchmarks/calls/nested_static.zp64", ta, .limited(1024 * 1024));
++    defer ta.free(text);
++    const p = try parser.parseSource(ta, text);
++    defer p.deinit(ta);
++    const actual = (try analyze(ta, p.program, p.program.findFunction("workload_run").?)) orelse return error.MissingSummary;
++    try std.testing.expectEqualDeep(Form{ .state = 2, .index = 9, .constant = 0x305 }, actual.update);
++}
++
++test "recurrence summary bounds repeated acyclic helper expansion work" {
++    for ([_]usize{ 4, 14 }) |depth| {
++        var text: std.Io.Writer.Allocating = .init(ta);
++        defer text.deinit();
++        for (0..depth) |i| try text.writer.print("fn f{d}(x:u16)u16{{return f{d}(x)+f{d}(x);}}", .{ i, i + 1, i + 1 });
++        try text.writer.print("fn f{d}(x:u16)u16{{return x;}}", .{depth});
++        try text.writer.writeAll(head ++ "state=state+f0(i);" ++ tail);
++        try check(text.written(), if (depth == 4) Form{ .state = 1, .index = 16 } else null);
++    }
++}
+--- a/src/codegen/tass64/private_function_pruning.zig
++++ b/src/codegen/tass64/private_function_pruning.zig
+@@ -0,0 +1,162 @@
++const std = @import("std");
++const ast = @import("../../ast.zig");
++const frames = @import("frame_layout.zig");
++const roots = @import("reachability.zig");
++const layout = @import("branch_layout.zig");
++const storage = @import("storage_model.zig");
++const image = @import("unreachable_code.zig");
++const machine = @import("instruction.zig");
++fn terminalBefore(graph: layout.Analysis, at: usize, removed: []const bool) bool {
++    var i = graph.nodes.items.len;
++    while (i != 0) {
++        i -= 1;
++        const n = graph.nodes.items[i];
++        if (n.index >= at or removed[n.index] or n.zone == .data) continue;
++        if (layout.label(n.text) != null) return false;
++        const inst = machine.Instruction.parse(n.text) orelse return false;
++        return inst.op == .rts or inst.op == .jmp;
++    }
++    return true;
++}
++fn trim(s: []const u8) []const u8 {
++    return std.mem.trim(u8, s, " \t\r");
++}
++
++/// Prune an actual source-private code section only after all native references
++/// to every label in it disappear. Keep source declarations and all frame/data
++/// allocations. Explicit ABI/public roots survive even without a native caller.
++/// Module relocations and stack/placement/assembly interfaces need separate proofs.
++pub fn rewrite(a: std.mem.Allocator, program: ast.Program, assembly: []const u8) !?[]u8 {
++    const options = program.zeropage_options;
++    if (program.zeropage_module != null or options.modules != null or options.stack != null or
++        options.memory.placements.len != 0 or options.abi.default_frame != .static or
++        std.mem.indexOf(u8, assembly, "; inline asm") != null) return null;
++    for (program.functions) |f| if (frames.effectivePolicy(program, f.name) != .static) return null;
++    var graph = try layout.parseForSize(a, assembly);
++    defer graph.deinit(a);
++    if (!graph.complete or !try image.permitsPrivateStackRewrite(a, graph, program)) return null;
++    const removed = try a.alloc(bool, graph.raw.items.len);
++    defer a.free(removed);
++    @memset(removed, false);
++    var changed = false;
++    var again = true;
++    while (again) {
++        again = false;
++        for (program.functions) |f| {
++            if (roots.rootReason(program, f) != null) continue;
++            var first: ?usize = null;
++            var end: ?usize = null;
++            var ambiguous = false;
++            for (graph.raw.items, 0..) |line, i| {
++                if (removed[i]) continue;
++                if (storage.sectionOwner(trim(line), "code")) |owner| {
++                    if (std.mem.eql(u8, owner, f.name)) {
++                        if (first != null) {
++                            ambiguous = true;
++                            break;
++                        }
++                        first = i;
++                    }
++                } else if (first != null and end == null and std.mem.startsWith(u8, trim(line), "; zeropage_section_end ")) end = i + 1;
++            }
++            if (ambiguous or first == null or end == null) continue;
++            const begin = first.?;
++            const stop = end.?;
++            if (!terminalBefore(graph, begin, removed) or !terminalBefore(graph, stop, removed)) continue;
++            var labels: usize = 0;
++            var entry = false;
++            var referenced = false;
++            for (graph.raw.items[begin + 1 .. stop]) |line| {
++                const label = layout.label(trim(line)) orelse continue;
++                labels += 1;
++                if (std.mem.eql(u8, label, f.name)) entry = true;
++                for (graph.raw.items, 0..) |other, i| {
++                    if (removed[i] or (i >= begin and i < stop)) continue;
++                    const text = trim(other);
++                    if (text.len != 0 and text[0] != ';' and layout.tokenPresent(text, label)) referenced = true;
++                }
++            }
++            if (!entry or labels == 0 or referenced) continue;
++            @memset(removed[begin..stop], true);
++            changed = true;
++            again = true;
++        }
++    }
++    if (!changed) return null;
++    var out: std.Io.Writer.Allocating = .init(a);
++    defer out.deinit();
++    for (graph.raw.items, 0..) |line, i| {
++        if (removed[i]) continue;
++        try out.writer.writeAll(line);
++        if (i + 1 < graph.raw.items.len) try out.writer.writeByte('\n');
++    }
++    const result = try out.toOwnedSlice();
++    errdefer a.free(result);
++    var final = try layout.parseForSize(a, result);
++    defer final.deinit(a);
++    if (!final.complete or !try image.permitsPrivateStackRewrite(a, final, program)) {
++        a.free(result);
++        return null;
++    }
++    return result;
++}
++
++const parser = @import("../../parser.zig");
++const ta = std.testing.allocator;
++const head = "* = $2000\n; zeropage_section_begin owner=function:main kind=code\nmain:\n    rts\n; zeropage_section_end owner=function:main kind=code\n";
++const leaf = "; zeropage_section_begin owner=function:leaf kind=code\nleaf:\n    lda leaf_x\ninside:\n    clc\n    adc #1\n    rts\n; zeropage_section_end owner=function:leaf kind=code\n";
++const data = "; zeropage_section_begin owner=function:leaf kind=static_frame\nleaf_x:\n    .byte 0\n; zeropage_section_end owner=function:leaf kind=static_frame\n";
++fn check(source_text: []const u8, text: []const u8, want: bool) !void {
++    const p = try parser.parseSource(ta, source_text);
++    defer p.deinit(ta);
++    const output = try rewrite(ta, p.program, text);
++    defer if (output) |s| ta.free(s);
++    try std.testing.expectEqual(want, output != null);
++    if (output) |s| {
++        try std.testing.expect(std.mem.indexOf(u8, s, "\nleaf:\n") == null);
++        try std.testing.expect(std.mem.indexOf(u8, s, data) != null);
++    }
++}
++const src = "fn leaf(x:u8)u8{return x+1;}export fn main()void{}";
++test "native private function pruning removes orphan code while retaining its frame" {
++    try check(src, head ++ leaf ++ data, true);
++}
++test "native private function pruning retains public and configured roots" {
++    for ([_][]const u8{ "export fn leaf(x:u8)u8{return x+1;}export fn main()void{}", "fn leaf(x:u8)callconv(.static)u8{return x+1;}export fn main()void{}" }) |s| try check(s, head ++ leaf ++ data, false);
++}
++test "native private function pruning retains calls tail calls interior entries and code addresses" {
++    for ([_][]const u8{ "    jsr leaf\n", "    jsr inside\n", "    jmp leaf\n", "    lda #<leaf\n", "    lda #<inside\n" }) |inst| {
++        const insertion = try std.fmt.allocPrint(ta, "main:\n{s}", .{inst});
++        defer ta.free(insertion);
++        const changed = try std.mem.replaceOwned(u8, ta, head ++ leaf ++ data, "main:\n", insertion);
++        defer ta.free(changed);
++        try check(src, changed, false);
++    }
++    try check(src, head ++ leaf ++ data ++ "external = leaf\n", false);
++}
++test "native private function pruning removes an orphan dependency chain" {
++    const source = "fn wrapper(x:u8)u8{return leaf(x);}fn leaf(x:u8)u8{return x+1;}export fn main()void{}";
++    const text = head ++ "; zeropage_section_begin owner=function:wrapper kind=code\nwrapper:\n    jsr leaf\n    rts\n; zeropage_section_end owner=function:wrapper kind=code\n" ++ leaf ++ data;
++    const p = try parser.parseSource(ta, source);
++    defer p.deinit(ta);
++    const output = (try rewrite(ta, p.program, text)) orelse return error.ExpectedPruning;
++    defer ta.free(output);
++    try std.testing.expect(std.mem.indexOf(u8, output, "\nwrapper:\n") == null);
++    try std.testing.expect(std.mem.indexOf(u8, output, "\nleaf:\n") == null);
++    try std.testing.expect(std.mem.indexOf(u8, output, data) != null);
++}
++
++test "native private function pruning declines fallthrough sections stack arenas and module artifacts" {
++    const broken = try std.mem.replaceOwned(u8, ta, head ++ leaf ++ data, "main:\n    rts", "main:\n    nop");
++    defer ta.free(broken);
++    try check(src, broken, false);
++    const broken_return = try std.mem.replaceOwned(u8, ta, head ++ leaf ++ data, "    rts\n; zeropage_section_end owner=function:leaf", "    nop\n; zeropage_section_end owner=function:leaf");
++    defer ta.free(broken_return);
++    try check(src, broken_return, false);
++    try check("memory { region frames:c64 at 0xc800 size 256; stack in frames; }" ++ src, head ++ leaf ++ data, false);
++    const p = try parser.parseSource(ta, src);
++    defer p.deinit(ta);
++    var external = p.program;
++    external.zeropage_module = .{ .id = "opaque-module", .abi = 1 };
++    try std.testing.expect((try rewrite(ta, external, head ++ leaf ++ data)) == null);
++}
+--- a/src/codegen/tass64/cfg_dead_values.zig
++++ b/src/codegen/tass64/cfg_dead_values.zig
+@@ -866,6 +866,8 @@
+         "; zeropage_private_local_store owner=f binding=v label=f_v byte=0 register=a extra=1",
+         "; zeropage_private_arena_store owner=f binding=v offset=2 width=1 fp=51200 byte=1 register=a",
+         "; zeropage_future_annotation",
++        "; zeropage_recurrence_values_unavailable owner=f state=f_state counter=f_i reason=private_closed_recurrence",
++        "; zeropage_recurrence_values_available owner=f state=f_state counter=f_i width=2 source=actual_ram",
+     }) |marker| {
+         const a = std.testing.allocator;
+         const input = try std.fmt.allocPrint(a, "    txa\n    {s}\n    tya\n", .{marker});

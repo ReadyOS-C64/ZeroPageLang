@@ -1,0 +1,56 @@
+// Matched runtime-fed full-word sums; the siblings differ only in ABI and frame arena.
+// Same full-word additions in both ABI siblings. Stack expressions
+// currently reject multiplication, so these use equivalent word additions.
+memory {
+    region inputs: c64 at 0xc100 size 4;
+    region outputs: c64 at 0xc110 size 6;
+    region frames: c64 at 0xc8f9 size 256;
+    stack in frames zp sp 0xe0 fp 0xe2;
+    image prg { address_limit = 0xc000; }
+}
+
+fn sum3(count: u8, seed: u16) callconv(.stack) u16 {
+    var index: u16 = 0;
+    var total: u16 = seed;
+    while (index < count) { total += index + index + index + 7; index += 1; }
+    return total;
+}
+fn sum7(count: u8, seed: u16) callconv(.stack) u16 {
+    var index: u16 = 0;
+    var total: u16 = seed;
+    while (index < count) { total += index + index + index + index + index + index + index + 509; index += 1; }
+    return total;
+}
+fn sum256(count: u8, seed: u16) callconv(.stack) u16 {
+    var index: u16 = 0;
+    var total: u16 = seed;
+    while (index < count) {
+        var term: u16 = index;
+        term = term + term;
+        term = term + term;
+        term = term + term;
+        term = term + term;
+        term = term + term;
+        term = term + term;
+        term = term + term;
+        term = term + term;
+        total += term + 65535;
+        index += 1;
+    }
+    return total;
+}
+
+fn benchmark() callconv(.static) void {
+    const count: *volatile u8 = @ptrFromInt(0xc100);
+    const seed: *volatile u16 = @ptrFromInt(0xc102);
+    const out3: *volatile u16 = @ptrFromInt(0xc110);
+    const out7: *volatile u16 = @ptrFromInt(0xc112);
+    const out256: *volatile u16 = @ptrFromInt(0xc114);
+    out3.* = sum3(count.*, seed.*);
+    out7.* = sum7(count.*, seed.*);
+    out256.* = sum256(count.*, seed.*);
+    out3.* = sum3(count.*, seed.*);
+    out7.* = sum7(count.*, seed.*);
+    out256.* = sum256(count.*, seed.*);
+}
+export fn main() callconv(.static) void { benchmark(); }

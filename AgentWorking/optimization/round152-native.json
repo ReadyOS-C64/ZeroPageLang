@@ -1,0 +1,44 @@
+{
+  "cases": 139264,
+  "rows": [
+    {
+      "workload": "leaf",
+      "cases": 69632,
+      "cycles": [
+        121544704,
+        114491392
+      ]
+    },
+    {
+      "workload": "nested",
+      "cases": 69632,
+      "cycles": [
+        225650688,
+        218597376
+      ]
+    }
+  ],
+  "method": "Every word seed at count 1 plus sixteen boundary seeds at all 256 counts, for both changed static images. Independent arithmetic oracles, exact A/X/Y/P/SP and owner-relative static-frame equality. Four hardware SP contexts; every live caller-stack byte, input bytes and port canaries preserved. Native run stops before outer benchmark RTS. Binary mode only; unused stack scratch excluded.",
+  "sha256": {
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round152/native.py": "72f0df37b933ceed6225b62e208fc9883020867ff80829f21902e00e7f7b9019",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round13/peddle-profile.dylib": "a16fc2bf1029caf7c2e4e8c75902e930780d722ff30029a4c170a6e1960ffe49",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round151/calls-portable/artifacts/zeropage-static/leaf/workload.prg": "26f63640cb60f3915f08b8047dbd5ea711d488268d2de4ba6958c4a88c66c67d",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round151/calls-portable/artifacts/zeropage-static/leaf/workload.prg.asm": "02ebee92db76267fb949f418f44b7923d838a8ffa0571ae6e211a8b4c6aa2f1c",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round151/calls-portable/artifacts/zeropage-static/leaf/workload.prg.labels": "80b14c1faf011a9cdb325187294699d082fc9321a77258e03bbd1da7057b524d",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round151/calls-portable/artifacts/zeropage-static/leaf/workload.prg.zpmap.json": "30e44efd6ab844914abb9619601f95cf8339e91495e0ddbee83ed9f73f237256",
+    "/Users/karlprosserpp/dev/c64projects/zig64/examples/benchmarks/calls/leaf_static.zp64": "1c9a593efcb315f45de5d44eb92367518597860608e31622cb3c61fad46d8946",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round152/calls/artifacts/zeropage-static/leaf/workload.prg": "40013606195dbba5cb87b018e11980420b01bf9b2cbdff64f9984b54bedd2d22",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round152/calls/artifacts/zeropage-static/leaf/workload.prg.asm": "257417d1bbdec2af4d18348870b9f655d7b3cb6cd42924ccec026d6d0b2d21c3",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round152/calls/artifacts/zeropage-static/leaf/workload.prg.labels": "d322fb154648c6fc1bca811994c4632fc47f3d5efd435ce740ac8a24722bffff",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round152/calls/artifacts/zeropage-static/leaf/workload.prg.zpmap.json": "5d181d9fcfad0f0b1d3f24ce3b1916e45bf905de17275eb1a7a06610f0a0668a",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round151/calls-portable/artifacts/zeropage-static/nested/workload.prg": "eda2909ff1686d300c958e7d153574ff5d91905fa2ca3dcee38a805d32310592",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round151/calls-portable/artifacts/zeropage-static/nested/workload.prg.asm": "077ebdc52632394eff54e03f22711b8cc1180a2a48dbe8441287f8fde0f48821",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round151/calls-portable/artifacts/zeropage-static/nested/workload.prg.labels": "aceed603971dc8696531b8a20fbe37797ddaa76ad1729526a3e81a7f13a3a0d7",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round151/calls-portable/artifacts/zeropage-static/nested/workload.prg.zpmap.json": "cbc5002fb5ac1b27eeecb8e3bf979a9eb70ddc3eca74c14822aafd5bc5ea318f",
+    "/Users/karlprosserpp/dev/c64projects/zig64/examples/benchmarks/calls/nested_static.zp64": "4ad4eb10bb10c95228d68c68f1c07c57d97cf46e0c148f875a63b60db3fdabe8",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round152/calls/artifacts/zeropage-static/nested/workload.prg": "1f6733ac3f0904083c4dc238f9621010d2c65d99983d48154a7163d61b69a08d",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round152/calls/artifacts/zeropage-static/nested/workload.prg.asm": "e200e43162005e6ec818f12ad78a02ea71fcbd1fb01fa4e40ff2f6becb1758d7",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round152/calls/artifacts/zeropage-static/nested/workload.prg.labels": "674ed3d215acd754ceaedab122857a43ae651a329e420a5c796b410bd627dbde",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round152/calls/artifacts/zeropage-static/nested/workload.prg.zpmap.json": "c6f33f3e9c2fd6004350aede6663f7475034f0fe610f1653214d961c1948bc69"
+  }
+}

@@ -1,0 +1,108 @@
+{
+  "status": "success",
+  "cases": [
+    {
+      "name": "read_low",
+      "expected_accept": false,
+      "observed_accept": false,
+      "reason": "(PosixPath('/Users/karlprosserpp/dev/c64projects/zig64/build/dead-write-qa-agent/validator-mocks/read_low-before.prg'), 'unapproved deletion', 'sta zeropage_call_arg_0')"
+    },
+    {
+      "name": "rmw_low",
+      "expected_accept": false,
+      "observed_accept": false,
+      "reason": "(PosixPath('/Users/karlprosserpp/dev/c64projects/zig64/build/dead-write-qa-agent/validator-mocks/rmw_low-before.prg'), 'unapproved deletion', 'sta zeropage_call_arg_0')"
+    },
+    {
+      "name": "read_high",
+      "expected_accept": false,
+      "observed_accept": false,
+      "reason": "(PosixPath('/Users/karlprosserpp/dev/c64projects/zig64/build/dead-write-qa-agent/validator-mocks/read_high-before.prg'), 'unapproved deletion', 'stx zeropage_call_arg_0+1')"
+    },
+    {
+      "name": "partial_low_dead",
+      "expected_accept": true,
+      "observed_accept": true,
+      "reason": "accepted exact unread-byte stores"
+    },
+    {
+      "name": "partial_high_dead",
+      "expected_accept": true,
+      "observed_accept": true,
+      "reason": "accepted exact unread-byte stores"
+    },
+    {
+      "name": "all_dead",
+      "expected_accept": true,
+      "observed_accept": true,
+      "reason": "accepted exact unread-byte stores"
+    },
+    {
+      "name": "cross_next",
+      "expected_accept": false,
+      "observed_accept": false,
+      "reason": "(PosixPath('/Users/karlprosserpp/dev/c64projects/zig64/build/dead-write-qa-agent/validator-mocks/cross_next-before.prg'), 'unapproved deletion', 'sta zeropage_call_arg_1')"
+    },
+    {
+      "name": "cross_previous",
+      "expected_accept": false,
+      "observed_accept": false,
+      "reason": "(PosixPath('/Users/karlprosserpp/dev/c64projects/zig64/build/dead-write-qa-agent/validator-mocks/cross_previous-before.prg'), 'unapproved deletion', 'sta zeropage_call_arg_0')"
+    },
+    {
+      "name": "address_escape",
+      "expected_accept": false,
+      "observed_accept": false,
+      "reason": "(PosixPath('/Users/karlprosserpp/dev/c64projects/zig64/build/dead-write-qa-agent/validator-mocks/address_escape-before.prg'), 'unapproved deletion', 'sta zeropage_call_arg_1')"
+    },
+    {
+      "name": "index_escape",
+      "expected_accept": false,
+      "observed_accept": false,
+      "reason": "(PosixPath('/Users/karlprosserpp/dev/c64projects/zig64/build/dead-write-qa-agent/validator-mocks/index_escape-before.prg'), 'unapproved deletion', 'sta zeropage_call_arg_1')"
+    },
+    {
+      "name": "indirect_escape",
+      "expected_accept": false,
+      "observed_accept": false,
+      "reason": "(PosixPath('/Users/karlprosserpp/dev/c64projects/zig64/build/dead-write-qa-agent/validator-mocks/indirect_escape-before.prg'), 'unapproved deletion', 'sta zeropage_call_arg_1')"
+    },
+    {
+      "name": "data_escape",
+      "expected_accept": false,
+      "observed_accept": false,
+      "reason": "(PosixPath('/Users/karlprosserpp/dev/c64projects/zig64/build/dead-write-qa-agent/validator-mocks/data_escape-before.prg'), 'unapproved deletion', 'sta zeropage_call_arg_1')"
+    },
+    {
+      "name": "volatile_producer",
+      "expected_accept": false,
+      "observed_accept": false,
+      "reason": "(PosixPath('/Users/karlprosserpp/dev/c64projects/zig64/build/dead-write-qa-agent/validator-mocks/volatile_producer-before.prg'), 'unapproved deletion', 'lda $dc04')"
+    },
+    {
+      "name": "formal_store",
+      "expected_accept": false,
+      "observed_accept": false,
+      "reason": "(PosixPath('/Users/karlprosserpp/dev/c64projects/zig64/build/dead-write-qa-agent/validator-mocks/formal_store-before.prg'), 'unapproved deletion', 'sta public_value')"
+    },
+    {
+      "name": "aliased_cell",
+      "expected_accept": false,
+      "observed_accept": false,
+      "reason": "(PosixPath('/Users/karlprosserpp/dev/c64projects/zig64/build/dead-write-qa-agent/validator-mocks/aliased_cell-before.prg'), 'unapproved deletion', 'sta zeropage_call_arg_0')"
+    },
+    {
+      "name": "mmio_capture",
+      "expected_accept": false,
+      "observed_accept": false,
+      "reason": "(PosixPath('/Users/karlprosserpp/dev/c64projects/zig64/build/dead-write-qa-agent/validator-mocks/mmio_capture-before.prg'), 'zeropage_call_arg_0', 'capture is not ordinary write-through RAM')"
+    },
+    {
+      "name": "source_overlap",
+      "expected_accept": false,
+      "observed_accept": false,
+      "reason": "(PosixPath('/Users/karlprosserpp/dev/c64projects/zig64/build/dead-write-qa-agent/validator-mocks/source_overlap-before.prg'), 'zeropage_call_arg_0', 'capture overlaps other code/source/data ownership', 'function:public', 'static_frame')"
+    }
+  ],
+  "scope": "Private verifier-only textual mocks, not assembled/native counts. Read/RMW and cross-base/address/index/indirect/data/alias escapes reject store deletion; volatile producers, source/formal stores and MMIO-backed capture writes cannot be removed. Partial low/high and fully dead private RAM bytes accepted."
+}

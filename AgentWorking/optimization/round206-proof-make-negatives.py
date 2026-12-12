@@ -1,0 +1,10 @@
+from pathlib import Path
+w=Path('build/opt-after/round206/proof')
+s=Path('build/opt-after/round204/proof/static-negatives.py').read_text().replace('round204','round206').replace('zeropage-xor-addition-static','zeropage-expression-static');s=s.replace("f['body'][0]['var_decl']['init']={'deref':{'ptr_from_int':{'value':{'int':0xc100}}}}", "f['body']=[{'return_expr':{'deref':{'ptr_from_int':{'value':{'int':0xc100}}}}}]")
+(w/'static-negatives.py').write_text(s)
+s=Path('build/opt-after/round204/proof/negatives.py').read_text().replace('round204','round206').replace('zeropage-xor-addition-static','zeropage-expression-static')
+start=s.index("readat=next(");end=s.index("at=next(i for i,s in enumerate(lines)if s.startswith('LBOUND '))",start)
+s=s[:start]+'''readat=next(i for i,s in enumerate(lines)if s.startswith('READS '));count=int(lines[readat].split()[1]);binary=Path(images[1]).read_bytes();origin=int.from_bytes(binary[:2],'little');event=next(i for i in range(readat+1,readat+1+count)if (v:=lines[i].split())[0]=='1'and int(v[2])==ci['workload_run_i']and binary[int(v[1])-origin+2]==0xee)
+bad=lines.copy();v=bad[event].split();v[2]=str(ci['workload_step_input']);bad[event]=' '.join(v);run('wrong-logical-formal-same-value',bad)
+bad=lines.copy();v=bad[event].split();v[3]='1';bad[event]=' '.join(v);run('wrong-retained-word-read-byte',bad)
+'''+s[end:];(w/'negatives.py').write_text(s)

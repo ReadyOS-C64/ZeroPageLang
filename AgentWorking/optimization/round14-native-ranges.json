@@ -1,0 +1,151 @@
+{
+  "format": "zeropage-loop-range-equivalence-v1",
+  "status": "success",
+  "cases": 647680,
+  "decimal_cases": 323584,
+  "functions": {
+    "shortIndexes": {
+      "cases": 81920,
+      "before_cycles": 23347200,
+      "after_cycles": 19906560,
+      "before_instructions": 6635520,
+      "after_instructions": 5816320,
+      "slower_cases": 0
+    },
+    "scalarCalls": {
+      "cases": 65536,
+      "before_cycles": 33619968,
+      "after_cycles": 30867456,
+      "before_instructions": 9502720,
+      "after_instructions": 8847360,
+      "slower_cases": 0
+    },
+    "byteArray": {
+      "cases": 65536,
+      "before_cycles": 26804224,
+      "after_cycles": 25100288,
+      "before_instructions": 7929856,
+      "after_instructions": 7536640,
+      "slower_cases": 0
+    },
+    "wordArray": {
+      "cases": 65536,
+      "before_cycles": 30998528,
+      "after_cycles": 29294592,
+      "before_instructions": 9240576,
+      "after_instructions": 8847360,
+      "slower_cases": 0
+    },
+    "nested": {
+      "cases": 65536,
+      "before_cycles": 77070336,
+      "after_cycles": 69599232,
+      "before_instructions": 22872064,
+      "after_instructions": 21430272,
+      "slower_cases": 0
+    },
+    "earlyContinue": {
+      "cases": 65536,
+      "before_cycles": 41811968,
+      "after_cycles": 35258368,
+      "before_instructions": 13172736,
+      "after_instructions": 11927552,
+      "slower_cases": 0
+    },
+    "empty": {
+      "cases": 65536,
+      "before_cycles": 2949120,
+      "after_cycles": 2949120,
+      "before_instructions": 851968,
+      "after_instructions": 851968,
+      "slower_cases": 0
+    },
+    "oneTrip": {
+      "cases": 65536,
+      "before_cycles": 6881280,
+      "after_cycles": 6881280,
+      "before_instructions": 1966080,
+      "after_instructions": 1966080,
+      "slower_cases": 0
+    },
+    "sumIndexes": {
+      "cases": 4096,
+      "before_cycles": 62853120,
+      "after_cycles": 50343936,
+      "before_instructions": 17809408,
+      "after_instructions": 14684160,
+      "slower_cases": 0
+    },
+    "firstIndex": {
+      "cases": 4096,
+      "before_cycles": 27923920,
+      "after_cycles": 21624496,
+      "before_instructions": 8429424,
+      "after_instructions": 6858656,
+      "slower_cases": 0
+    },
+    "aliasRead": {
+      "cases": 32768,
+      "before_cycles": 14843904,
+      "after_cycles": 13467648,
+      "before_instructions": 4358144,
+      "after_instructions": 4030464,
+      "slower_cases": 0
+    },
+    "aliasWrite": {
+      "cases": 32768,
+      "before_cycles": 13402112,
+      "after_cycles": 13402112,
+      "before_instructions": 3833856,
+      "after_instructions": 3833856,
+      "slower_cases": 0
+    },
+    "calleeWrite": {
+      "cases": 32768,
+      "before_cycles": 18644992,
+      "after_cycles": 18644992,
+      "before_instructions": 5013504,
+      "after_instructions": 5013504,
+      "slower_cases": 0
+    },
+    "pointerReads": {
+      "cases": 256,
+      "before_cycles": 102150,
+      "after_cycles": 91398,
+      "before_instructions": 30976,
+      "after_instructions": 28416,
+      "slower_cases": 0
+    },
+    "asmBarrier": {
+      "cases": 256,
+      "before_cycles": 104704,
+      "after_cycles": 104704,
+      "before_instructions": 28928,
+      "after_instructions": 28928,
+      "slower_cases": 0
+    }
+  },
+  "before_sha256": "712fa8cf6e85946a4d0ca9c2c3c25457a38435d6878196985b6e069ea899b396",
+  "after_sha256": "c2bd426257479a7938f7941288d6b3dcee8e8b17072c70b00d3230e26a9dbcd5",
+  "checks": [
+    "A/X/Y/P/SP",
+    "complete seeded current frame",
+    "private pointer argument normalization",
+    "visible RAM",
+    "canonical pointer scratch",
+    "host expected binary results",
+    "all 65536 word seeds in eight functions",
+    "all 64 input flag combinations",
+    "all 255 induction values",
+    "byte/word foreach prefix",
+    "nested loops",
+    "early returns",
+    "continue/break",
+    "zero/one trip",
+    "all pointer low bytes",
+    "capture low/high read aliases",
+    "capture low/high direct and callee write aliases",
+    "opaque asm callee"
+  ],
+  "cycle_scope": "Peddle CPU cycles excluding final top-level RTS"
+}

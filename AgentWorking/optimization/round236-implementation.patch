@@ -1,0 +1,189 @@
+--- a/src/codegen/tass64/leaf_region_layout.zig
++++ b/src/codegen/tass64/leaf_region_layout.zig
+@@ -44,6 +44,61 @@
+         }
+         return true;
+     }
++
++    /// Refine only physical absolute-indexed operands into storage AFTER the
++    /// complete edited code. X/Y are unsigned bytes: all value-carrying reads
++    /// and writes stay after code without an array-length assumption. NMOS
++    /// wrong-page dummy reads can reach earlier ordinary RAM, but their value
++    /// is ignored. The consumer must separately exclude physical/bus observers
++    /// and retain the complete source/immediate-pointer origin proof.
++    pub fn disjointOriginsWithFollowingIndexed(self: Bounds, model: storage.Model, lines: []const []const u8, owner: []const u8, index_bytes: u32) bool {
++        const region = self.function(owner) orelse return false;
++        if (self.disjointOrigins(model, lines, region, index_bytes)) return true;
++        var code_end: ?usize = null;
++        var active = false;
++        for (lines, 0..) |raw, i| {
++            const text = trim(raw);
++            if (storage.sectionOwner(text, "code")) |name| active = std.mem.eql(u8, owner, name);
++            if (active and std.mem.startsWith(u8, text, "; zeropage_section_end ")) {
++                if (code_end != null) return false;
++                code_end = i;
++                active = false;
++            }
++        }
++        const last = code_end orelse return false;
++        for (lines) |raw| {
++            if (self.disjointOrigins(model, &.{raw}, region, index_bytes)) continue;
++            const inst = machine.Instruction.parse(trim(raw)) orelse return false;
++            if (inst.operand != .indexed) return false;
++            switch (inst.op) {
++                .lda, .ldx, .ldy, .sta, .adc, .sbc, .cmp, .@"and", .ora, .eor, .asl, .lsr, .rol, .ror, .inc, .dec => {},
++                else => return false,
++            }
++            const indexed = inst.operand.indexed;
++            if ((indexed.register != machine.x and indexed.register != machine.y) or indexed.base.offset < 0) return false;
++            switch (inst.op) {
++                .ldx => if (indexed.register != machine.y) return false,
++                .ldy, .asl, .lsr, .rol, .ror, .inc, .dec => if (indexed.register != machine.x) return false,
++                else => {},
++            }
++            const loc = model.resolve(indexed.base, 1) orelse return false;
++            const frame = model.frames.items[loc.frame];
++            const span = self.frames[loc.frame] orelse return false;
++            // Both real effective accesses and ALL possible wrong-page reads
++            // lie in ordinary 0200..7fff RAM; neither wraps or reaches MMIO.
++            if (!frame.valid or !frame.ordinary_ram or span.first < 0x200 or @as(u64, span.end) + 255 > 0x8000) return false;
++            var anchored = false;
++            for (lines, 0..) |line, i| {
++                const name = layout.label(trim(line)) orelse continue;
++                const label = model.labels.get(name) orelse continue;
++                if (label.frame != loc.frame or label.offset != 0) continue;
++                if (i <= last) return false;
++                anchored = true;
++            }
++            if (!anchored) return false;
++        }
++        return true;
++    }
+ };
+ fn trim(s: []const u8) []const u8 {
+     return std.mem.trim(u8, s, " \t\r");
+@@ -227,3 +282,58 @@
+     defer bounds.deinit(a);
+     try std.testing.expectEqualDeep(Span{ .first = 0x2000, .end = 0x2103 }, bounds.function("helper").?);
+ }
++
++test "following indexed data proof separates real addresses from ordinary ignored dummy reads" {
++    const a = std.testing.allocator;
++    const text = "* = $2000\n; zeropage_section_begin owner=function:f kind=code\nf:\n lda after,x\n sta after+1,y\n rts\n; zeropage_section_end owner=function:f kind=code\n; zeropage_section_begin owner=function:f kind=static_frame\nafter:\n .word 0\n; zeropage_section_end owner=function:f kind=static_frame\n";
++    var model = storage.Model.init(a);
++    defer model.deinit();
++    try model.collect(text);
++    var lines: std.ArrayList([]const u8) = .empty;
++    defer lines.deinit(a);
++    var split = std.mem.splitScalar(u8, text, '\n');
++    while (split.next()) |line| try lines.append(a, line);
++    var bounds = try collect(a, lines.items, model) orelse return error.ExpectedBounds;
++    defer bounds.deinit(a);
++    // Address intervals overlap because instruction widths are conservative;
++    // native source order still proves every real indexed address follows f.
++    try std.testing.expect(!bounds.disjointOrigins(model, lines.items, bounds.function("f").?, 1248));
++    try std.testing.expect(bounds.disjointOriginsWithFollowingIndexed(model, lines.items, "f", 1248));
++    try std.testing.expect(!bounds.disjointOriginsWithFollowingIndexed(model, lines.items, "absent", 1248));
++    for ([_][2][]const u8{
++        .{ "lda after,x", "lda #<after" },
++        .{ "lda after,x", "lda after-1,x" },
++        .{ "lda after,x", "lda missing,x" },
++        .{ "lda after,x", "ldx after,x" },
++        .{ "* = $2000", "* = $7f00" },
++        .{ "* = $2000", "* = $0100" },
++    }) |pair| {
++        const changed = try std.mem.replaceOwned(u8, a, text, pair[0], pair[1]);
++        defer a.free(changed);
++        var other = storage.Model.init(a);
++        defer other.deinit();
++        try other.collect(changed);
++        var altered: std.ArrayList([]const u8) = .empty;
++        defer altered.deinit(a);
++        var parts = std.mem.splitScalar(u8, changed, '\n');
++        while (parts.next()) |line| try altered.append(a, line);
++        var bounded = try collect(a, altered.items, other) orelse return error.ExpectedBounds;
++        defer bounded.deinit(a);
++        try std.testing.expect(!bounded.disjointOriginsWithFollowingIndexed(other, altered.items, "f", 1248));
++    }
++}
++
++test "following indexed proof cannot admit data stored before edited code" {
++    const a = std.testing.allocator;
++    const text = "* = $2000\n; zeropage_section_begin owner=function:root kind=static_frame\nbefore:\n .word 0\n; zeropage_section_end owner=function:root kind=static_frame\n; zeropage_section_begin owner=function:f kind=code\nf:\n lda before,x\n rts\n; zeropage_section_end owner=function:f kind=code\n";
++    var model = storage.Model.init(a);
++    defer model.deinit();
++    try model.collect(text);
++    var lines: std.ArrayList([]const u8) = .empty;
++    defer lines.deinit(a);
++    var split = std.mem.splitScalar(u8, text, '\n');
++    while (split.next()) |line| try lines.append(a, line);
++    var bounds = try collect(a, lines.items, model) orelse return error.ExpectedBounds;
++    defer bounds.deinit(a);
++    try std.testing.expect(!bounds.disjointOriginsWithFollowingIndexed(model, lines.items, "f", 1248));
++}
+--- a/src/codegen/tass64/pointer_add_backend_tests.zig
++++ b/src/codegen/tass64/pointer_add_backend_tests.zig
+@@ -58,15 +58,25 @@
+             try has(result orelse return error.ExpectedRegisterOnlyFallback, "; fixed-extent regional pointer forwarding owner=drawCell bytes=20\n");
+         } else if (result) |text| try lacks(text, "; fixed-extent regional pointer forwarding owner=drawCell ");
+     }
+-    // The original by-value Board's native indexed-origin enclosure overlaps
+-    // this code. Keep the guard rather than assuming its array/copy bounds.
++    // Original full Board values remain. A physical indexed-origin proof,
++    // rather than an assumed array/copy bound, can certify following storage.
+     const original = try std.Io.Dir.cwd().readFileAlloc(std.testing.io, "sampleapps/tictactoe/tictactoe.zp64", a, .limited(65536));
+     defer a.free(original);
+     const value_app = try parser.parseSource(a, original);
+     defer value_app.deinit(a);
+     const text = try pipeline.emitProgram(a, value_app.program);
+     defer a.free(text);
+-    try lacks(text, "; fixed-extent regional pointer forwarding owner=drawCell ");
++    try has(text, "; fixed-extent regional pointer forwarding owner=drawCell bytes=52\n");
++    const value_before = try pipeline.emitBeforeRegionalPointerForTest(a, value_app.program);
++    defer a.free(value_before);
++    for ([_][]const u8{ "    lda #<drawBoard_board_cells\n    lda drawBoard_board_cells,y", "    lda drawBoard_board_cells-1,y", "    lda pixelOffset_offset,y" }) |origin| {
++        try has(value_before, "    lda drawBoard_board_cells,y");
++        const changed = try std.mem.replaceOwned(u8, a, value_before, "    lda drawBoard_board_cells,y", origin);
++        defer a.free(changed);
++        const result = try @import("pointer_add_forwarding.zig").rewriteApplicationRegions(a, value_app.program, changed);
++        defer if (result) |bytes| a.free(bytes);
++        if (result) |bytes| try lacks(bytes, "; fixed-extent regional pointer forwarding owner=drawCell ");
++    }
+ }
+ const body =
+     \\fn readIndexed(pointer: [*]volatile u8, index: u16) u8 { return pointer[index]; }
+--- a/src/codegen/tass64/pointer_add_forwarding.zig
++++ b/src/codegen/tass64/pointer_add_forwarding.zig
+@@ -231,8 +231,11 @@
+ }
+ 
+ /// Reuse the exact existing pointer arithmetic recipes in closed ordinary
+-/// application regions. Original complete source/native origins must avoid
+-/// the entire changed code extent. All calls retain their physical addresses;
++/// application regions. Original complete source/pointer origins and native
++/// value-carrying accesses must avoid the entire changed code extent. A
++/// following absolute-indexed data proof may classify ordinary ignored dummy
++/// reads separately, under the existing whole-source physical-observer guard.
++/// All calls retain their physical addresses;
+ /// all endpoint registers/flags, V/final P words and source/HW writes stay.
+ /// Direct-base folding omits only the two private transient P preloads. Source
+ /// ZP/HW observers and opaque effects fail the existing R228 query. No changed
+@@ -268,7 +271,7 @@
+         const function = program.findFunction(owner) orelse continue;
+         if (function.exported) continue;
+         const region = bounds.function(owner) orelse continue;
+-        if (region.first < 0x0801 or region.end >= 0x8000 or !bounds.disjointOrigins(model, lines.items, region, index_bytes)) continue;
++        if (region.first < 0x0801 or region.end >= 0x8000 or !bounds.disjointOriginsWithFollowingIndexed(model, lines.items, owner, index_bytes)) continue;
+         var end = i + 1;
+         while (end < lines.items.len and !std.mem.startsWith(u8, trim(lines.items[end]), "; zeropage_section_end ")) : (end += 1) {}
+         if (end == lines.items.len) return null;
+--- a/src/root.zig
++++ b/src/root.zig
+@@ -13,6 +13,7 @@
+ pub const vice_plan = @import("vice/plan.zig");
+ 
+ test {
++    _ = @import("codegen/tass64/leaf_region_layout.zig");
+     _ = @import("codegen/tass64/selected_byte_register.zig");
+     _ = @import("codegen/tass64/ram_reload_availability.zig");
+     _ = @import("codegen/tass64/closed_word_recurrence.zig");

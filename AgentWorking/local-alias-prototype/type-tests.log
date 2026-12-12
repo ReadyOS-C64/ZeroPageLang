@@ -1,0 +1,140 @@
+1/139 type_inventory_tests.test.typed static facts use actual scalar capture and aggregate storage resolution with identical assembly...OK
+2/139 type_inventory_tests.test.typed static facts own all text after Program teardown without borrowing resolver Types...OK
+3/139 type_inventory_tests.test.typed static facts do not fabricate scalar storage for software stack functions...OK
+4/139 type_inventory_tests.test_0...OK
+5/139 codegen.tass64.static_local_facts.test.static local facts own labels names and arrays through every OOM...OK
+6/139 codegen.tass64.static_local_facts.test.static local facts distinguish roots from independently typed scalar local origins...OK
+7/139 parser.test.inline asm preparser extracts blocks and rewrites placeholders...OK
+8/139 parser.test.inline asm preparser rejects unterminated block...OK
+9/139 parser.test.inline asm preparser ignores comments and strings...OK
+10/139 parser.test.parses top-level string constants as PETSCII without null terminator...OK
+11/139 parser.test.prefixes imported module rodata and records module owner...OK
+12/139 parser.test.parses explicit string contexts and PETSCII controls as bytes...OK
+13/139 parser.test.parses multiline PETSCII string constants as return-joined bytes...OK
+14/139 parser.test.parses multiline ASCII string constants as LF-joined bytes...OK
+15/139 parser.test.parser lowers inline asm placeholder to AST statement...OK
+16/139 parser.test.parser lowers supported for loop forms...OK
+17/139 parser.test.parser lowers scalar switch statements and expressions...OK
+18/139 parser.test.parser lowers many-item pointer types and indexed access...OK
+19/139 parser.test.parser lowers limited as casts...OK
+20/139 parser.test.parser lowers enum declarations and flattened composite paths...OK
+21/139 parser.test.parser lowers fixed arrays of struct field paths...OK
+22/139 parser.test.parser lowers struct pointers and auto-deref field paths...OK
+23/139 parser.test.parser lowers layout comptime builtins and arithmetic array lengths...OK
+24/139 parser.test.parser accepts configurable PRG image metadata...OK
+25/139 parser.test.parser resolves named regions for arenas stack and DLL storage...OK
+26/139 parser.test.parser records direct and startup-copy memory placements...OK
+27/139 parser.test.parser rejects unknown and address-space-mismatched named regions...OK
+28/139 parser.test.parser preserves the default BASIC PRG image...OK
+29/139 parser.test.parser accepts ZeroPage static frame metadata...OK
+30/139 parser.test.parser accepts ZeroPage software stack zero-page metadata...OK
+31/139 parser.test.parser accepts ZeroPage module loader window metadata...OK
+32/139 parser.test.parser accepts ZeroPage KERNAL-bank module window metadata...OK
+33/139 parser.test.parser accepts ZeroPage module registry plan metadata...OK
+34/139 parser.test.parser rejects malformed ZeroPage module registry metadata...OK
+35/139 parser.test.parser accepts ZeroPage module disk manifest metadata...OK
+36/139 parser.test.parser accepts ZeroPage module dependency graph metadata...OK
+37/139 parser.test.parser rejects malformed ZeroPage module dependency graph metadata...OK
+38/139 parser.test.parser rejects malformed ZeroPage module disk manifest metadata...OK
+39/139 parser.test.parser lowers typed module dependency binding calls to module calls...OK
+40/139 parser.test.parser lowers typed dependency lifecycle binding methods...OK
+41/139 parser.test.parser lowers dependency graph load and acquire expressions...OK
+42/139 parser.test.parser lowers typed current binding disk lifecycle method...OK
+43/139 parser.test.parser accepts current module load policy metadata...OK
+44/139 parser.test.parser accepts dependency module preload policy metadata...OK
+45/139 parser.test.parser accepts current module state snapshot metadata...OK
+46/139 parser.test.parser accepts dependency module state snapshot metadata...OK
+47/139 parser.test.parser rejects malformed current module state metadata...OK
+48/139 parser.test.parser accepts on-demand module load policy metadata...OK
+49/139 parser.test.parser rejects load policies without filename and unknown policy mode...OK
+50/139 parser.test.parser accepts reserved stack and auto frame policy syntax...OK
+51/139 parser.test.parser accepts ZeroPage module metadata...OK
+52/139 parser.test.parser rejects invalid ZeroPage module metadata...OK
+53/139 parser.test.parser rejects malformed ZeroPage metadata...OK
+54/139 parser.test.parser records source-owned zero-page policy ranges and reservations...OK
+55/139 parser.test.zero-page metadata defaults preserve compatibility and distinguish omitted ranges...OK
+56/139 parser.test.strict zero-page validation sees stack metadata in either field order...OK
+57/139 parser.test.zero-page metadata rejects unknown duplicate and nonliteral settings...OK
+58/139 parser.test.zero-page policy rejects unsafe ownership ranges reservations and fixed claims...OK
+59/139 parser.test.new zero-page policy remains main-source metadata...OK
+60/139 parser.test.strict zero-page policy can relocate compiler pointers around explicit stack pairs...OK
+61/139 parser.test.parser records scalar allocation with explicit replacement ranges and reservations...OK
+62/139 parser.test.scalar policy parsing is stack-field order independent and keeps basic ownership...OK
+63/139 parser.test.parsed functions remain owned when the program function list cannot append...OK
+64/139 parser.test.program constants types and functions retain ownership through slice handoff OOM...OK
+65/139 parser.test.nested if rejection releases conditions and completed branches...OK
+66/139 parser.test.nested if branches retain ownership through allocation failures...OK
+67/139 lexer.test.lexer recognizes ZeroPage subset tokens...OK
+68/139 zero_page.test.omitted policy retains fixed pointers and legacy configured stack pairs...OK
+69/139 zero_page.test.strict profiles reserve hardware BASIC and KERNAL storage...OK
+70/139 zero_page.test.explicit ranges replace defaults while reserves subtract and relocate pointer pairs...OK
+71/139 zero_page.test.malformed overlapping protected and empty ranges reject explicitly...OK
+72/139 zero_page.test.stack claims are disjoint in admitted ranges and retain restore ownership...OK
+73/139 zero_page.test.scratch ranking is overflow safe deterministic and spills whole slots...OK
+74/139 zero_page.test.fragmented ranges cannot wrap a word across a hole or page end...OK
+75/139 zero_page.test.restoration masks cover owned system bytes and omit free bytes and exclusions...OK
+76/139 zero_page.test.off leaves scratch in RAM and empty explicit options deinitialize...OK
+77/139 zero_page.test.scalar mode preserves fixed claims and keeps scratch mode parameter requests resident...OK
+78/139 zero_page.test.mixed scalar requests keep benefit per byte ordering and source labels deterministic...OK
+79/139 zero_page.test.invalid fixed request kinds duplicate labels and non scalar widths reject before mutation...OK
+80/139 zero_page.test.parameter claims respect fragmented capacity BASIC restrictions and fixed stack ownership...OK
+81/139 zero_page.test.parameter restore masks track actual borrowed bytes independently of initialization policy...OK
+82/139 zero_page.test.scratch only mode retains request placements when valid parameter requests are present...OK
+83/139 zero_page.test.mixed scalar claim allocation failures release fixed and partial claims...OK
+84/139 codegen.tass64.module_sidecars.test.metadata sidecar parses optional KERNAL ROM export flags...OK
+85/139 codegen.tass64.stride_selection.test.stride plans cost complete shared bodies and retain unsupported legacy paths...OK
+86/139 codegen.tass64.stride_selection.test.stride helpers deduplicate and keep source carry and full decimal additions...OK
+87/139 codegen.tass64.stride_selection.test.high stride shifts discard only bits beyond modulo word addressing...OK
+88/139 codegen.tass64.shift_selection.test.large right shifts need no helper or scratch and retain carry...OK
+89/139 codegen.tass64.shift_selection.test.constant entries share kernels and unused directions or counts are absent...OK
+90/139 codegen.tass64.shift_selection.test.dynamic helpers use X as counter and remain independent by direction...OK
+91/139 codegen.tass64.shift_selection.test.large left counts share a fallthrough byte helper without a loop...OK
+92/139 codegen.tass64.shift_selection.test.a single large left helper coexists with a dynamic kernel...OK
+93/139 codegen.tass64.switch_lookup.test.result plans distinguish constants intervals compact tables and sparse costs...OK
+94/139 codegen.tass64.switch_lookup.test.cross page word tables use raw low byte slots and preserve hole defaults...OK
+95/139 codegen.tass64.switch_lookup.test.a full 256 value window crossing a page still indexes by raw low byte...OK
+96/139 codegen.tass64.switch_lookup.test.nested opaque references pin original switch dispatch blocks...OK
+97/139 codegen.tass64.switch_lookup.test.low images account for unbiassed prefix storage before adopting a table...OK
+98/139 codegen.tass64.reachability.test.program closure traverses every call argument and preserves source exports...OK
+99/139 codegen.tass64.reachability.test.module exports are roots without a resident caller and recursive closure terminates...OK
+100/139 codegen.tass64.reachability.test.reachable opaque assembly conservatively keeps source symbols...OK
+101/139 codegen.tass64.reachability.test.explicit placement and ABI policy retain address-visible declarations...OK
+102/139 codegen.tass64.sections.test.emits stable section marker comments...OK
+103/139 codegen.tass64.frame_layout.test.stack frame planner resolves default and per-function policies...OK
+104/139 codegen.tass64.frame_layout.test.stack frame planner lays out scalar params locals and scratch...OK
+105/139 codegen.tass64.frame_layout.test.stack frame planner captures hidden for slots and nested call scratch...OK
+106/139 codegen.tass64.frame_layout.test.stack frame planner reserves switch pointer and optional scratch categories...OK
+107/139 codegen.tass64.frame_layout.test.stack frame planner rejects aggregate stack contents...OK
+108/139 codegen.tass64.stride_rewrite.test.stride rewrite leaves zero nonmatching and unprofitable inputs byte exact...OK
+109/139 codegen.tass64.stride_rewrite.test.profitable repeated nine byte strides share one body and prune generic dependency...OK
+110/139 codegen.tass64.stride_rewrite.test.unmatched generic calls and prepared placements keep the shared helper alive...OK
+111/139 codegen.tass64.stride_rewrite.test.opaque multiply scratch references pin original sequences and ordinary asm stays opaque...OK
+112/139 codegen.tass64.stride_rewrite.test.helper elimination credit is global and never counted once per factor...OK
+113/139 codegen.tass64.stride_rewrite.test.data sections labels malformed setup and inline assembly cannot masquerade as matches...OK
+114/139 codegen.tass64.stride_rewrite.test.existing stride helper labels or references keep their source meaning...OK
+115/139 codegen.tass64.storage_model.test.numeric low and high extraction preserve rodata byte bounds...OK
+116/139 codegen.tass64.storage_model.test.frame storage resolves root and field aliases by byte offset...OK
+117/139 codegen.tass64.storage_model.test.RAM proof rejects IO stack unknown origins and frame directives...OK
+118/139 codegen.tass64.storage_model.test.compiler scratch identities survive bounded conditional runtime padding...OK
+119/139 codegen.tass64.storage_model.test.conditional origins and conditional storage cannot establish RAM identity...OK
+120/139 codegen.tass64.storage_model.test.storage domains distinguish monotonic sections from explicit overlapping origins...OK
+121/139 codegen.tass64.storage_model.test.indexed reads require complete index range outside IO and wrap...OK
+122/139 codegen.tass64.storage_model.test.opaque assembly comments cannot forge a RAM storage section...OK
+123/139 codegen.tass64.storage_model.test.biased indexed read RAM proof does not create an outside-object identity...OK
+124/139 codegen.tass64.instruction.test.effects distinguish ADC carry from load NZ and index inputs...OK
+125/139 codegen.tass64.instruction.test.removing outputs requires both A and NZ to die before any consumer...OK
+126/139 codegen.tass64.instruction.test.operand parsing preserves offsets and treats complex aliases as unknown...OK
+127/139 codegen.tass64.instruction.test.forced absolute indexed operands retain their machine effects...OK
+128/139 petscii.test.encodes ASCII source text as uppercase PETSCII without sentinel...OK
+129/139 petscii.test.encodes newlines and carriage returns as PETSCII carriage return...OK
+130/139 petscii.test.does not append a null terminator...OK
+131/139 petscii.test.hex escape inserts exact 8-bit byte...OK
+132/139 petscii.test.ASCII proxy preserves case and uses LF for newline...OK
+133/139 petscii.test.unicode escape is rejected for 8-bit strings...OK
+134/139 petscii.test.PETSCII control constants are byte values...OK
+135/139 inline_asm.test.inline asm rejects duplicate labels...OK
+136/139 inline_asm.test.inline asm rejects jumps outside block...OK
+137/139 inline_asm.test.inline asm accepts absolute terminal jump...OK
+138/139 inline_asm.test.inline asm rejects an absolute jump mixed with other lines...OK
+139/139 inline_asm.test.inline asm detects far branch...OK
+All 139 tests passed.

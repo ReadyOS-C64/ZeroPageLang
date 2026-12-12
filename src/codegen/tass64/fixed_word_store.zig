@@ -13,7 +13,12 @@ const Edit = struct { start: usize, base: u16, set_y: bool };
 fn supportsStandalone(program: ast.Program) bool {
     const options = program.zeropage_options;
     if (program.zeropage_module != null or options.modules != null or options.stack != null or
-        options.memory.placements.len != 0 or options.abi.default_frame != .static or options.abi.functions.len != 0) return false;
+        options.memory.placements.len != 0 or options.abi.default_frame != .static) return false;
+    // Keep native static entries; each store selection separately proves its
+    // registers, flags and ordinary-RAM dummy reads without changing frames.
+    for (options.abi.functions) |policy| {
+        if (policy.frame != .static) return false;
+    }
     for (program.functions) |function| {
         if (function.exported and !std.mem.eql(u8, function.name, "main")) return false;
     }
@@ -399,5 +404,42 @@ test "known indexed stores decline observable dummy reads and unknown Y" {
         const output = try rewriteKnownIndex(test_allocator, parsed.program, input);
         defer if (output) |result| test_allocator.free(result);
         try std.testing.expect(output == null);
+    }
+}
+
+test "fixed stores preserve explicit static entries for every store selection" {
+    const parsed = try parser.parseSource(test_allocator, "export fn main() callconv(.static) void {}");
+    defer parsed.deinit(test_allocator);
+    const ordinary = (try rewrite(test_allocator, parsed.program, test_header ++ packet ++ high_store ++ test_end)) orelse
+        return error.ExpectedFixedStore;
+    defer test_allocator.free(ordinary);
+    try std.testing.expectEqualStrings(test_header ++ "    ldy #1\n    sta $c10f,y\n" ++ high_store ++ test_end, ordinary);
+    const shift = (try rewriteShiftStores(test_allocator, parsed.program, test_header ++ shift_stores ++ "    ldy #2\n" ++ test_end)) orelse
+        return error.ExpectedAbsoluteShiftStores;
+    defer test_allocator.free(shift);
+    try std.testing.expectEqualStrings(test_header ++ absolute_stores ++ "    ldy #2\n" ++ test_end, shift);
+    const known = (try rewriteKnownIndex(test_allocator, parsed.program, test_header ++ "    ldy #1\n    sta $c1ff,y\n" ++ test_end)) orelse
+        return error.ExpectedAbsoluteStores;
+    defer test_allocator.free(known);
+    try std.testing.expectEqualStrings(test_header ++ "    ldy #1\n    sta $c200\n" ++ test_end, known);
+    try std.testing.expect((try rewriteShiftStores(test_allocator, parsed.program, test_header ++ shift_stores ++ test_end)) == null);
+}
+
+test "fixed stores with static roots keep policy and dummy read barriers" {
+    const parsed = try parser.parseSource(test_allocator, "export fn main() callconv(.static) void {}");
+    defer parsed.deinit(test_allocator);
+    try std.testing.expect((try rewrite(test_allocator, parsed.program, test_header ++ "    ldy #0\n    sta $d020,y\n    iny\n" ++ test_end)) == null);
+    try std.testing.expect((try rewriteKnownIndex(test_allocator, parsed.program, test_header ++ "    ldy #1\n    sta $cfff,y\n" ++ test_end)) == null);
+    var program = parsed.program;
+    program.zeropage_options.stack = .{ .base = 0xc800, .size = 256 };
+    try std.testing.expect((try rewrite(test_allocator, program, test_header ++ packet ++ test_end)) == null);
+    program.zeropage_options.stack = null;
+    var policies = [_]ast.FunctionFramePolicy{.{ .name = "main", .frame = .stack }};
+    program.zeropage_options.abi.functions = &policies;
+    for ([_]ast.FramePolicy{ .stack, .auto }) |policy| {
+        policies[0].frame = policy;
+        try std.testing.expect((try rewrite(test_allocator, program, test_header ++ packet ++ test_end)) == null);
+        try std.testing.expect((try rewriteShiftStores(test_allocator, program, test_header ++ shift_stores ++ "    ldy #2\n" ++ test_end)) == null);
+        try std.testing.expect((try rewriteKnownIndex(test_allocator, program, test_header ++ "    ldy #1\n    sta $c1ff,y\n" ++ test_end)) == null);
     }
 }

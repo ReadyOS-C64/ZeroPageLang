@@ -1,0 +1,47 @@
+const test6502 = @import("test6502");
+
+memory {
+    region frames: c64 at 0xc8ff size 128;
+    stack in frames zp sp 0xe0 fp 0xe2;
+}
+
+fn widen(n: u8, adjacent: u8) callconv(.stack) u16 { return @as(u16, n); }
+fn local_widen(n: u8) callconv(.stack) u16 {
+    var byte: u8 = n;
+    byte += 1;
+    const value: u16 = @as(u16, byte);
+    return value;
+}
+fn cast_byte(n: u8) callconv(.stack) u16 { return @as(u16, @as(u8, n + 1)); }
+fn byte_leaf(n: u8) callconv(.stack) u8 { return n + 1; }
+fn static_byte(n: u8) callconv(.static) u8 { return n + 1; }
+fn call_widen(n: u8) callconv(.stack) u16 { return @as(u16, byte_leaf(n)); }
+fn static_call_widen(n: u8) callconv(.stack) u16 { return @as(u16, static_byte(n)); }
+fn mixed_word(n: u16, byte: u8) callconv(.stack) u16 { return n + @as(u16, byte); }
+fn nested_left(a: u16, b: u16, c: u16) callconv(.stack) u16 { return (a + b) - c; }
+fn nested_right(a: u16, b: u16, c: u16) callconv(.stack) u16 { return a - (b + c); }
+fn nested_both(a: u16, b: u16, c: u16) callconv(.stack) u16 { return (a + b) - (c - a); }
+fn nested_static(a: u16, b: u16, c: u16) callconv(.static) u16 { return (a + b) - c; }
+fn nested_byte(a: u8, b: u8, c: u8) callconv(.stack) u8 { return ((a + b) + c) - b; }
+fn compared(a: u8, b: u8, c: u8) callconv(.stack) bool { return ((a + b) + c) == (c + b); }
+fn word_leaf(n: u16) callconv(.stack) u16 { return n + 0x0100; }
+fn call_words(a: u16, b: u16) callconv(.stack) u16 { return word_leaf(a) - word_leaf(b); }
+fn call_bytes(a: u8, b: u8) callconv(.stack) u8 { return byte_leaf(a) - byte_leaf(b); }
+
+export fn main() void {
+    test6502.expectEqualU16(1, 0x005a, widen(0x5a, 0x81));
+    test6502.expectEqualU16(2, 0, local_widen(255));
+    test6502.expectEqualU16(3, 0, cast_byte(255));
+    test6502.expectEqualU16(4, 0, call_widen(255));
+    test6502.expectEqualU16(5, 0, static_call_widen(255));
+    test6502.expectEqualU16(6, 0x80ff, mixed_word(0x8000, 255));
+    test6502.expectEqualU16(7, 0x8002, nested_left(0x8000, 3, 1));
+    test6502.expectEqualU16(8, 0x7ffc, nested_right(0x8000, 3, 1));
+    test6502.expectEqualU16(9, 2, nested_both(0x8000, 3, 1));
+    test6502.expectEqualU16(10, 0x8002, nested_static(0x8000, 3, 1));
+    test6502.expectEqualU8(11, 0x85, nested_byte(0x80, 3, 5));
+    test6502.expectEqualBool(12, true, compared(0, 3, 5));
+    test6502.expectEqualBool(13, false, compared(1, 3, 5));
+    test6502.expectEqualU16(14, 0x8002, call_words(0x8003, 1));
+    test6502.expectEqualU8(15, 0x82, call_bytes(0x83, 1));
+}

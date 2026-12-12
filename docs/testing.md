@@ -11,10 +11,12 @@ The test suite separates compiler behavior, generated 6502 behavior, assembler i
 | `zig build asm-test` | Run the same small-demo gate as `e2e` | Zig, 64tass, Bash, Perl, `c1541` |
 | `zig build emu-test` | Compile fixtures and run PRGs in the Peddle-backed host runner | Zig, 64tass |
 | `zig build section-marker-test` | Verify ownership markers and `.zpmap.json` without changing PRG bytes | Zig, 64tass, Bash |
-| `zig build size-report` | Build PRGs and write size reports under `build/size-report/` | `e2e` tools, Python 3 |
+| `zig build size-report` | Build PRGs and write size reports under `build/size-report/` | `e2e` tools, Python 3, BSD `stat` |
 | `zig build vice-test` | Run optional headless C64/REU integration plans | `e2e` tools, `x64sc`, .NET SDK, VICE task harness |
 
 Run `zig build test`, `zig build emu-test`, and `zig build e2e` for a normal language or backend change. Add the focused section, size, or VICE gate when the change affects that contract.
+
+If 64tass is installed outside `../zeropage-tooling/bin/`, set `ZEROPAGE_64TASS` to its absolute path for `section-marker-test`. The section-marker script invokes the assembler directly.
 
 ## Fixture layout
 
@@ -776,6 +778,16 @@ source oracle; R41 passes. Native matrices and independent QA bind exact final
 CLI artifacts, check live caller stack and source effects, and retain the
 conservative cast/direct-field costs. See `AgentWorking/PENDING_INDEX_VALUE_REPAIR.md`.
 
+## Native calling calibration
+
+Runtime-input branching, leaf and nested calling benchmarks are available in
+[`examples/benchmarks/calls/`](../examples/benchmarks/calls/README.md). The native
+runner measures both ZeroPage conventions before compiling pinned C/Prog8
+counterparts. It records actual image sizes, per-input cycles, RAM/ZP footprints
+and guard checks. The named entry, ABI/inlining rules, ordinary-RAM observation
+boundary and source-policy controls are part of the report; these are separate
+from the original fixed-input compiler regression corpus.
+
 ## Spreadsheet sample
 
 `ZEROPAGE_EMU_FILTER=spreadsheet zig build emu-test` runs the production formula
@@ -787,3 +799,168 @@ using the harness’s `include_border` option. The plans cover decimal and
 currency formatting, native and SimpleCells loads, rejected files, text
 results after edits and reloading, help, and a 1,536-cell forward reference
 chain. The ReadyOS plan also checks app switching and resume.
+
+The parameter-alias runtime profiles use
+`scripts/run_parameter_alias_calibration.py` with the shared native calibration
+library. They cover matched static/stack XOR calls through the same static core,
+plus direct static XOR/addition with word-returning API roots. The measurement
+engine accepts explicit case/input protocols; its default original calling
+protocol remains unchanged. The four new rows contain900 sampled calls per
+compiler and retain distinct before/prior baselines. R189 additionally runs
+278528 full-hardware source pairs, exact snapshot read-point/stack-link checks,
+and independent instruction/page attribution; see
+[the evidence](../AgentWorking/BALANCED_PARAMETER_ALIAS_R189.md).
+
+R190 verifies complete forwarded STA/STX producers through independently bound
+old/new source snapshots, actual read/store addresses and full reference/type/
+allocation certificates.139264 fresh core pairs repeat in the unchanged strong
+hardware engine;8134656 identity transfers are separate.48 profile traces,
+36 layout traces and the complete changed corpus trace account for removed
+instructions/cycles/page costs. Two focused VICE steps pass; both static/stack
+profile families and four retained parameter profiles stay measured.
+[Evidence](../AgentWorking/FORWARDED_PARAMETER_ALIAS_R190.md).
+
+R191 independently binds unique real entries/JSRs, exact adjacent typed byte
+publications, complete source snapshots and canonical allocation closure.
+Supplemental checks on all ten changed programs / 11 formals audit actual direct
+addresses, indexed intervals and interpreted literal indirect addresses with
+possible wrong-page reads; annotations decode real JSR bytes without changing
+images. 139,264 fresh core pairs repeat in the unchanged full-hardware engine;
+8,134,656 identity transfers remain separate. Full host, 1,335+14 tests, 74
+sections and two focused VICE steps pass. Corpus traces distinguish 352 removed
+store cycles from four page cycles.
+[Evidence](../AgentWorking/UNREAD_REAL_PARAMETERS_R191.md).
+
+R192 checks byte read footprints independently from complete word source
+snapshots. Literal-high and retained mask-packet certificates reject high reads,
+unknown aliases, incomplete producers and corrupt snapshot/read points. Runtime
+corruption of the unread high source byte must still fail. Fresh original
+69,632 plus new masked static/stack 139,264 domains each repeat in unchanged
+full-hardware engines; 8,204,288 transfers are separate. New stack source gets a
+fresh oracle despite image equality. 1,340+14 tests, full host, 74 sections,
+90 paired instruction/layout traces and four VICE steps pass. All 345 general
+corpus images remain identical; no corpus gain is claimed.
+[Evidence](../AgentWorking/BYTE_READ_PARAMETERS_R192.md).
+
+
+Round193 byte-constant evidence is frozen in
+`AgentWorking/optimization/round193-byte-constant-masks.json` and
+`AgentWorking/BYTE_CONSTANT_MASKS_R193.md`. Both static and stack masked examples,
+original14 calling profiles, retained4 parameter profiles and public6 sources
+remain represented. Fresh source domains, repeated full-hardware checks,
+all-status primitive grids, instruction traces and exact prior-oracle transfers
+are counted separately. Full-host assertions and actual opcode/page traces
+explain every changed corpus cycle; target cycles exclude intercepted calls.
+A final Debug compiler rebuild after test-only changes is separately certified
+by exact generated assembly equality, preserving the real measured compiler ID.
+
+
+Round194's dead-hardware-temporary proof adds exact lifetime certificates to
+the strict source/hardware checker.139,264 source pairs repeat with full active
+stack/event checks; only each certified dead free cell may differ after its pop.
+Actual writes revoke the permission and actual stale reads reject. Known
+free-SP dummy JSR/RTS/PLP reads retain their events and normalize unused values.
+The pinned Peddle PLA implementation omits its dummy-read callback; this bus
+coverage gap is explicitly outside the claim. All byte/status/four-SP primitive
+pairs, consecutive-pop flag regression, extra PHP/PLP negatives and both masked
+VICE sources are recorded in `AgentWorking/DEAD_HARDWARE_TEMPORARIES_R194.md`.
+
+
+Round195 adds independently proved all-caller Y liveness to the source/hardware
+checker. Only return Y at exact certified private RTS sites is normalized;
+entry Y, root/final Y, full source snapshots/read points and A/X/P/SP stay exact.
+Six retained/masked profiles freshly cover417,792 source pairs;20 primitive
+families cover11,755,520 pairs across all statuses and rotating SP contexts.
+Those grids are explicitly sampled across non-edge statuses, not a full
+Cartesian-product claim. New negative controls retain unread full-word high
+snapshots and reject missing Y/lifetime certificates and extra real PHP/PLP.
+The pinned Peddle PLA dummy-read callback gap remains documented. See
+`AgentWorking/REGISTER_TEMPORARIES_R195.md` for exact baselines and evidence.
+
+
+R196 known-byte proofs retain every physical data read while testing neutral
+ORA/EOR/AND identities and staged pure A-producer removal. The exact R193 strong
+engine runs417,792 fresh source pairs with raw A/X/Y/P/SP and all hardware bytes;
+no Y/lifetime relaxation is used.33 all-byte/all-status primitive families run
+2,162,688 pairs with rotating SP contexts and ordered read callbacks. A fake
+read-to-clear MMIO negative fails despite equal final CPU.16 static negatives,
+three runtime negatives,67 paired traces and matched static/stack VICE complete
+the evidence. Corpus46 instruction cycles plus12 branch-page cycles are recorded
+separately. See AgentWorking/KNOWN_BYTE_VALUES_R196.md.
+
+
+R197 extends strict logical read protocols with individually bound actual CPU
+register anchors for stable owned reloads. The real register must equal owned
+memory and the complete source cell's published byte; source shadows never
+supply CPU state. Seven domains execute487,424 fresh pairs and2,351,104 register
+checks.11 primitive families execute720,896 all-byte/status pairs at rotating SPs,
+checking every certificate hit and all remaining physical read/write events.
+Missing/wrong anchors, corrupt unread full-word high snapshots and omitted MMIO
+reads fail. Raw A/X/Y/P/SP and full hardware checks need no Y/lifetime mask.
+See AgentWorking/OWNED_RELOADS_R197.md for all baselines,62 traces and VICE gates.
+
+
+R198 tests general pure CPU deletion with full register/physical-flag demand and
+source consumers.29 actual production primitive families run1,900,544 all-byte/
+status pairs at rotating SPs with independent final CPU/flag oracles and exact
+physical data events.32 static negatives retain live C/N/Z/V, PHP/source readers,
+backedges, memory/stack and mode effects. The actual omitted MMIO-read runtime
+negative fails despite equal final CPU.72 paired traces separate812 instruction
+cycles from nine net branch-page cycles. All20 calling images are identical, so
+487,424 R197 source pairs transfer explicitly with0 fresh claimed. Test-only
+Debug rebuilds require all365 final emissions and full final host verification.
+See AgentWorking/DEAD_CPU_RESULTS_R198.md.
+
+
+R200's late closed-CFG inliner has173 targeted tests plus the full1,381 Zig/14
+report suite and host language/smoke checks. Seven changed source domains run
+487,424 fresh instruction pairs with raw A/X/Y/P, complete logical words and
+precise erased-return-cell lifetimes; thirteen unchanged profiles transfer exact
+images without adding fresh counts. Three production-pass backend CFG families
+run196,608 byte/status pairs including decimal and SP wrap. Static/runtime
+negatives cover logical contexts, outside entries, physical stack events and
+actual unread formal high bytes. All21 changed broader fixtures independently
+replay every reached golden assertion and account for all opcode/cycle changes,
+including branch-page regressions. This corpus layer does not assert raw private
+pointer-bit or unused speculative fetch equality; the stricter experimental
+corpus bisimulator remains incomplete and uncounted. Two VICE runs exercise ten
+source oracle cases across original static/stack nested examples. Peddle's known
+PLA dummy-read callback gap remains explicit. Detailed baselines/proof boundaries:
+AgentWorking/LATE_CLOSED_INLINE_R200.md.
+
+
+R201 adds bounded post-inline cleanup tests and independently binds both actual
+stages: pure full-output/source demand, then owned-byte/simultaneous-NZ equality.
+Full1,385 Zig/14 report,197 targeted and host suites pass.139,264 fresh source
+pairs cover nested plus the actual affine unit source with independent integer
+oracles, full words, actual read replacement registers, exact physical/root CPU
+and every hardware event. Logical snapshots and publications sharing a PC retain
+raw-line order. Retained typed RMW reads remain physical. Ten static/five runtime
+negatives reject unproved consumers, omitted read/snapshot points, wrong actual
+highs and extra stack operations preserving final CPU. Nine complete corpus
+replays explain all opcode/page-cycle differences; ten both-convention VICE
+source cases pass. Prior all-status proofs cover unchanged algorithms;0 fresh
+backend grid cases claimed. Details: AgentWorking/POST_INLINE_CLEANUP_R201.md.
+
+
+R202 freezes20 static/stack calling profiles and345 corpus inputs. Four changed source domains have278,528 fresh paired source checks, independently typed alias/CFG certificates and integer oracles;14 static and6 runtime mutations verify rejection strength.36 additional traces account exact store/opcode/page costs. Prototype source executions bind final production through365 exact emissions; production separately passes full host, profiles and10 source-oracle VICE cases over4steps. Source-boundary counters count bytes; D-clear/four-SP sampling and pinned Peddle PLA callback limits remain explicit. See AgentWorking/CLOSED_PARAMETER_ALIAS_R202.md.
+
+
+Byte calling benchmarks use scripts/run_byte_call_calibration.py with an explicit output directory, compiler and Peddle library, matching the other calibration runners. The four first-class sources keep memory arenas and static/stack calls in code; real map regions supply reserved frame bounds. zig build byte-call-protocol-test checks independent boundary/wrapping oracles and case integrity, also included by optimization-report-test. R203 retains24 profiles:1,028 fresh native cases/compiler for the4 byte profiles and4,628 prior cases transferred through exact original20 images. 208,896 paired source checks include real u8/bool/i8 aliases; comparison supplemental counts vary CPU contexts rather than a source loop. Full host/unit/sections,17static/6runtime mutations,19 golden/opcode/page replays and20 VICE oracle cases/8steps pass. See AgentWorking/BYTE_PARAMETER_ALIAS_R203.md.
+
+
+R204 keeps24 profiles and345 corpus inputs, adds69,632 actual source pairs and131,072 separate production-generated backend pairs. Backend A/status grids cover carry/decimal behavior and every word AX payload through an explicit permutation, with derived Y/four rotating SPs; they are not full register/status/SP Cartesian or frontend-oracle coverage. Actual old RAM writes and new register publications are compared directly.19 static,6 source-runtime and2 backend controls pass. Before profile timings transfer from exact R203;225 changed after cases are fresh,23 profiles transfer exact targets. Full host/unit/sections,12 golden/opcode/page replays and10 VICE cases over4steps pass; the stack oracle control has a different root layout from the static addition fixture. See AgentWorking/LATE_UNREAD_PARAMETERS_R204.md.
+
+
+Explicit native parameter-call profiles are in
+[`examples/benchmarks/calls/real_calls/`](../examples/benchmarks/calls/real_calls/README.md).
+Branch, word-leaf and nested pairs declare each arithmetic helper's static or
+stack convention in source. `scripts/run_real_call_calibration.py` measures all
+six images with Peddle (1,414 timed cases) and separately checks 24 actual native
+traces: complete parameter RAM at executed JSRs, full AX results at RTSs,
+physical return addresses/SP and restored software pointers. The driver remains
+static; original private-helper profiles remain separate for inlining analysis.
+`zig build real-call-calibration-test` checks paired source policies, wrapping
+oracles, immutable history inputs and regression-preserving comparison logic;
+it is also included by `optimization-report-test`. Use a new output directory
+per compiler/source/runner and `--reference` for exact-source comparisons.

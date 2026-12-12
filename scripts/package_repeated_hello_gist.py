@@ -34,6 +34,7 @@ old_packer = STAGE / 'package_repeated_hello_gist.py'
 if old_packer.exists():
     old_packer.unlink()
 report = (ROOT / 'AgentWorking/REPEATED_HELLO_COMPARISON.md').read_text()
+report = report.replace('/Users/karlprosserpp/tools/oscar64/bin/oscar64', '/path/to/oscar64')
 (STAGE / 'METHODOLOGY.md').write_text(report)
 (STAGE / 'source_layout.json').write_text(json.dumps(layout, indent=2)+'\n')
 shutil.copy2(OUT / 'results.json', STAGE / 'results.json')

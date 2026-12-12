@@ -1,0 +1,24 @@
+--- before/tests/fixtures/emu/lang/pass/parity/abi/software_stack_main.zp64
++++ after/tests/fixtures/emu/lang/pass/parity/abi/software_stack_main.zp64
+@@ -97,7 +97,9 @@
+ for_0_start:
+     lda $c808
+     cmp #$04
+-    bcs for_0_end
++    bcc zeropage_stack_cond_3_body
++    jmp for_0_end
++zeropage_stack_cond_3_body:
+     lda $c807
+     clc
+     adc #$02
+@@ -119,7 +121,9 @@
+ for_1_start:
+     lda $c80a
+     cmp #$04
+-    bcs for_1_end
++    bcc zeropage_stack_cond_4_body
++    jmp for_1_end
++zeropage_stack_cond_4_body:
+     ldx $c80b
+     lda $c80a
+     sta $c80c

@@ -1,0 +1,408 @@
+--- a/src/codegen/tass64/boolean_materialization.zig
++++ b/src/codegen/tass64/boolean_materialization.zig
+@@ -7,6 +7,7 @@
+     bytes_saved: usize = 0,
+ };
+ pub const Result = struct { assembly: []u8, stats: Stats };
++const layout = @import("branch_layout.zig");
+ const Line = struct { index: usize, text: []const u8 };
+ const Action = union(enum) { keep, drop, sec, jump: []const u8, false_path: []const u8 };
+ const Match = struct { other: []const u8, next: []const u8, branch_nonzero: bool };
+@@ -90,6 +91,21 @@
+     // Raw assembly can name instruction addresses or otherwise observe internal
+     // control-flow anchors. Do not infer the absence of such observations.
+     if (std.mem.indexOf(u8, assembly, "; inline asm") != null) return .{ .assembly = try allocator.dupe(u8, assembly), .stats = .{} };
++    return rewriteInternal(allocator, assembly);
++}
++
++/// The consumer must separately certify all actual source/native entries,
++/// observers and address origins for this region. A size parse alone does not
++/// establish those facts. Keep the exact ordinary matcher and flag recipe.
++pub fn rewriteProvedRegion(allocator: std.mem.Allocator, analysis: layout.Analysis) !Result {
++    if (!analysis.complete) return error.UnprovenRegion;
++    const text = try std.mem.join(allocator, "\n", analysis.raw.items);
++    defer allocator.free(text);
++    if (std.mem.indexOf(u8, text, "; inline asm") != null) return error.UnprovenRegion;
++    return rewriteInternal(allocator, text);
++}
++
++fn rewriteInternal(allocator: std.mem.Allocator, assembly: []const u8) !Result {
+     var lines: std.ArrayList([]const u8) = .empty;
+     defer lines.deinit(allocator);
+     var significant: std.ArrayList(Line) = .empty;
+@@ -132,6 +148,22 @@
+         if (line_index + 1 < lines.items.len) try out.writer.writeByte('\n');
+     }
+     return .{ .assembly = try out.toOwnedSlice(), .stats = stats };
++}
++
++test "proved boolean retest shares the ordinary recipe and rejects incomplete regions" {
++    const a = std.testing.allocator;
++    const input = "; zeropage_section_begin owner=function:f kind=code\nf:\n" ++ bne_source ++ "; zeropage_section_end owner=function:f kind=code\n";
++    var graph = try layout.parseForSize(a, input);
++    defer graph.deinit(a);
++    try std.testing.expect(graph.complete);
++    const proved = try rewriteProvedRegion(a, graph);
++    defer a.free(proved.assembly);
++    const ordinary = try rewrite(a, input);
++    defer a.free(ordinary.assembly);
++    try std.testing.expectEqualStrings(ordinary.assembly, proved.assembly);
++    try std.testing.expectEqualDeep(ordinary.stats, proved.stats);
++    try std.testing.expectEqual(@as(usize, 1), proved.stats.folds);
++    try std.testing.expectError(error.UnprovenRegion, rewriteProvedRegion(a, .{}));
+ }
+ 
+ const bne_source =
+--- a/src/codegen/tass64/cfg_dead_values.zig
++++ b/src/codegen/tass64/cfg_dead_values.zig
+@@ -579,10 +579,25 @@
+     else
+         try image.permitsPrivateStackRewrite(a, graph, program);
+     if (!permitted) return null;
++    const result = try rewriteProvedSourceRegion(a, graph);
++    if (result.stats.removed != 0) return result.assembly;
++    a.free(result.assembly);
++    return null;
++}
++
++/// The caller independently proves all actual regional entries, address
++/// origins and observers. Source publications, unknown notes, real calls and
++/// all raw return outputs remain live. Share the existing pure candidates and
++/// reverse-order source-aware unread-cycle proof with the whole-image pass.
++pub fn rewriteProvedSourceRegion(a: std.mem.Allocator, graph: layout.Analysis) !Result {
++    if (!graph.complete) return error.UnprovenRegion;
++    const assembly = try std.mem.join(a, "\n", graph.raw.items);
++    defer a.free(assembly);
++    if (std.mem.indexOf(u8, assembly, "; inline asm") != null) return error.UnprovenRegion;
+     var query = try OutputQuery.initWithSourceConsumers(a, assembly);
+     defer query.deinit();
+     query.allowUnreadCycles();
+-    var count: usize = 0;
++    var stats: Stats = .{};
+     var raw = query.analysis.nodes.items.len;
+     while (raw != 0) {
+         raw -= 1;
+@@ -594,9 +609,21 @@
+             query.restoreLine(raw);
+             continue;
+         }
+-        count += 1;
+-    }
+-    if (count == 0) return null;
++        stats.removed += 1;
++        if (inst.op == .sec or inst.op == .clc) {
++            stats.carry_removed += 1;
++            stats.bytes_saved += 1;
++        } else if (identity(inst)) {
++            stats.identities_removed += 1;
++            stats.bytes_saved += 2;
++        } else if (registerTransfer(inst.op)) {
++            stats.transfers_removed += 1;
++            stats.bytes_saved += 1;
++        } else {
++            stats.loads_removed += 1;
++            stats.bytes_saved += 2;
++        }
++    }
+     var out: std.Io.Writer.Allocating = .init(a);
+     errdefer out.deinit();
+     for (query.analysis.raw_lines.items, query.removed, 0..) |line, removed, index| {
+@@ -604,7 +631,30 @@
+         try out.writer.writeAll(line);
+         if (index + 1 < query.removed.len) try out.writer.writeByte('\n');
+     }
+-    return try out.toOwnedSlice();
++    return .{ .assembly = try out.toOwnedSlice(), .stats = stats };
++}
++
++test "proved source region drops dead pure values but preserves source events flags and returns" {
++    const a = std.testing.allocator;
++    const prefix = "; zeropage_section_begin owner=function:f kind=code\nf:\n";
++    const suffix = "; zeropage_section_end owner=function:f kind=code\n";
++    for ([_][]const u8{
++        "    lda #0\n    sec\n    jmp next\nnext:\n    lda #1\n    rts\n",
++        "    lda #0\n; zeropage_private_local_store owner=f binding=value label=f_value byte=0 register=a\n    lda #1\n    rts\n",
++        "    lda #0\n; zeropage_future_observer\n    lda #1\n    rts\n",
++        "    lda #0\n    rts\n",
++    }, 0..) |body, i| {
++        const text = try std.mem.concat(a, u8, &.{ prefix, body, suffix });
++        defer a.free(text);
++        var graph = try layout.parseForSize(a, text);
++        defer graph.deinit(a);
++        const result = try rewriteProvedSourceRegion(a, graph);
++        defer a.free(result.assembly);
++        try std.testing.expectEqual(@as(usize, if (i == 0) 1 else 0), result.stats.removed);
++        try std.testing.expect(std.mem.indexOf(u8, result.assembly, "    lda #1\n    rts") != null or i == 3);
++        if (i == 0) try std.testing.expect(std.mem.indexOf(u8, result.assembly, "    sec\n") != null);
++    }
++    try std.testing.expectError(error.UnprovenRegion, rewriteProvedSourceRegion(a, .{}));
+ }
+ 
+ fn rewriteForPhase(allocator: std.mem.Allocator, assembly: []const u8, late: bool) !Result {
+--- a/src/codegen/tass64/pipeline.zig
++++ b/src/codegen/tass64/pipeline.zig
+@@ -98,7 +98,11 @@
+ 
+ // The final-only bypass is an internal test view of earlier value passes.
+ // Ordinary CLI emission always uses .final and includes structural recurrence.
+-const Stop = enum { before_unreachable, before_single_call_leaf, without_closed_recurrence, without_closed_affine, before_stack_affine, before_regional_pointer, before_selector_word_add, before_loop_stack, before_regional_control, before_regional_ram, before_transient_stack, before_stack_prefix, final };
++const Stop = enum { before_unreachable, before_single_call_leaf, without_closed_recurrence, without_closed_affine, before_stack_affine, before_regional_pointer, before_selector_word_add, before_loop_stack, before_regional_control, without_regional_boolean, before_regional_ram, before_transient_stack, before_stack_prefix, final };
++
++pub fn emitWithoutRegionalBooleanForTest(allocator: std.mem.Allocator, program: ast.Program) ![]u8 {
++    return emitProgramInternal(allocator, program, .{}, null, .without_regional_boolean);
++}
+ 
+ pub fn emitBeforeStackPrefixForTest(allocator: std.mem.Allocator, program: ast.Program) ![]u8 {
+     return emitProgramInternal(allocator, program, .{}, null, .before_stack_prefix);
+@@ -1043,7 +1047,11 @@
+         optimized = text;
+     }
+     if (@import("builtin").is_test and stop == .before_regional_control) return optimized;
+-    const regional_control = @import("regional_control.zig").rewrite(allocator, program, optimized) catch |err| {
++    const regional_result = if (@import("builtin").is_test and stop == .without_regional_boolean)
++        @import("regional_control.zig").rewriteWithoutBooleanForTest(allocator, program, optimized)
++    else
++        @import("regional_control.zig").rewrite(allocator, program, optimized);
++    const regional_control = regional_result catch |err| {
+         allocator.free(optimized);
+         return err;
+     };
+--- a/src/codegen/tass64/regional_control.zig
++++ b/src/codegen/tass64/regional_control.zig
+@@ -99,6 +99,15 @@
+ /// Shared branch simplification, with exact tail fill and real own-return
+ /// payload obligations for internal relocated calls.
+ pub fn rewrite(allocator: std.mem.Allocator, program: ast.Program, assembly: []const u8) !?[]u8 {
++    return rewriteInternal(allocator, program, assembly, true);
++}
++
++pub fn rewriteWithoutBooleanForTest(allocator: std.mem.Allocator, program: ast.Program, assembly: []const u8) !?[]u8 {
++    if (!@import("builtin").is_test) return error.TestOnly;
++    return rewriteInternal(allocator, program, assembly, false);
++}
++
++fn rewriteInternal(allocator: std.mem.Allocator, program: ast.Program, assembly: []const u8, enable_boolean: bool) !?[]u8 {
+     if (std.mem.indexOf(u8, assembly, "; fixed-extent regional control ") != null) return null;
+     var arena = std.heap.ArenaAllocator.init(allocator);
+     defer arena.deinit();
+@@ -116,19 +125,33 @@
+         const part = try std.mem.join(a, "\n", context.lines[cursor .. end + 1]);
+         var graph = try layout.parseForSize(a, part);
+         if (!context.admits(owner, cursor, end, graph)) continue;
++        const boolean = @import("boolean_materialization.zig");
++        const retests = if (enable_boolean) try boolean.rewriteProvedRegion(a, graph) else boolean.Result{ .assembly = try a.dupe(u8, part), .stats = .{} };
++        graph = try layout.parseForSize(a, retests.assembly);
++        if (!graph.complete) continue;
++        const values = @import("cfg_dead_values.zig");
++        const dead = if (enable_boolean) try values.rewriteProvedSourceRegion(a, graph) else values.Result{ .assembly = try a.dupe(u8, retests.assembly), .stats = .{} };
++        graph = try layout.parseForSize(a, dead.assembly);
++        if (!graph.complete) continue;
++        const threaded = if (enable_boolean) try branches.threadProvedRegion(a, graph) else branches.Threaded{ .assembly = try a.dupe(u8, dead.assembly) };
++        graph = try layout.parseForSize(a, threaded.assembly);
++        if (!graph.complete) continue;
+         const fallthrough = try branches.removeFallthroughJumpsFromProvedRegion(a, graph);
+         graph = try layout.parseForSize(a, fallthrough.assembly);
+         if (!graph.complete) continue;
+         const short = try branches.rewriteProvedRegion(a, graph);
+-        const saved = fallthrough.stats.bytes_saved + short.stats.bytes_saved;
+-        if (saved == 0) continue;
++        const saved = retests.stats.bytes_saved + dead.stats.bytes_saved + fallthrough.stats.bytes_saved + short.stats.bytes_saved;
++        if (saved == 0 and threaded.targets_rewritten == 0) continue;
+         const verified = try layout.parseForSize(a, short.assembly);
+         if (!verified.complete or !@import("pointer_add_forwarding.zig").regionControls(program, verified, context.lines, cursor, end, null, owner)) continue;
+-        // Both transformations delete only fixed3-byte absolute JMPs. All
+-        // remaining branches shrink or are independently range-proved by the
+-        // shared shortener. Preserve every original internal label verbatim.
++        // Boolean retests use the unchanged LDA/SEC recipe and all remaining
++        // branches shrink or are range-proved by the shared shortener. Keep
++        // every original label and fill the exact fixed-width byte saving.
+         for (context.lines[copied..cursor]) |line| try output.writer.print("{s}\n", .{line});
+         try output.writer.writeAll(short.assembly);
++        if (retests.stats.folds != 0) try output.writer.print("\n; fixed-extent regional boolean retests owner={s} folds={d} bytes={d}\n", .{ owner, retests.stats.folds, retests.stats.bytes_saved });
++        if (dead.stats.removed != 0) try output.writer.print("\n; fixed-extent regional pure values owner={s} instructions={d} bytes={d}\n", .{ owner, dead.stats.removed, dead.stats.bytes_saved });
++        if (threaded.targets_rewritten != 0) try output.writer.print("\n; fixed-extent regional jump threading owner={s} targets={d}\n", .{ owner, threaded.targets_rewritten });
+         try output.writer.print("\n; fixed-extent regional control owner={s} jumps={d} bytes={d}\n    .fill {d},0\n", .{ owner, fallthrough.stats.folds + short.stats.folds, saved, saved });
+         copied = end + 1;
+         changed = true;
+--- a/src/codegen/tass64/short_branches.zig
++++ b/src/codegen/tass64/short_branches.zig
+@@ -3,7 +3,113 @@
+ const layout = @import("branch_layout.zig");
+ pub const Stats = struct { folds: usize = 0, forward: usize = 0, backward: usize = 0, bytes_saved: usize = 0 };
+ pub const Result = struct { assembly: []u8, stats: Stats };
++pub const Threaded = struct { assembly: []u8, targets_rewritten: usize = 0 };
+ const Replacement = struct { inverse: machine.Op, target: []const u8 };
++
++/// Bypass label-only local JMP chains in a separately certified region. Keep
++/// every label and original JMP for fallthrough/other entries; JSRs never
++/// participate. Conditional retargets require a complete signed-span proof.
++pub fn threadProvedRegion(a: std.mem.Allocator, graph: layout.Analysis) !Threaded {
++    if (!graph.complete) return error.UnprovenRegion;
++    var out: std.Io.Writer.Allocating = .init(a);
++    errdefer out.deinit();
++    var copied: usize = 0;
++    var count: usize = 0;
++    const nodes = graph.nodes.items;
++    for (nodes, 0..) |node, from| {
++        const inst = machine.Instruction.parse(node.text) orelse continue;
++        if (inst.op != .jmp and !layout.conditional(inst.op)) continue;
++        if (inst.operand != .direct or inst.operand.direct.offset != 0) continue;
++        var name = inst.operand.direct.name;
++        var target = graph.target(name) orelse continue;
++        var steps: usize = 0;
++        var safe = true;
++        while (steps <= nodes.len) : (steps += 1) {
++            var at = target;
++            while (at < nodes.len and nodes[at].scope == node.scope and layout.label(nodes[at].text) != null) : (at += 1) {}
++            if (at == nodes.len or nodes[at].scope != node.scope or nodes[at].zone != .code) break;
++            var notes = false;
++            for (graph.raw.items[nodes[target].index + 1 .. nodes[at].index]) |raw| {
++                const text = std.mem.trim(u8, raw, " \t\r");
++                if (std.mem.startsWith(u8, text, "; zeropage_")) notes = true;
++            }
++            if (notes) break;
++            const jump = machine.Instruction.parse(nodes[at].text) orelse break;
++            if (jump.op != .jmp or jump.operand != .direct or jump.operand.direct.offset != 0) break;
++            const next = graph.target(jump.operand.direct.name) orelse break;
++            if (nodes[next].scope != node.scope or nodes[next].zone != .code) break;
++            if (next == from or next == target) {
++                safe = false;
++                break;
++            }
++            name = jump.operand.direct.name;
++            target = next;
++        }
++        if (!safe or steps > nodes.len or std.mem.eql(u8, name, inst.operand.direct.name)) continue;
++        if (layout.conditional(inst.op)) {
++            const span = graph.maxBytes(if (target > from) from + 1 else target, if (target > from) target else from + 1) orelse continue;
++            if (span > (if (target > from) @as(usize, 127) else 128)) continue;
++        }
++        for (graph.raw.items[copied..node.index]) |raw| try out.writer.print("{s}\n", .{raw});
++        try out.writer.print("    {s} {s}\n", .{ @tagName(inst.op), name });
++        copied = node.index + 1;
++        count += 1;
++    }
++    for (graph.raw.items[copied..], copied..) |raw, i| {
++        try out.writer.writeAll(raw);
++        if (i + 1 < graph.raw.items.len) try out.writer.writeByte('\n');
++    }
++    return .{ .assembly = try out.toOwnedSlice(), .targets_rewritten = count };
++}
++
++test "proved local threading follows both directions retains anchors and stops at effects cycles and range" {
++    const a = std.testing.allocator;
++    const text = "; zeropage_section_begin owner=function:f kind=code\nf:\n    beq first\n    lda #0\n    rts\nfirst:\nalias:\n    jmp second\nsecond:\n    jmp done\ndone:\n    lda #1\n    rts\n; zeropage_section_end owner=function:f kind=code\n";
++    var graph = try layout.parseForSize(a, text);
++    defer graph.deinit(a);
++    const result = try threadProvedRegion(a, graph);
++    defer a.free(result.assembly);
++    try std.testing.expectEqual(@as(usize, 2), result.targets_rewritten);
++    try std.testing.expect(std.mem.indexOf(u8, result.assembly, "beq done\n") != null);
++    try std.testing.expect(std.mem.indexOf(u8, result.assembly, "first:\nalias:\n    jmp done\nsecond:\n    jmp done\n") != null);
++    for ([_][]const u8{ "    inc value\n", "; zeropage_future_observer\n" }) |extra| {
++        const replacement = try std.fmt.allocPrint(a, "alias:\n{s}", .{extra});
++        defer a.free(replacement);
++        const altered = try std.mem.replaceOwned(u8, a, text, "alias:\n", replacement);
++        defer a.free(altered);
++        var input = try layout.parseForSize(a, altered);
++        defer input.deinit(a);
++        const blocked = try threadProvedRegion(a, input);
++        defer a.free(blocked.assembly);
++        try std.testing.expect(std.mem.indexOf(u8, blocked.assembly, "beq first\n") != null);
++    }
++    const cyclic = try std.mem.replaceOwned(u8, a, text, "second:\n    jmp done", "second:\n    jmp first");
++    defer a.free(cyclic);
++    var cycle = try layout.parseForSize(a, cyclic);
++    defer cycle.deinit(a);
++    const blocked = try threadProvedRegion(a, cycle);
++    defer a.free(blocked.assembly);
++    try std.testing.expectEqual(@as(usize, 0), blocked.targets_rewritten);
++    try std.testing.expectError(error.UnprovenRegion, threadProvedRegion(a, .{}));
++    for ([_]usize{ 121, 122 }) |padding| {
++        var text_range: std.Io.Writer.Allocating = .init(a);
++        defer text_range.deinit();
++        try text_range.writer.writeAll("; zeropage_section_begin owner=function:f kind=code\nf:\n    beq first\n    lda #0\n    rts\nfirst:\n    jmp far\n");
++        for (0..padding) |_| try text_range.writer.writeAll("    nop\n");
++        try text_range.writer.writeAll("far:\n    rts\n; zeropage_section_end owner=function:f kind=code\n");
++        var bounded = try layout.parseForSize(a, text_range.written());
++        defer bounded.deinit(a);
++        const threaded = try threadProvedRegion(a, bounded);
++        defer a.free(threaded.assembly);
++        try std.testing.expectEqual(@as(usize, if (padding == 121) 1 else 0), threaded.targets_rewritten);
++    }
++    const back = "; zeropage_section_begin owner=function:f kind=code\nf:\nhead:\n    lda #1\n    bne tail\n    rts\ntail:\n    jmp head\n; zeropage_section_end owner=function:f kind=code\n";
++    var backwards = try layout.parseForSize(a, back);
++    defer backwards.deinit(a);
++    const threaded = try threadProvedRegion(a, backwards);
++    defer a.free(threaded.assembly);
++    try std.testing.expect(std.mem.indexOf(u8, threaded.assembly, "bne head\n") != null);
++}
+ 
+ /// Retarget a short branch through a label-only entry to JMP. The original
+ /// jump stays for fallthrough and any other callers. No instruction moves.
+--- a/src/regional_boolean_tests.zig
++++ b/src/regional_boolean_tests.zig
+@@ -0,0 +1,53 @@
++const std = @import("std");
++const parser = @import("parser.zig");
++const pipeline = @import("codegen/tass64/pipeline.zig");
++const regional = @import("codegen/tass64/regional_control.zig");
++const a = std.testing.allocator;
++fn read(path: []const u8) ![]u8 {
++    return std.Io.Dir.cwd().readFileAlloc(std.testing.io, path, a, .limited(65536));
++}
++fn glyph(text: []const u8) []const u8 {
++    const start = std.mem.indexOf(u8, text, "glyphFilled:\n").?;
++    return text[start .. start + std.mem.indexOf(u8, text[start..], "; zeropage_section_end").?];
++}
++test "regional boolean retests use unchanged original application functions and interfaces" {
++    for ([_][]const u8{ "sampleapps/tictactoe/tictactoe.zp64", "sampleapps/tictactoe/tictactoe_idiomatic.zp64" }) |path| {
++        const source = try read(path);
++        defer a.free(source);
++        const parsed = try parser.parseSource(a, source);
++        defer parsed.deinit(a);
++        const ast_before = try std.json.Stringify.valueAlloc(a, parsed.program.functions, .{});
++        defer a.free(ast_before);
++        const before = try pipeline.emitWithoutRegionalBooleanForTest(a, parsed.program);
++        defer a.free(before);
++        const after = try pipeline.emitProgram(a, parsed.program);
++        defer a.free(after);
++        try std.testing.expect(std.mem.indexOf(u8, after, "; fixed-extent regional boolean retests owner=glyphFilled ") != null);
++        try std.testing.expect(std.mem.indexOf(u8, before, "; fixed-extent regional boolean retests ") == null);
++        try std.testing.expect(std.mem.count(u8, glyph(after), "    cmp #0\n") < std.mem.count(u8, glyph(before), "    cmp #0\n"));
++        try std.testing.expect(std.mem.indexOf(u8, glyph(after), "    sec\n") != null);
++        for (parsed.program.functions) |f| {
++            const call = try std.fmt.allocPrint(a, "    jsr {s}\n", .{f.name});
++            defer a.free(call);
++            try std.testing.expectEqual(std.mem.count(u8, before, call), std.mem.count(u8, after, call));
++        }
++        const ast_after = try std.json.Stringify.valueAlloc(a, parsed.program.functions, .{});
++        defer a.free(ast_after);
++        try std.testing.expectEqualStrings(ast_before, ast_after);
++    }
++}
++test "regional boolean folds reject external interior entries and address observations" {
++    const source = try read("sampleapps/tictactoe/tictactoe_idiomatic.zp64");
++    defer a.free(source);
++    const parsed = try parser.parseSource(a, source);
++    defer parsed.deinit(a);
++    const before = try pipeline.emitBeforeRegionalControlForTest(a, parsed.program);
++    defer a.free(before);
++    for ([_][]const u8{ "    jsr cmp_76_done\n", "    lda #<cmp_76_done\n" }) |change| {
++        const altered = try std.mem.replaceOwned(u8, a, before, "    jsr glyphFilled\n", change);
++        defer a.free(altered);
++        const result = try regional.rewrite(a, parsed.program, altered);
++        defer if (result) |text| a.free(text);
++        if (result) |text| try std.testing.expectEqualStrings(glyph(altered), glyph(text));
++    }
++}
+--- a/src/root.zig
++++ b/src/root.zig
+@@ -14,6 +14,7 @@
+ 
+ test {
+     _ = @import("regional_control_tests.zig");
++    _ = @import("regional_boolean_tests.zig");
+     _ = @import("regional_ram_availability_tests.zig");
+     _ = @import("codegen/tass64/leaf_region_layout.zig");
+     _ = @import("codegen/tass64/selected_byte_register.zig");

@@ -1,0 +1,4714 @@
+{
+  "compiler_unchanged": true,
+  "compiler_sha256": "1ce72fc6a1af443dad4269e368ec7a58503fa8fdad009fba1c8b63cc2293db4e",
+  "primary_cases": 4242,
+  "control_cases": 1414,
+  "portable_runner_control_cases": 2191,
+  "rows": [
+    {
+      "compiler": "zeropage-static",
+      "workload": "branch",
+      "cases": 257,
+      "prg_bytes": 353,
+      "cycles": 1587502,
+      "instructions": 470866,
+      "timed_zero_page": 2,
+      "lifecycle_zero_page": 2,
+      "working_ram": 27,
+      "hardware_peak": 7,
+      "software_stack": null,
+      "software_written": 0,
+      "ordinary_outside_loaded_writes": []
+    },
+    {
+      "compiler": "zeropage-static",
+      "workload": "leaf",
+      "cases": 225,
+      "prg_bytes": 314,
+      "cycles": 1964185,
+      "instructions": 605125,
+      "timed_zero_page": 2,
+      "lifecycle_zero_page": 2,
+      "working_ram": 25,
+      "hardware_peak": 7,
+      "software_stack": null,
+      "software_written": 0,
+      "ordinary_outside_loaded_writes": []
+    },
+    {
+      "compiler": "zeropage-static",
+      "workload": "nested",
+      "cases": 225,
+      "prg_bytes": 436,
+      "cycles": 3856170,
+      "instructions": 1118037,
+      "timed_zero_page": 2,
+      "lifecycle_zero_page": 2,
+      "working_ram": 35,
+      "hardware_peak": 9,
+      "software_stack": null,
+      "software_written": 0,
+      "ordinary_outside_loaded_writes": []
+    },
+    {
+      "compiler": "zeropage-stack",
+      "workload": "branch",
+      "cases": 257,
+      "prg_bytes": 363,
+      "cycles": 1699697,
+      "instructions": 516403,
+      "timed_zero_page": 6,
+      "lifecycle_zero_page": 6,
+      "working_ram": 24,
+      "hardware_peak": 6,
+      "software_stack": {
+        "base": 51200,
+        "capacity": 256,
+        "zp_sp": 247,
+        "zp_fp": 249
+      },
+      "software_written": 3,
+      "ordinary_outside_loaded_writes": [
+        [
+          51200,
+          51203
+        ]
+      ]
+    },
+    {
+      "compiler": "zeropage-stack",
+      "workload": "leaf",
+      "cases": 225,
+      "prg_bytes": 326,
+      "cycles": 1974905,
+      "instructions": 615845,
+      "timed_zero_page": 6,
+      "lifecycle_zero_page": 6,
+      "working_ram": 19,
+      "hardware_peak": 6,
+      "software_stack": {
+        "base": 51200,
+        "capacity": 256,
+        "zp_sp": 247,
+        "zp_fp": 249
+      },
+      "software_written": 6,
+      "ordinary_outside_loaded_writes": [
+        [
+          51200,
+          51206
+        ]
+      ]
+    },
+    {
+      "compiler": "zeropage-stack",
+      "workload": "nested",
+      "cases": 225,
+      "prg_bytes": 561,
+      "cycles": 5664921,
+      "instructions": 1781685,
+      "timed_zero_page": 6,
+      "lifecycle_zero_page": 6,
+      "working_ram": 19,
+      "hardware_peak": 8,
+      "software_stack": {
+        "base": 51200,
+        "capacity": 256,
+        "zp_sp": 247,
+        "zp_fp": 249
+      },
+      "software_written": 19,
+      "ordinary_outside_loaded_writes": [
+        [
+          51200,
+          51210
+        ],
+        [
+          51211,
+          51219
+        ]
+      ]
+    },
+    {
+      "compiler": "oscar64-size",
+      "workload": "branch",
+      "cases": 257,
+      "prg_bytes": 208,
+      "cycles": 448967,
+      "instructions": 170690,
+      "timed_zero_page": 2,
+      "lifecycle_zero_page": 9,
+      "working_ram": null,
+      "hardware_peak": 4,
+      "software_stack": null,
+      "software_written": 0,
+      "ordinary_outside_loaded_writes": []
+    },
+    {
+      "compiler": "oscar64-size",
+      "workload": "leaf",
+      "cases": 225,
+      "prg_bytes": 191,
+      "cycles": 342606,
+      "instructions": 121038,
+      "timed_zero_page": 3,
+      "lifecycle_zero_page": 10,
+      "working_ram": null,
+      "hardware_peak": 4,
+      "software_stack": null,
+      "software_written": 0,
+      "ordinary_outside_loaded_writes": []
+    },
+    {
+      "compiler": "oscar64-size",
+      "workload": "nested",
+      "cases": 225,
+      "prg_bytes": 235,
+      "cycles": 901144,
+      "instructions": 314562,
+      "timed_zero_page": 7,
+      "lifecycle_zero_page": 14,
+      "working_ram": null,
+      "hardware_peak": 4,
+      "software_stack": null,
+      "software_written": 0,
+      "ordinary_outside_loaded_writes": []
+    },
+    {
+      "compiler": "oscar64-speed",
+      "workload": "branch",
+      "cases": 257,
+      "prg_bytes": 208,
+      "cycles": 448967,
+      "instructions": 170690,
+      "timed_zero_page": 2,
+      "lifecycle_zero_page": 9,
+      "working_ram": null,
+      "hardware_peak": 4,
+      "software_stack": null,
+      "software_written": 0,
+      "ordinary_outside_loaded_writes": []
+    },
+    {
+      "compiler": "oscar64-speed",
+      "workload": "leaf",
+      "cases": 225,
+      "prg_bytes": 191,
+      "cycles": 342606,
+      "instructions": 121038,
+      "timed_zero_page": 3,
+      "lifecycle_zero_page": 10,
+      "working_ram": null,
+      "hardware_peak": 4,
+      "software_stack": null,
+      "software_written": 0,
+      "ordinary_outside_loaded_writes": []
+    },
+    {
+      "compiler": "oscar64-speed",
+      "workload": "nested",
+      "cases": 225,
+      "prg_bytes": 235,
+      "cycles": 901144,
+      "instructions": 314562,
+      "timed_zero_page": 7,
+      "lifecycle_zero_page": 14,
+      "working_ram": null,
+      "hardware_peak": 4,
+      "software_stack": null,
+      "software_written": 0,
+      "ordinary_outside_loaded_writes": []
+    },
+    {
+      "compiler": "prog8",
+      "workload": "branch",
+      "cases": 257,
+      "prg_bytes": 365,
+      "cycles": 1063678,
+      "instructions": 349040,
+      "timed_zero_page": 13,
+      "lifecycle_zero_page": 17,
+      "working_ram": null,
+      "hardware_peak": 6,
+      "software_stack": null,
+      "software_written": 0,
+      "ordinary_outside_loaded_writes": [
+        [
+          2412,
+          2419
+        ]
+      ]
+    },
+    {
+      "compiler": "prog8",
+      "workload": "leaf",
+      "cases": 225,
+      "prg_bytes": 379,
+      "cycles": 1540127,
+      "instructions": 511972,
+      "timed_zero_page": 10,
+      "lifecycle_zero_page": 14,
+      "working_ram": null,
+      "hardware_peak": 6,
+      "software_stack": null,
+      "software_written": 0,
+      "ordinary_outside_loaded_writes": [
+        [
+          2426,
+          2439
+        ]
+      ]
+    },
+    {
+      "compiler": "prog8",
+      "workload": "nested",
+      "cases": 225,
+      "prg_bytes": 459,
+      "cycles": 2897247,
+      "instructions": 853716,
+      "timed_zero_page": 10,
+      "lifecycle_zero_page": 14,
+      "working_ram": null,
+      "hardware_peak": 8,
+      "software_stack": null,
+      "software_written": 0,
+      "ordinary_outside_loaded_writes": [
+        [
+          2506,
+          2529
+        ]
+      ]
+    },
+    {
+      "compiler": "prog8-nosysinit",
+      "workload": "branch",
+      "cases": 257,
+      "prg_bytes": 292,
+      "cycles": 1063678,
+      "instructions": 349040,
+      "timed_zero_page": 13,
+      "lifecycle_zero_page": 17,
+      "working_ram": null,
+      "hardware_peak": 6,
+      "software_stack": null,
+      "software_written": 0,
+      "ordinary_outside_loaded_writes": [
+        [
+          2339,
+          2346
+        ]
+      ]
+    },
+    {
+      "compiler": "prog8-nosysinit",
+      "workload": "leaf",
+      "cases": 225,
+      "prg_bytes": 306,
+      "cycles": 1540127,
+      "instructions": 511972,
+      "timed_zero_page": 10,
+      "lifecycle_zero_page": 14,
+      "working_ram": null,
+      "hardware_peak": 6,
+      "software_stack": null,
+      "software_written": 0,
+      "ordinary_outside_loaded_writes": [
+        [
+          2353,
+          2366
+        ]
+      ]
+    },
+    {
+      "compiler": "prog8-nosysinit",
+      "workload": "nested",
+      "cases": 225,
+      "prg_bytes": 386,
+      "cycles": 2897247,
+      "instructions": 853716,
+      "timed_zero_page": 10,
+      "lifecycle_zero_page": 14,
+      "working_ram": null,
+      "hardware_peak": 8,
+      "software_stack": null,
+      "software_written": 0,
+      "ordinary_outside_loaded_writes": [
+        [
+          2433,
+          2456
+        ]
+      ]
+    },
+    {
+      "compiler": "zeropage-default-static",
+      "workload": "branch",
+      "cases": 257,
+      "prg_bytes": 272,
+      "cycles": 1534261,
+      "instructions": 450542,
+      "timed_zero_page": 2,
+      "lifecycle_zero_page": 2,
+      "working_ram": 19,
+      "hardware_peak": 7,
+      "software_stack": null,
+      "software_written": 0,
+      "ordinary_outside_loaded_writes": []
+    },
+    {
+      "compiler": "zeropage-default-static",
+      "workload": "leaf",
+      "cases": 225,
+      "prg_bytes": 251,
+      "cycles": 1730885,
+      "instructions": 535630,
+      "timed_zero_page": 2,
+      "lifecycle_zero_page": 2,
+      "working_ram": 19,
+      "hardware_peak": 5,
+      "software_stack": null,
+      "software_written": 0,
+      "ordinary_outside_loaded_writes": []
+    },
+    {
+      "compiler": "zeropage-default-static",
+      "workload": "nested",
+      "cases": 225,
+      "prg_bytes": 373,
+      "cycles": 3623190,
+      "instructions": 1048638,
+      "timed_zero_page": 2,
+      "lifecycle_zero_page": 2,
+      "working_ram": 29,
+      "hardware_peak": 7,
+      "software_stack": null,
+      "software_written": 0,
+      "ordinary_outside_loaded_writes": []
+    },
+    {
+      "compiler": "zeropage-default-stack",
+      "workload": "branch",
+      "cases": 257,
+      "prg_bytes": 363,
+      "cycles": 1699697,
+      "instructions": 516403,
+      "timed_zero_page": 6,
+      "lifecycle_zero_page": 6,
+      "working_ram": 24,
+      "hardware_peak": 6,
+      "software_stack": {
+        "base": 51200,
+        "capacity": 256,
+        "zp_sp": 247,
+        "zp_fp": 249
+      },
+      "software_written": 3,
+      "ordinary_outside_loaded_writes": [
+        [
+          51200,
+          51203
+        ]
+      ]
+    },
+    {
+      "compiler": "zeropage-default-stack",
+      "workload": "leaf",
+      "cases": 225,
+      "prg_bytes": 326,
+      "cycles": 1974905,
+      "instructions": 615845,
+      "timed_zero_page": 6,
+      "lifecycle_zero_page": 6,
+      "working_ram": 19,
+      "hardware_peak": 6,
+      "software_stack": {
+        "base": 51200,
+        "capacity": 256,
+        "zp_sp": 247,
+        "zp_fp": 249
+      },
+      "software_written": 6,
+      "ordinary_outside_loaded_writes": [
+        [
+          51200,
+          51206
+        ]
+      ]
+    },
+    {
+      "compiler": "zeropage-default-stack",
+      "workload": "nested",
+      "cases": 225,
+      "prg_bytes": 561,
+      "cycles": 5664921,
+      "instructions": 1781685,
+      "timed_zero_page": 6,
+      "lifecycle_zero_page": 6,
+      "working_ram": 19,
+      "hardware_peak": 8,
+      "software_stack": {
+        "base": 51200,
+        "capacity": 256,
+        "zp_sp": 247,
+        "zp_fp": 249
+      },
+      "software_written": 19,
+      "ordinary_outside_loaded_writes": [
+        [
+          51200,
+          51210
+        ],
+        [
+          51211,
+          51219
+        ]
+      ]
+    }
+  ],
+  "profile": {
+    "cases": 262,
+    "cycles": 115673,
+    "groups": {
+      "loads": 17554,
+      "stores": 27772,
+      "shifts_rotates": 15720,
+      "transfers": 19912,
+      "control_flags": 6681,
+      "alu_compare": 20960,
+      "hardware_saves": 5502,
+      "calls_returns": 1572
+    },
+    "inline_owners": {
+      "benchmark": 13100,
+      "times3": 8908,
+      "times5": 8908,
+      "times7": 14672,
+      "times9": 5240,
+      "times10": 15196,
+      "masked": 49649
+    },
+    "memory_operand_cycles": {
+      "input_ports": 2096,
+      "resident_values": 23056,
+      "output_ports": 12576,
+      "compiler_scratch": 24628,
+      "zero_page": 1572
+    },
+    "mnemonic_cycles": {
+      "lda": 12576,
+      "ldx": 3930,
+      "sta": 22008,
+      "stx": 4978,
+      "asl": 8384,
+      "tay": 4192,
+      "rol": 7336,
+      "tax": 5240,
+      "tya": 4192,
+      "clc": 3668,
+      "adc": 14672,
+      "txa": 6288,
+      "sec": 1048,
+      "sbc": 3668,
+      "and": 1572,
+      "pha": 2358,
+      "bcc": 1965,
+      "pla": 3144,
+      "ldy": 1048,
+      "sty": 786,
+      "ora": 524,
+      "rts": 1572,
+      "inx": 524
+    },
+    "rows": [
+      {
+        "case": "value_0",
+        "cycles": 440,
+        "instructions": 150,
+        "groups": {
+          "loads": 66,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 27,
+          "alu_compare": 78,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_1",
+        "cycles": 440,
+        "instructions": 150,
+        "groups": {
+          "loads": 66,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 27,
+          "alu_compare": 78,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_2",
+        "cycles": 440,
+        "instructions": 150,
+        "groups": {
+          "loads": 66,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 27,
+          "alu_compare": 78,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_3",
+        "cycles": 440,
+        "instructions": 150,
+        "groups": {
+          "loads": 66,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 27,
+          "alu_compare": 78,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_4",
+        "cycles": 440,
+        "instructions": 150,
+        "groups": {
+          "loads": 66,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 27,
+          "alu_compare": 78,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_5",
+        "cycles": 440,
+        "instructions": 150,
+        "groups": {
+          "loads": 66,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 27,
+          "alu_compare": 78,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_6",
+        "cycles": 440,
+        "instructions": 150,
+        "groups": {
+          "loads": 66,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 27,
+          "alu_compare": 78,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_7",
+        "cycles": 440,
+        "instructions": 150,
+        "groups": {
+          "loads": 66,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 27,
+          "alu_compare": 78,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_8",
+        "cycles": 440,
+        "instructions": 150,
+        "groups": {
+          "loads": 66,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 27,
+          "alu_compare": 78,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_9",
+        "cycles": 440,
+        "instructions": 150,
+        "groups": {
+          "loads": 66,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 27,
+          "alu_compare": 78,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_10",
+        "cycles": 440,
+        "instructions": 150,
+        "groups": {
+          "loads": 66,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 27,
+          "alu_compare": 78,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_11",
+        "cycles": 440,
+        "instructions": 150,
+        "groups": {
+          "loads": 66,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 27,
+          "alu_compare": 78,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_12",
+        "cycles": 440,
+        "instructions": 150,
+        "groups": {
+          "loads": 66,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 27,
+          "alu_compare": 78,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_13",
+        "cycles": 440,
+        "instructions": 150,
+        "groups": {
+          "loads": 66,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 27,
+          "alu_compare": 78,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_14",
+        "cycles": 440,
+        "instructions": 150,
+        "groups": {
+          "loads": 66,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 27,
+          "alu_compare": 78,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_15",
+        "cycles": 440,
+        "instructions": 150,
+        "groups": {
+          "loads": 66,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 27,
+          "alu_compare": 78,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_16",
+        "cycles": 440,
+        "instructions": 150,
+        "groups": {
+          "loads": 66,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 27,
+          "alu_compare": 78,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_17",
+        "cycles": 440,
+        "instructions": 150,
+        "groups": {
+          "loads": 66,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 27,
+          "alu_compare": 78,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_18",
+        "cycles": 440,
+        "instructions": 150,
+        "groups": {
+          "loads": 66,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 27,
+          "alu_compare": 78,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_19",
+        "cycles": 440,
+        "instructions": 150,
+        "groups": {
+          "loads": 66,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 27,
+          "alu_compare": 78,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_20",
+        "cycles": 440,
+        "instructions": 150,
+        "groups": {
+          "loads": 66,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 27,
+          "alu_compare": 78,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_21",
+        "cycles": 440,
+        "instructions": 150,
+        "groups": {
+          "loads": 66,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 27,
+          "alu_compare": 78,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_22",
+        "cycles": 440,
+        "instructions": 150,
+        "groups": {
+          "loads": 66,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 27,
+          "alu_compare": 78,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_23",
+        "cycles": 440,
+        "instructions": 150,
+        "groups": {
+          "loads": 66,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 27,
+          "alu_compare": 78,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_24",
+        "cycles": 440,
+        "instructions": 150,
+        "groups": {
+          "loads": 66,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 27,
+          "alu_compare": 78,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_25",
+        "cycles": 440,
+        "instructions": 150,
+        "groups": {
+          "loads": 66,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 27,
+          "alu_compare": 78,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_26",
+        "cycles": 440,
+        "instructions": 150,
+        "groups": {
+          "loads": 66,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 27,
+          "alu_compare": 78,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_27",
+        "cycles": 440,
+        "instructions": 150,
+        "groups": {
+          "loads": 66,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 27,
+          "alu_compare": 78,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_28",
+        "cycles": 440,
+        "instructions": 150,
+        "groups": {
+          "loads": 66,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 27,
+          "alu_compare": 78,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_29",
+        "cycles": 440,
+        "instructions": 150,
+        "groups": {
+          "loads": 66,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 27,
+          "alu_compare": 78,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_30",
+        "cycles": 440,
+        "instructions": 150,
+        "groups": {
+          "loads": 66,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 27,
+          "alu_compare": 78,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_31",
+        "cycles": 440,
+        "instructions": 150,
+        "groups": {
+          "loads": 66,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 27,
+          "alu_compare": 78,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_32",
+        "cycles": 442,
+        "instructions": 152,
+        "groups": {
+          "loads": 66,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 25,
+          "alu_compare": 82,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_33",
+        "cycles": 442,
+        "instructions": 152,
+        "groups": {
+          "loads": 66,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 25,
+          "alu_compare": 82,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_34",
+        "cycles": 442,
+        "instructions": 152,
+        "groups": {
+          "loads": 66,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 25,
+          "alu_compare": 82,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_35",
+        "cycles": 442,
+        "instructions": 152,
+        "groups": {
+          "loads": 66,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 25,
+          "alu_compare": 82,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_36",
+        "cycles": 442,
+        "instructions": 152,
+        "groups": {
+          "loads": 66,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 25,
+          "alu_compare": 82,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_37",
+        "cycles": 442,
+        "instructions": 152,
+        "groups": {
+          "loads": 66,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 25,
+          "alu_compare": 82,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_38",
+        "cycles": 442,
+        "instructions": 152,
+        "groups": {
+          "loads": 66,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 25,
+          "alu_compare": 82,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_39",
+        "cycles": 442,
+        "instructions": 152,
+        "groups": {
+          "loads": 66,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 25,
+          "alu_compare": 82,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_40",
+        "cycles": 442,
+        "instructions": 152,
+        "groups": {
+          "loads": 66,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 25,
+          "alu_compare": 82,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_41",
+        "cycles": 442,
+        "instructions": 152,
+        "groups": {
+          "loads": 66,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 25,
+          "alu_compare": 82,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_42",
+        "cycles": 442,
+        "instructions": 152,
+        "groups": {
+          "loads": 66,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 25,
+          "alu_compare": 82,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_43",
+        "cycles": 442,
+        "instructions": 152,
+        "groups": {
+          "loads": 66,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 25,
+          "alu_compare": 82,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_44",
+        "cycles": 442,
+        "instructions": 152,
+        "groups": {
+          "loads": 66,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 25,
+          "alu_compare": 82,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_45",
+        "cycles": 442,
+        "instructions": 152,
+        "groups": {
+          "loads": 66,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 25,
+          "alu_compare": 82,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_46",
+        "cycles": 442,
+        "instructions": 152,
+        "groups": {
+          "loads": 66,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 25,
+          "alu_compare": 82,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_47",
+        "cycles": 442,
+        "instructions": 152,
+        "groups": {
+          "loads": 66,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 25,
+          "alu_compare": 82,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_48",
+        "cycles": 442,
+        "instructions": 152,
+        "groups": {
+          "loads": 66,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 25,
+          "alu_compare": 82,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_49",
+        "cycles": 442,
+        "instructions": 152,
+        "groups": {
+          "loads": 66,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 25,
+          "alu_compare": 82,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_50",
+        "cycles": 442,
+        "instructions": 152,
+        "groups": {
+          "loads": 66,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 25,
+          "alu_compare": 82,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_51",
+        "cycles": 442,
+        "instructions": 152,
+        "groups": {
+          "loads": 66,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 25,
+          "alu_compare": 82,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_52",
+        "cycles": 442,
+        "instructions": 152,
+        "groups": {
+          "loads": 66,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 25,
+          "alu_compare": 82,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_53",
+        "cycles": 442,
+        "instructions": 152,
+        "groups": {
+          "loads": 66,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 25,
+          "alu_compare": 82,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_54",
+        "cycles": 442,
+        "instructions": 152,
+        "groups": {
+          "loads": 66,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 25,
+          "alu_compare": 82,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_55",
+        "cycles": 442,
+        "instructions": 152,
+        "groups": {
+          "loads": 66,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 25,
+          "alu_compare": 82,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_56",
+        "cycles": 442,
+        "instructions": 152,
+        "groups": {
+          "loads": 66,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 25,
+          "alu_compare": 82,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_57",
+        "cycles": 442,
+        "instructions": 152,
+        "groups": {
+          "loads": 66,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 25,
+          "alu_compare": 82,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_58",
+        "cycles": 442,
+        "instructions": 152,
+        "groups": {
+          "loads": 66,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 25,
+          "alu_compare": 82,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_59",
+        "cycles": 442,
+        "instructions": 152,
+        "groups": {
+          "loads": 66,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 25,
+          "alu_compare": 82,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_60",
+        "cycles": 442,
+        "instructions": 152,
+        "groups": {
+          "loads": 66,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 25,
+          "alu_compare": 82,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_61",
+        "cycles": 442,
+        "instructions": 152,
+        "groups": {
+          "loads": 66,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 25,
+          "alu_compare": 82,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_62",
+        "cycles": 442,
+        "instructions": 152,
+        "groups": {
+          "loads": 66,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 25,
+          "alu_compare": 82,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_63",
+        "cycles": 442,
+        "instructions": 152,
+        "groups": {
+          "loads": 66,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 25,
+          "alu_compare": 82,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_64",
+        "cycles": 441,
+        "instructions": 151,
+        "groups": {
+          "loads": 68,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 26,
+          "alu_compare": 78,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_65",
+        "cycles": 441,
+        "instructions": 151,
+        "groups": {
+          "loads": 68,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 26,
+          "alu_compare": 78,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_66",
+        "cycles": 441,
+        "instructions": 151,
+        "groups": {
+          "loads": 68,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 26,
+          "alu_compare": 78,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_67",
+        "cycles": 441,
+        "instructions": 151,
+        "groups": {
+          "loads": 68,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 26,
+          "alu_compare": 78,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_68",
+        "cycles": 441,
+        "instructions": 151,
+        "groups": {
+          "loads": 68,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 26,
+          "alu_compare": 78,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_69",
+        "cycles": 441,
+        "instructions": 151,
+        "groups": {
+          "loads": 68,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 26,
+          "alu_compare": 78,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_70",
+        "cycles": 441,
+        "instructions": 151,
+        "groups": {
+          "loads": 68,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 26,
+          "alu_compare": 78,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_71",
+        "cycles": 441,
+        "instructions": 151,
+        "groups": {
+          "loads": 68,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 26,
+          "alu_compare": 78,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_72",
+        "cycles": 441,
+        "instructions": 151,
+        "groups": {
+          "loads": 68,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 26,
+          "alu_compare": 78,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_73",
+        "cycles": 441,
+        "instructions": 151,
+        "groups": {
+          "loads": 68,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 26,
+          "alu_compare": 78,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_74",
+        "cycles": 441,
+        "instructions": 151,
+        "groups": {
+          "loads": 68,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 26,
+          "alu_compare": 78,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_75",
+        "cycles": 441,
+        "instructions": 151,
+        "groups": {
+          "loads": 68,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 26,
+          "alu_compare": 78,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_76",
+        "cycles": 441,
+        "instructions": 151,
+        "groups": {
+          "loads": 68,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 26,
+          "alu_compare": 78,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_77",
+        "cycles": 441,
+        "instructions": 151,
+        "groups": {
+          "loads": 68,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 26,
+          "alu_compare": 78,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_78",
+        "cycles": 441,
+        "instructions": 151,
+        "groups": {
+          "loads": 68,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 26,
+          "alu_compare": 78,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_79",
+        "cycles": 441,
+        "instructions": 151,
+        "groups": {
+          "loads": 68,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 26,
+          "alu_compare": 78,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_80",
+        "cycles": 441,
+        "instructions": 151,
+        "groups": {
+          "loads": 68,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 26,
+          "alu_compare": 78,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_81",
+        "cycles": 441,
+        "instructions": 151,
+        "groups": {
+          "loads": 68,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 26,
+          "alu_compare": 78,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_82",
+        "cycles": 441,
+        "instructions": 151,
+        "groups": {
+          "loads": 68,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 26,
+          "alu_compare": 78,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_83",
+        "cycles": 441,
+        "instructions": 151,
+        "groups": {
+          "loads": 68,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 26,
+          "alu_compare": 78,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_84",
+        "cycles": 441,
+        "instructions": 151,
+        "groups": {
+          "loads": 68,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 26,
+          "alu_compare": 78,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_85",
+        "cycles": 441,
+        "instructions": 151,
+        "groups": {
+          "loads": 68,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 26,
+          "alu_compare": 78,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_86",
+        "cycles": 441,
+        "instructions": 151,
+        "groups": {
+          "loads": 68,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 26,
+          "alu_compare": 78,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_87",
+        "cycles": 441,
+        "instructions": 151,
+        "groups": {
+          "loads": 68,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 26,
+          "alu_compare": 78,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_88",
+        "cycles": 441,
+        "instructions": 151,
+        "groups": {
+          "loads": 68,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 26,
+          "alu_compare": 78,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_89",
+        "cycles": 441,
+        "instructions": 151,
+        "groups": {
+          "loads": 68,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 26,
+          "alu_compare": 78,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_90",
+        "cycles": 441,
+        "instructions": 151,
+        "groups": {
+          "loads": 68,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 26,
+          "alu_compare": 78,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_91",
+        "cycles": 441,
+        "instructions": 151,
+        "groups": {
+          "loads": 68,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 26,
+          "alu_compare": 78,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_92",
+        "cycles": 441,
+        "instructions": 151,
+        "groups": {
+          "loads": 68,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 26,
+          "alu_compare": 78,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_93",
+        "cycles": 441,
+        "instructions": 151,
+        "groups": {
+          "loads": 68,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 26,
+          "alu_compare": 78,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_94",
+        "cycles": 441,
+        "instructions": 151,
+        "groups": {
+          "loads": 68,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 26,
+          "alu_compare": 78,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_95",
+        "cycles": 441,
+        "instructions": 151,
+        "groups": {
+          "loads": 68,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 26,
+          "alu_compare": 78,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_96",
+        "cycles": 443,
+        "instructions": 153,
+        "groups": {
+          "loads": 68,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 24,
+          "alu_compare": 82,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_97",
+        "cycles": 443,
+        "instructions": 153,
+        "groups": {
+          "loads": 68,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 24,
+          "alu_compare": 82,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_98",
+        "cycles": 443,
+        "instructions": 153,
+        "groups": {
+          "loads": 68,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 24,
+          "alu_compare": 82,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_99",
+        "cycles": 443,
+        "instructions": 153,
+        "groups": {
+          "loads": 68,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 24,
+          "alu_compare": 82,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_100",
+        "cycles": 443,
+        "instructions": 153,
+        "groups": {
+          "loads": 68,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 24,
+          "alu_compare": 82,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_101",
+        "cycles": 443,
+        "instructions": 153,
+        "groups": {
+          "loads": 68,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 24,
+          "alu_compare": 82,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_102",
+        "cycles": 443,
+        "instructions": 153,
+        "groups": {
+          "loads": 68,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 24,
+          "alu_compare": 82,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_103",
+        "cycles": 443,
+        "instructions": 153,
+        "groups": {
+          "loads": 68,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 24,
+          "alu_compare": 82,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_104",
+        "cycles": 443,
+        "instructions": 153,
+        "groups": {
+          "loads": 68,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 24,
+          "alu_compare": 82,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_105",
+        "cycles": 443,
+        "instructions": 153,
+        "groups": {
+          "loads": 68,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 24,
+          "alu_compare": 82,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_106",
+        "cycles": 443,
+        "instructions": 153,
+        "groups": {
+          "loads": 68,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 24,
+          "alu_compare": 82,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_107",
+        "cycles": 443,
+        "instructions": 153,
+        "groups": {
+          "loads": 68,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 24,
+          "alu_compare": 82,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_108",
+        "cycles": 443,
+        "instructions": 153,
+        "groups": {
+          "loads": 68,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 24,
+          "alu_compare": 82,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_109",
+        "cycles": 443,
+        "instructions": 153,
+        "groups": {
+          "loads": 68,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 24,
+          "alu_compare": 82,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_110",
+        "cycles": 443,
+        "instructions": 153,
+        "groups": {
+          "loads": 68,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 24,
+          "alu_compare": 82,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_111",
+        "cycles": 443,
+        "instructions": 153,
+        "groups": {
+          "loads": 68,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 24,
+          "alu_compare": 82,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_112",
+        "cycles": 443,
+        "instructions": 153,
+        "groups": {
+          "loads": 68,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 24,
+          "alu_compare": 82,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_113",
+        "cycles": 443,
+        "instructions": 153,
+        "groups": {
+          "loads": 68,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 24,
+          "alu_compare": 82,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_114",
+        "cycles": 443,
+        "instructions": 153,
+        "groups": {
+          "loads": 68,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 24,
+          "alu_compare": 82,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_115",
+        "cycles": 443,
+        "instructions": 153,
+        "groups": {
+          "loads": 68,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 24,
+          "alu_compare": 82,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_116",
+        "cycles": 443,
+        "instructions": 153,
+        "groups": {
+          "loads": 68,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 24,
+          "alu_compare": 82,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_117",
+        "cycles": 443,
+        "instructions": 153,
+        "groups": {
+          "loads": 68,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 24,
+          "alu_compare": 82,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_118",
+        "cycles": 443,
+        "instructions": 153,
+        "groups": {
+          "loads": 68,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 24,
+          "alu_compare": 82,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_119",
+        "cycles": 443,
+        "instructions": 153,
+        "groups": {
+          "loads": 68,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 24,
+          "alu_compare": 82,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_120",
+        "cycles": 443,
+        "instructions": 153,
+        "groups": {
+          "loads": 68,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 24,
+          "alu_compare": 82,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_121",
+        "cycles": 443,
+        "instructions": 153,
+        "groups": {
+          "loads": 68,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 24,
+          "alu_compare": 82,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_122",
+        "cycles": 443,
+        "instructions": 153,
+        "groups": {
+          "loads": 68,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 24,
+          "alu_compare": 82,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_123",
+        "cycles": 443,
+        "instructions": 153,
+        "groups": {
+          "loads": 68,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 24,
+          "alu_compare": 82,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_124",
+        "cycles": 443,
+        "instructions": 153,
+        "groups": {
+          "loads": 68,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 24,
+          "alu_compare": 82,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_125",
+        "cycles": 443,
+        "instructions": 153,
+        "groups": {
+          "loads": 68,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 24,
+          "alu_compare": 82,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_126",
+        "cycles": 443,
+        "instructions": 153,
+        "groups": {
+          "loads": 68,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 24,
+          "alu_compare": 82,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_127",
+        "cycles": 443,
+        "instructions": 153,
+        "groups": {
+          "loads": 68,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 24,
+          "alu_compare": 82,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_128",
+        "cycles": 440,
+        "instructions": 150,
+        "groups": {
+          "loads": 66,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 27,
+          "alu_compare": 78,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_129",
+        "cycles": 440,
+        "instructions": 150,
+        "groups": {
+          "loads": 66,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 27,
+          "alu_compare": 78,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_130",
+        "cycles": 440,
+        "instructions": 150,
+        "groups": {
+          "loads": 66,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 27,
+          "alu_compare": 78,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_131",
+        "cycles": 440,
+        "instructions": 150,
+        "groups": {
+          "loads": 66,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 27,
+          "alu_compare": 78,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_132",
+        "cycles": 440,
+        "instructions": 150,
+        "groups": {
+          "loads": 66,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 27,
+          "alu_compare": 78,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_133",
+        "cycles": 440,
+        "instructions": 150,
+        "groups": {
+          "loads": 66,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 27,
+          "alu_compare": 78,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_134",
+        "cycles": 440,
+        "instructions": 150,
+        "groups": {
+          "loads": 66,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 27,
+          "alu_compare": 78,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_135",
+        "cycles": 440,
+        "instructions": 150,
+        "groups": {
+          "loads": 66,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 27,
+          "alu_compare": 78,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_136",
+        "cycles": 440,
+        "instructions": 150,
+        "groups": {
+          "loads": 66,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 27,
+          "alu_compare": 78,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_137",
+        "cycles": 440,
+        "instructions": 150,
+        "groups": {
+          "loads": 66,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 27,
+          "alu_compare": 78,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_138",
+        "cycles": 440,
+        "instructions": 150,
+        "groups": {
+          "loads": 66,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 27,
+          "alu_compare": 78,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_139",
+        "cycles": 440,
+        "instructions": 150,
+        "groups": {
+          "loads": 66,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 27,
+          "alu_compare": 78,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_140",
+        "cycles": 440,
+        "instructions": 150,
+        "groups": {
+          "loads": 66,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 27,
+          "alu_compare": 78,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_141",
+        "cycles": 440,
+        "instructions": 150,
+        "groups": {
+          "loads": 66,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 27,
+          "alu_compare": 78,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_142",
+        "cycles": 440,
+        "instructions": 150,
+        "groups": {
+          "loads": 66,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 27,
+          "alu_compare": 78,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_143",
+        "cycles": 440,
+        "instructions": 150,
+        "groups": {
+          "loads": 66,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 27,
+          "alu_compare": 78,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_144",
+        "cycles": 440,
+        "instructions": 150,
+        "groups": {
+          "loads": 66,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 27,
+          "alu_compare": 78,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_145",
+        "cycles": 440,
+        "instructions": 150,
+        "groups": {
+          "loads": 66,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 27,
+          "alu_compare": 78,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_146",
+        "cycles": 440,
+        "instructions": 150,
+        "groups": {
+          "loads": 66,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 27,
+          "alu_compare": 78,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_147",
+        "cycles": 440,
+        "instructions": 150,
+        "groups": {
+          "loads": 66,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 27,
+          "alu_compare": 78,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_148",
+        "cycles": 440,
+        "instructions": 150,
+        "groups": {
+          "loads": 66,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 27,
+          "alu_compare": 78,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_149",
+        "cycles": 440,
+        "instructions": 150,
+        "groups": {
+          "loads": 66,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 27,
+          "alu_compare": 78,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_150",
+        "cycles": 440,
+        "instructions": 150,
+        "groups": {
+          "loads": 66,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 27,
+          "alu_compare": 78,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_151",
+        "cycles": 440,
+        "instructions": 150,
+        "groups": {
+          "loads": 66,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 27,
+          "alu_compare": 78,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_152",
+        "cycles": 440,
+        "instructions": 150,
+        "groups": {
+          "loads": 66,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 27,
+          "alu_compare": 78,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_153",
+        "cycles": 440,
+        "instructions": 150,
+        "groups": {
+          "loads": 66,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 27,
+          "alu_compare": 78,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_154",
+        "cycles": 440,
+        "instructions": 150,
+        "groups": {
+          "loads": 66,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 27,
+          "alu_compare": 78,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_155",
+        "cycles": 440,
+        "instructions": 150,
+        "groups": {
+          "loads": 66,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 27,
+          "alu_compare": 78,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_156",
+        "cycles": 440,
+        "instructions": 150,
+        "groups": {
+          "loads": 66,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 27,
+          "alu_compare": 78,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_157",
+        "cycles": 440,
+        "instructions": 150,
+        "groups": {
+          "loads": 66,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 27,
+          "alu_compare": 78,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_158",
+        "cycles": 440,
+        "instructions": 150,
+        "groups": {
+          "loads": 66,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 27,
+          "alu_compare": 78,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_159",
+        "cycles": 440,
+        "instructions": 150,
+        "groups": {
+          "loads": 66,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 27,
+          "alu_compare": 78,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_160",
+        "cycles": 442,
+        "instructions": 152,
+        "groups": {
+          "loads": 66,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 25,
+          "alu_compare": 82,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_161",
+        "cycles": 442,
+        "instructions": 152,
+        "groups": {
+          "loads": 66,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 25,
+          "alu_compare": 82,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_162",
+        "cycles": 442,
+        "instructions": 152,
+        "groups": {
+          "loads": 66,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 25,
+          "alu_compare": 82,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_163",
+        "cycles": 442,
+        "instructions": 152,
+        "groups": {
+          "loads": 66,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 25,
+          "alu_compare": 82,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_164",
+        "cycles": 442,
+        "instructions": 152,
+        "groups": {
+          "loads": 66,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 25,
+          "alu_compare": 82,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_165",
+        "cycles": 442,
+        "instructions": 152,
+        "groups": {
+          "loads": 66,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 25,
+          "alu_compare": 82,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_166",
+        "cycles": 442,
+        "instructions": 152,
+        "groups": {
+          "loads": 66,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 25,
+          "alu_compare": 82,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_167",
+        "cycles": 442,
+        "instructions": 152,
+        "groups": {
+          "loads": 66,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 25,
+          "alu_compare": 82,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_168",
+        "cycles": 442,
+        "instructions": 152,
+        "groups": {
+          "loads": 66,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 25,
+          "alu_compare": 82,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_169",
+        "cycles": 442,
+        "instructions": 152,
+        "groups": {
+          "loads": 66,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 25,
+          "alu_compare": 82,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_170",
+        "cycles": 442,
+        "instructions": 152,
+        "groups": {
+          "loads": 66,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 25,
+          "alu_compare": 82,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_171",
+        "cycles": 442,
+        "instructions": 152,
+        "groups": {
+          "loads": 66,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 25,
+          "alu_compare": 82,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_172",
+        "cycles": 442,
+        "instructions": 152,
+        "groups": {
+          "loads": 66,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 25,
+          "alu_compare": 82,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_173",
+        "cycles": 442,
+        "instructions": 152,
+        "groups": {
+          "loads": 66,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 25,
+          "alu_compare": 82,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_174",
+        "cycles": 442,
+        "instructions": 152,
+        "groups": {
+          "loads": 66,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 25,
+          "alu_compare": 82,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_175",
+        "cycles": 442,
+        "instructions": 152,
+        "groups": {
+          "loads": 66,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 25,
+          "alu_compare": 82,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_176",
+        "cycles": 442,
+        "instructions": 152,
+        "groups": {
+          "loads": 66,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 25,
+          "alu_compare": 82,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_177",
+        "cycles": 442,
+        "instructions": 152,
+        "groups": {
+          "loads": 66,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 25,
+          "alu_compare": 82,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_178",
+        "cycles": 442,
+        "instructions": 152,
+        "groups": {
+          "loads": 66,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 25,
+          "alu_compare": 82,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_179",
+        "cycles": 442,
+        "instructions": 152,
+        "groups": {
+          "loads": 66,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 25,
+          "alu_compare": 82,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_180",
+        "cycles": 442,
+        "instructions": 152,
+        "groups": {
+          "loads": 66,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 25,
+          "alu_compare": 82,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_181",
+        "cycles": 442,
+        "instructions": 152,
+        "groups": {
+          "loads": 66,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 25,
+          "alu_compare": 82,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_182",
+        "cycles": 442,
+        "instructions": 152,
+        "groups": {
+          "loads": 66,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 25,
+          "alu_compare": 82,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_183",
+        "cycles": 442,
+        "instructions": 152,
+        "groups": {
+          "loads": 66,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 25,
+          "alu_compare": 82,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_184",
+        "cycles": 442,
+        "instructions": 152,
+        "groups": {
+          "loads": 66,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 25,
+          "alu_compare": 82,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_185",
+        "cycles": 442,
+        "instructions": 152,
+        "groups": {
+          "loads": 66,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 25,
+          "alu_compare": 82,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_186",
+        "cycles": 442,
+        "instructions": 152,
+        "groups": {
+          "loads": 66,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 25,
+          "alu_compare": 82,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_187",
+        "cycles": 442,
+        "instructions": 152,
+        "groups": {
+          "loads": 66,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 25,
+          "alu_compare": 82,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_188",
+        "cycles": 442,
+        "instructions": 152,
+        "groups": {
+          "loads": 66,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 25,
+          "alu_compare": 82,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_189",
+        "cycles": 442,
+        "instructions": 152,
+        "groups": {
+          "loads": 66,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 25,
+          "alu_compare": 82,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_190",
+        "cycles": 442,
+        "instructions": 152,
+        "groups": {
+          "loads": 66,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 25,
+          "alu_compare": 82,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_191",
+        "cycles": 442,
+        "instructions": 152,
+        "groups": {
+          "loads": 66,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 25,
+          "alu_compare": 82,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_192",
+        "cycles": 441,
+        "instructions": 151,
+        "groups": {
+          "loads": 68,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 26,
+          "alu_compare": 78,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_193",
+        "cycles": 441,
+        "instructions": 151,
+        "groups": {
+          "loads": 68,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 26,
+          "alu_compare": 78,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_194",
+        "cycles": 441,
+        "instructions": 151,
+        "groups": {
+          "loads": 68,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 26,
+          "alu_compare": 78,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_195",
+        "cycles": 441,
+        "instructions": 151,
+        "groups": {
+          "loads": 68,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 26,
+          "alu_compare": 78,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_196",
+        "cycles": 441,
+        "instructions": 151,
+        "groups": {
+          "loads": 68,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 26,
+          "alu_compare": 78,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_197",
+        "cycles": 441,
+        "instructions": 151,
+        "groups": {
+          "loads": 68,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 26,
+          "alu_compare": 78,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_198",
+        "cycles": 441,
+        "instructions": 151,
+        "groups": {
+          "loads": 68,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 26,
+          "alu_compare": 78,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_199",
+        "cycles": 441,
+        "instructions": 151,
+        "groups": {
+          "loads": 68,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 26,
+          "alu_compare": 78,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_200",
+        "cycles": 441,
+        "instructions": 151,
+        "groups": {
+          "loads": 68,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 26,
+          "alu_compare": 78,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_201",
+        "cycles": 441,
+        "instructions": 151,
+        "groups": {
+          "loads": 68,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 26,
+          "alu_compare": 78,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_202",
+        "cycles": 441,
+        "instructions": 151,
+        "groups": {
+          "loads": 68,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 26,
+          "alu_compare": 78,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_203",
+        "cycles": 441,
+        "instructions": 151,
+        "groups": {
+          "loads": 68,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 26,
+          "alu_compare": 78,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_204",
+        "cycles": 441,
+        "instructions": 151,
+        "groups": {
+          "loads": 68,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 26,
+          "alu_compare": 78,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_205",
+        "cycles": 441,
+        "instructions": 151,
+        "groups": {
+          "loads": 68,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 26,
+          "alu_compare": 78,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_206",
+        "cycles": 441,
+        "instructions": 151,
+        "groups": {
+          "loads": 68,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 26,
+          "alu_compare": 78,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_207",
+        "cycles": 441,
+        "instructions": 151,
+        "groups": {
+          "loads": 68,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 26,
+          "alu_compare": 78,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_208",
+        "cycles": 441,
+        "instructions": 151,
+        "groups": {
+          "loads": 68,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 26,
+          "alu_compare": 78,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_209",
+        "cycles": 441,
+        "instructions": 151,
+        "groups": {
+          "loads": 68,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 26,
+          "alu_compare": 78,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_210",
+        "cycles": 441,
+        "instructions": 151,
+        "groups": {
+          "loads": 68,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 26,
+          "alu_compare": 78,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_211",
+        "cycles": 441,
+        "instructions": 151,
+        "groups": {
+          "loads": 68,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 26,
+          "alu_compare": 78,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_212",
+        "cycles": 441,
+        "instructions": 151,
+        "groups": {
+          "loads": 68,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 26,
+          "alu_compare": 78,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_213",
+        "cycles": 441,
+        "instructions": 151,
+        "groups": {
+          "loads": 68,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 26,
+          "alu_compare": 78,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_214",
+        "cycles": 441,
+        "instructions": 151,
+        "groups": {
+          "loads": 68,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 26,
+          "alu_compare": 78,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_215",
+        "cycles": 441,
+        "instructions": 151,
+        "groups": {
+          "loads": 68,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 26,
+          "alu_compare": 78,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_216",
+        "cycles": 441,
+        "instructions": 151,
+        "groups": {
+          "loads": 68,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 26,
+          "alu_compare": 78,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_217",
+        "cycles": 441,
+        "instructions": 151,
+        "groups": {
+          "loads": 68,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 26,
+          "alu_compare": 78,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_218",
+        "cycles": 441,
+        "instructions": 151,
+        "groups": {
+          "loads": 68,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 26,
+          "alu_compare": 78,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_219",
+        "cycles": 441,
+        "instructions": 151,
+        "groups": {
+          "loads": 68,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 26,
+          "alu_compare": 78,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_220",
+        "cycles": 441,
+        "instructions": 151,
+        "groups": {
+          "loads": 68,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 26,
+          "alu_compare": 78,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_221",
+        "cycles": 441,
+        "instructions": 151,
+        "groups": {
+          "loads": 68,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 26,
+          "alu_compare": 78,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_222",
+        "cycles": 441,
+        "instructions": 151,
+        "groups": {
+          "loads": 68,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 26,
+          "alu_compare": 78,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_223",
+        "cycles": 441,
+        "instructions": 151,
+        "groups": {
+          "loads": 68,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 26,
+          "alu_compare": 78,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_224",
+        "cycles": 443,
+        "instructions": 153,
+        "groups": {
+          "loads": 68,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 24,
+          "alu_compare": 82,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_225",
+        "cycles": 443,
+        "instructions": 153,
+        "groups": {
+          "loads": 68,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 24,
+          "alu_compare": 82,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_226",
+        "cycles": 443,
+        "instructions": 153,
+        "groups": {
+          "loads": 68,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 24,
+          "alu_compare": 82,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_227",
+        "cycles": 443,
+        "instructions": 153,
+        "groups": {
+          "loads": 68,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 24,
+          "alu_compare": 82,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_228",
+        "cycles": 443,
+        "instructions": 153,
+        "groups": {
+          "loads": 68,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 24,
+          "alu_compare": 82,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_229",
+        "cycles": 443,
+        "instructions": 153,
+        "groups": {
+          "loads": 68,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 24,
+          "alu_compare": 82,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_230",
+        "cycles": 443,
+        "instructions": 153,
+        "groups": {
+          "loads": 68,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 24,
+          "alu_compare": 82,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_231",
+        "cycles": 443,
+        "instructions": 153,
+        "groups": {
+          "loads": 68,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 24,
+          "alu_compare": 82,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_232",
+        "cycles": 443,
+        "instructions": 153,
+        "groups": {
+          "loads": 68,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 24,
+          "alu_compare": 82,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_233",
+        "cycles": 443,
+        "instructions": 153,
+        "groups": {
+          "loads": 68,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 24,
+          "alu_compare": 82,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_234",
+        "cycles": 443,
+        "instructions": 153,
+        "groups": {
+          "loads": 68,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 24,
+          "alu_compare": 82,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_235",
+        "cycles": 443,
+        "instructions": 153,
+        "groups": {
+          "loads": 68,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 24,
+          "alu_compare": 82,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_236",
+        "cycles": 443,
+        "instructions": 153,
+        "groups": {
+          "loads": 68,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 24,
+          "alu_compare": 82,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_237",
+        "cycles": 443,
+        "instructions": 153,
+        "groups": {
+          "loads": 68,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 24,
+          "alu_compare": 82,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_238",
+        "cycles": 443,
+        "instructions": 153,
+        "groups": {
+          "loads": 68,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 24,
+          "alu_compare": 82,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_239",
+        "cycles": 443,
+        "instructions": 153,
+        "groups": {
+          "loads": 68,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 24,
+          "alu_compare": 82,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_240",
+        "cycles": 443,
+        "instructions": 153,
+        "groups": {
+          "loads": 68,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 24,
+          "alu_compare": 82,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_241",
+        "cycles": 443,
+        "instructions": 153,
+        "groups": {
+          "loads": 68,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 24,
+          "alu_compare": 82,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_242",
+        "cycles": 443,
+        "instructions": 153,
+        "groups": {
+          "loads": 68,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 24,
+          "alu_compare": 82,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_243",
+        "cycles": 443,
+        "instructions": 153,
+        "groups": {
+          "loads": 68,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 24,
+          "alu_compare": 82,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_244",
+        "cycles": 443,
+        "instructions": 153,
+        "groups": {
+          "loads": 68,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 24,
+          "alu_compare": 82,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_245",
+        "cycles": 443,
+        "instructions": 153,
+        "groups": {
+          "loads": 68,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 24,
+          "alu_compare": 82,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_246",
+        "cycles": 443,
+        "instructions": 153,
+        "groups": {
+          "loads": 68,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 24,
+          "alu_compare": 82,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_247",
+        "cycles": 443,
+        "instructions": 153,
+        "groups": {
+          "loads": 68,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 24,
+          "alu_compare": 82,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_248",
+        "cycles": 443,
+        "instructions": 153,
+        "groups": {
+          "loads": 68,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 24,
+          "alu_compare": 82,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_249",
+        "cycles": 443,
+        "instructions": 153,
+        "groups": {
+          "loads": 68,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 24,
+          "alu_compare": 82,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_250",
+        "cycles": 443,
+        "instructions": 153,
+        "groups": {
+          "loads": 68,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 24,
+          "alu_compare": 82,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_251",
+        "cycles": 443,
+        "instructions": 153,
+        "groups": {
+          "loads": 68,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 24,
+          "alu_compare": 82,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_252",
+        "cycles": 443,
+        "instructions": 153,
+        "groups": {
+          "loads": 68,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 24,
+          "alu_compare": 82,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_253",
+        "cycles": 443,
+        "instructions": 153,
+        "groups": {
+          "loads": 68,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 24,
+          "alu_compare": 82,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_254",
+        "cycles": 443,
+        "instructions": 153,
+        "groups": {
+          "loads": 68,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 24,
+          "alu_compare": 82,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_255",
+        "cycles": 443,
+        "instructions": 153,
+        "groups": {
+          "loads": 68,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 24,
+          "alu_compare": 82,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_256",
+        "cycles": 440,
+        "instructions": 150,
+        "groups": {
+          "loads": 66,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 27,
+          "alu_compare": 78,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_257",
+        "cycles": 440,
+        "instructions": 150,
+        "groups": {
+          "loads": 66,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 27,
+          "alu_compare": 78,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_32767",
+        "cycles": 443,
+        "instructions": 153,
+        "groups": {
+          "loads": 68,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 24,
+          "alu_compare": 82,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_32768",
+        "cycles": 440,
+        "instructions": 150,
+        "groups": {
+          "loads": 66,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 27,
+          "alu_compare": 78,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_65534",
+        "cycles": 443,
+        "instructions": 153,
+        "groups": {
+          "loads": 68,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 24,
+          "alu_compare": 82,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      },
+      {
+        "case": "value_65535",
+        "cycles": 443,
+        "instructions": 153,
+        "groups": {
+          "loads": 68,
+          "stores": 106,
+          "shifts_rotates": 60,
+          "transfers": 76,
+          "control_flags": 24,
+          "alu_compare": 82,
+          "hardware_saves": 21,
+          "calls_returns": 6
+        }
+      }
+    ],
+    "method": "Instruction-level replay of every frozen R150 odd-factor input. Exact reassembled bytes and per-case cycles/instructions/output match the independent native calibration. Inline source spans come from numbered 64tass listing; high output stores outside an inline marker remain benchmark-owned. Memory categories attribute instruction cycles, not separate bus accesses.",
+    "sha256": {
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round151/profile.py": "e3cf07c3b8618b6a9acdd434ef71c5fb5ac028cf6542c335d12853d0a5212931",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round150/calibration/artifacts/zeropage-r150/odd_constant_multiply/workload.prg": "e61dfac2a7932322413f8cc5dd636dcf3c3cb44b63f0989546b94130d55c853b",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round150/calibration/artifacts/zeropage-r150/odd_constant_multiply/workload.prg.asm": "daf8f89cbb54bb6a37b4df117a084c156fce7a77dd5fe907e3abea4700afb7f6",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round150/calibration/artifacts/zeropage-r150/odd_constant_multiply/workload.prg.labels": "7fa21f32c04f5d43bc2c22d2dfcb865d456efb6d8e75532887ef27e67e5909e1",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round151/profile/odd.lst": "b21480e7df1fa75d8f16f50a9a10cf6b5e5cf7711413fb92cef9a6853eaae596",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round150/calibration/measurements.json": "6d4e161c89f674ae60b1ba1ba92b2bd60afd3a9dd1504f3575b5263c7359f815",
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round13/peddle-profile.dylib": "a16fc2bf1029caf7c2e4e8c75902e930780d722ff30029a4c170a6e1960ffe49"
+    }
+  },
+  "artifacts": {
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round151/calls-portable/artifacts/zeropage-static/branch/workload.prg": "1fb2f4201a006b9233c10c9578115571d2ad97fe537e774e486b7e61ad149aa6",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round151/calls-portable/artifacts/zeropage-static/branch/workload.prg.labels": "e56ef0b658d1e35760e08406bb745d6e4f5d04463f3357155904327e78fb4f88",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round151/calls-portable/artifacts/zeropage-static/branch/workload.prg.zpmap.json": "877ffc03d56ff3b2108522de9e4099ef3c9281306e2cf408f7d0ffab573197b8",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round151/calls-portable/artifacts/zeropage-static/branch/workload.prg.asm": "029b788b335b3e9ee8b893163c6a6294429f06117d678f48ef606e9dbe42bb8e",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round151/calls-portable/artifacts/zeropage-static/leaf/workload.prg": "26f63640cb60f3915f08b8047dbd5ea711d488268d2de4ba6958c4a88c66c67d",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round151/calls-portable/artifacts/zeropage-static/leaf/workload.prg.labels": "80b14c1faf011a9cdb325187294699d082fc9321a77258e03bbd1da7057b524d",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round151/calls-portable/artifacts/zeropage-static/leaf/workload.prg.zpmap.json": "30e44efd6ab844914abb9619601f95cf8339e91495e0ddbee83ed9f73f237256",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round151/calls-portable/artifacts/zeropage-static/leaf/workload.prg.asm": "02ebee92db76267fb949f418f44b7923d838a8ffa0571ae6e211a8b4c6aa2f1c",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round151/calls-portable/artifacts/zeropage-static/nested/workload.prg": "eda2909ff1686d300c958e7d153574ff5d91905fa2ca3dcee38a805d32310592",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round151/calls-portable/artifacts/zeropage-static/nested/workload.prg.labels": "aceed603971dc8696531b8a20fbe37797ddaa76ad1729526a3e81a7f13a3a0d7",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round151/calls-portable/artifacts/zeropage-static/nested/workload.prg.zpmap.json": "cbc5002fb5ac1b27eeecb8e3bf979a9eb70ddc3eca74c14822aafd5bc5ea318f",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round151/calls-portable/artifacts/zeropage-static/nested/workload.prg.asm": "077ebdc52632394eff54e03f22711b8cc1180a2a48dbe8441287f8fde0f48821",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round151/calls-portable/artifacts/zeropage-stack/branch/workload.prg": "6482124f2b0a9a0a1d3739fa548ec0260b145b7d76c7e11d6c9630b1f8a6f51e",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round151/calls-portable/artifacts/zeropage-stack/branch/workload.prg.labels": "17437d02ccc850a3425bdfd593893365bbcadac9d6b9c9414604a38e65d03932",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round151/calls-portable/artifacts/zeropage-stack/branch/workload.prg.zpmap.json": "fbb96846b8be10b1060548614e2f46a41750ece3c1b53761a4acd3580bd760c4",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round151/calls-portable/artifacts/zeropage-stack/branch/workload.prg.asm": "9206f9c9877099d6b0158ab7df2e9464818c5f952b9a8a0e8db7407321e51c6d",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round151/calls-portable/artifacts/zeropage-stack/leaf/workload.prg": "3608be81fd37a1aa706f58fa937234dd76db028fc09dbddd4ca9aa68dd08d615",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round151/calls-portable/artifacts/zeropage-stack/leaf/workload.prg.labels": "386baec39d40cfaef99e249e7d9eb3c7ee3d43a003e9c73620c61f7748eddaed",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round151/calls-portable/artifacts/zeropage-stack/leaf/workload.prg.zpmap.json": "35415c68b02f6e8eba4f9b3d4817f67b3d2d2d892feddd76896644abf2298e13",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round151/calls-portable/artifacts/zeropage-stack/leaf/workload.prg.asm": "4ec182e7b20c291ff5f20d6422327cb7c8028d75bc7777f24a7ae190be7b514a",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round151/calls-portable/artifacts/zeropage-stack/nested/workload.prg": "f1c8368538fd5740ea0cda976c7c0671cfdb90f4d5ca74ba825b4f826a9c33c6",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round151/calls-portable/artifacts/zeropage-stack/nested/workload.prg.labels": "91d57db1005f8f4a99b1e4e268e63e4566ec674c026e1888e22ade078feac87a",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round151/calls-portable/artifacts/zeropage-stack/nested/workload.prg.zpmap.json": "cbfb3f5de4ee2d5462e829c9a9913391417515f988082b4fcdcc01cac4fceac5",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round151/calls-portable/artifacts/zeropage-stack/nested/workload.prg.asm": "b4f4f8eaef8d02b0d9d32c1e427a17ea4a8ccbb623b7ece184d2a71be8626a53",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round151/calls-portable/artifacts/oscar64-size/branch/workload.lbl": "9818533df32e4aca292f36003212d5b2bb7cfffda7b633149b10ea9dc3adf2da",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round151/calls-portable/artifacts/oscar64-size/branch/workload.asm": "1c0ec9e5a197bb6d2f12c9728564779b024d38587c880f5e8ab421956b60aaae",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round151/calls-portable/artifacts/oscar64-size/branch/workload.prg": "4bbdde5ef3a27adf939eb6899b181dbf298bc174229e250e4602625dc7bd7304",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round151/calls-portable/artifacts/oscar64-size/branch/workload.dbj": "bfd19f5027d588985130f9725582686a5e016cd794de13c9f216e993887deecd",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round151/calls-portable/artifacts/oscar64-size/branch/workload.int": "18a33f7d0b279c439ab2e0dd126f521b8aa89b6295e39c4cb64c107c04d78503",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round151/calls-portable/artifacts/oscar64-size/branch/workload.map": "7f5e01f977865ff3d4516b4da78553c4b5e1d1f5253cb0362ab1433d6d0f5352",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round151/calls-portable/artifacts/oscar64-size/leaf/workload.lbl": "1fa1307b596814c617a6038c70aa145fff31d7e01f37332ef6ef0d09c98ef750",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round151/calls-portable/artifacts/oscar64-size/leaf/workload.asm": "bd3d3266175eb5680534c2cff052c4948e6c646117a439cdf9558e83002030a6",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round151/calls-portable/artifacts/oscar64-size/leaf/workload.prg": "ad2291203055e2c6e20054dfbce1bf611bcb70c5eae7edc31e9f138e2430b5c3",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round151/calls-portable/artifacts/oscar64-size/leaf/workload.dbj": "2fc4b4320e0fddc0d7ce5a289350f2528cf9cdcb5e1d1de8bfaa44f3354b4495",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round151/calls-portable/artifacts/oscar64-size/leaf/workload.int": "ce5d1d0f73f7f6ebf65cd03ed70af13f42e11af31454f4edf37bae07f9405ef1",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round151/calls-portable/artifacts/oscar64-size/leaf/workload.map": "b744d786c024bf8c10b79aba1d0b1eaa789d035fbed122b8f442a31f56d9ea84",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round151/calls-portable/artifacts/oscar64-size/nested/workload.lbl": "a0bb82c49e817781508a9ca4f61a4fa8a03879d571edc7b904f90120f2c7ed21",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round151/calls-portable/artifacts/oscar64-size/nested/workload.asm": "6d7fa1f42635251502352105d952a34ed827af0a3e0cbb0f78a395250a706f8d",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round151/calls-portable/artifacts/oscar64-size/nested/workload.prg": "3bb3f247e58fe0cb19971053698f647042c5c9816d897af450e874769e7d5ce1",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round151/calls-portable/artifacts/oscar64-size/nested/workload.dbj": "20af1897f806049586b83b1336a1e76361de58fdd6cdfaf236362fba7878a40a",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round151/calls-portable/artifacts/oscar64-size/nested/workload.int": "3f9d62170bc970b47605cef8513d3733ff87b4fb0777a1338196e4b8db03af0c",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round151/calls-portable/artifacts/oscar64-size/nested/workload.map": "37951778e22ac84da5996046bb8e0d2ead74ade17b3b3ce919cad577261236f7",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round151/calls-portable/artifacts/oscar64-speed/branch/workload.lbl": "9818533df32e4aca292f36003212d5b2bb7cfffda7b633149b10ea9dc3adf2da",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round151/calls-portable/artifacts/oscar64-speed/branch/workload.asm": "1c0ec9e5a197bb6d2f12c9728564779b024d38587c880f5e8ab421956b60aaae",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round151/calls-portable/artifacts/oscar64-speed/branch/workload.prg": "4bbdde5ef3a27adf939eb6899b181dbf298bc174229e250e4602625dc7bd7304",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round151/calls-portable/artifacts/oscar64-speed/branch/workload.dbj": "bfd19f5027d588985130f9725582686a5e016cd794de13c9f216e993887deecd",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round151/calls-portable/artifacts/oscar64-speed/branch/workload.int": "18a33f7d0b279c439ab2e0dd126f521b8aa89b6295e39c4cb64c107c04d78503",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round151/calls-portable/artifacts/oscar64-speed/branch/workload.map": "7f5e01f977865ff3d4516b4da78553c4b5e1d1f5253cb0362ab1433d6d0f5352",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round151/calls-portable/artifacts/oscar64-speed/leaf/workload.lbl": "1fa1307b596814c617a6038c70aa145fff31d7e01f37332ef6ef0d09c98ef750",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round151/calls-portable/artifacts/oscar64-speed/leaf/workload.asm": "bd3d3266175eb5680534c2cff052c4948e6c646117a439cdf9558e83002030a6",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round151/calls-portable/artifacts/oscar64-speed/leaf/workload.prg": "ad2291203055e2c6e20054dfbce1bf611bcb70c5eae7edc31e9f138e2430b5c3",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round151/calls-portable/artifacts/oscar64-speed/leaf/workload.dbj": "2fc4b4320e0fddc0d7ce5a289350f2528cf9cdcb5e1d1de8bfaa44f3354b4495",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round151/calls-portable/artifacts/oscar64-speed/leaf/workload.int": "ce5d1d0f73f7f6ebf65cd03ed70af13f42e11af31454f4edf37bae07f9405ef1",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round151/calls-portable/artifacts/oscar64-speed/leaf/workload.map": "b744d786c024bf8c10b79aba1d0b1eaa789d035fbed122b8f442a31f56d9ea84",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round151/calls-portable/artifacts/oscar64-speed/nested/workload.lbl": "a0bb82c49e817781508a9ca4f61a4fa8a03879d571edc7b904f90120f2c7ed21",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round151/calls-portable/artifacts/oscar64-speed/nested/workload.asm": "6d7fa1f42635251502352105d952a34ed827af0a3e0cbb0f78a395250a706f8d",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round151/calls-portable/artifacts/oscar64-speed/nested/workload.prg": "3bb3f247e58fe0cb19971053698f647042c5c9816d897af450e874769e7d5ce1",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round151/calls-portable/artifacts/oscar64-speed/nested/workload.dbj": "20af1897f806049586b83b1336a1e76361de58fdd6cdfaf236362fba7878a40a",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round151/calls-portable/artifacts/oscar64-speed/nested/workload.int": "3f9d62170bc970b47605cef8513d3733ff87b4fb0777a1338196e4b8db03af0c",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round151/calls-portable/artifacts/oscar64-speed/nested/workload.map": "37951778e22ac84da5996046bb8e0d2ead74ade17b3b3ce919cad577261236f7",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round151/calls-portable/artifacts/prog8/branch/workload.asm": "fc5a33e5859d454e37838eb45c04be4a7a705ebb13ca53d4e0d4bb6bca220a67",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round151/calls-portable/artifacts/prog8/branch/workload.prg": "34574da5af0382a31809eaf99df6e4db72974b3aa2a40f4b61789bdc347414a0",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round151/calls-portable/artifacts/prog8/branch/workload.vice-mon-list": "903ad82f93a7dbd54962be0ea938e4c59c20bcff11b0eafd84abfc2ce49293f5",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round151/calls-portable/artifacts/prog8/branch/workload.p8": "ab97a36e3c3343d8ff44026a3c6bc3cbe1281503de12f4112153ba4fcb8fd63b",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round151/calls-portable/artifacts/prog8/leaf/workload.asm": "138ea937d7f93559bde9c6370a4455630f24fbd4e9a838ae04f39bd42da7d592",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round151/calls-portable/artifacts/prog8/leaf/workload.prg": "402bc7d436d323be42f2b4de649eba8131958ce84747f6248769a8da5a091317",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round151/calls-portable/artifacts/prog8/leaf/workload.vice-mon-list": "eea216d8c699c74f6f366089cca396a1719a0189f247dae221580d2338210711",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round151/calls-portable/artifacts/prog8/leaf/workload.p8": "8cbbb6a65c6934bfaf7d1eb99a98316ce7e2b9b055a9cd669e353d15e0515ff8",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round151/calls-portable/artifacts/prog8/nested/workload.asm": "83533d67bd18b49fec31f7c0a847524880d95a527733bd98b965b59ab64c471b",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round151/calls-portable/artifacts/prog8/nested/workload.prg": "df0b9513361692c7fd7a6ecf3a34bb298e21165a4e0c593309cec06c7da1420b",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round151/calls-portable/artifacts/prog8/nested/workload.vice-mon-list": "91c19111694df217e5a49e5646ce49659d33741cbfceae2b8cb36903dc9cf15b",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round151/calls-portable/artifacts/prog8/nested/workload.p8": "79f518bb72469c5edccbbc53d918d61ea2d7b8cd66c77f78698c6f02b33c3d4f",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round151/calls-portable/artifacts/prog8-nosysinit/branch/workload.asm": "d1a819622e39d6461f72b8c6938b6e661eb25b230f6a3dda81a30f33cd9cb51c",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round151/calls-portable/artifacts/prog8-nosysinit/branch/workload.prg": "b5c4e972e5414fdba05c1926b2a8403b1af93d5f4a197ded10c48831cb0c7f19",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round151/calls-portable/artifacts/prog8-nosysinit/branch/workload.vice-mon-list": "c98a1bac8f8fa47a950484b3ab66fcab445ca9673e58a1994840725b09990b62",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round151/calls-portable/artifacts/prog8-nosysinit/branch/workload.p8": "adbcae3f5606a8a193f702d1dcbd3b648bafcef8e199b85850d807e2e50beedc",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round151/calls-portable/artifacts/prog8-nosysinit/leaf/workload.asm": "b9f9b5b90fbbf1b325a2233e735ad3969c0f53e649720cf3974c630533c4699a",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round151/calls-portable/artifacts/prog8-nosysinit/leaf/workload.prg": "5be868c4b0a24950806f282feecd6a7e0decea255775f1be3e216e7df8f873ab",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round151/calls-portable/artifacts/prog8-nosysinit/leaf/workload.vice-mon-list": "4853e260b83cd005bd655287a4c775ab2a370ffbe12720c3a87a950e4c6a8812",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round151/calls-portable/artifacts/prog8-nosysinit/leaf/workload.p8": "81b3926e14215580f29f43e62853dc62dff182406ac07060466ad6969cb1edd3",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round151/calls-portable/artifacts/prog8-nosysinit/nested/workload.asm": "2d2bba2112c23f52ca3b9a019d14ae7ee5cd81f4738e9e8374772f62239f33ab",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round151/calls-portable/artifacts/prog8-nosysinit/nested/workload.prg": "9aa647a5b23b593b1b691f480b8fdca7538a1a4181be93bb9b083d8a913252af",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round151/calls-portable/artifacts/prog8-nosysinit/nested/workload.vice-mon-list": "f0f274eeb817d0b713595a404dae0717c0fe35f2763bc0af13fab044b7f17627",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round151/calls-portable/artifacts/prog8-nosysinit/nested/workload.p8": "5a1af4f0bc6057941ccddbc17c0c7f2ddf4051b1a191d70286691e6d3613321f",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round151/controls/zeropage-default-static/branch/workload.prg": "925cc4a62b945bb83ab46e0a46b8bcac78bace05b035e3d59a84d8f703ff4dce",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round151/controls/zeropage-default-static/branch/workload.zp64": "026d944b0683eb2f033e0f870f5c84122ba62246b253a4cb2ac8c6ff23d5b8cb",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round151/controls/zeropage-default-static/branch/workload.prg.labels": "1eb7e72b336c02c3b913645e5d6ea3ae4a1e7e49df6ddb3a8325df236e07ac42",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round151/controls/zeropage-default-static/branch/workload.prg.zpmap.json": "e0faa26d430f3610c089f71b6411b2105a3fe78410000abe37ccd81516a719f3",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round151/controls/zeropage-default-static/branch/workload.prg.asm": "7415b98e906321499aefa08df2ea238a5b754f9b703a4083605af462879eec64",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round151/controls/zeropage-default-static/leaf/workload.prg": "a0583e21bd5c9ef0af5049df01e9d4e408807b915cb5dbfdbda74de849fa4489",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round151/controls/zeropage-default-static/leaf/workload.zp64": "4b540522b63e42f21d278cb65f6c99ea2056887bfb6f9634f9646bc44902c934",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round151/controls/zeropage-default-static/leaf/workload.prg.labels": "1f81b0ebd39da5438f9a0c6529b43ff9e4ea182bc5967ec903796c08e632655c",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round151/controls/zeropage-default-static/leaf/workload.prg.zpmap.json": "ad5244ba84b842226d1f9d98e38ecfbe6eb7d8772abee49aab1f39266c19cfc8",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round151/controls/zeropage-default-static/leaf/workload.prg.asm": "498365084c82f66dfca4b8993b94a7f78a7f87de358d1acddc77a68388c24790",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round151/controls/zeropage-default-static/nested/workload.prg": "a8f69f4fbb8f71f473709c32286febbbaf8ad58f3407392fb4f5e443f58342fa",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round151/controls/zeropage-default-static/nested/workload.zp64": "c97367c36671cfbbc5e781a6bc99c6b0fadca511be3b5ca02893bf35581ff48f",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round151/controls/zeropage-default-static/nested/workload.prg.labels": "411be78de3265e149a97d7e16be1e0363dc1f9ca6d9a9a55273843f54157b590",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round151/controls/zeropage-default-static/nested/workload.prg.zpmap.json": "e761ae12a0fd74675f68503cf0a646b7287751ceebef6b79efaaec800b102b2c",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round151/controls/zeropage-default-static/nested/workload.prg.asm": "e46af4d4bc05fe3ec3f94532c89f42f793099b5093b719c9b6f4d03cb06b1ebd",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round151/controls/zeropage-default-stack/branch/workload.prg": "6482124f2b0a9a0a1d3739fa548ec0260b145b7d76c7e11d6c9630b1f8a6f51e",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round151/controls/zeropage-default-stack/branch/workload.zp64": "ef77f3e0dc478b6d489c1633c719a3962ffa07311acff2f48a39254e3cae52af",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round151/controls/zeropage-default-stack/branch/workload.prg.labels": "17437d02ccc850a3425bdfd593893365bbcadac9d6b9c9414604a38e65d03932",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round151/controls/zeropage-default-stack/branch/workload.prg.zpmap.json": "81eff1c4397c512dd3d092e227aa3db7644dd67cc13290a6db89f57fb382fcef",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round151/controls/zeropage-default-stack/branch/workload.prg.asm": "9206f9c9877099d6b0158ab7df2e9464818c5f952b9a8a0e8db7407321e51c6d",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round151/controls/zeropage-default-stack/leaf/workload.prg": "3608be81fd37a1aa706f58fa937234dd76db028fc09dbddd4ca9aa68dd08d615",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round151/controls/zeropage-default-stack/leaf/workload.zp64": "18ba473f1b8562cb0b4cbd26d1dc4a92e9f16a47b72170d037865851b6298aa7",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round151/controls/zeropage-default-stack/leaf/workload.prg.labels": "386baec39d40cfaef99e249e7d9eb3c7ee3d43a003e9c73620c61f7748eddaed",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round151/controls/zeropage-default-stack/leaf/workload.prg.zpmap.json": "58fb605e3a324aa4d96db7fd8d18508097dec0922f76c5643eadb00ed275d5a1",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round151/controls/zeropage-default-stack/leaf/workload.prg.asm": "4ec182e7b20c291ff5f20d6422327cb7c8028d75bc7777f24a7ae190be7b514a",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round151/controls/zeropage-default-stack/nested/workload.prg": "f1c8368538fd5740ea0cda976c7c0671cfdb90f4d5ca74ba825b4f826a9c33c6",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round151/controls/zeropage-default-stack/nested/workload.zp64": "2bff4b8b69d39329cd4ca11724689b91eba76091df1de3265f6054daa0e0e72d",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round151/controls/zeropage-default-stack/nested/workload.prg.labels": "91d57db1005f8f4a99b1e4e268e63e4566ec674c026e1888e22ade078feac87a",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round151/controls/zeropage-default-stack/nested/workload.prg.zpmap.json": "16c698095c2ab60c6592a25ccaec7c3d06ef7426451277bcad034e8931fda6bc",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round151/controls/zeropage-default-stack/nested/workload.prg.asm": "b4f4f8eaef8d02b0d9d32c1e427a17ea4a8ccbb623b7ece184d2a71be8626a53"
+  },
+  "tool_pins": {
+    "zeropage": {
+      "executable": "tools/zp64c",
+      "sha256": "14a5995ed8eb5545efe9b275792c2f08ae22856060e7589b3359607042eb4010",
+      "source_repository": "/Users/karlprosserpp/dev/c64projects/zig64",
+      "source_head": "82f16cf8afea90a43a8f8560692b869d55d34dd7",
+      "working_source_note": "Sibling working tree contains pre-existing changes; executable hash identifies the actual consumed compiler. No source/compiler changes made."
+    },
+    "oscar64": {
+      "executable": "tools/oscar-build/bin",
+      "version": "1.32.273",
+      "sha256": "a5239904b39f9d13275c11e8c07f9d4464c3b4692df8fdf863e12ef82cf8d4a7",
+      "source_revision": "443e3232275d43e02928c5f39681ccf4186afeb8",
+      "source_url": "https://github.com/drmortalwombat/oscar64",
+      "flags": "-n -Os -tm=c64 -tf=prg -g; final stacksize(0) with all SSTACK frames empty",
+      "installed_tool_unchanged": "/Users/karlprosserpp/tools/oscar64/bin/oscar64 (1.32.268), excluded rejected candidates"
+    },
+    "prog8": {
+      "version": "12.3.5",
+      "jar": "tools/prog8c-12.3.5-all.jar",
+      "sha256": "aee4b749eda3b1397782a416ffe520dc8fc8b2a6a3537e87ae8f08cb0655843b",
+      "url": "https://github.com/irmen/prog8/releases/download/v12.3.5/prog8c-12.3.5-all.jar",
+      "flags": "-target c64; default optimization; %zeropage basicsafe",
+      "java": "OpenJDK21.0.10 /opt/homebrew/opt/openjdk@21/bin/java"
+    },
+    "assembler": {
+      "version": "64tass1.60.3243",
+      "sha256": "dec9a69ac468394f015a7ec7cd528f0a04aaa79b540df619170852c3fd5b6360"
+    },
+    "peddle": {
+      "library": "tools/peddle.dylib",
+      "sha256": "c8ab373279b05e62883082cc4c9423db5c6bb83304ed50adc51ef2405d21a7be",
+      "scope": "Copied existing pinned host CPU bridge, without rebuilding or editing sibling sources."
+    },
+    "vice": {
+      "version": "3.10",
+      "executable": "/opt/homebrew/Cellar/vice/3.10/bin/x64sc"
+    },
+    "littleodin_reference": {
+      "compiler_source_sha256": "27c8c1b1ad92edc264b6a4b01a4240e683f12b97616f7b093a85c7b547a91de5",
+      "prg_sha256": "35b8a3ba36cc1359fd61b1192fd5f8afbd77a1a0218eea230b6071716d7c9879"
+    },
+    "original_cc65": {
+      "flags": "-t c64 -Os, ReadyOS linker config",
+      "prg_sha256": "e7f3023cc3fdf947fef6b48ea7aa1509a1123ec565347239be57a06a58c8eeaa",
+      "scope": "Original ReadyOS feature set, separate legacy reference."
+    },
+    "hand_assembly": {
+      "assembler": "/opt/homebrew/bin/64tass",
+      "assembler_pin": "assembler entry above",
+      "flags": "--cbm-prg -C -a -B --vice-labels --labels=... --list=... -o ...",
+      "source": "assembly/handwritten.asm; three self-contained assembly/<stage>/sidetris.asm snapshots",
+      "authorship": "Independently hand-authored 6510 instructions, not translated or copied compiler listings. No compiler optimizer or self-modifying game code.",
+      "preparation": "assembly/prepare.py copies authored instructions and prepares immutable rule/font data and explicit RAM declarations only; it does not generate instruction bodies.",
+      "data_provenance": "Packed original geometry in reference/source.json, original speed formula, original text/palette/kicks and decimal powers. Original behavior retained.",
+      "ram": "Explicit virtual allocation at $4000. Board occupies one page. Baseline 891, round1 689, round2 297 ordinary bytes.",
+      "zero_page": "Explicit BASIC-safe scratch: screen $fb/$fc, text $fd/$fe; round2 adds colour $f9/$fa. No software stack.",
+      "branch_policy": "-B expands out-of-range conditional branches; emitted bytes and cycles are included in listings and measured production payloads."
+    },
+    "trse": {
+      "name": "Turbo Rascal Syntax Error",
+      "target": "C64 / MOS6502",
+      "release": "nightly",
+      "release_published_utc": "2026-11-08T01:59:28Z",
+      "asset_id": 722578275,
+      "download_url": "https://github.com/leuat/TRSE/releases/download/nightly/trse_osx.tar.gz",
+      "asset_api_url": "https://api.github.com/repos/leuat/TRSE/releases/assets/722578275",
+      "archive": "tools/trse_osx.tar.gz",
+      "archive_sha256": "ededa9cac7179e1ced96891f1f5a96e4b72e8af48b10c956c3bac03f2886fce7",
+      "executable": "tools/trse-macos/trse/trse.app/Contents/MacOS/trse",
+      "executable_sha256": "e1b14b22b7af8d2b659df6bbf1afd4b37f05fd7dee08e50a3e8c7aafba04e62c",
+      "host": "Apple arm64, bundled Qt frameworks, no system installation",
+      "assembler": "Bundled OrgAsm",
+      "settings": "trse/settings.ini: post_optimize=1 and no unused-symbol removal; fixed in all stages",
+      "project": "Per-stage sidetris.trse: C64, local variable names, explicit pointer/temp/internal ZP, native post-optimizer passes enabled; no compression",
+      "cli": "trse -cli op=project project=sidetris.trse settings=../settings.ini input_file=sidetris.ras, cwd=stage folder",
+      "documentation_revision": "cdf10a75393c25c2f0616571f8efdb9a0e681990 (documentation pin only; downloaded executable hash is authoritative)",
+      "primary_documentation": [
+        "https://github.com/leuat/TRSE",
+        "https://lemonspawn.com/turbo-rascal-syntax-error-expected-but-begin/summary-of-trse-syntax/"
+      ],
+      "source_note": "No TRSE source or binary patches. Complete game logic in native Pascal; inline assembly limited to KERNAL IO and explicit ZP/IRQ lifecycle glue.",
+      "runtime_contract": "16 BASIC work bytes $02-$11 and six scratch bytes $f9-$fe explicitly borrowed, saved on entry and restored after final ROM IO; KERNAL IRQ remains active. Native word-pair score is 32-bit; TRSE long is 24-bit on 6502.",
+      "license": "GPL-3.0 compiler and bundled upstream resources; tools/TRSE-LICENSE.txt retained; game adaptation source remains MIT."
+    },
+    "zeropage_current": {
+      "repository": "ZeroPageLang",
+      "source_commit": "0f1e3d7b927f1499d406194d8dca1218decb53c2",
+      "compiler_sha256": "5c4542473bb50e7099a83eafe152ad99fb3abd38d56b5020c6fe3198301ea564",
+      "compiler_build": "isolated copy, Zig 0.16.0, zig build -Doptimize=ReleaseFast",
+      "assembler": "64tass 1.60.3243",
+      "unchanged_source_sha256": "bee67095b237dbc3fb305533a09e092c4cf788b198aceeb0880c09258345be29",
+      "round3_source_sha256": "6fe1109256067836ddc6babdcd25d5fb29fb9dc5f2b129471986d4d1c4dae6a3"
+    }
+  },
+  "method": "New runtime-count/seed branch, leaf and nested algorithms. Primary ZeroPage benchmark entries explicitly use callconv(.static); helpers use default static or explicit stack. Counterparts have the same integer algorithms and ports, normal inner optimization and pinned benchmark timing boundaries. Default-entry controls remove only the benchmark convention declaration. All images stay below protocol RAM and all source changes are separate from compiler gains. Result-relevant read dependencies allow count-zero/shift-cancelled unused inputs; this is ordinary RAM CPU calibration, not volatile-I/O conformance.",
+  "sha256": {
+    "/Users/karlprosserpp/dev/c64projects/zig64/scripts/call_calibration_protocol.py": "2573bbed1b0496892430ec3cf94fa230d4f060db70bff77ecd43c86fb811c399",
+    "/Users/karlprosserpp/dev/c64projects/zig64/scripts/prepare_call_calibration.py": "218994353b87e4960a79a4c0a3bf5199a2f437dbeceb4214deea244e9e92ea9c",
+    "/Users/karlprosserpp/dev/c64projects/zig64/scripts/call_calibration_measure.py": "e58a487faf249b7fb627870e177c08bcc5e57a68035c5ffd660ee559d8105d46",
+    "/Users/karlprosserpp/dev/c64projects/zig64/scripts/run_call_calibration.py": "e36b6cc6718bb39525df1bff848dd51b045be14f88a9fda573197a2d62e0ac87",
+    "/Users/karlprosserpp/dev/c64projects/zig64/tests/perf/call_calibration_peddle.cpp": "16292f741df08e5a47f65974f690be601d20cef4b7ff5a82fcdb636771f424ff",
+    "/Users/karlprosserpp/dev/c64projects/zig64/examples/benchmarks/calls/branch_static.zp64": "c0c5541ff9e675a861d0358c9d675e9d2042895bedd0ecd264e60462f2064753",
+    "/Users/karlprosserpp/dev/c64projects/zig64/examples/benchmarks/calls/branch_stack.zp64": "6ed8d5eeace3b1d06ffabd0e246354cb6562e8339f32fceb05ec1790fe0b7cfb",
+    "/Users/karlprosserpp/dev/c64projects/zig64/examples/comparison/calls/branch.c": "21d2ba5e91f47706980171bd9cf30f161c38da3181dbf7cf1fecf4a9b99aa40e",
+    "/Users/karlprosserpp/dev/c64projects/zig64/examples/comparison/calls/branch.p8": "ab97a36e3c3343d8ff44026a3c6bc3cbe1281503de12f4112153ba4fcb8fd63b",
+    "/Users/karlprosserpp/dev/c64projects/zig64/examples/comparison/calls/no_sysinit/branch.p8": "adbcae3f5606a8a193f702d1dcbd3b648bafcef8e199b85850d807e2e50beedc",
+    "/Users/karlprosserpp/dev/c64projects/zig64/examples/benchmarks/calls/leaf_static.zp64": "1c9a593efcb315f45de5d44eb92367518597860608e31622cb3c61fad46d8946",
+    "/Users/karlprosserpp/dev/c64projects/zig64/examples/benchmarks/calls/leaf_stack.zp64": "6bc668891a6210adfd61799dfb599ae384991c33f5134ff7873a29c2d124855f",
+    "/Users/karlprosserpp/dev/c64projects/zig64/examples/comparison/calls/leaf.c": "13009f6bbde51d71a2b5f94460ff3cd6a1847bd6cb752cb49f612d8208a41cf4",
+    "/Users/karlprosserpp/dev/c64projects/zig64/examples/comparison/calls/leaf.p8": "8cbbb6a65c6934bfaf7d1eb99a98316ce7e2b9b055a9cd669e353d15e0515ff8",
+    "/Users/karlprosserpp/dev/c64projects/zig64/examples/comparison/calls/no_sysinit/leaf.p8": "81b3926e14215580f29f43e62853dc62dff182406ac07060466ad6969cb1edd3",
+    "/Users/karlprosserpp/dev/c64projects/zig64/examples/benchmarks/calls/nested_static.zp64": "4ad4eb10bb10c95228d68c68f1c07c57d97cf46e0c148f875a63b60db3fdabe8",
+    "/Users/karlprosserpp/dev/c64projects/zig64/examples/benchmarks/calls/nested_stack.zp64": "c6007fc7936f1602456021e49ea709e64e0486c1a2b12f34cb44772983aae9b7",
+    "/Users/karlprosserpp/dev/c64projects/zig64/examples/comparison/calls/nested.c": "9cc279a1582d97436fe16b694d3e27ce4804ddbe4b811b8c89a4ab9d7888f4bb",
+    "/Users/karlprosserpp/dev/c64projects/zig64/examples/comparison/calls/nested.p8": "79f518bb72469c5edccbbc53d918d61ea2d7b8cd66c77f78698c6f02b33c3d4f",
+    "/Users/karlprosserpp/dev/c64projects/zig64/examples/comparison/calls/no_sysinit/nested.p8": "5a1af4f0bc6057941ccddbc17c0c7f2ddf4051b1a191d70286691e6d3613321f",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round151/default_controls.py": "6a6c73a655b30168ed0fea3b8bdd39c8f0309bb6868f523518195c7441102f99",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round151/finalize.py": "721425b27f72a49edc8aceb696f38257faf6a341891e57acc56d15b98c0fd586",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round151/profile.py": "e3cf07c3b8618b6a9acdd434ef71c5fb5ac028cf6542c335d12853d0a5212931",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round151/profile/result.json": "172dc3974b2da3f0db2ca8932d3673afa7c9f0bd54039e047b31a6b78c78acab",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round151/calls-portable/all-builds.json": "5bae17a99afdcd093d9cd19f3b977b28218e98b1a5ac67d41a9de80ec021f0e1",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round151/calls-portable/all-measurements.json": "5e766445cc4c10f469f287a809e09c4c2542ab8e6eceace562faaa1397261b00",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round151/calls-portable/internal-first.json": "fc8abaef9a742920699fd4bf2f6ed28ce3a8fe74af90de8b52f89d2bb82e7bab",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round151/calls-portable/source-manifest.json": "2f04588c02e6f8d7173c8628995c0dcf4d5974e610d7381a6f4f17619d712225",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round151/control-builds.json": "26b845808423ca30838ac4e6dd0a4053c93dd16163cd9466b2f923aff71a834b",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round151/control-measurements.json": "3d42354a39e47740ce39f5127e068abeaa1454a9fbd2bd4a9fb68df96b0c99a2",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round151/calibration-peddle-built.dylib": "049ad1d83349e1047bad3adc29ac0c8b871e352a66b7780787004f5ea1a8bf6c",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round151/runner-control/builds.json": "5b6a92a9bb066d28ba1c8255dda5dd38a5fc07157788d3477b8cad86ea44c12e",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round151/runner-control/measurements.json": "98fc88d64eb3fa0f1176ab5201fbe5151b4e3e1c36d5a4768bcc3a864af78e88",
+    "/Users/karlprosserpp/dev/c64projects/sidetris-compiler-comparison/TOOLCHAINS.json": "5bba406491b8c4d6700ffb708e7a79493d427f65d3eff774d9f991a299a70ac1",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round150/zp64c-after": "1ce72fc6a1af443dad4269e368ec7a58503fa8fdad009fba1c8b63cc2293db4e",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round151/calls-portable/zp64c-frozen": "1ce72fc6a1af443dad4269e368ec7a58503fa8fdad009fba1c8b63cc2293db4e"
+  }
+}

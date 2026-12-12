@@ -1,0 +1,95 @@
+--- before/tests/fixtures/emu/lang/pass/parity/abi/stack_long_conditions.zp64
++++ after/tests/fixtures/emu/lang/pass/parity/abi/stack_long_conditions.zp64
+@@ -33,7 +33,7 @@
+     sta zeropage_stack_fp+1
+     lda zeropage_stack_sp
+     clc
+-    adc #$0b
++    adc #$09
+     tax
+     lda zeropage_stack_sp+1
+     adc #0
+@@ -70,7 +70,7 @@
+     sta zeropage_stack_fp+1
+     lda zeropage_stack_sp
+     clc
+-    adc #$0b
++    adc #$09
+     tax
+     lda zeropage_stack_sp+1
+     adc #0
+@@ -107,7 +107,7 @@
+     sta zeropage_stack_fp+1
+     lda zeropage_stack_sp
+     clc
+-    adc #$0b
++    adc #$09
+     tax
+     lda zeropage_stack_sp+1
+     adc #0
+@@ -144,7 +144,7 @@
+     sta zeropage_stack_fp+1
+     lda zeropage_stack_sp
+     clc
+-    adc #$0b
++    adc #$09
+     tax
+     lda zeropage_stack_sp+1
+     adc #0
+@@ -181,7 +181,7 @@
+     sta zeropage_stack_fp+1
+     lda zeropage_stack_sp
+     clc
+-    adc #$0b
++    adc #$09
+     tax
+     lda zeropage_stack_sp+1
+     adc #0
+@@ -218,7 +218,7 @@
+     sta zeropage_stack_fp+1
+     lda zeropage_stack_sp
+     clc
+-    adc #$0b
++    adc #$09
+     tax
+     lda zeropage_stack_sp+1
+     adc #0
+@@ -276,31 +276,15 @@
+     iny
+     sta (zeropage_stack_fp),y
+ while_0_start:
+-    ldx #0
++; zeropage_stack_compare_width owner=run lhs=2 rhs=1 high=implicit_zero
++    ldy #$04
++    lda (zeropage_stack_fp),y
++    cmp #$00
++    bne stack_cmp_1_flags
++    ldy #$03
++    lda (zeropage_stack_fp),y
+     ldy #$00
+-    lda (zeropage_stack_fp),y
+-    ldy #$09
+-    sta (zeropage_stack_fp),y
+-    txa
+-    iny
+-    sta (zeropage_stack_fp),y
+-    ldy #$04
+-    lda (zeropage_stack_fp),y
+-    tax
+-    ldy #$03
+-    lda (zeropage_stack_fp),y
+-    pha
+-    txa
+-    ldy #$0a
+     cmp (zeropage_stack_fp),y
+-    bne stack_cmp_1_word_high
+-    pla
+-    dey
+-    cmp (zeropage_stack_fp),y
+-    jmp stack_cmp_1_flags
+-stack_cmp_1_word_high:
+-    pla
+-    ora #1
+ stack_cmp_1_flags:
+     bcc stack_cmp_1_true
+ stack_cmp_1_false:

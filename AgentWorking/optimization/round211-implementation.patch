@@ -1,0 +1,792 @@
+--- a/src/codegen/tass64/pipeline.zig
++++ b/src/codegen/tass64/pipeline.zig
+@@ -859,11 +859,27 @@
+     }
+     // RAM-backed source publications close register-only liveness proofs.
+     // Keep this last until subsequent passes explicitly model those reads.
++    const late_constants = private_local_stores.rewriteLateScalarLocalsWithStorage(allocator, program, optimized) catch |err| {
++        allocator.free(optimized);
++        return err;
++    };
++    if (late_constants) |text| {
++        allocator.free(optimized);
++        optimized = text;
++    }
+     const readonly_arguments = @import("readonly_argument_loads.zig").rewrite(allocator, program, optimized) catch |err| {
+         allocator.free(optimized);
+         return err;
+     };
+     if (readonly_arguments) |text| {
++        allocator.free(optimized);
++        optimized = text;
++    }
++    const carry_words = @import("widening_carry.zig").rewrite(allocator, program, optimized) catch |err| {
++        allocator.free(optimized);
++        return err;
++    };
++    if (carry_words) |text| {
+         allocator.free(optimized);
+         optimized = text;
+     }
+@@ -995,7 +1011,7 @@
+         const is_static = std.mem.eql(u8, convention, "static");
+         try std.testing.expectEqual(is_static, std.mem.indexOf(u8, output, "zeropage_private_parameter_store caller=workload_run owner=workload_step binding=input label=workload_step_input byte=0 register=y") != null);
+         if (is_static) {
+-            try std.testing.expect(std.mem.indexOf(u8, output, "label=workload_step_input byte=1 register=a") != null);
++            try std.testing.expect(std.mem.indexOf(u8, output, "label=workload_step_input byte=1 register=c") != null);
+             try std.testing.expect(parsed.program.findFunction("workload_step").?.params[1].ty == .u16);
+         } else {
+             try std.testing.expect(std.mem.indexOf(u8, output, "inline_word_transfer") == null);
+@@ -1044,7 +1060,7 @@
+             try std.testing.expect(std.mem.indexOf(u8, assembly, "jsr workload_step") != null);
+         } else {
+             try std.testing.expect(std.mem.indexOf(u8, assembly, "label=workload_step_input byte=0 register=y") != null);
+-            try std.testing.expect(std.mem.indexOf(u8, assembly, "label=workload_step_input byte=1 register=a") != null);
++            try std.testing.expect(std.mem.indexOf(u8, assembly, "label=workload_step_input byte=1 register=c") != null);
+             try std.testing.expect(std.mem.indexOf(u8, assembly, "label=workload_step_state byte=0 memory=workload_run_state") != null);
+             try std.testing.expect(std.mem.indexOf(u8, assembly, "label=workload_step_state byte=1 memory=workload_run_state") != null);
+             try std.testing.expect(parsed.program.findFunction("workload_step").?.params[1].ty == .u16);
+@@ -1052,3 +1068,31 @@
+         }
+     }
+ }
++
++test "late scalar storage retains mutable assignments and real private entry while stack ABI stays allocated" {
++    const a = std.testing.allocator;
++    for ([_][]const u8{ "static", "stack" }) |convention| {
++        const path = try std.fmt.allocPrint(a, "examples/benchmarks/calls/nested_{s}.zp64", .{convention});
++        defer a.free(path);
++        const raw = try std.Io.Dir.cwd().readFileAlloc(std.testing.io, path, a, .limited(1024 * 1024));
++        defer a.free(raw);
++        const source = try std.mem.replaceOwned(u8, a, raw, "fn benchmark() callconv(.static)", "fn benchmark()");
++        defer a.free(source);
++        const parsed = try @import("../../parser.zig").parseSource(a, source);
++        defer parsed.deinit(a);
++        const assembly = try emitProgram(a, parsed.program);
++        defer a.free(assembly);
++        if (std.mem.eql(u8, convention, "static")) {
++            try std.testing.expect(std.mem.indexOf(u8, assembly, "\nworkload_update:\n") != null);
++            try std.testing.expect(std.mem.indexOf(u8, assembly, "jsr workload_update") != null);
++            try std.testing.expect(std.mem.indexOf(u8, assembly, "\nworkload_update_delta:\n") == null);
++            try std.testing.expectEqual(@as(usize, 3), std.mem.count(u8, assembly, "owner=workload_update binding=delta label=workload_update_delta byte=0 register=a"));
++            try std.testing.expectEqual(@as(usize, 3), std.mem.count(u8, assembly, "owner=workload_update binding=delta label=workload_update_delta byte=1 register=x"));
++            const declaration = parsed.program.findFunction("workload_update").?.body[0].var_decl;
++            try std.testing.expect(declaration.mutable and declaration.ty.? == .u16);
++        } else {
++            try std.testing.expect(std.mem.indexOf(u8, assembly, "zeropage_elided_static_local owner=workload_update binding=delta") == null);
++            try std.testing.expect(std.mem.indexOf(u8, assembly, "jsr workload_update") != null);
++        }
++    }
++}
+--- a/src/codegen/tass64/commutative_operands.zig
++++ b/src/codegen/tass64/commutative_operands.zig
+@@ -7,8 +7,8 @@
+ const image = @import("unreachable_code.zig");
+ const frames = @import("frame_layout.zig");
+ const values = @import("register_values.zig");
+-const Edit = union(enum) { keep, drop, operand: machine.Symbol };
+-const Match = struct { last: usize, low: usize, high: ?usize = null, low_load: usize, high_load: ?usize = null, left: machine.Symbol };
++const Edit = union(enum) { keep, drop, copy_x, operand: machine.Symbol };
++const Match = struct { last: usize, low: usize, high: ?usize = null, low_load: usize, high_load: ?usize = null, from_x: bool = false, left: machine.Symbol };
+ fn trim(s: []const u8) []const u8 {
+     return std.mem.trim(u8, s, " \t\r");
+ }
+@@ -62,6 +62,26 @@
+     }
+     if (!commutative(op.op) or !rhs(model, op, 1) or !try known.matches(0, op)) return null;
+     return .{ .last = j, .low = j, .low_load = at, .left = load.operand.direct };
++}
++// A high byte of an owned word may already be held in X. Keep the
++// complete word allocation/type; this selects one existing byte instruction.
++fn xHighMatch(graph: layout.Analysis, query: cfg.OutputQuery, model: storage.Model, known: *values.AvailableBytes, at: usize) !?Match {
++    const load = parsed(graph, at) orelse return null;
++    if (load.op != .lda or load.operand != .direct or load.operand.direct.offset != 1) return null;
++    var base = load;
++    base.operand.direct.offset = 0;
++    if (!plain(model, base, 2)) return null;
++    var j = nextAt(graph, query, at) orelse return null;
++    var op = parsed(graph, j) orelse return null;
++    if (isNone(op, .clc) or isNone(op, .sec)) {
++        j = nextAt(graph, query, j) orelse return null;
++        op = parsed(graph, j) orelse return null;
++    }
++    if (!commutative(op.op) or op.operand != .direct or op.operand.direct.offset != 1) return null;
++    var other = op;
++    other.operand.direct.offset = 0;
++    if (!plain(model, other, 2) or !try known.matches(1, op)) return null;
++    return .{ .last = j, .low = j, .low_load = at, .from_x = true, .left = load.operand.direct };
+ }
+ fn wordMatch(graph: layout.Analysis, query: cfg.OutputQuery, model: storage.Model, known: *values.AvailableBytes, at: usize) !?Match {
+     const high = parsed(graph, at) orelse return null;
+@@ -131,15 +151,15 @@
+             pos += 1;
+             continue;
+         };
+-        const candidate = (try wordMatch(graph, query, model, &known, pos)) orelse (try byteMatch(graph, query, model, &known, pos));
++        const candidate = (try wordMatch(graph, query, model, &known, pos)) orelse (try byteMatch(graph, query, model, &known, pos)) orelse (try xHighMatch(graph, query, model, &known, pos));
+         if (candidate) |m| {
+-            edits[graph.nodes.items[m.low_load].index] = .drop;
++            edits[graph.nodes.items[m.low_load].index] = if (m.from_x) .copy_x else .drop;
+             if (m.high_load) |index| edits[graph.nodes.items[index].index] = .drop;
+             edits[graph.nodes.items[m.low].index] = .{ .operand = m.left };
+             if (m.high) |index| edits[graph.nodes.items[index].index] = .{ .operand = .{ .name = m.left.name, .offset = 1 } };
+             for (graph.nodes.items[pos .. m.last + 1]) |n| {
+                 if (edits[n.index] == .drop) continue;
+-                var actual = machine.Instruction.parse(n.text) orelse unreachable;
++                var actual = if (edits[n.index] == .copy_x) machine.Instruction.parse("txa").? else machine.Instruction.parse(n.text) orelse unreachable;
+                 if (edits[n.index] == .operand) actual.operand = .{ .direct = edits[n.index].operand };
+                 try known.advance(actual);
+             }
+@@ -158,6 +178,7 @@
+         switch (edit) {
+             .drop => continue,
+             .keep => try out.writer.writeAll(raw),
++            .copy_x => try out.writer.writeAll("    txa"),
+             .operand => |ref| {
+                 const inst = machine.Instruction.parse(trim(raw)).?;
+                 try out.writer.print("    {s} {s}", .{ @tagName(inst.op), ref.name });
+@@ -240,3 +261,26 @@
+     const observed = head ++ "    lda f_b\n    lda f_a\n    adc f_b\n" ++ tail ++ "observed:\n    .word f\n";
+     try std.testing.expect((try rewrite(ta, q.program, observed)) == null);
+ }
++
++test "commute a high byte from actual available X without changing the word type" {
++    for ([_][]const u8{ "adc", "and", "ora", "eor" }) |op| for ([_][]const u8{ "", "    clc\n", "    sec\n" }) |flag| {
++        const input = try std.fmt.allocPrint(ta, "    ldx f_wb+1\n    lda f_wa+1\n{s}    {s} f_wb+1\n", .{ flag, op });
++        defer ta.free(input);
++        const expected = try std.fmt.allocPrint(ta, "    ldx f_wb+1\n    txa\n{s}    {s} f_wa+1\n", .{ flag, op });
++        defer ta.free(expected);
++        try check(input, expected);
++    };
++    try check("    ldx #129\n    stx f_wb+1\n    lda f_wa+1\n    adc f_wb+1\n", "    ldx #129\n    stx f_wb+1\n    txa\n    adc f_wa+1\n");
++}
++
++test "commute high X rejects stale bytes source consumers and nonword offsets" {
++    for ([_][]const u8{ "    ldx #0\n", "    inc f_wb+1\n", "    sta f_wb+1\n", "    sta f_wb,x\n", "    sed\n", "    jsr other\nother:\n" }) |barrier| {
++        const input = try std.mem.concat(ta, u8, &.{ "    ldx f_wb+1\n", barrier, "    lda f_wa+1\n    adc f_wb+1\n" });
++        defer ta.free(input);
++        try check(input, null);
++    }
++    try check("    ldx f_wb+1\n    lda f_wa+1\n; zeropage_private_local_store owner=f binding=a label=f_a byte=0 register=a\n    adc f_wb+1\n", null);
++    try check("    ldx f_wb+1\n    lda f_wa+1\n    sbc f_wb+1\n", null);
++    try check("    ldx f_wb+2\n    lda f_wa+2\n    adc f_wb+2\n", null);
++    try check("    ldx f_wb+1\n    lda f_a\n    adc f_wb+1\n", null);
++}
+--- a/src/codegen/tass64/private_local_stores.zig
++++ b/src/codegen/tass64/private_local_stores.zig
+@@ -13,7 +13,7 @@
+ const cfg = @import("cfg_dead_values.zig");
+ const reachability = @import("reachability.zig");
+ 
+-const Mode = enum { general, real_parameters, late_parameters, fixed_pointer_locals };
++const Mode = enum { general, real_parameters, late_parameters, fixed_pointer_locals, late_const_locals, late_scalar_locals };
+ 
+ const ParameterSite = struct { caller: []const u8, index: usize, real_call: bool = false, span: ?closed.Span = null };
+ 
+@@ -95,6 +95,7 @@
+     allocation_label: ?usize = null,
+     allocation_data: ?usize = null,
+     parameter: ?ParameterSite = null,
++    local_span: ?closed.Span = null,
+     byte_writes: [2]usize = .{ 0, 0 },
+ };
+ 
+@@ -143,6 +144,90 @@
+         program.zeropage_options.abi.default_frame != .static) return null;
+     for (program.functions) |f| if (frames.effectivePolicy(program, f.name) != .static) return null;
+     return rewriteForStorage(a, program, assembly, true, .late_parameters);
++}
++
++/// Late scalar snapshots retain original declared type and complete source
++/// words; this mode never treats an inferred or pointer binding as an integer.
++fn scalarLocal(function: ast.Function, slot: frames.FrameSlot, immutable: bool) ?[]const u8 {
++    if (slot.kind != .local) return null;
++    switch (slot.ty) {
++        .bool, .u8, .i8, .u16, .i16, .usize => {},
++        else => return null,
++    }
++    for (function.body) |stmt| {
++        if (stmt != .var_decl or !std.mem.eql(u8, stmt.var_decl.name, slot.name)) continue;
++        const declaration = stmt.var_decl;
++        const ty = declaration.ty orelse return null;
++        if ((immutable and declaration.mutable) or std.meta.activeTag(ty) != std.meta.activeTag(slot.ty)) return null;
++        return declaration.name;
++    }
++    return null;
++}
++
++pub fn rewriteLateConstLocalsWithStorage(a: std.mem.Allocator, program: ast.Program, assembly: []const u8) !?[]u8 {
++    if (std.mem.indexOf(u8, assembly, "; zeropage_inline_begin function=") == null or
++        std.mem.indexOf(u8, assembly, "; inline asm") != null or program.zeropage_options.stack != null or
++        program.zeropage_options.abi.default_frame != .static) return null;
++    for (program.functions) |f| if (frames.effectivePolicy(program, f.name) != .static) return null;
++    return rewriteForStorage(a, program, assembly, true, .late_const_locals);
++}
++
++/// Complete assignments to unread mutable scalar locals need no storage.
++/// Keep their original AST mutability/type and publish every actual assignment.
++pub fn rewriteLateScalarLocalsWithStorage(a: std.mem.Allocator, program: ast.Program, assembly: []const u8) !?[]u8 {
++    if (std.mem.indexOf(u8, assembly, "; inline asm") != null or program.zeropage_options.stack != null or
++        program.zeropage_options.abi.default_frame != .static) return null;
++    for (program.functions) |f| if (frames.effectivePolicy(program, f.name) != .static) return null;
++    return rewriteForStorage(a, program, assembly, true, .late_scalar_locals);
++}
++
++// Locals in a retained real body have no call-site publication requirement.
++// Seal the whole body instead: unique private JSR/entry, terminal body and
++// predecessor, and no external use of any interior label or entry alias.
++fn realLocalSpan(graph: layout.Analysis, name: []const u8) ?closed.Span {
++    const site = realCallSite(graph, name) orelse return null;
++    var begin: ?usize = null;
++    var end: ?usize = null;
++    var active = false;
++    var first: ?usize = null;
++    var last: ?machine.Instruction = null;
++    var predecessor: ?machine.Instruction = null;
++    for (graph.raw.items, 0..) |raw, at| {
++        const text = std.mem.trim(u8, raw, " \t\r");
++        if (storage.sectionOwner(text, "code")) |owner| {
++            if (std.mem.eql(u8, owner, name)) {
++                if (begin != null) return null;
++                begin = at;
++                active = true;
++            }
++        } else if (active and std.mem.startsWith(u8, text, "; zeropage_section_end ")) {
++            end = at;
++            active = false;
++        }
++        if (text.len == 0 or text[0] == ';') continue;
++        if (active and first == null) first = at;
++        if (machine.Instruction.parse(text)) |inst| {
++            if (active) last = inst else if (begin == null) predecessor = inst;
++        }
++    }
++    const b = begin orelse return null;
++    const e = end orelse return null;
++    const entry = layout.label(std.mem.trim(u8, graph.raw.items[first orelse return null], " \t\r")) orelse return null;
++    if (!std.mem.eql(u8, entry, name)) return null;
++    const terminal = last orelse return null;
++    if (terminal.op != .rts and terminal.op != .jmp) return null;
++    if (predecessor) |inst| if (inst.op != .rts and inst.op != .jmp) return null;
++    for (graph.raw.items[b + 1 .. e], b + 1..) |raw, at| {
++        const label = layout.label(std.mem.trim(u8, raw, " \t\r")) orelse continue;
++        for (graph.raw.items, 0..) |other, index| {
++            if (index > b and index < e) continue;
++            const text = std.mem.trim(u8, other, " \t\r");
++            if (text.len == 0 or text[0] == ';' or !layout.tokenPresent(text, label)) continue;
++            if (at == first.? and index == site.index) continue;
++            return null;
++        }
++    }
++    return .{ .caller = name, .physical = name, .begin = b, .end = e };
+ }
+ 
+ fn logicalOwner(a: std.mem.Allocator, lines: []const []const u8, at: usize) !?[]const u8 {
+@@ -199,6 +284,9 @@
+     const pointer_only = mode == .fixed_pointer_locals;
+     const real_only = mode == .real_parameters;
+     const late_only = mode == .late_parameters;
++    const const_only = mode == .late_const_locals;
++    const scalar_only = mode == .late_scalar_locals;
++    const closed_mode = late_only or const_only or scalar_only;
+     const options = program.zeropage_options;
+     if (program.zeropage_module != null or options.modules != null or options.memory.placements.len != 0) return null;
+     for (program.functions) |function| if (function.exported and !std.mem.eql(u8, function.name, "main")) return null;
+@@ -210,9 +298,9 @@
+     try model.collectWithPromotedParameters(assembly, graph.raw.items);
+     // The first real-call mode is deliberately limited to all-static images.
+     // Software-frame bridges and wider argument packets need their own proof.
+-    var source_purity: ?purity.Analysis = if (late_only) try purity.Analysis.init(a, program) else null;
++    var source_purity: ?purity.Analysis = if (closed_mode) try purity.Analysis.init(a, program) else null;
+     defer if (source_purity) |*p| p.deinit();
+-    var source_query: ?cfg.OutputQuery = if (late_only) try cfg.OutputQuery.initWithSourceConsumers(a, assembly) else null;
++    var source_query: ?cfg.OutputQuery = if (closed_mode) try cfg.OutputQuery.initWithSourceConsumers(a, assembly) else null;
+     defer if (source_query) |*q| q.deinit();
+     var real_parameters = real_only and options.abi.default_frame == .static and std.mem.indexOf(u8, assembly, "zeropage_stack_sp") == null;
+     for (program.functions) |function| if (frames.effectivePolicy(program, function.name) != .static) {
+@@ -225,9 +313,10 @@
+     }
+     for (program.functions) |function| {
+         if (frames.effectivePolicy(program, function.name) != .static) continue;
+-        const late_span: ?closed.Span = if (late_only) blk: {
+-            if (reachability.rootReason(program, function) != null or function.params.len == 0) continue;
+-            const span = (try closed.closedSpan(a, program, graph.raw.items, function.name)) orelse continue;
++        const late_span: ?closed.Span = if (closed_mode) blk: {
++            if (reachability.rootReason(program, function) != null or (late_only and function.params.len == 0)) continue;
++            const span = (try closed.closedSpan(a, program, graph.raw.items, function.name)) orelse
++                (if (scalar_only) realLocalSpan(graph, function.name) else null) orelse continue;
+             if (!try source_purity.?.isPure(function.name)) continue;
+             break :blk span;
+         } else null;
+@@ -244,6 +333,7 @@
+         }
+         for (plan.slots) |slot| {
+             if ((real_only or late_only) and slot.kind != .param) continue;
++            const binding = if (const_only or scalar_only) scalarLocal(function, slot, const_only) orelse continue else slot.name;
+             if (pointer_only and fixedPointerLocal(function, slot) == null) continue;
+             const parameter = slot.kind == .param;
+             if ((slot.kind != .local and !parameter) or (parameter and parameter_site == null) or slot.size == 0 or slot.size > 2) continue;
+@@ -279,11 +369,11 @@
+                 a.free(label);
+                 continue;
+             }
+-            if ((late_only or pointer_only) and closed.allocation(graph, model, label, location, @intCast(slot.size)) == null) {
++            if ((late_only or pointer_only or const_only or scalar_only) and closed.allocation(graph, model, label, location, @intCast(slot.size)) == null) {
+                 a.free(label);
+                 continue;
+             }
+-            try locals.append(a, .{ .owner = function.name, .binding = slot.name, .label = label, .location = location, .width = slot.size, .parameter = if (parameter) parameter_site else null });
++            try locals.append(a, .{ .owner = function.name, .binding = binding, .label = label, .location = location, .width = slot.size, .parameter = if (parameter) parameter_site else null, .local_span = if (const_only or scalar_only) late_span else null });
+         }
+     }
+     if (locals.items.len == 0) return null;
+@@ -312,6 +402,13 @@
+                             if (plainStore(op)) {
+                                 local.writes += 1;
+                                 local.byte_writes[target.offset - local.location.offset] += 1;
++                                if (local.local_span) |span| {
++                                    const owner = (try logicalOwner(a, graph.raw.items, index)) orelse {
++                                        local.dead = false;
++                                        continue;
++                                    };
++                                    if (index <= span.begin or index >= span.end or !std.mem.eql(u8, owner, local.owner)) local.dead = false;
++                                }
+                                 if (local.parameter) |site| {
+                                     if (user_asm or caller == null or !std.mem.eql(u8, caller.?, if (site.span) |span| span.physical orelse return null else site.caller) or index >= site.index) local.dead = false;
+                                     if (late_only) {
+@@ -342,32 +439,47 @@
+             local.dead = false;
+         };
+     };
+-    if (pointer_only) for (locals.items) |*local| {
++    if (pointer_only or const_only or scalar_only) for (locals.items) |*local| {
+         if (!local.dead) continue;
+-        if (local.byte_writes[0] != 1 or local.byte_writes[1] != 1) {
++        if ((if (scalar_only) local.byte_writes[0] == 0 else local.byte_writes[0] != 1) or
++            (local.width == 2 and local.byte_writes[1] != local.byte_writes[0]))
++        {
+             local.dead = false;
+             continue;
+         }
+         var first: ?usize = null;
++        var packets: usize = 0;
+         for (graph.raw.items, 0..) |raw, index| {
+             const text = std.mem.trim(u8, raw, " \t\r");
+             if (std.mem.startsWith(u8, text, "; zeropage_readonly_parameter_") and layout.tokenPresent(text, local.label)) local.dead = false;
++            if ((const_only or scalar_only) and std.mem.startsWith(u8, text, "; zeropage_") and layout.tokenPresent(text, local.label)) local.dead = false;
+             const op = machine.Instruction.parse(text) orelse continue;
+-            if (op.op == .sta and op.operand == .direct and op.operand.direct.offset == 0 and std.mem.eql(u8, op.operand.direct.name, local.label)) first = index;
+-        }
++            if (op.op == .sta and op.operand == .direct and op.operand.direct.offset == 0 and std.mem.eql(u8, op.operand.direct.name, local.label)) {
++                first = index;
++                packets += 1;
++                if (scalar_only and local.width == 2) {
++                    const high = if (index + 1 < graph.raw.items.len) machine.Instruction.parse(std.mem.trim(u8, graph.raw.items[index + 1], " \t\r")) else null;
++                    if (high == null or high.?.op != .stx or high.?.operand != .direct or
++                        high.?.operand.direct.offset != 1 or !std.mem.eql(u8, high.?.operand.direct.name, local.label)) local.dead = false;
++                }
++            }
++        }
++        if (scalar_only and packets != local.byte_writes[0]) local.dead = false;
+         const low = first orelse {
+             local.dead = false;
+             continue;
+         };
+-        if (low + 1 >= graph.raw.items.len) {
++        if (local.width == 2 and low + 1 >= graph.raw.items.len) {
+             local.dead = false;
+             continue;
+         }
+-        const high = machine.Instruction.parse(std.mem.trim(u8, graph.raw.items[low + 1], " \t\r")) orelse {
+-            local.dead = false;
+-            continue;
+-        };
+-        if (high.op != .stx or high.operand != .direct or high.operand.direct.offset != 1 or !std.mem.eql(u8, high.operand.direct.name, local.label)) local.dead = false;
++        if (local.width == 2) {
++            const high = machine.Instruction.parse(std.mem.trim(u8, graph.raw.items[low + 1], " \t\r")) orelse {
++                local.dead = false;
++                continue;
++            };
++            if (high.op != .stx or high.operand != .direct or high.operand.direct.offset != 1 or !std.mem.eql(u8, high.operand.direct.name, local.label)) local.dead = false;
++        }
+         const owner = (try logicalOwner(a, graph.raw.items, low)) orelse {
+             local.dead = false;
+             continue;
+@@ -658,3 +770,114 @@
+     try pointerCheck(pointer_source, "; zeropage_inline_begin function=other\n" ++ pointer_packet ++ "; zeropage_inline_end function=other\n", false);
+     try pointerCheck(pointer_source, "    ldx #193\n    lda #0\n    sta f_p\n; zeropage_private_local_store owner=f binding=other label=f_other byte=0 register=a\n    stx f_p+1\n", false);
+ }
++
++const const_source = "fn leaf(value:u16)u16{const adjusted:u16=value+0x8100;return adjusted+1;}fn run()u16{return leaf(3);}export fn main()void{_=run();}";
++const const_head = "* = $2000\n; zeropage_section_begin owner=function:main kind=code\nmain:\n    jsr run\n    rts\n; zeropage_section_end owner=function:main kind=code\n; zeropage_section_begin owner=function:run kind=code\nrun:\n; zeropage_inline_begin function=leaf\n    lda #3\n    ldx #129\n    sta leaf_adjusted\n    stx leaf_adjusted+1\n    clc\n    adc #1\n; zeropage_inline_end function=leaf\n    rts\n; zeropage_section_end owner=function:run kind=code\n; zeropage_section_begin owner=function:leaf kind=static_frame\nleaf_adjusted:\n    .word 0\n; zeropage_section_end owner=function:leaf kind=static_frame\n";
++fn constCheck(src: []const u8, text: []const u8, want: bool) !void {
++    const parsed = try test_parser.parseSource(test_a, src);
++    defer parsed.deinit(test_a);
++    const output = try rewriteLateConstLocalsWithStorage(test_a, parsed.program, text);
++    defer if (output) |v| test_a.free(v);
++    try std.testing.expectEqual(want, output != null);
++    if (output) |v| {
++        try std.testing.expect(std.mem.indexOf(u8, v, "elided_static_local owner=leaf binding=adjusted label=leaf_adjusted width=2") != null);
++        try std.testing.expect(std.mem.indexOf(u8, v, "private_local_store owner=leaf binding=adjusted label=leaf_adjusted byte=0 register=a") != null);
++        try std.testing.expect(std.mem.indexOf(u8, v, "private_local_store owner=leaf binding=adjusted label=leaf_adjusted byte=1 register=x") != null);
++        try std.testing.expect(std.mem.indexOf(u8, v, "\nleaf_adjusted:\n") == null);
++    }
++}
++test "late const scalar storage retains full actual word values and original local identity" {
++    try constCheck(const_source, const_head, true);
++}
++test "late const scalar storage rejects mutable roots aliases reads and RAM source dependencies" {
++    for ([_][2][]const u8{
++        .{ "const adjusted:u16", "var adjusted:u16" },
++        .{ "fn leaf(value:u16)u16", "fn leaf(value:u16)callconv(.static)u16" },
++        .{ "fn leaf", "export fn leaf" },
++    }) |r| {
++        const src = try std.mem.replaceOwned(u8, test_a, const_source, r[0], r[1]);
++        defer test_a.free(src);
++        try constCheck(src, const_head, false);
++    }
++    for ([_][2][]const u8{
++        .{ "    stx leaf_adjusted+1\n", "" },
++        .{ "    stx leaf_adjusted+1", "    sty leaf_adjusted+1" },
++        .{ "    stx leaf_adjusted+1", "    nop\n    stx leaf_adjusted+1" },
++        .{ "    adc #1", "    adc leaf_adjusted" },
++        .{ "leaf_adjusted:\n", "alias:\nleaf_adjusted:\n" },
++        .{ "    rts\n; zeropage_section_end owner=function:run", "    lda #<leaf_adjusted\n    rts\n; zeropage_section_end owner=function:run" },
++        .{ "    clc\n", "; zeropage_private_parameter_store caller=leaf owner=other binding=x label=other_x byte=0 memory=leaf_adjusted\n    clc\n" },
++        .{ "    clc\n", "; zeropage_readonly_parameter_alias caller=leaf owner=other binding=x label=other_x actual=leaf_adjusted width=2\n    clc\n" },
++    }) |r| {
++        const text = try std.mem.replaceOwned(u8, test_a, const_head, r[0], r[1]);
++        defer test_a.free(text);
++        try constCheck(const_source, text, false);
++    }
++}
++
++const scalar_source = "fn leaf(value:u16)u16{var adjusted:u16=value;adjusted+=1;adjusted*=2;return adjusted;}export fn main()void{_=leaf(3);}";
++const scalar_head = "* = $2000\n; zeropage_section_begin owner=function:main kind=code\nmain:\n    jsr leaf\n    rts\n; zeropage_section_end owner=function:main kind=code\n; zeropage_section_begin owner=function:leaf kind=code\nleaf:\n";
++const scalar_packet = "    lda #3\n    ldx #129\n    sta leaf_adjusted\n    stx leaf_adjusted+1\n    clc\n    adc #1\n    sta leaf_adjusted\n    stx leaf_adjusted+1\n    asl\n    sta leaf_adjusted\n    stx leaf_adjusted+1\n";
++const scalar_tail = "    rts\n; zeropage_section_end owner=function:leaf kind=code\n; zeropage_section_begin owner=function:leaf kind=static_frame\nleaf_adjusted:\n    .word 0\n; zeropage_section_end owner=function:leaf kind=static_frame\n";
++fn scalarCheck(src: []const u8, text: []const u8, want: bool) !void {
++    const parsed = try test_parser.parseSource(test_a, src);
++    defer parsed.deinit(test_a);
++    const output = try rewriteLateScalarLocalsWithStorage(test_a, parsed.program, text);
++    defer if (output) |v| test_a.free(v);
++    try std.testing.expectEqual(want, output != null);
++    if (output) |v| {
++        try std.testing.expect(std.mem.indexOf(u8, v, "\nleaf_adjusted:\n") == null);
++        try std.testing.expect(std.mem.indexOf(u8, v, "    sta leaf_adjusted") == null);
++        try std.testing.expect(std.mem.indexOf(u8, v, "elided_static_local owner=leaf binding=adjusted label=leaf_adjusted width=2") != null);
++        try std.testing.expectEqual(@as(usize, 3), std.mem.count(u8, v, "private_local_store owner=leaf binding=adjusted label=leaf_adjusted byte=0 register=a"));
++        try std.testing.expectEqual(@as(usize, 3), std.mem.count(u8, v, "private_local_store owner=leaf binding=adjusted label=leaf_adjusted byte=1 register=x"));
++        try std.testing.expect(std.mem.indexOf(u8, v, "    jsr leaf\n") != null);
++        try std.testing.expect(std.mem.indexOf(u8, v, "leaf:\n") != null);
++    }
++}
++test "late scalar locals preserve every mutable assignment and retained real ABI" {
++    try scalarCheck(scalar_source, scalar_head ++ scalar_packet ++ scalar_tail, true);
++    for ([_][]const u8{ "i16", "usize" }) |ty| {
++        const src = try std.mem.replaceOwned(u8, test_a, scalar_source, "u16", ty);
++        defer test_a.free(src);
++        try scalarCheck(src, scalar_head ++ scalar_packet ++ scalar_tail, true);
++    }
++}
++test "late scalar locals reject partial assignments reads escapes and foreign entry" {
++    for ([_][2][]const u8{
++        .{ "    clc\n", "    sta leaf_adjusted\n    clc\n" },
++        .{ "    asl\n", "    stx leaf_adjusted+1\n    asl\n" },
++        .{ "    asl\n", "    lda leaf_adjusted+1\n    asl\n" },
++        .{ "    asl\n", "    inc leaf_adjusted\n    asl\n" },
++        .{ "    stx leaf_adjusted+1\n", "    nop\n    stx leaf_adjusted+1\n" },
++        .{ "    stx leaf_adjusted+1\n", "    sty leaf_adjusted+1\n" },
++        .{ "    sta leaf_adjusted\n", "    stx leaf_adjusted\n" },
++        .{ "main:\n", "main:\n    jmp interior\n" },
++        .{ "    asl\n", "interior:\n    asl\n" },
++        .{ "    rts\n; zeropage_section_end owner=function:main", "    nop\n; zeropage_section_end owner=function:main" },
++        .{ "    rts\n; zeropage_section_end owner=function:leaf", "    nop\n; zeropage_section_end owner=function:leaf" },
++        .{ "    asl\n", "; zeropage_private_parameter_store caller=leaf owner=other binding=x label=other_x byte=0 memory=leaf_adjusted\n    asl\n" },
++        .{ "    asl\n", "address = leaf_adjusted\n    asl\n" },
++        .{ "leaf_adjusted:\n", "alias:\nleaf_adjusted:\n" },
++    }) |r| {
++        // An unreferenced interior label itself is harmless; make it an external address escape.
++        var text = try std.mem.replaceOwned(u8, test_a, scalar_head ++ scalar_packet ++ scalar_tail, r[0], r[1]);
++        defer test_a.free(text);
++        if (std.mem.eql(u8, r[1], "interior:\n    asl\n")) {
++            const changed = try std.mem.concat(test_a, u8, &.{ text, "escaped = interior\n" });
++            test_a.free(text);
++            text = changed;
++        }
++        try scalarCheck(scalar_source, text, false);
++    }
++    for ([_][2][]const u8{
++        .{ "fn leaf", "export fn leaf" },
++        .{ "fn leaf(value:u16)u16", "fn leaf(value:u16)callconv(.static)u16" },
++        .{ "var adjusted:u16=value;", "var adjusted:u16=value;const p:*u16=&adjusted;_=p.*;" },
++        .{ "var adjusted:u16=value;", "var adjusted:u16=leaf(value);" },
++    }) |r| {
++        const src = try std.mem.replaceOwned(u8, test_a, scalar_source, r[0], r[1]);
++        defer test_a.free(src);
++        try scalarCheck(src, scalar_head ++ scalar_packet ++ scalar_tail, false);
++    }
++}
+--- a/src/codegen/tass64/cfg_dead_values.zig
++++ b/src/codegen/tass64/cfg_dead_values.zig
+@@ -272,6 +272,7 @@
+     };
+     var seen: u16 = 0;
+     var read: u16 = 0;
++    var carry_source = false;
+     var byte: u32 = 0;
+     var width: u32 = 2;
+     while (fields.next()) |field| {
+@@ -285,7 +286,8 @@
+             seen |= bit;
+             found = true;
+             if (std.mem.eql(u8, key, "register")) {
+-                read = if (std.mem.eql(u8, value, "a")) machine.a else if (std.mem.eql(u8, value, "x")) machine.x else if (std.mem.eql(u8, value, "y")) machine.y else return null;
++                read = if (std.mem.eql(u8, value, "a")) machine.a else if (std.mem.eql(u8, value, "x")) machine.x else if (std.mem.eql(u8, value, "y")) machine.y else if (std.mem.eql(u8, value, "c")) machine.c else return null;
++                carry_source = std.mem.eql(u8, value, "c");
+             } else if (std.mem.eql(u8, key, "byte") or std.mem.eql(u8, key, "offset") or
+                 std.mem.eql(u8, key, "width") or std.mem.eql(u8, key, "fp"))
+             {
+@@ -299,7 +301,7 @@
+         if (!found) return null;
+     }
+     const required = (@as(u16, 1) << @as(u4, @intCast(names.len))) - 1;
+-    return if (seen == required and width >= 1 and width <= 2 and byte < width) read else null;
++    return if (seen == required and width >= 1 and width <= 2 and byte < width and (!carry_source or (std.mem.eql(u8, tag, "zeropage_private_parameter_store") and width == 2 and byte == 1))) read else null;
+ }
+ 
+ // Owns the unchanged R30 parser's arrays/map; node text and map keys borrow
+@@ -918,3 +920,22 @@
+     defer query.deinit();
+     try std.testing.expect(!try query.deadAfterLine(3, machine.a | machine.nz));
+ }
++
++test "source-aware CFG consumes actual carry only for a complete word parameter high byte" {
++    const a = std.testing.allocator;
++    const head = "* = $2000\n; zeropage_section_begin owner=function:f kind=code\nf:\n    clc\n";
++    const tail = "    sec\n    rts\n; zeropage_section_end owner=function:f kind=code\n";
++    const full = head ++ "; zeropage_private_parameter_store caller=f owner=g binding=x label=g_x byte=1 register=c\n" ++ tail;
++    var query = try OutputQuery.initWithSourceConsumers(a, full);
++    defer query.deinit();
++    try std.testing.expectEqual(machine.c, query.analysis.nodes.items[4].source_reads);
++    try std.testing.expect(!query.analysis.nodes.items[4].boundary);
++    try std.testing.expect(!try query.deadAfterLine(3, machine.c));
++    for ([_][]const u8{ "; zeropage_private_parameter_store caller=f owner=g binding=x label=g_x byte=0 register=c\n", "; zeropage_private_local_store owner=f binding=x label=f_x byte=1 register=c\n" }) |marker| {
++        const text = try std.mem.concat(a, u8, &.{ head, marker, tail });
++        defer a.free(text);
++        var invalid = try OutputQuery.initWithSourceConsumers(a, text);
++        defer invalid.deinit();
++        try std.testing.expect(invalid.analysis.nodes.items[4].boundary);
++    }
++}
+--- a/src/codegen/tass64/widening_carry.zig
++++ b/src/codegen/tass64/widening_carry.zig
+@@ -0,0 +1,208 @@
++const std = @import("std");
++const ast = @import("../../ast.zig");
++const machine = @import("instruction.zig");
++const frames = @import("frame_layout.zig");
++const roots = @import("reachability.zig");
++const layout = @import("branch_layout.zig");
++const storage = @import("storage_model.zig");
++const closed = @import("readonly_parameter_alias.zig");
++const purity = @import("scalar_purity.zig");
++const image = @import("unreachable_code.zig");
++fn trim(s: []const u8) []const u8 {
++    return std.mem.trim(u8, s, " \t\r");
++}
++fn same(a: []const u8, b: []const u8) bool {
++    return std.mem.eql(u8, trim(a), b);
++}
++fn immediate(line: []const u8, op: machine.Op, value: ?u32) bool {
++    const i = machine.Instruction.parse(trim(line)) orelse return false;
++    if (i.op != op or i.operand != .immediate) return false;
++    const n = machine.integer(i.operand.immediate) orelse return false;
++    return n <= 255 and (value == null or n == value.?);
++}
++const Publication = struct { caller: []const u8, owner: []const u8, binding: []const u8, label: []const u8 };
++fn publication(line: []const u8) ?Publication {
++    var words = std.mem.tokenizeAny(u8, trim(line), " \t");
++    if (!std.mem.eql(u8, words.next() orelse return null, ";") or !std.mem.eql(u8, words.next() orelse return null, "zeropage_private_parameter_store")) return null;
++    var p: Publication = undefined;
++    inline for (.{ "caller=", "owner=", "binding=", "label=" }, .{ "caller", "owner", "binding", "label" }) |prefix, field| {
++        const v = words.next() orelse return null;
++        if (!std.mem.startsWith(u8, v, prefix) or v.len == prefix.len) return null;
++        @field(p, field) = v[prefix.len..];
++    }
++    if (!std.mem.eql(u8, words.next() orelse return null, "byte=0") or !std.mem.eql(u8, words.next() orelse return null, "register=y") or words.next() != null) return null;
++    return p;
++}
++fn ownedLow(a: std.mem.Allocator, program: ast.Program, graph: layout.Analysis, model: storage.Model, owner: []const u8, name: []const u8) !bool {
++    const f = program.findFunction(owner) orelse return false;
++    var plan = try frames.planFunction(a, program, f, .static);
++    defer plan.deinit(a);
++    for (plan.slots) |slot| {
++        if ((slot.kind != .local and slot.kind != .param) or (slot.ty != .u8 and slot.ty != .u16)) continue;
++        const width: u2 = if (slot.ty == .u8) 1 else 2;
++        if (slot.size != width) continue;
++        const label = try std.fmt.allocPrint(a, "{s}_{s}", .{ owner, slot.name });
++        defer a.free(label);
++        if (!std.mem.eql(u8, label, name)) continue;
++        const location = model.resolveObject(.{ .name = name }, width) orelse return false;
++        const frame = model.frames.items[location.frame];
++        return std.mem.eql(u8, frame.owner, owner) and frame.lower >= 0x200 and frame.upper <= 0xa000 and closed.allocation(graph, model, name, location, width) != null;
++    }
++    return false;
++}
++const Edit = union(enum) { keep, drop, high_constant: u32, add_carry, publish: Publication };
++/// Fuse the exact zero-high widening and high constant addition. The original
++/// complete u16 high byte is actual carry (0/1), not a narrowed source type.
++pub fn rewrite(a: std.mem.Allocator, program: ast.Program, assembly: []const u8) !?[]u8 {
++    const options = program.zeropage_options;
++    if (program.zeropage_module != null or options.modules != null or options.memory.placements.len != 0 or options.abi.default_frame != .static or std.mem.indexOf(u8, assembly, "; inline asm") != null) return null;
++    for (program.functions) |f| if (frames.effectivePolicy(program, f.name) != .static or (f.exported and !std.mem.eql(u8, f.name, "main"))) return null;
++    var graph = try layout.parseForSize(a, assembly);
++    defer graph.deinit(a);
++    if (!graph.complete) return null;
++    const lines = graph.raw.items;
++    var model = storage.Model.init(a);
++    defer model.deinit();
++    try model.collectWithPromotedParameters(assembly, lines);
++    var pure = try purity.Analysis.init(a, program);
++    defer pure.deinit();
++    const edits = try a.alloc(Edit, lines.len);
++    defer a.free(edits);
++    @memset(edits, .keep);
++    var changed = false;
++    var i: usize = 9;
++    while (i + 8 < lines.len) : (i += 1) {
++        const p = publication(lines[i]) orelse continue;
++        const f = program.findFunction(p.owner) orelse continue;
++        if (roots.rootReason(program, f) != null or f.params.len == 0 or f.params[f.params.len - 1].ty != .u16 or !std.mem.eql(u8, f.params[f.params.len - 1].name, p.binding) or !try pure.isPure(p.owner) or !try pure.isPure(p.caller)) continue;
++        const label = try std.fmt.allocPrint(a, "{s}_{s}", .{ p.owner, p.binding });
++        defer a.free(label);
++        if (!std.mem.eql(u8, label, p.label)) continue;
++        const hi = try std.fmt.allocPrint(a, "; zeropage_private_parameter_store caller={s} owner={s} binding={s} label={s} byte=1 register=a", .{ p.caller, p.owner, p.binding, p.label });
++        defer a.free(hi);
++        if (!same(lines[i + 1], hi)) continue;
++        const load = machine.Instruction.parse(trim(lines[i - 8])) orelse continue;
++        if (load.op != .lda or load.operand != .direct or load.operand.direct.offset != 0 or !try ownedLow(a, program, graph, model, p.caller, load.operand.direct.name)) continue;
++        if (!same(lines[i - 7], "clc") or !same(lines[i - 5], "tay") or !immediate(lines[i - 3], .adc, 0)) continue;
++        const low_add = machine.Instruction.parse(trim(lines[i - 6])) orelse continue;
++        if (low_add.op != .adc) continue;
++        if (low_add.operand == .immediate) {
++            if ((machine.integer(low_add.operand.immediate) orelse continue) > 255) continue;
++        } else if (low_add.operand != .direct or low_add.operand.direct.offset != 0 or !try ownedLow(a, program, graph, model, p.caller, low_add.operand.direct.name)) continue;
++        const x_zero = same(lines[i - 4], "txa");
++        if (x_zero) {
++            if (!immediate(lines[i - 9], .ldx, 0)) continue;
++        } else if (!immediate(lines[i - 4], .lda, 0)) continue;
++        if (!same(lines[i - 2], "; zeropage_value_cleanup inline_word_transfer") or !same(lines[i - 1], "; zeropage_value_cleanup inline_word_transfer")) continue;
++        const begin = try std.fmt.allocPrint(a, "; zeropage_inline_begin function={s}", .{p.owner});
++        defer a.free(begin);
++        if (!same(lines[i + 2], begin) or !same(lines[i + 4], "clc")) continue;
++        var op_at = i + 5;
++        while (op_at < lines.len and same(lines[op_at], "; zeropage_value_cleanup inline_word_transfer")) : (op_at += 1) {}
++        if (op_at < i + 6 or op_at > i + 7 or op_at + 2 >= lines.len or !immediate(lines[op_at], .adc, null) or !same(lines[op_at + 1], "tax") or !same(lines[op_at + 2], "tya")) continue;
++        const k = machine.integer(machine.Instruction.parse(trim(lines[op_at])).?.operand.immediate).?;
++        const note = try std.fmt.allocPrint(a, "; zeropage_word_low_zero immediate={d} op=add", .{k * 256});
++        defer a.free(note);
++        if (!same(lines[i + 3], note)) continue;
++        const span = (try closed.closedSpan(a, program, lines, p.owner)) orelse continue;
++        if (span.begin != i + 2 or span.end <= op_at + 2 or !std.mem.eql(u8, span.caller, p.caller)) continue;
++        const allocation = try std.fmt.allocPrint(a, "; zeropage_elided_static_parameter owner={s} binding={s} label={s} width=2", .{ p.owner, p.binding, p.label });
++        defer a.free(allocation);
++        var declarations: usize = 0;
++        var escaped = false;
++        for (lines, 0..) |raw, at| {
++            const text = trim(raw);
++            if (same(text, allocation)) declarations += 1;
++            if (text.len != 0 and text[0] != ';' and layout.tokenPresent(text, p.label)) escaped = true;
++            if (std.mem.startsWith(u8, text, "; zeropage_private_parameter_store ") and layout.tokenPresent(text, p.label) and at != i and at != i + 1) escaped = true;
++        }
++        if (declarations != 1 or escaped) continue;
++        if (x_zero) edits[i - 9] = .drop;
++        edits[i - 4] = .{ .high_constant = k };
++        edits[i - 3] = .drop;
++        edits[i + 1] = .{ .publish = p };
++        edits[i + 4] = .drop;
++        edits[op_at] = .add_carry;
++        changed = true;
++        i = op_at + 2;
++    }
++    if (!changed or !try image.permitsPrivateStackRewrite(a, graph, program)) return null;
++    var out: std.Io.Writer.Allocating = .init(a);
++    defer out.deinit();
++    for (lines, edits, 0..) |raw, edit, at| {
++        switch (edit) {
++            .keep => try out.writer.writeAll(raw),
++            .drop => try out.writer.writeAll("    ; zeropage_value_cleanup widening_carry"),
++            .high_constant => |k| try out.writer.print("    lda #{d}", .{k}),
++            .add_carry => try out.writer.writeAll("    adc #0"),
++            .publish => |v| try out.writer.print("    ; zeropage_private_parameter_store caller={s} owner={s} binding={s} label={s} byte=1 register=c", .{ v.caller, v.owner, v.binding, v.label }),
++        }
++        if (at + 1 < lines.len) try out.writer.writeByte('\n');
++    }
++    return try out.toOwnedSlice();
++}
++
++const parser = @import("../../parser.zig");
++const ta = std.testing.allocator;
++const source = "fn step(x:u16)u16{return x+0x8100;}fn run(i:u8)u16{return step(@as(u16,i)+3);}export fn main()void{_=run(1);}";
++const head = "* = $2000\n; zeropage_section_begin owner=function:main kind=code\nmain:\n    jsr run\n    rts\n; zeropage_section_end owner=function:main kind=code\n; zeropage_section_begin owner=function:run kind=code\nrun:\n";
++const packet = "    ldx #0\n    lda run_i\n    clc\n    adc #3\n    tay\n    txa\n    adc #0\n    ; zeropage_value_cleanup inline_word_transfer\n    ; zeropage_value_cleanup inline_word_transfer\n    ; zeropage_private_parameter_store caller=run owner=step binding=x label=step_x byte=0 register=y\n    ; zeropage_private_parameter_store caller=run owner=step binding=x label=step_x byte=1 register=a\n; zeropage_inline_begin function=step\n; zeropage_word_low_zero immediate=33024 op=add\n    clc\n    ; zeropage_value_cleanup inline_word_transfer\n    adc #129\n    tax\n    tya\n";
++const tail = "; zeropage_inline_end function=step\n    rts\n; zeropage_section_end owner=function:run kind=code\n; zeropage_section_begin owner=function:run kind=static_frame\nrun_i:\n    .byte 0\n; zeropage_section_end owner=function:run kind=static_frame\n; zeropage_section_begin owner=function:step kind=static_frame\n    ; zeropage_elided_static_parameter owner=step binding=x label=step_x width=2\n    ; zeropage_elided_static_allocation\n; zeropage_section_end owner=function:step kind=static_frame\n";
++fn check(src: []const u8, text: []const u8, want: bool) !void {
++    const p = try parser.parseSource(ta, src);
++    defer p.deinit(ta);
++    const out = try rewrite(ta, p.program, text);
++    defer if (out) |s| ta.free(s);
++    try std.testing.expectEqual(want, out != null);
++    if (out) |s| {
++        try std.testing.expect(std.mem.indexOf(u8, s, "label=step_x byte=0 register=y") != null);
++        try std.testing.expect(std.mem.indexOf(u8, s, "label=step_x byte=1 register=c") != null);
++        try std.testing.expect(std.mem.indexOf(u8, s, "    lda #129\n") != null);
++        try std.testing.expect(std.mem.indexOf(u8, s, "    adc #0\n    tax\n    tya\n") != null);
++    }
++}
++test "widening carry preserves complete word arguments for zero X and zero A recipes" {
++    try check(source, head ++ packet ++ tail, true);
++    const no_x = try std.mem.replaceOwned(u8, ta, head ++ packet ++ tail, "    ldx #0\n", "");
++    defer ta.free(no_x);
++    const via_a = try std.mem.replaceOwned(u8, ta, no_x, "    txa\n", "    lda #0\n");
++    defer ta.free(via_a);
++    try check(source, via_a, true);
++}
++test "widening carry accepts an actual ordinary byte operand without moving its read" {
++    const src = "fn step(x:u16)u16{return x+0x8100;}fn run(i:u8,rhs:u8)u16{return step(@as(u16,i)+rhs);}export fn main()void{_=run(1,3);}";
++    const a = try std.mem.replaceOwned(u8, ta, head ++ packet ++ tail, "    adc #3\n", "    adc run_rhs\n");
++    defer ta.free(a);
++    const b = try std.mem.replaceOwned(u8, ta, a, "run_i:\n    .byte 0\n", "run_i:\n    .byte 0\nrun_rhs:\n    .byte 0\n");
++    defer ta.free(b);
++    try check(src, b, true);
++}
++test "widening carry rejects nonzero high values observers types and fixed interfaces" {
++    for ([_][2][]const u8{
++        .{ "    ldx #0\n", "    ldx #1\n" },
++        .{ "    adc #0\n", "    adc #1\n" },
++        .{ "    txa\n", "    tya\n" },
++        .{ "    lda run_i\n", "    lda $dc04\n" },
++        .{ "    adc #3\n", "    adc $dc04\n" },
++        .{ "    tay\n    txa\n", "    tay\n    php\n    txa\n" },
++        .{ "    tay\n    txa\n", "    tay\ninside:\n    txa\n" },
++        .{ "    tay\n    txa\n", "    tay\n; zeropage_private_local_store owner=run binding=i label=run_i byte=0 register=x\n    txa\n" },
++        .{ "width=2", "width=1" },
++        .{ "immediate=33024", "immediate=32768" },
++    }) |r| {
++        const text = try std.mem.replaceOwned(u8, ta, head ++ packet ++ tail, r[0], r[1]);
++        defer ta.free(text);
++        try check(source, text, false);
++    }
++    for ([_][2][]const u8{
++        .{ "fn step", "export fn step" },
++        .{ "fn step(x:u16)u16", "fn step(x:u16)callconv(.static)u16" },
++        .{ "fn step(x:u16)u16", "fn step(x:u16)callconv(.stack)u16" },
++        .{ "fn step(x:u16)", "fn step(x:u8)" },
++        .{ "return x+0x8100;", "const p:*u16=&x;return p.*;" },
++    }) |r| {
++        const src = try std.mem.replaceOwned(u8, ta, source, r[0], r[1]);
++        defer ta.free(src);
++        try check(src, head ++ packet ++ tail, false);
++    }
++}

@@ -1,0 +1,37 @@
+const test6502 = @import("test6502");
+memory { region frames: c64 at 0xc8ff size 128; stack in frames zp sp 0xe0 fp 0xe2; }
+fn plus(a: u16, b: u16) callconv(.stack) u16 { return a + b; }
+fn minus(a: u16, b: u16) callconv(.stack) u16 { return a - b; }
+fn byte_plus(a: u8, b: u8) callconv(.stack) u8 { return a + b; }
+fn byte_minus(a: u8, b: u8) callconv(.stack) u8 { return a - b; }
+fn page(a: u16) callconv(.stack) u16 { return a + 0x8100; }
+fn page_sub(a: u16) callconv(.stack) u16 { return a - 0x8100; }
+fn widened(a: u8, b: u8) callconv(.stack) u16 { return a + b; }
+fn same(a: u16) callconv(.stack) u16 { return a + a; }
+fn update(a: u16, b: u16) callconv(.stack) u16 {
+    var value: u16 = a;
+    value += b;
+    value -= 1;
+    value += value;
+    return value;
+}
+fn nested(a: u16, b: u16, c: u16) callconv(.stack) u16 { return (a + b) - (b + c); }
+fn short(a: u8) callconv(.stack) u16 { return @as(u8, a + 1); }
+fn static_plus(a: u16, b: u16) callconv(.static) u16 { return a + b; }
+export fn main() void {
+    test6502.expectEqualU16(1, 0x0100, plus(255, 1));
+    test6502.expectEqualU16(2, 0xffff, plus(0x8000, 0x7fff));
+    test6502.expectEqualU16(3, 0, plus(0xffff, 1));
+    test6502.expectEqualU16(4, 255, minus(256, 1));
+    test6502.expectEqualU16(5, 0xffff, minus(0, 1));
+    test6502.expectEqualU8(6, 0, byte_plus(255, 1));
+    test6502.expectEqualU8(7, 255, byte_minus(0, 1));
+    test6502.expectEqualU16(8, 0x805a, page(0xff5a));
+    test6502.expectEqualU16(9, 0x805a, page_sub(0x015a));
+    test6502.expectEqualU16(10, 510, widened(255, 255));
+    test6502.expectEqualU16(11, 0xfffe, same(0xffff));
+    test6502.expectEqualU16(12, 0, update(255, 0xff02));
+    test6502.expectEqualU16(13, 0xffff, nested(0, 0xffff, 1));
+    test6502.expectEqualU16(14, 0, short(255));
+    test6502.expectEqualU16(15, 0x0100, static_plus(255, 1));
+}

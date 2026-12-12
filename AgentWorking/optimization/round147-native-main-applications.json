@@ -1,0 +1,59 @@
+{
+  "rows": [
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/stack_word_types.zp64",
+      "before": {
+        "prg": "build/opt-after/round147/native/main-stack_word_types-before.prg",
+        "bytes": 2261,
+        "cycles_including_test_stubs": 32286,
+        "software_live_peak": 8,
+        "software_written_high_water": 8,
+        "hardware_stack_peak": 4,
+        "assertions": 23,
+        "sha256": "703a8d7569ff9321da44af9acabfbd59d0f5e84c90c5666c8f333649d88c0c39"
+      },
+      "after": {
+        "prg": "build/opt-after/round147/native/main-stack_word_types-after.prg",
+        "bytes": 2057,
+        "cycles_including_test_stubs": 27622,
+        "software_live_peak": 7,
+        "software_written_high_water": 7,
+        "hardware_stack_peak": 4,
+        "assertions": 23,
+        "sha256": "66a0110ccef8e73d6d81a969dcb3100562322430872a261dcec77632d502e740"
+      }
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/stack_direct_word_compare.zp64",
+      "before": {
+        "prg": "build/opt-after/round147/native/main-stack_direct_word_compare-before.prg",
+        "bytes": 1092,
+        "cycles_including_test_stubs": 31732,
+        "software_live_peak": 13,
+        "software_written_high_water": 13,
+        "hardware_stack_peak": 5,
+        "assertions": 8,
+        "sha256": "1a09aff15f8502c1acae6f241e70dcf51344798b63f76d25c5632c749ca378a5"
+      },
+      "after": {
+        "prg": "build/opt-after/round147/native/main-stack_direct_word_compare-after.prg",
+        "bytes": 900,
+        "cycles_including_test_stubs": 26586,
+        "software_live_peak": 11,
+        "software_written_high_water": 11,
+        "hardware_stack_peak": 4,
+        "assertions": 8,
+        "sha256": "5e6da4f39d1e412e41624d877e66eda10613ac10df8d32629b271219c9ab2215"
+      }
+    }
+  ],
+  "sha256": {
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round147/native/main-proof.py": "3997127360fd5fa3cd68e71d489302bc57660eb7be50e5b87ea93c5f5bbd6e37",
+    "tests/fixtures/emu/lang/pass/parity/abi/stack_word_types.zp64": "7c044ecf9e7d421a1aef5469b04f49735ac326a96edb2ca7c74fab6007c71c86",
+    "build/opt-after/round147/native/main-stack_word_types-before.prg": "703a8d7569ff9321da44af9acabfbd59d0f5e84c90c5666c8f333649d88c0c39",
+    "build/opt-after/round147/native/main-stack_word_types-after.prg": "66a0110ccef8e73d6d81a969dcb3100562322430872a261dcec77632d502e740",
+    "tests/fixtures/emu/lang/pass/parity/abi/stack_direct_word_compare.zp64": "8ce782099e363cc28d7fe128f63b3519da5f8bf1b70c2be81229409fd087bf18",
+    "build/opt-after/round147/native/main-stack_direct_word_compare-before.prg": "1a09aff15f8502c1acae6f241e70dcf51344798b63f76d25c5632c749ca378a5",
+    "build/opt-after/round147/native/main-stack_direct_word_compare-after.prg": "5e6da4f39d1e412e41624d877e66eda10613ac10df8d32629b271219c9ab2215"
+  }
+}

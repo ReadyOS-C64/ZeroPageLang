@@ -1,0 +1,23 @@
+{
+  "status": "green",
+  "scope": "Hand-assembled removal of two repeated LDX immediates in the copy wrapper. Both intervening LDA instructions overwrite N/Z.",
+  "baseline_compiler_sha256": "6b51ea72e74d640c4c1081680e9740cfba7f74613197406fc157e5548575c305",
+  "cases": 18,
+  "prg_bytes": [
+    505,
+    501
+  ],
+  "cycles": [
+    48941,
+    48869
+  ],
+  "files": {
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round96/constant-x-prototype/replay.py": "485df100e4c909d64175e9298917eb2c303e4e5d93873110539b2df6fb7d4827",
+    "/opt/homebrew/Cellar/tass64/1.60.3243/bin/64tass": "dec9a69ac468394f015a7ec7cd528f0a04aaa79b540df619170852c3fd5b6360",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round96/calibration/artifacts/page_cross_copy/workload.prg": "bc4d1e6034d3d4e6436089c8112242aa4dcac08696c23f6f27cfb48fcf5f0301",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round96/constant-x-prototype/workload.prg": "5884ee96a08a28bae35afe58a4fea1abb43a7ed45839babbda2a1eb1e6b83085",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round96/constant-x-prototype/workload.prg.asm": "2a692b324704e7676aa773d0b042d176f0c6779c771bd3d866356efb6e9a9fc2",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round96/constant-x-prototype/workload.prg.labels": "51492fac2b252e94c9f405e2be1d90f16a0b5015e3984c613c6855aadfdca715",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round96/constant-x-prototype/workload.prg.zpmap.json": "5e015e2d5b2e91100745e18726b09bde6054456607bea872c13b44a29ec7dc4b"
+  }
+}

@@ -7,6 +7,7 @@ pub const Stats = struct {
     bytes_saved: usize = 0,
 };
 pub const Result = struct { assembly: []u8, stats: Stats };
+const layout = @import("branch_layout.zig");
 const Line = struct { index: usize, text: []const u8 };
 const Action = union(enum) { keep, drop, sec, jump: []const u8, false_path: []const u8 };
 const Match = struct { other: []const u8, next: []const u8, branch_nonzero: bool };
@@ -90,6 +91,21 @@ pub fn rewrite(allocator: std.mem.Allocator, assembly: []const u8) !Result {
     // Raw assembly can name instruction addresses or otherwise observe internal
     // control-flow anchors. Do not infer the absence of such observations.
     if (std.mem.indexOf(u8, assembly, "; inline asm") != null) return .{ .assembly = try allocator.dupe(u8, assembly), .stats = .{} };
+    return rewriteInternal(allocator, assembly);
+}
+
+/// The consumer must separately certify all actual source/native entries,
+/// observers and address origins for this region. A size parse alone does not
+/// establish those facts. Keep the exact ordinary matcher and flag recipe.
+pub fn rewriteProvedRegion(allocator: std.mem.Allocator, analysis: layout.Analysis) !Result {
+    if (!analysis.complete) return error.UnprovenRegion;
+    const text = try std.mem.join(allocator, "\n", analysis.raw.items);
+    defer allocator.free(text);
+    if (std.mem.indexOf(u8, text, "; inline asm") != null) return error.UnprovenRegion;
+    return rewriteInternal(allocator, text);
+}
+
+fn rewriteInternal(allocator: std.mem.Allocator, assembly: []const u8) !Result {
     var lines: std.ArrayList([]const u8) = .empty;
     defer lines.deinit(allocator);
     var significant: std.ArrayList(Line) = .empty;
@@ -132,6 +148,22 @@ pub fn rewrite(allocator: std.mem.Allocator, assembly: []const u8) !Result {
         if (line_index + 1 < lines.items.len) try out.writer.writeByte('\n');
     }
     return .{ .assembly = try out.toOwnedSlice(), .stats = stats };
+}
+
+test "proved boolean retest shares the ordinary recipe and rejects incomplete regions" {
+    const a = std.testing.allocator;
+    const input = "; zeropage_section_begin owner=function:f kind=code\nf:\n" ++ bne_source ++ "; zeropage_section_end owner=function:f kind=code\n";
+    var graph = try layout.parseForSize(a, input);
+    defer graph.deinit(a);
+    try std.testing.expect(graph.complete);
+    const proved = try rewriteProvedRegion(a, graph);
+    defer a.free(proved.assembly);
+    const ordinary = try rewrite(a, input);
+    defer a.free(ordinary.assembly);
+    try std.testing.expectEqualStrings(ordinary.assembly, proved.assembly);
+    try std.testing.expectEqualDeep(ordinary.stats, proved.stats);
+    try std.testing.expectEqual(@as(usize, 1), proved.stats.folds);
+    try std.testing.expectError(error.UnprovenRegion, rewriteProvedRegion(a, .{}));
 }
 
 const bne_source =

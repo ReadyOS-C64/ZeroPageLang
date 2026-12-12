@@ -1,0 +1,166 @@
+--- a/src/codegen/tass64/affine_reduction.zig
++++ b/src/codegen/tass64/affine_reduction.zig
+@@ -31,6 +31,7 @@
+     factor: u16,
+     bias: u16,
+     grouped: bool,
++    addition_chain: bool = false,
+ };
+ 
+ fn indexOffset(expr: ast.Expr, name: []const u8, offset: u16) bool {
+@@ -38,10 +39,25 @@
+     return expr == .add and same(identifier(expr.add.lhs.*) orelse return false, name) and integer(expr.add.rhs.*) == offset;
+ }
+ 
+-const Term = struct { factor: u16, bias: u16 };
++const Term = struct { factor: u16, bias: u16, addition_chain: bool = false };
++
++// Recognize the original left-associated word expression, never a synthetic
++// multiplication AST. A small finite chain gives an exact native packet below.
++fn indexAdditions(expr: ast.Expr, index: []const u8, remaining: u16) ?u16 {
++    if (remaining == 0) return null;
++    if (same(identifier(expr) orelse "", index)) return 1;
++    if (expr != .add or !same(identifier(expr.add.rhs.*) orelse "", index)) return null;
++    const count = indexAdditions(expr.add.lhs.*, index, remaining - 1) orelse return null;
++    return if (count < 16) count + 1 else null;
++}
+ 
+ fn sourceTerm(expr: ast.Expr, index: []const u8, offset: u16) ?Term {
+-    if (expr != .add or expr.add.lhs.* != .mul) return null;
++    if (expr != .add) return null;
++    if (offset == 0) if (indexAdditions(expr.add.lhs.*, index, 16)) |factor| {
++        if (factor < 2) return null;
++        return .{ .factor = factor, .bias = integer(expr.add.rhs.*) orelse return null, .addition_chain = true };
++    };
++    if (expr.add.lhs.* != .mul) return null;
+     const mul = expr.add.lhs.mul;
+     const factor = if (integer(mul.rhs.*)) |right| blk: {
+         if (!indexOffset(mul.lhs.*, index, offset)) return null;
+@@ -84,11 +100,12 @@
+     for (loop.body[0..terms], 0..) |accumulate, offset| {
+         if (accumulate != .add_assign or !same(accumulate.add_assign.name, total.name)) return null;
+         const term = sourceTerm(accumulate.add_assign.value, index.name, @intCast(offset)) orelse return null;
++        if (grouped and term.addition_chain) return null;
+         if (offset == 0) {
+             first = term;
+         } else if (term.factor != first.factor or term.bias != first.bias) return null;
+     }
+-    return .{ .index = index.name, .total = total.name, .count = count, .seed = seed, .factor = first.factor, .bias = first.bias, .grouped = grouped };
++    return .{ .index = index.name, .total = total.name, .count = count, .seed = seed, .factor = first.factor, .bias = first.bias, .grouped = grouped, .addition_chain = first.addition_chain };
+ }
+ 
+ const Slots = struct {
+@@ -167,9 +184,15 @@
+         c.literal(.adc, literal >> 8) and c.sequence(restore);
+ }
+ 
+-fn matchProduct(c: *Cursor, index: []const u8, factor: u16, offset: u16) bool {
++fn matchProduct(c: *Cursor, index: []const u8, factor: u16, offset: u16, addition_chain: bool) bool {
+     if (!c.direct(.ldx, index, 1) or !c.direct(.lda, index, 0)) return false;
+     if (offset != 0 and !matchLiteralAdd(c, offset)) return false;
++    if (addition_chain) {
++        if (offset != 0) return false;
++        for (1..factor) |_| if (!c.exact("clc") or !c.direct(.adc, index, 0) or !c.sequence(swap) or
++            !c.direct(.adc, index, 1) or !c.sequence(restore)) return false;
++        return true;
++    }
+     if (std.math.isPowerOfTwo(factor)) {
+         const shifts = @ctz(factor);
+         if (shifts >= 8) {
+@@ -245,7 +268,7 @@
+     if (!hasSuffix(body, stem, "body") or !hasSuffix(done, stem, "done") or
+         (long_body != null and !same(long_body.?, body))) return null;
+     for (0..@as(usize, if (shape.grouped) 3 else 1)) |offset| {
+-        if (!matchProduct(&c, slots.index, shape.factor, @intCast(offset)) or !matchLiteralAdd(&c, shape.bias) or
++        if (!matchProduct(&c, slots.index, shape.factor, @intCast(offset), shape.addition_chain) or !matchLiteralAdd(&c, shape.bias) or
+             !c.exact("clc") or !c.direct(.adc, slots.total, 0) or !c.direct(.sta, slots.total, 0) or
+             !c.exact("txa") or !c.direct(.adc, slots.total, 1) or !c.direct(.sta, slots.total, 1)) return null;
+     }
+@@ -592,16 +615,26 @@
+ fn rewriteImpl(a: std.mem.Allocator, program: ast.Program, assembly: []const u8, allow_closed: bool) !?[]u8 {
+     const options = program.zeropage_options;
+     if (program.zeropage_module != null or options.modules != null or options.stack != null or
+-        options.memory.placements.len != 0 or options.abi.functions.len != 0 or
++        options.memory.placements.len != 0 or options.abi.default_frame != .static or
+         std.ascii.indexOfIgnoreCase(assembly, prefix) != null or
+         std.ascii.indexOfIgnoreCase(assembly, closed_prefix) != null or
+         std.ascii.indexOfIgnoreCase(assembly, group_prefix) != null) return null;
++    // Static ABI roots stay retained and keep all declared cells/interfaces.
++    // Only their pure internal loop is eligible under the complete proofs.
++    for (options.abi.functions) |policy| if (policy.frame != .static) return null;
+     var have_shape = false;
++    var new_admission = options.abi.functions.len != 0;
+     for (program.functions) |function| {
+         if (function.exported and !same(function.name, "main")) return null;
+-        if (sourceShape(function) != null) have_shape = true;
++        if (sourceShape(function)) |shape| {
++            have_shape = true;
++            new_admission = new_admission or shape.addition_chain;
++        }
+     }
+     if (!have_shape) return null;
++    // New source/root forms may have different compiler-private register
++    // temporaries after later passes. Preserve every explicit CPU/HW observer.
++    if (new_admission and try @import("placement_domains.zig").observesPrivateStack(a, program, .{ .start = 0x100, .end = 0x200 })) return null;
+     var graph = try layout.parseForSize(a, assembly);
+     defer graph.deinit(a);
+     if (!graph.complete) return null;
+--- a/src/affine_reduction_tests.zig
++++ b/src/affine_reduction_tests.zig
+@@ -74,7 +74,6 @@
+         .{ "count: u8, seed", "count: u16, seed" },
+         .{ "var index: u16 = 0", "var index: u16 = 1" },
+         .{ "fn sum", "export fn sum" },
+-        .{ "fn sum(count: u8, seed: u16) u16", "fn sum(count: u8, seed: u16) callconv(.static) u16" },
+         .{ "0xc110", "0xd020" },
+         .{ "0xc110", "0x0805" },
+         .{ "0xc110", "0x0105" },
+@@ -263,3 +262,48 @@
+     try std.testing.expect(std.mem.indexOf(u8, assembly, "    beq while_0_done\n    lda #$07\n    sta sum_index\n") != null);
+     try std.testing.expect(std.mem.indexOf(u8, assembly, "while_0_body:\n    clc\n    lda #$07\n") != null);
+ }
++
++test "closed affine recognizes full word addition chains with private explicit static policy" {
++    for ([_][]const u8{ "index * 3 + 7", "index * 7 + 509", "index * 256 + 65535", "index + index + 7", "index + index + index + 7", "index + index + index + index + index + index + index + 509" }) |term| {
++        const expression = try std.mem.replaceOwned(u8, a, sample, "index * 3 + 7", term);
++        defer a.free(expression);
++        const source = try std.mem.replaceOwned(u8, a, expression, "fn sum(count: u8, seed: u16) u16", "fn sum(count: u8, seed: u16) callconv(.static) u16");
++        defer a.free(source);
++        const parsed = try parser.parseSource(a, source);
++        defer parsed.deinit(a);
++        const assembly = try pipeline.emitProgram(a, parsed.program);
++        defer a.free(assembly);
++        try std.testing.expect(std.mem.indexOf(u8, assembly, "; zeropage_affine_closed_summary owner=sum ") != null);
++        for ([_][]const u8{ "sum_count:\n    .byte 0\n", "sum_seed:\n    .word 0\n", "sum_index:\n    .word 0\n", "sum_total:\n    .word 0\n" }) |slot| try std.testing.expect(std.mem.indexOf(u8, assembly, slot) != null);
++    }
++}
++
++test "closed affine addition chains retain casts reordered terms and non-index values" {
++    for ([_][]const u8{ "index + 7 + index", "index + @as(u16, index) + 7", "index + seed + 7" }) |term| {
++        const source = try std.mem.replaceOwned(u8, a, sample, "index * 3 + 7", term);
++        defer a.free(source);
++        const parsed = try parser.parseSource(a, source);
++        defer parsed.deinit(a);
++        const assembly = try pipeline.emitProgram(a, parsed.program);
++        defer a.free(assembly);
++        try std.testing.expect(std.mem.indexOf(u8, assembly, "; zeropage_affine_closed_summary ") == null);
++    }
++}
++
++test "closed affine new addition and configured forms retain physical register observers" {
++    for ([_][]const u8{ "index * 3 + 7", "index + index + index + 7" }) |term| {
++        const expression = try std.mem.replaceOwned(u8, a, sample, "index * 3 + 7", term);
++        defer a.free(expression);
++        const explicit = try std.mem.replaceOwned(u8, a, expression, "fn sum(count: u8, seed: u16) u16", "fn sum(count: u8, seed: u16) callconv(.static) u16");
++        defer a.free(explicit);
++        const observed = try std.mem.replaceOwned(u8, a, explicit, "out.* = sum(count.*, seed.*);", "out.* = sum(count.*, seed.*); test6502.expectY(1, 0);");
++        defer a.free(observed);
++        const source = try std.mem.concat(a, u8, &.{ "const test6502=@import(\"test6502\");\n", observed });
++        defer a.free(source);
++        const parsed = try parser.parseSource(a, source);
++        defer parsed.deinit(a);
++        const assembly = try pipeline.emitProgram(a, parsed.program);
++        defer a.free(assembly);
++        try std.testing.expect(std.mem.indexOf(u8, assembly, "; zeropage_affine_closed_summary ") == null);
++    }
++}

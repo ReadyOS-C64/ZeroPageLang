@@ -1,0 +1,3689 @@
+{
+  "status": "green",
+  "compiler_sha256": "9e66cf195ae23386b151621cd9b802963e8be94ca044cebe73b42f03a72f3284",
+  "baseline_sha256": "e08548ebad6703634845793bec19cc758fc13ba9ee6a77e95e0a92d624c7153d",
+  "summary": {
+    "sites": 92,
+    "pairs": 24117248,
+    "decimal_pairs": 12058624,
+    "paired_data_transfers": 19922944
+  },
+  "corpus": {
+    "tests/fixtures/emu/lang/pass/optimization_reference/dead_store_scratch.zp64": {
+      "sizes": [
+        189,
+        189
+      ],
+      "native": {
+        "sites": 4,
+        "pairs": 1048576,
+        "decimal_pairs": 524288,
+        "paired_data_transfers": 524288
+      },
+      "sites": [
+        {
+          "begin": "zp77_site_0_begin",
+          "end": "zp77_site_0_end",
+          "instructions": 5,
+          "refs": [
+            [
+              "main_word",
+              1
+            ]
+          ],
+          "y_overwrite_path": [
+            "asl",
+            "pha",
+            "txa",
+            "rol",
+            "tax",
+            "pla",
+            "asl",
+            "pha",
+            "txa",
+            "rol",
+            "tax",
+            "pla",
+            "sec",
+            "sbc main_word",
+            "pha",
+            "txa",
+            "sbc main_word+1",
+            "tax",
+            "pla",
+            "sta zeropage_ptr_value",
+            "stx zeropage_ptr_value+1",
+            "ldy #$10"
+          ],
+          "line": 37,
+          "physical_cells": [
+            2226
+          ]
+        },
+        {
+          "begin": "zp77_site_1_begin",
+          "end": "zp77_site_1_end",
+          "instructions": 5,
+          "refs": [],
+          "y_overwrite_path": [
+            "asl",
+            "pha",
+            "txa",
+            "rol",
+            "tax",
+            "pla",
+            "sec",
+            "sbc main_word",
+            "pha",
+            "txa",
+            "sbc main_word+1",
+            "tax",
+            "pla",
+            "sta zeropage_ptr_value",
+            "stx zeropage_ptr_value+1",
+            "ldy #$10"
+          ],
+          "line": 43,
+          "physical_cells": []
+        },
+        {
+          "begin": "zp77_site_2_begin",
+          "end": "zp77_site_2_end",
+          "instructions": 5,
+          "refs": [],
+          "y_overwrite_path": [
+            "sec",
+            "sbc main_word",
+            "pha",
+            "txa",
+            "sbc main_word+1",
+            "tax",
+            "pla",
+            "sta zeropage_ptr_value",
+            "stx zeropage_ptr_value+1",
+            "ldy #$10"
+          ],
+          "line": 49,
+          "physical_cells": []
+        },
+        {
+          "begin": "zp77_site_3_begin",
+          "end": "zp77_site_3_end",
+          "instructions": 5,
+          "refs": [
+            [
+              "main_word",
+              1
+            ]
+          ],
+          "y_overwrite_path": [
+            "sta zeropage_ptr_value",
+            "stx zeropage_ptr_value+1",
+            "ldy #$10"
+          ],
+          "line": 56,
+          "physical_cells": [
+            2226
+          ]
+        }
+      ],
+      "evidence": {
+        "build/opt-after/round76/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_dead_store_scratch_zp64.prg": "63ba73cbc00e4cbc6e0d2b5015a3ed64112d4d6200f8b10fa8da7e723c95b879",
+        "build/opt-after/round76/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_dead_store_scratch_zp64.prg.asm": "e7cf575991acc12874c9ab1b46e517c0fb5b2dbef81786fda845518d43a07ee9",
+        "build/opt-after/round76/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_dead_store_scratch_zp64.prg.labels": "5454b69a53c5a48e9984eabd81569b0cae31f930adee326ea65a9d0c108a4383",
+        "build/opt-after/round76/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_dead_store_scratch_zp64.prg.zpmap.json": "fba46e482ffa6d8a4767934b55755e53af3d150500172172c055f2c219539318",
+        "build/opt-after/round77/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_dead_store_scratch_zp64.prg": "f00d420fe2d85b063db26f5dbab2e1f834c646049ea9d80e6531dc8330f814f9",
+        "build/opt-after/round77/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_dead_store_scratch_zp64.prg.asm": "3e6a2c7a35403381705382a9ff9ad556b1bdbf86a7cb92cb49ad8707a6fb5942",
+        "build/opt-after/round77/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_dead_store_scratch_zp64.prg.labels": "5454b69a53c5a48e9984eabd81569b0cae31f930adee326ea65a9d0c108a4383",
+        "build/opt-after/round77/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_dead_store_scratch_zp64.prg.zpmap.json": "fba46e482ffa6d8a4767934b55755e53af3d150500172172c055f2c219539318",
+        "build/opt-after/round77/native-windows/dead_store_scratch/phase0.prg": "63ba73cbc00e4cbc6e0d2b5015a3ed64112d4d6200f8b10fa8da7e723c95b879",
+        "build/opt-after/round77/native-windows/dead_store_scratch/phase1.prg": "f00d420fe2d85b063db26f5dbab2e1f834c646049ea9d80e6531dc8330f814f9",
+        "build/opt-after/round77/native-windows/dead_store_scratch/phase0.prg.labels": "55b6299eb512b09c53d02cf4f61b830acdcb3bf09b17427fbfc693a7aa891dae",
+        "build/opt-after/round77/native-windows/dead_store_scratch/phase1.prg.labels": "55b6299eb512b09c53d02cf4f61b830acdcb3bf09b17427fbfc693a7aa891dae",
+        "build/opt-after/round77/native-windows/dead_store_scratch/sites.txt": "930f7f797030641db3b508655a9faf03d03755b03059d9f96396f0cce610f2d1"
+      },
+      "whole_program_cycles": [
+        285,
+        273
+      ],
+      "official_host_cycles": [
+        243,
+        231
+      ]
+    },
+    "tests/fixtures/emu/lang/pass/optimization_reference/literal_pointer_io.zp64": {
+      "sizes": [
+        243,
+        243
+      ],
+      "native": {
+        "sites": 1,
+        "pairs": 262144,
+        "decimal_pairs": 131072,
+        "paired_data_transfers": 262144
+      },
+      "sites": [
+        {
+          "begin": "zp77_site_0_begin",
+          "end": "zp77_site_0_end",
+          "instructions": 5,
+          "refs": [
+            [
+              "main_value",
+              1
+            ]
+          ],
+          "y_overwrite_path": [
+            "sta zeropage_ptr_value",
+            "stx zeropage_ptr_value+1",
+            "ldy #$ff"
+          ],
+          "line": 70,
+          "physical_cells": [
+            2282
+          ]
+        }
+      ],
+      "evidence": {
+        "build/opt-after/round76/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_literal_pointer_io_zp64.prg": "45a56b3f7e235aef48e67e404ca3cdac33fed0a40091def39b7096de3b3efc25",
+        "build/opt-after/round76/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_literal_pointer_io_zp64.prg.asm": "da5c4f691f1789406dd4ee162e7946c53edc1c68697b4595b37deeffa956297a",
+        "build/opt-after/round76/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_literal_pointer_io_zp64.prg.labels": "4a7cc772f1674182a6aa5ea005c877c2223050f06bc3bf1e4ee7bea1b8dc09da",
+        "build/opt-after/round76/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_literal_pointer_io_zp64.prg.zpmap.json": "10453727bd7f3418e1b6e3e751f3c324cb7ba45fc0bc5ad585dcfbd860460e69",
+        "build/opt-after/round77/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_literal_pointer_io_zp64.prg": "31e54090bd977436115b30759d5860ef139f8bfecd4ac0637dae571e693c5950",
+        "build/opt-after/round77/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_literal_pointer_io_zp64.prg.asm": "ef3bd7beb892161a32d2ff260f97b56af28982be842e5d562be2b0c9e0ed3c91",
+        "build/opt-after/round77/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_literal_pointer_io_zp64.prg.labels": "4a7cc772f1674182a6aa5ea005c877c2223050f06bc3bf1e4ee7bea1b8dc09da",
+        "build/opt-after/round77/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_literal_pointer_io_zp64.prg.zpmap.json": "10453727bd7f3418e1b6e3e751f3c324cb7ba45fc0bc5ad585dcfbd860460e69",
+        "build/opt-after/round77/native-windows/literal_pointer_io/phase0.prg": "45a56b3f7e235aef48e67e404ca3cdac33fed0a40091def39b7096de3b3efc25",
+        "build/opt-after/round77/native-windows/literal_pointer_io/phase1.prg": "31e54090bd977436115b30759d5860ef139f8bfecd4ac0637dae571e693c5950",
+        "build/opt-after/round77/native-windows/literal_pointer_io/phase0.prg.labels": "db32bf31ec292236347b0556bff8eab29df132cd37a6234eb7e9969b33409cc0",
+        "build/opt-after/round77/native-windows/literal_pointer_io/phase1.prg.labels": "db32bf31ec292236347b0556bff8eab29df132cd37a6234eb7e9969b33409cc0",
+        "build/opt-after/round77/native-windows/literal_pointer_io/sites.txt": "b78866e1312f01b54ab792689817b7419284c6d2bc006c0cd3bc5c8a5f1a709a"
+      },
+      "whole_program_cycles": [
+        355,
+        352
+      ],
+      "official_host_cycles": [
+        289,
+        286
+      ]
+    },
+    "tests/fixtures/emu/lang/pass/optimization_reference/oscar64_odd_constant_multiply.zp64": {
+      "sizes": [
+        1557,
+        1557
+      ],
+      "native": {
+        "sites": 11,
+        "pairs": 2883584,
+        "decimal_pairs": 1441792,
+        "paired_data_transfers": 2621440
+      },
+      "sites": [
+        {
+          "begin": "zp77_site_0_begin",
+          "end": "zp77_site_0_end",
+          "instructions": 5,
+          "refs": [
+            [
+              "times3_value",
+              1
+            ]
+          ],
+          "y_overwrite_path": [
+            "clc",
+            "adc times3_value",
+            "pha",
+            "txa",
+            "adc times3_value+1",
+            "tax",
+            "pla",
+            "pha",
+            "txa",
+            "pha",
+            "lda main_index",
+            "asl",
+            "tay"
+          ],
+          "line": 346,
+          "physical_cells": [
+            3406
+          ]
+        },
+        {
+          "begin": "zp77_site_1_begin",
+          "end": "zp77_site_1_end",
+          "instructions": 5,
+          "refs": [
+            [
+              "times3_value",
+              1
+            ]
+          ],
+          "y_overwrite_path": [
+            "pha",
+            "txa",
+            "pha",
+            "lda main_index",
+            "asl",
+            "tay"
+          ],
+          "line": 353,
+          "physical_cells": [
+            3406
+          ]
+        },
+        {
+          "begin": "zp77_site_2_begin",
+          "end": "zp77_site_2_end",
+          "instructions": 5,
+          "refs": [
+            [
+              "times5_value",
+              1
+            ]
+          ],
+          "y_overwrite_path": [
+            "asl",
+            "pha",
+            "txa",
+            "rol",
+            "tax",
+            "pla",
+            "clc",
+            "adc times5_value",
+            "pha",
+            "txa",
+            "adc times5_value+1",
+            "tax",
+            "pla",
+            "pha",
+            "txa",
+            "pha",
+            "lda main_index",
+            "asl",
+            "tay"
+          ],
+          "line": 396,
+          "physical_cells": [
+            3408
+          ]
+        },
+        {
+          "begin": "zp77_site_3_begin",
+          "end": "zp77_site_3_end",
+          "instructions": 5,
+          "refs": [],
+          "y_overwrite_path": [
+            "clc",
+            "adc times5_value",
+            "pha",
+            "txa",
+            "adc times5_value+1",
+            "tax",
+            "pla",
+            "pha",
+            "txa",
+            "pha",
+            "lda main_index",
+            "asl",
+            "tay"
+          ],
+          "line": 402,
+          "physical_cells": []
+        },
+        {
+          "begin": "zp77_site_4_begin",
+          "end": "zp77_site_4_end",
+          "instructions": 5,
+          "refs": [
+            [
+              "times5_value",
+              1
+            ]
+          ],
+          "y_overwrite_path": [
+            "pha",
+            "txa",
+            "pha",
+            "lda main_index",
+            "asl",
+            "tay"
+          ],
+          "line": 409,
+          "physical_cells": [
+            3408
+          ]
+        },
+        {
+          "begin": "zp77_site_5_begin",
+          "end": "zp77_site_5_end",
+          "instructions": 5,
+          "refs": [
+            [
+              "zeropage_math_tmp",
+              1
+            ],
+            [
+              "times7_value",
+              1
+            ]
+          ],
+          "y_overwrite_path": [
+            "pha",
+            "txa",
+            "pha",
+            "lda main_index",
+            "asl",
+            "tay"
+          ],
+          "line": 461,
+          "physical_cells": [
+            3601,
+            3410
+          ]
+        },
+        {
+          "begin": "zp77_site_6_begin",
+          "end": "zp77_site_6_end",
+          "instructions": 5,
+          "refs": [
+            [
+              "zeropage_math_tmp",
+              1
+            ],
+            [
+              "times9_value",
+              1
+            ]
+          ],
+          "y_overwrite_path": [
+            "pha",
+            "txa",
+            "pha",
+            "lda main_index",
+            "asl",
+            "tay"
+          ],
+          "line": 513,
+          "physical_cells": [
+            3601,
+            3412
+          ]
+        },
+        {
+          "begin": "zp77_site_7_begin",
+          "end": "zp77_site_7_end",
+          "instructions": 5,
+          "refs": [
+            [
+              "times10_value",
+              1
+            ]
+          ],
+          "y_overwrite_path": [
+            "asl",
+            "pha",
+            "txa",
+            "rol",
+            "tax",
+            "pla",
+            "clc",
+            "adc times10_value",
+            "pha",
+            "txa",
+            "adc times10_value+1",
+            "tax",
+            "pla",
+            "asl",
+            "pha",
+            "txa",
+            "rol",
+            "tax",
+            "pla",
+            "pha",
+            "txa",
+            "pha",
+            "lda main_index",
+            "asl",
+            "tay"
+          ],
+          "line": 556,
+          "physical_cells": [
+            3414
+          ]
+        },
+        {
+          "begin": "zp77_site_8_begin",
+          "end": "zp77_site_8_end",
+          "instructions": 5,
+          "refs": [],
+          "y_overwrite_path": [
+            "clc",
+            "adc times10_value",
+            "pha",
+            "txa",
+            "adc times10_value+1",
+            "tax",
+            "pla",
+            "asl",
+            "pha",
+            "txa",
+            "rol",
+            "tax",
+            "pla",
+            "pha",
+            "txa",
+            "pha",
+            "lda main_index",
+            "asl",
+            "tay"
+          ],
+          "line": 562,
+          "physical_cells": []
+        },
+        {
+          "begin": "zp77_site_9_begin",
+          "end": "zp77_site_9_end",
+          "instructions": 5,
+          "refs": [
+            [
+              "times10_value",
+              1
+            ]
+          ],
+          "y_overwrite_path": [
+            "asl",
+            "pha",
+            "txa",
+            "rol",
+            "tax",
+            "pla",
+            "pha",
+            "txa",
+            "pha",
+            "lda main_index",
+            "asl",
+            "tay"
+          ],
+          "line": 569,
+          "physical_cells": [
+            3414
+          ]
+        },
+        {
+          "begin": "zp77_site_10_begin",
+          "end": "zp77_site_10_end",
+          "instructions": 5,
+          "refs": [],
+          "y_overwrite_path": [
+            "pha",
+            "txa",
+            "pha",
+            "lda main_index",
+            "asl",
+            "tay"
+          ],
+          "line": 575,
+          "physical_cells": []
+        }
+      ],
+      "evidence": {
+        "build/opt-after/round76/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_oscar64_odd_constant_multiply_zp64.prg": "c7e815602c6cb88c5a5da64608c7a6af135d19392e9f70209e48f9d95b6dbd97",
+        "build/opt-after/round76/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_oscar64_odd_constant_multiply_zp64.prg.asm": "16912570982381ac8a37507f58b3da628bafac7fc7e56b09cac452047f457ae5",
+        "build/opt-after/round76/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_oscar64_odd_constant_multiply_zp64.prg.labels": "31a5d2eab802a1e6915abb496b53b4b780a4320acd10bc5fd81d3c8af85ded96",
+        "build/opt-after/round76/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_oscar64_odd_constant_multiply_zp64.prg.zpmap.json": "1ff880f80af4480ba1d6d226f4e053f126d87f90ce26020c221d4c0d6fe41ebd",
+        "build/opt-after/round77/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_oscar64_odd_constant_multiply_zp64.prg": "7a93c56ec004a896d23070eb55bf5aac1bf3e511d96ddaa531eeb17ffc1eb747",
+        "build/opt-after/round77/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_oscar64_odd_constant_multiply_zp64.prg.asm": "99467fcc898c9283c50b5fe324c35750ed1f3065bdd7a95a2db812ea2bbd9b99",
+        "build/opt-after/round77/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_oscar64_odd_constant_multiply_zp64.prg.labels": "31a5d2eab802a1e6915abb496b53b4b780a4320acd10bc5fd81d3c8af85ded96",
+        "build/opt-after/round77/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_oscar64_odd_constant_multiply_zp64.prg.zpmap.json": "1ff880f80af4480ba1d6d226f4e053f126d87f90ce26020c221d4c0d6fe41ebd",
+        "build/opt-after/round77/native-windows/oscar64_odd_constant_multiply/phase0.prg": "c7e815602c6cb88c5a5da64608c7a6af135d19392e9f70209e48f9d95b6dbd97",
+        "build/opt-after/round77/native-windows/oscar64_odd_constant_multiply/phase1.prg": "7a93c56ec004a896d23070eb55bf5aac1bf3e511d96ddaa531eeb17ffc1eb747",
+        "build/opt-after/round77/native-windows/oscar64_odd_constant_multiply/phase0.prg.labels": "d08d88aa232b2a1310f409f49a1bcd6955f2575e5e9dc8f20b876b80607ed635",
+        "build/opt-after/round77/native-windows/oscar64_odd_constant_multiply/phase1.prg.labels": "d08d88aa232b2a1310f409f49a1bcd6955f2575e5e9dc8f20b876b80607ed635",
+        "build/opt-after/round77/native-windows/oscar64_odd_constant_multiply/sites.txt": "bb6ecebbb5498310bf2f5be2f49c4e9d83644272daf66b7f4b16f6e163c7f3bf"
+      },
+      "whole_program_cycles": [
+        7537,
+        7306
+      ],
+      "official_host_cycles": [
+        7075,
+        6844
+      ]
+    },
+    "tests/fixtures/emu/lang/pass/optimization_reference/oscar64_records_soa.zp64": {
+      "sizes": [
+        1446,
+        1446
+      ],
+      "native": {
+        "sites": 2,
+        "pairs": 524288,
+        "decimal_pairs": 262144,
+        "paired_data_transfers": 524288
+      },
+      "sites": [
+        {
+          "begin": "zp77_site_0_begin",
+          "end": "zp77_site_0_end",
+          "instructions": 5,
+          "refs": [
+            [
+              "zeropage_math_tmp",
+              1
+            ]
+          ],
+          "y_overwrite_path": [
+            "sta zeropage_math_tmp",
+            "pla",
+            "tay"
+          ],
+          "line": 315,
+          "physical_cells": [
+            3492
+          ]
+        },
+        {
+          "begin": "zp77_site_1_begin",
+          "end": "zp77_site_1_end",
+          "instructions": 5,
+          "refs": [
+            [
+              "zeropage_math_tmp",
+              1
+            ]
+          ],
+          "y_overwrite_path": [
+            "sta zeropage_math_tmp",
+            "pla",
+            "tay"
+          ],
+          "line": 357,
+          "physical_cells": [
+            3492
+          ]
+        }
+      ],
+      "evidence": {
+        "build/opt-after/round76/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_oscar64_records_soa_zp64.prg": "3d19abf259f4bee89a40a80dcc7ff4dde40a8af283898a00d88ff5952d776c2b",
+        "build/opt-after/round76/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_oscar64_records_soa_zp64.prg.asm": "875c70021407356748f4d24becf987fe1af466f52e4f8de290b13e043ec1e521",
+        "build/opt-after/round76/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_oscar64_records_soa_zp64.prg.labels": "6b447110c8ec142205717faea809a5a72616bb1ab00161a12cecbd2c6834fd7e",
+        "build/opt-after/round76/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_oscar64_records_soa_zp64.prg.zpmap.json": "beb8e35e7509294328d60c95a626d2cb63b5dd3484553e7c2603790762ba8ca6",
+        "build/opt-after/round77/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_oscar64_records_soa_zp64.prg": "e5c91a7ef83256d15c9025ea2c80001f6382e918944c201cc447175792ad7272",
+        "build/opt-after/round77/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_oscar64_records_soa_zp64.prg.asm": "f83105a846b570f573d4abd7384e0d2a173b80e0255c2cdd5f15953fce1df43c",
+        "build/opt-after/round77/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_oscar64_records_soa_zp64.prg.labels": "6b447110c8ec142205717faea809a5a72616bb1ab00161a12cecbd2c6834fd7e",
+        "build/opt-after/round77/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_oscar64_records_soa_zp64.prg.zpmap.json": "beb8e35e7509294328d60c95a626d2cb63b5dd3484553e7c2603790762ba8ca6",
+        "build/opt-after/round77/native-windows/oscar64_records_soa/phase0.prg": "3d19abf259f4bee89a40a80dcc7ff4dde40a8af283898a00d88ff5952d776c2b",
+        "build/opt-after/round77/native-windows/oscar64_records_soa/phase1.prg": "e5c91a7ef83256d15c9025ea2c80001f6382e918944c201cc447175792ad7272",
+        "build/opt-after/round77/native-windows/oscar64_records_soa/phase0.prg.labels": "44b4fb72ac4eb73510ee9bb865e3665d372424f7c3189ba3502c603d683696a8",
+        "build/opt-after/round77/native-windows/oscar64_records_soa/phase1.prg.labels": "44b4fb72ac4eb73510ee9bb865e3665d372424f7c3189ba3502c603d683696a8",
+        "build/opt-after/round77/native-windows/oscar64_records_soa/sites.txt": "d98a4141c99e340180e8fe076d8049d9994ffbad1a3c96fa170f6205b56bb9b5"
+      },
+      "whole_program_cycles": [
+        11367,
+        11223
+      ],
+      "official_host_cycles": [
+        11061,
+        10917
+      ]
+    },
+    "tests/fixtures/emu/lang/pass/optimization_reference/scalars_oscar64_odd_constant_multiply.zp64": {
+      "sizes": [
+        1448,
+        1448
+      ],
+      "native": {
+        "sites": 7,
+        "pairs": 1835008,
+        "decimal_pairs": 917504,
+        "paired_data_transfers": 2621440
+      },
+      "sites": [
+        {
+          "begin": "zp77_site_0_begin",
+          "end": "zp77_site_0_end",
+          "instructions": 5,
+          "refs": [
+            [
+              "times3_value",
+              1
+            ]
+          ],
+          "y_overwrite_path": [
+            "clc",
+            "adc times3_value",
+            "pha",
+            "txa",
+            "adc times3_value+1",
+            "tax",
+            "pla",
+            "pha",
+            "txa",
+            "pha",
+            "lda main_index",
+            "asl",
+            "tay"
+          ],
+          "line": 351,
+          "physical_cells": [
+            7
+          ]
+        },
+        {
+          "begin": "zp77_site_1_begin",
+          "end": "zp77_site_1_end",
+          "instructions": 5,
+          "refs": [
+            [
+              "times3_value",
+              1
+            ]
+          ],
+          "y_overwrite_path": [
+            "pha",
+            "txa",
+            "pha",
+            "lda main_index",
+            "asl",
+            "tay"
+          ],
+          "line": 358,
+          "physical_cells": [
+            7
+          ]
+        },
+        {
+          "begin": "zp77_site_2_begin",
+          "end": "zp77_site_2_end",
+          "instructions": 5,
+          "refs": [
+            [
+              "zeropage_math_tmp",
+              1
+            ],
+            [
+              "times5_value",
+              1
+            ]
+          ],
+          "y_overwrite_path": [
+            "pha",
+            "txa",
+            "pha",
+            "lda main_index",
+            "asl",
+            "tay"
+          ],
+          "line": 408,
+          "physical_cells": [
+            3,
+            9
+          ]
+        },
+        {
+          "begin": "zp77_site_3_begin",
+          "end": "zp77_site_3_end",
+          "instructions": 5,
+          "refs": [
+            [
+              "zeropage_math_tmp",
+              1
+            ],
+            [
+              "times7_value",
+              1
+            ]
+          ],
+          "y_overwrite_path": [
+            "pha",
+            "txa",
+            "pha",
+            "lda main_index",
+            "asl",
+            "tay"
+          ],
+          "line": 460,
+          "physical_cells": [
+            3,
+            11
+          ]
+        },
+        {
+          "begin": "zp77_site_4_begin",
+          "end": "zp77_site_4_end",
+          "instructions": 5,
+          "refs": [
+            [
+              "zeropage_math_tmp",
+              1
+            ],
+            [
+              "times9_value",
+              1
+            ]
+          ],
+          "y_overwrite_path": [
+            "pha",
+            "txa",
+            "pha",
+            "lda main_index",
+            "asl",
+            "tay"
+          ],
+          "line": 512,
+          "physical_cells": [
+            3,
+            13
+          ]
+        },
+        {
+          "begin": "zp77_site_5_begin",
+          "end": "zp77_site_5_end",
+          "instructions": 5,
+          "refs": [
+            [
+              "zeropage_math_tmp",
+              1
+            ],
+            [
+              "times10_value",
+              1
+            ]
+          ],
+          "y_overwrite_path": [
+            "asl",
+            "pha",
+            "txa",
+            "rol",
+            "tax",
+            "pla",
+            "pha",
+            "txa",
+            "pha",
+            "lda main_index",
+            "asl",
+            "tay"
+          ],
+          "line": 562,
+          "physical_cells": [
+            3,
+            5
+          ]
+        },
+        {
+          "begin": "zp77_site_6_begin",
+          "end": "zp77_site_6_end",
+          "instructions": 5,
+          "refs": [],
+          "y_overwrite_path": [
+            "pha",
+            "txa",
+            "pha",
+            "lda main_index",
+            "asl",
+            "tay"
+          ],
+          "line": 568,
+          "physical_cells": []
+        }
+      ],
+      "evidence": {
+        "build/opt-after/round76/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_scalars_oscar64_odd_constant_multiply_zp64.prg": "952f5752d085aa6b60ec555e87d66b244c5827a5b73636b7076073f8a2006844",
+        "build/opt-after/round76/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_scalars_oscar64_odd_constant_multiply_zp64.prg.asm": "109d21a5bce502ff15f42a8be20a76db131c25e02598ca266c69272b100844d7",
+        "build/opt-after/round76/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_scalars_oscar64_odd_constant_multiply_zp64.prg.labels": "cc12e4f8971239ff5e4a434738198d2739c6b7f4f2af6007fe6e802f4aeeed25",
+        "build/opt-after/round76/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_scalars_oscar64_odd_constant_multiply_zp64.prg.zpmap.json": "9cd0bea5ac5c3c2870742297156512ef2d1356ff9712ae0cd0ac95d7d14809b2",
+        "build/opt-after/round77/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_scalars_oscar64_odd_constant_multiply_zp64.prg": "74ffd7bfe3be2ea68e4ba1aef1db1b523f3baef75a31a60343f555c54d714782",
+        "build/opt-after/round77/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_scalars_oscar64_odd_constant_multiply_zp64.prg.asm": "c38daa20a9c79a90915948fdab9c9c486af8f2c1117cdbacb13b21bc03beba4a",
+        "build/opt-after/round77/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_scalars_oscar64_odd_constant_multiply_zp64.prg.labels": "cc12e4f8971239ff5e4a434738198d2739c6b7f4f2af6007fe6e802f4aeeed25",
+        "build/opt-after/round77/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_scalars_oscar64_odd_constant_multiply_zp64.prg.zpmap.json": "9cd0bea5ac5c3c2870742297156512ef2d1356ff9712ae0cd0ac95d7d14809b2",
+        "build/opt-after/round77/native-windows/scalars_oscar64_odd_constant_multiply/phase0.prg": "952f5752d085aa6b60ec555e87d66b244c5827a5b73636b7076073f8a2006844",
+        "build/opt-after/round77/native-windows/scalars_oscar64_odd_constant_multiply/phase1.prg": "74ffd7bfe3be2ea68e4ba1aef1db1b523f3baef75a31a60343f555c54d714782",
+        "build/opt-after/round77/native-windows/scalars_oscar64_odd_constant_multiply/phase0.prg.labels": "b6cc021b8d5e857789f258e25367e8bd0cc8439d8be3f75b26ccce5271d8c9ef",
+        "build/opt-after/round77/native-windows/scalars_oscar64_odd_constant_multiply/phase1.prg.labels": "b6cc021b8d5e857789f258e25367e8bd0cc8439d8be3f75b26ccce5271d8c9ef",
+        "build/opt-after/round77/native-windows/scalars_oscar64_odd_constant_multiply/sites.txt": "c20d88f412c1b4125dca45e3138aeb451d8808347a28f29988524f935b726f71"
+      },
+      "whole_program_cycles": [
+        7610,
+        7463
+      ],
+      "official_host_cycles": [
+        6862,
+        6715
+      ]
+    },
+    "tests/fixtures/emu/lang/pass/optimization_reference/scalars_oscar64_records_soa.zp64": {
+      "sizes": [
+        1389,
+        1389
+      ],
+      "native": {
+        "sites": 2,
+        "pairs": 524288,
+        "decimal_pairs": 262144,
+        "paired_data_transfers": 524288
+      },
+      "sites": [
+        {
+          "begin": "zp77_site_0_begin",
+          "end": "zp77_site_0_end",
+          "instructions": 5,
+          "refs": [
+            [
+              "zeropage_math_tmp",
+              1
+            ]
+          ],
+          "y_overwrite_path": [
+            "sta zeropage_math_tmp",
+            "pla",
+            "tay"
+          ],
+          "line": 320,
+          "physical_cells": [
+            3
+          ]
+        },
+        {
+          "begin": "zp77_site_1_begin",
+          "end": "zp77_site_1_end",
+          "instructions": 5,
+          "refs": [
+            [
+              "zeropage_math_tmp",
+              1
+            ]
+          ],
+          "y_overwrite_path": [
+            "sta zeropage_math_tmp",
+            "pla",
+            "tay"
+          ],
+          "line": 362,
+          "physical_cells": [
+            3
+          ]
+        }
+      ],
+      "evidence": {
+        "build/opt-after/round76/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_scalars_oscar64_records_soa_zp64.prg": "9cd933abf7dcdc21a1c3b6c29bcd4f0b0ad7344a9fc6986f743113ceb4fdf423",
+        "build/opt-after/round76/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_scalars_oscar64_records_soa_zp64.prg.asm": "43c3d28ab9417efed5e352e988ccfa50e77b016089927c08bb69b8fbe0fbc880",
+        "build/opt-after/round76/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_scalars_oscar64_records_soa_zp64.prg.labels": "4f12abf37a0cf84d248d09bfd89acfeec1bf61990f0988467b3488d325843d5b",
+        "build/opt-after/round76/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_scalars_oscar64_records_soa_zp64.prg.zpmap.json": "0d53a32fc18f4e05bb562994406e1526dc18133eac52285f2681581d0847f3f6",
+        "build/opt-after/round77/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_scalars_oscar64_records_soa_zp64.prg": "ef3909a4301e845bbfa6ddb0f0757fcc49f4498b90167f6433351b6d977a6831",
+        "build/opt-after/round77/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_scalars_oscar64_records_soa_zp64.prg.asm": "2257cfb1a9e9e674cbfc26b80fc99ec0eafcbfb7b91f39f453072e7e8c73214c",
+        "build/opt-after/round77/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_scalars_oscar64_records_soa_zp64.prg.labels": "4f12abf37a0cf84d248d09bfd89acfeec1bf61990f0988467b3488d325843d5b",
+        "build/opt-after/round77/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_scalars_oscar64_records_soa_zp64.prg.zpmap.json": "0d53a32fc18f4e05bb562994406e1526dc18133eac52285f2681581d0847f3f6",
+        "build/opt-after/round77/native-windows/scalars_oscar64_records_soa/phase0.prg": "9cd933abf7dcdc21a1c3b6c29bcd4f0b0ad7344a9fc6986f743113ceb4fdf423",
+        "build/opt-after/round77/native-windows/scalars_oscar64_records_soa/phase1.prg": "ef3909a4301e845bbfa6ddb0f0757fcc49f4498b90167f6433351b6d977a6831",
+        "build/opt-after/round77/native-windows/scalars_oscar64_records_soa/phase0.prg.labels": "0347c42ca9a4666e33080a37ef941516f68671c30616ddc66dabfa5e4393bc80",
+        "build/opt-after/round77/native-windows/scalars_oscar64_records_soa/phase1.prg.labels": "0347c42ca9a4666e33080a37ef941516f68671c30616ddc66dabfa5e4393bc80",
+        "build/opt-after/round77/native-windows/scalars_oscar64_records_soa/sites.txt": "b48ecc329fdce5faf61fc085429e709407d3578dbf4a6a0578c0ef67116d648a"
+      },
+      "whole_program_cycles": [
+        11038,
+        10894
+      ],
+      "official_host_cycles": [
+        10673,
+        10529
+      ]
+    },
+    "tests/fixtures/emu/lang/pass/optimization_reference/zero_page_oscar64_odd_constant_multiply.zp64": {
+      "sizes": [
+        1484,
+        1484
+      ],
+      "native": {
+        "sites": 7,
+        "pairs": 1835008,
+        "decimal_pairs": 917504,
+        "paired_data_transfers": 2621440
+      },
+      "sites": [
+        {
+          "begin": "zp77_site_0_begin",
+          "end": "zp77_site_0_end",
+          "instructions": 5,
+          "refs": [
+            [
+              "times3_value",
+              1
+            ]
+          ],
+          "y_overwrite_path": [
+            "clc",
+            "adc times3_value",
+            "pha",
+            "txa",
+            "adc times3_value+1",
+            "tax",
+            "pla",
+            "pha",
+            "txa",
+            "pha",
+            "lda main_index",
+            "asl",
+            "tay"
+          ],
+          "line": 351,
+          "physical_cells": [
+            3297
+          ]
+        },
+        {
+          "begin": "zp77_site_1_begin",
+          "end": "zp77_site_1_end",
+          "instructions": 5,
+          "refs": [
+            [
+              "times3_value",
+              1
+            ]
+          ],
+          "y_overwrite_path": [
+            "pha",
+            "txa",
+            "pha",
+            "lda main_index",
+            "asl",
+            "tay"
+          ],
+          "line": 358,
+          "physical_cells": [
+            3297
+          ]
+        },
+        {
+          "begin": "zp77_site_2_begin",
+          "end": "zp77_site_2_end",
+          "instructions": 5,
+          "refs": [
+            [
+              "zeropage_math_tmp",
+              1
+            ],
+            [
+              "times5_value",
+              1
+            ]
+          ],
+          "y_overwrite_path": [
+            "pha",
+            "txa",
+            "pha",
+            "lda main_index",
+            "asl",
+            "tay"
+          ],
+          "line": 408,
+          "physical_cells": [
+            3,
+            3299
+          ]
+        },
+        {
+          "begin": "zp77_site_3_begin",
+          "end": "zp77_site_3_end",
+          "instructions": 5,
+          "refs": [
+            [
+              "zeropage_math_tmp",
+              1
+            ],
+            [
+              "times7_value",
+              1
+            ]
+          ],
+          "y_overwrite_path": [
+            "pha",
+            "txa",
+            "pha",
+            "lda main_index",
+            "asl",
+            "tay"
+          ],
+          "line": 460,
+          "physical_cells": [
+            3,
+            3301
+          ]
+        },
+        {
+          "begin": "zp77_site_4_begin",
+          "end": "zp77_site_4_end",
+          "instructions": 5,
+          "refs": [
+            [
+              "zeropage_math_tmp",
+              1
+            ],
+            [
+              "times9_value",
+              1
+            ]
+          ],
+          "y_overwrite_path": [
+            "pha",
+            "txa",
+            "pha",
+            "lda main_index",
+            "asl",
+            "tay"
+          ],
+          "line": 512,
+          "physical_cells": [
+            3,
+            3303
+          ]
+        },
+        {
+          "begin": "zp77_site_5_begin",
+          "end": "zp77_site_5_end",
+          "instructions": 5,
+          "refs": [
+            [
+              "zeropage_math_tmp",
+              1
+            ],
+            [
+              "times10_value",
+              1
+            ]
+          ],
+          "y_overwrite_path": [
+            "asl",
+            "pha",
+            "txa",
+            "rol",
+            "tax",
+            "pla",
+            "pha",
+            "txa",
+            "pha",
+            "lda main_index",
+            "asl",
+            "tay"
+          ],
+          "line": 562,
+          "physical_cells": [
+            3,
+            3305
+          ]
+        },
+        {
+          "begin": "zp77_site_6_begin",
+          "end": "zp77_site_6_end",
+          "instructions": 5,
+          "refs": [],
+          "y_overwrite_path": [
+            "pha",
+            "txa",
+            "pha",
+            "lda main_index",
+            "asl",
+            "tay"
+          ],
+          "line": 568,
+          "physical_cells": []
+        }
+      ],
+      "evidence": {
+        "build/opt-after/round76/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_zero_page_oscar64_odd_constant_multiply_zp64.prg": "38d020b3de6abdd6467e2f0272bccd39b4a107f774908a6064270c8376ea09b1",
+        "build/opt-after/round76/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_zero_page_oscar64_odd_constant_multiply_zp64.prg.asm": "2ef9b4f4832802660b60b4d5c93ff691eeae858e17b7d90e61e018b36e17955e",
+        "build/opt-after/round76/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_zero_page_oscar64_odd_constant_multiply_zp64.prg.labels": "b31c7530eb9b39810e6c8464526247c8e084a3d574305594372e24b8c821cfc6",
+        "build/opt-after/round76/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_zero_page_oscar64_odd_constant_multiply_zp64.prg.zpmap.json": "5705af510346c69cbf5c73f974330f7fb01d2b913db4b0a7283222904d58771f",
+        "build/opt-after/round77/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_zero_page_oscar64_odd_constant_multiply_zp64.prg": "243e10f0d2d549605231f23b4880bdad154182cd7f52f7cf38d4b1cd31e9ef58",
+        "build/opt-after/round77/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_zero_page_oscar64_odd_constant_multiply_zp64.prg.asm": "d17bb5531f810795fb0cf514631689c7185e3bde8ed0835194c4d3cb766d5454",
+        "build/opt-after/round77/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_zero_page_oscar64_odd_constant_multiply_zp64.prg.labels": "b31c7530eb9b39810e6c8464526247c8e084a3d574305594372e24b8c821cfc6",
+        "build/opt-after/round77/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_zero_page_oscar64_odd_constant_multiply_zp64.prg.zpmap.json": "5705af510346c69cbf5c73f974330f7fb01d2b913db4b0a7283222904d58771f",
+        "build/opt-after/round77/native-windows/zero_page_oscar64_odd_constant_multiply/phase0.prg": "38d020b3de6abdd6467e2f0272bccd39b4a107f774908a6064270c8376ea09b1",
+        "build/opt-after/round77/native-windows/zero_page_oscar64_odd_constant_multiply/phase1.prg": "243e10f0d2d549605231f23b4880bdad154182cd7f52f7cf38d4b1cd31e9ef58",
+        "build/opt-after/round77/native-windows/zero_page_oscar64_odd_constant_multiply/phase0.prg.labels": "95910599258e14a3c5d740c2a07f299a8d38547b7c94e2a947dce4b055424ebb",
+        "build/opt-after/round77/native-windows/zero_page_oscar64_odd_constant_multiply/phase1.prg.labels": "95910599258e14a3c5d740c2a07f299a8d38547b7c94e2a947dce4b055424ebb",
+        "build/opt-after/round77/native-windows/zero_page_oscar64_odd_constant_multiply/sites.txt": "efbdcb919cc0a32353f71449a219c3e251eb5ccfbdd88e8d3850ba20a2edb50b"
+      },
+      "whole_program_cycles": [
+        7300,
+        7153
+      ],
+      "official_host_cycles": [
+        6732,
+        6585
+      ]
+    },
+    "tests/fixtures/emu/lang/pass/optimization_reference/zero_page_oscar64_records_soa.zp64": {
+      "sizes": [
+        1389,
+        1389
+      ],
+      "native": {
+        "sites": 2,
+        "pairs": 524288,
+        "decimal_pairs": 262144,
+        "paired_data_transfers": 524288
+      },
+      "sites": [
+        {
+          "begin": "zp77_site_0_begin",
+          "end": "zp77_site_0_end",
+          "instructions": 5,
+          "refs": [
+            [
+              "zeropage_math_tmp",
+              1
+            ]
+          ],
+          "y_overwrite_path": [
+            "sta zeropage_math_tmp",
+            "pla",
+            "tay"
+          ],
+          "line": 320,
+          "physical_cells": [
+            3
+          ]
+        },
+        {
+          "begin": "zp77_site_1_begin",
+          "end": "zp77_site_1_end",
+          "instructions": 5,
+          "refs": [
+            [
+              "zeropage_math_tmp",
+              1
+            ]
+          ],
+          "y_overwrite_path": [
+            "sta zeropage_math_tmp",
+            "pla",
+            "tay"
+          ],
+          "line": 362,
+          "physical_cells": [
+            3
+          ]
+        }
+      ],
+      "evidence": {
+        "build/opt-after/round76/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_zero_page_oscar64_records_soa_zp64.prg": "9cd933abf7dcdc21a1c3b6c29bcd4f0b0ad7344a9fc6986f743113ceb4fdf423",
+        "build/opt-after/round76/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_zero_page_oscar64_records_soa_zp64.prg.asm": "df2af70410bc69378cd369bc4d9acea9d3c2ef23fea287e9272436ec2c69784e",
+        "build/opt-after/round76/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_zero_page_oscar64_records_soa_zp64.prg.labels": "4f12abf37a0cf84d248d09bfd89acfeec1bf61990f0988467b3488d325843d5b",
+        "build/opt-after/round76/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_zero_page_oscar64_records_soa_zp64.prg.zpmap.json": "1175aa5d0ca3239fa67a34755db3ea117be91c8811b0aebc76045337475e934a",
+        "build/opt-after/round77/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_zero_page_oscar64_records_soa_zp64.prg": "ef3909a4301e845bbfa6ddb0f0757fcc49f4498b90167f6433351b6d977a6831",
+        "build/opt-after/round77/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_zero_page_oscar64_records_soa_zp64.prg.asm": "58e184752e5021a010563bc19a1c86c2ffbce0a4fb2065a82af93c9934eda230",
+        "build/opt-after/round77/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_zero_page_oscar64_records_soa_zp64.prg.labels": "4f12abf37a0cf84d248d09bfd89acfeec1bf61990f0988467b3488d325843d5b",
+        "build/opt-after/round77/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_zero_page_oscar64_records_soa_zp64.prg.zpmap.json": "1175aa5d0ca3239fa67a34755db3ea117be91c8811b0aebc76045337475e934a",
+        "build/opt-after/round77/native-windows/zero_page_oscar64_records_soa/phase0.prg": "9cd933abf7dcdc21a1c3b6c29bcd4f0b0ad7344a9fc6986f743113ceb4fdf423",
+        "build/opt-after/round77/native-windows/zero_page_oscar64_records_soa/phase1.prg": "ef3909a4301e845bbfa6ddb0f0757fcc49f4498b90167f6433351b6d977a6831",
+        "build/opt-after/round77/native-windows/zero_page_oscar64_records_soa/phase0.prg.labels": "0347c42ca9a4666e33080a37ef941516f68671c30616ddc66dabfa5e4393bc80",
+        "build/opt-after/round77/native-windows/zero_page_oscar64_records_soa/phase1.prg.labels": "0347c42ca9a4666e33080a37ef941516f68671c30616ddc66dabfa5e4393bc80",
+        "build/opt-after/round77/native-windows/zero_page_oscar64_records_soa/sites.txt": "b48ecc329fdce5faf61fc085429e709407d3578dbf4a6a0578c0ef67116d648a"
+      },
+      "whole_program_cycles": [
+        11038,
+        10894
+      ],
+      "official_host_cycles": [
+        10673,
+        10529
+      ]
+    },
+    "tests/fixtures/emu/lang/pass/parity/abi/far_reu_materialize_range.zp64": {
+      "sizes": [
+        2379,
+        2379
+      ],
+      "native": {
+        "sites": 2,
+        "pairs": 524288,
+        "decimal_pairs": 262144,
+        "paired_data_transfers": 524288
+      },
+      "sites": [
+        {
+          "begin": "zp77_site_0_begin",
+          "end": "zp77_site_0_end",
+          "instructions": 5,
+          "refs": [
+            [
+              "main_first_score",
+              1
+            ]
+          ],
+          "y_overwrite_path": [
+            "sta zeropage_reu_view_record+2",
+            "stx zeropage_reu_view_record+3",
+            "lda main_window",
+            "sta zeropage_ptr_tmp",
+            "lda main_window+1",
+            "sta zeropage_ptr_tmp+1",
+            "clc",
+            "lda zeropage_ptr_tmp",
+            "adc #4",
+            "sta zeropage_ptr_tmp",
+            "lda zeropage_ptr_tmp+1",
+            "adc #0",
+            "sta zeropage_ptr_tmp+1",
+            "ldy #0"
+          ],
+          "line": 335,
+          "physical_cells": [
+            3713
+          ]
+        },
+        {
+          "begin": "zp77_site_1_begin",
+          "end": "zp77_site_1_end",
+          "instructions": 5,
+          "refs": [
+            [
+              "main_second_score",
+              1
+            ]
+          ],
+          "y_overwrite_path": [
+            "sta zeropage_reu_view_record+2",
+            "stx zeropage_reu_view_record+3",
+            "lda main_runtime_window",
+            "sta zeropage_ptr_tmp",
+            "lda main_runtime_window+1",
+            "sta zeropage_ptr_tmp+1",
+            "ldy #0"
+          ],
+          "line": 511,
+          "physical_cells": [
+            3724
+          ]
+        }
+      ],
+      "evidence": {
+        "build/opt-after/round76/artifacts/tests_fixtures_emu_lang_pass_parity_abi_far_reu_materialize_range_zp64.prg": "2c86cdd5a56e9e178351f97e3f96b5830ca63c83629205e100048c9d0acd27ed",
+        "build/opt-after/round76/artifacts/tests_fixtures_emu_lang_pass_parity_abi_far_reu_materialize_range_zp64.prg.asm": "e04e3a8a8230a3c7845b864ed89267c013cb0aa2679e2abd4b728142dc40792a",
+        "build/opt-after/round76/artifacts/tests_fixtures_emu_lang_pass_parity_abi_far_reu_materialize_range_zp64.prg.labels": "fd0935fae4e1320b6ae5fb08c4254fd5b6f3087e8c78dbb70609b1d9e37a7023",
+        "build/opt-after/round76/artifacts/tests_fixtures_emu_lang_pass_parity_abi_far_reu_materialize_range_zp64.prg.zpmap.json": "f8553d4a895edf11963b93299b64cbd5e66adb8f6deaae263aeb0fc7a6bb518d",
+        "build/opt-after/round77/artifacts/tests_fixtures_emu_lang_pass_parity_abi_far_reu_materialize_range_zp64.prg": "79aa4fd1347dd146df3d028f0f1836d9bfb97354770f3021d61765c3bb7532f2",
+        "build/opt-after/round77/artifacts/tests_fixtures_emu_lang_pass_parity_abi_far_reu_materialize_range_zp64.prg.asm": "77ed529da1969440f83f86f1fbef05026291f7fe4f6240cb28e3072d5e2e18ae",
+        "build/opt-after/round77/artifacts/tests_fixtures_emu_lang_pass_parity_abi_far_reu_materialize_range_zp64.prg.labels": "fd0935fae4e1320b6ae5fb08c4254fd5b6f3087e8c78dbb70609b1d9e37a7023",
+        "build/opt-after/round77/artifacts/tests_fixtures_emu_lang_pass_parity_abi_far_reu_materialize_range_zp64.prg.zpmap.json": "f8553d4a895edf11963b93299b64cbd5e66adb8f6deaae263aeb0fc7a6bb518d",
+        "build/opt-after/round77/native-windows/far_reu_materialize_range/phase0.prg": "2c86cdd5a56e9e178351f97e3f96b5830ca63c83629205e100048c9d0acd27ed",
+        "build/opt-after/round77/native-windows/far_reu_materialize_range/phase1.prg": "79aa4fd1347dd146df3d028f0f1836d9bfb97354770f3021d61765c3bb7532f2",
+        "build/opt-after/round77/native-windows/far_reu_materialize_range/phase0.prg.labels": "fc442ba4f63aabbd1e1a3589cd4fccc5269da0b7e17725dd3da28334451c5501",
+        "build/opt-after/round77/native-windows/far_reu_materialize_range/phase1.prg.labels": "fc442ba4f63aabbd1e1a3589cd4fccc5269da0b7e17725dd3da28334451c5501",
+        "build/opt-after/round77/native-windows/far_reu_materialize_range/sites.txt": "711547c18e54a92f341300c49bce80613ac8a46d2e9f529d8bb32521f9804693"
+      },
+      "whole_program_cycles": [
+        3856,
+        3850
+      ],
+      "official_host_cycles": [
+        3694,
+        3688
+      ]
+    },
+    "tests/fixtures/emu/lang/pass/parity/arrays_for_switch/arrays.zp64": {
+      "sizes": [
+        962,
+        962
+      ],
+      "native": {
+        "sites": 1,
+        "pairs": 262144,
+        "decimal_pairs": 131072,
+        "paired_data_transfers": 0
+      },
+      "sites": [
+        {
+          "begin": "zp77_site_0_begin",
+          "end": "zp77_site_0_end",
+          "instructions": 5,
+          "refs": [],
+          "y_overwrite_path": [
+            "sta zeropage_math_tmp",
+            "stx zeropage_math_tmp+1",
+            "lda main_wi",
+            "asl",
+            "tay"
+          ],
+          "line": 218,
+          "physical_cells": []
+        }
+      ],
+      "evidence": {
+        "build/opt-after/round76/artifacts/tests_fixtures_emu_lang_pass_parity_arrays_for_switch_arrays_zp64.prg": "93cc710a6842d85622606fe12fdab1113a04447a9b91a2c2abbce60e9f93dbc5",
+        "build/opt-after/round76/artifacts/tests_fixtures_emu_lang_pass_parity_arrays_for_switch_arrays_zp64.prg.asm": "b45caaa660ae9c5716ac263e75ef8f0c82a28a663a87a2f6f1aabd61a7de5464",
+        "build/opt-after/round76/artifacts/tests_fixtures_emu_lang_pass_parity_arrays_for_switch_arrays_zp64.prg.labels": "0ffc4f35d2cd3d5afa517634a7ba779c206d6e19767405d46ac56cfba30f5258",
+        "build/opt-after/round76/artifacts/tests_fixtures_emu_lang_pass_parity_arrays_for_switch_arrays_zp64.prg.zpmap.json": "f300e03a841864f11adf8f84fd2576fd8f060dcdc9353dedeb3938d25e0b8bc7",
+        "build/opt-after/round77/artifacts/tests_fixtures_emu_lang_pass_parity_arrays_for_switch_arrays_zp64.prg": "dca0369f577ed425c6f3a28557c5661873e2eb70dbeaa51529aba74c41be6327",
+        "build/opt-after/round77/artifacts/tests_fixtures_emu_lang_pass_parity_arrays_for_switch_arrays_zp64.prg.asm": "8c5cad18b798249578677884e1f1dc8dfb8dce8e8d2d81246ce07f577fb5a5fe",
+        "build/opt-after/round77/artifacts/tests_fixtures_emu_lang_pass_parity_arrays_for_switch_arrays_zp64.prg.labels": "0ffc4f35d2cd3d5afa517634a7ba779c206d6e19767405d46ac56cfba30f5258",
+        "build/opt-after/round77/artifacts/tests_fixtures_emu_lang_pass_parity_arrays_for_switch_arrays_zp64.prg.zpmap.json": "f300e03a841864f11adf8f84fd2576fd8f060dcdc9353dedeb3938d25e0b8bc7",
+        "build/opt-after/round77/native-windows/arrays/phase0.prg": "93cc710a6842d85622606fe12fdab1113a04447a9b91a2c2abbce60e9f93dbc5",
+        "build/opt-after/round77/native-windows/arrays/phase1.prg": "dca0369f577ed425c6f3a28557c5661873e2eb70dbeaa51529aba74c41be6327",
+        "build/opt-after/round77/native-windows/arrays/phase0.prg.labels": "a250f68adcde50c932d9989dc88609a5ae5f3e90f338cc0e2a969b82d3772a2c",
+        "build/opt-after/round77/native-windows/arrays/phase1.prg.labels": "a250f68adcde50c932d9989dc88609a5ae5f3e90f338cc0e2a969b82d3772a2c",
+        "build/opt-after/round77/native-windows/arrays/sites.txt": "d74b9b619d1cd4a066c528b884f687f7c1093e4cb41266953d492e1731e48f44"
+      },
+      "whole_program_cycles": [
+        1524,
+        1521
+      ],
+      "official_host_cycles": [
+        1074,
+        1071
+      ]
+    },
+    "tests/fixtures/emu/lang/pass/parity/arrays_for_switch/for_loops.zp64": {
+      "sizes": [
+        1603,
+        1603
+      ],
+      "native": {
+        "sites": 1,
+        "pairs": 262144,
+        "decimal_pairs": 131072,
+        "paired_data_transfers": 524288
+      },
+      "sites": [
+        {
+          "begin": "zp77_site_0_begin",
+          "end": "zp77_site_0_end",
+          "instructions": 5,
+          "refs": [
+            [
+              "main_word_copy_item",
+              1
+            ],
+            [
+              "main_word_copy_index",
+              1
+            ]
+          ],
+          "y_overwrite_path": [
+            "sta zeropage_math_tmp",
+            "stx zeropage_math_tmp+1",
+            "lda main_word_copy_index",
+            "asl",
+            "tay"
+          ],
+          "line": 155,
+          "physical_cells": [
+            2870,
+            2872
+          ]
+        }
+      ],
+      "evidence": {
+        "build/opt-after/round76/artifacts/tests_fixtures_emu_lang_pass_parity_arrays_for_switch_for_loops_zp64.prg": "4fd3aba0dcdacca8afb23ca957009f00919c4e6eef5e60580ee3169ab7d1aa82",
+        "build/opt-after/round76/artifacts/tests_fixtures_emu_lang_pass_parity_arrays_for_switch_for_loops_zp64.prg.asm": "1b2a492d6f8e171818ae1b134c2eb26c6383be7fbdb1e1de89f68fbef352de32",
+        "build/opt-after/round76/artifacts/tests_fixtures_emu_lang_pass_parity_arrays_for_switch_for_loops_zp64.prg.labels": "01aa6d702e8b7a00c344dcea020ce91d05e805c704e2bd455584de5a27f54ac0",
+        "build/opt-after/round76/artifacts/tests_fixtures_emu_lang_pass_parity_arrays_for_switch_for_loops_zp64.prg.zpmap.json": "cc40721f8e7065067219fc751b7a692b9e3e9033188616735341a48cd094b2be",
+        "build/opt-after/round77/artifacts/tests_fixtures_emu_lang_pass_parity_arrays_for_switch_for_loops_zp64.prg": "d919bde0390c07caeb926674c29a0744f95205b5e62b4d9fcfe0e4b752aa580e",
+        "build/opt-after/round77/artifacts/tests_fixtures_emu_lang_pass_parity_arrays_for_switch_for_loops_zp64.prg.asm": "f06cbdb27ec9be9aa919f12b8732ce0e56297089252a54414bf19ac3a0c0e5fa",
+        "build/opt-after/round77/artifacts/tests_fixtures_emu_lang_pass_parity_arrays_for_switch_for_loops_zp64.prg.labels": "01aa6d702e8b7a00c344dcea020ce91d05e805c704e2bd455584de5a27f54ac0",
+        "build/opt-after/round77/artifacts/tests_fixtures_emu_lang_pass_parity_arrays_for_switch_for_loops_zp64.prg.zpmap.json": "cc40721f8e7065067219fc751b7a692b9e3e9033188616735341a48cd094b2be",
+        "build/opt-after/round77/native-windows/for_loops/phase0.prg": "4fd3aba0dcdacca8afb23ca957009f00919c4e6eef5e60580ee3169ab7d1aa82",
+        "build/opt-after/round77/native-windows/for_loops/phase1.prg": "d919bde0390c07caeb926674c29a0744f95205b5e62b4d9fcfe0e4b752aa580e",
+        "build/opt-after/round77/native-windows/for_loops/phase0.prg.labels": "d4e28eb86fb66d5f1764088e4826ffd04b58f5730b9d4be1c90f0078a1a3049c",
+        "build/opt-after/round77/native-windows/for_loops/phase1.prg.labels": "d4e28eb86fb66d5f1764088e4826ffd04b58f5730b9d4be1c90f0078a1a3049c",
+        "build/opt-after/round77/native-windows/for_loops/sites.txt": "a803bfb18c7d29581d526c964e977be08c3fef129274f142427b0adba7286d73"
+      },
+      "whole_program_cycles": [
+        5346,
+        5337
+      ],
+      "official_host_cycles": [
+        4980,
+        4971
+      ]
+    },
+    "tests/fixtures/emu/lang/pass/parity/optionals/optional_pointers.zp64": {
+      "sizes": [
+        780,
+        780
+      ],
+      "native": {
+        "sites": 1,
+        "pairs": 262144,
+        "decimal_pairs": 131072,
+        "paired_data_transfers": 262144
+      },
+      "sites": [
+        {
+          "begin": "zp77_site_0_begin",
+          "end": "zp77_site_0_end",
+          "instructions": 5,
+          "refs": [
+            [
+              "zeropage_math_tmp",
+              1
+            ]
+          ],
+          "y_overwrite_path": [
+            "sta zeropage_ptr_value",
+            "stx zeropage_ptr_value+1",
+            "lda bumpFirst_ptr",
+            "sta zeropage_ptr_tmp",
+            "lda bumpFirst_ptr+1",
+            "sta zeropage_ptr_tmp+1",
+            "ldy #3"
+          ],
+          "line": 334,
+          "physical_cells": [
+            2816
+          ]
+        }
+      ],
+      "evidence": {
+        "build/opt-after/round76/artifacts/tests_fixtures_emu_lang_pass_parity_optionals_optional_pointers_zp64.prg": "157e88d70363f848931e9e35e7b327dd56fd1264648523cead3b4674e497efca",
+        "build/opt-after/round76/artifacts/tests_fixtures_emu_lang_pass_parity_optionals_optional_pointers_zp64.prg.asm": "a945c3b2d285007632a04dd5b41e98cd131087af352d4943d5492e2e959fb3fd",
+        "build/opt-after/round76/artifacts/tests_fixtures_emu_lang_pass_parity_optionals_optional_pointers_zp64.prg.labels": "3f49b9292d9c843e7f714255e4c3f7f3ca7972357cb345d5ec1904418174ba59",
+        "build/opt-after/round76/artifacts/tests_fixtures_emu_lang_pass_parity_optionals_optional_pointers_zp64.prg.zpmap.json": "566dd3659eb27aba9048ca51bb1e04b6f20325553cfa3a92f7da6ee0d82ded67",
+        "build/opt-after/round77/artifacts/tests_fixtures_emu_lang_pass_parity_optionals_optional_pointers_zp64.prg": "9c51e0f5c331894739e26f870ad7e0e2084dad2e663529e869fdf94c155df1b6",
+        "build/opt-after/round77/artifacts/tests_fixtures_emu_lang_pass_parity_optionals_optional_pointers_zp64.prg.asm": "15d704c242a9817e4bc8eb1c05fd91e013816254fff8d0f4bf1019d27d59b329",
+        "build/opt-after/round77/artifacts/tests_fixtures_emu_lang_pass_parity_optionals_optional_pointers_zp64.prg.labels": "3f49b9292d9c843e7f714255e4c3f7f3ca7972357cb345d5ec1904418174ba59",
+        "build/opt-after/round77/artifacts/tests_fixtures_emu_lang_pass_parity_optionals_optional_pointers_zp64.prg.zpmap.json": "566dd3659eb27aba9048ca51bb1e04b6f20325553cfa3a92f7da6ee0d82ded67",
+        "build/opt-after/round77/native-windows/optional_pointers/phase0.prg": "157e88d70363f848931e9e35e7b327dd56fd1264648523cead3b4674e497efca",
+        "build/opt-after/round77/native-windows/optional_pointers/phase1.prg": "9c51e0f5c331894739e26f870ad7e0e2084dad2e663529e869fdf94c155df1b6",
+        "build/opt-after/round77/native-windows/optional_pointers/phase0.prg.labels": "44b9bfe4583a6d666648637612dcf21182b8e335ebe4ace632468bc56ae12b3b",
+        "build/opt-after/round77/native-windows/optional_pointers/phase1.prg.labels": "44b9bfe4583a6d666648637612dcf21182b8e335ebe4ace632468bc56ae12b3b",
+        "build/opt-after/round77/native-windows/optional_pointers/sites.txt": "e52f11174efc64c14c97f29e00e373fd2c3b6ad2bbd45d919153ce7bd767c710"
+      },
+      "whole_program_cycles": [
+        1246,
+        1243
+      ],
+      "official_host_cycles": [
+        1072,
+        1069
+      ]
+    },
+    "tests/fixtures/emu/lang/pass/parity/pointers/pointer_struct_address_optimization.zp64": {
+      "sizes": [
+        659,
+        659
+      ],
+      "native": {
+        "sites": 2,
+        "pairs": 524288,
+        "decimal_pairs": 262144,
+        "paired_data_transfers": 524288
+      },
+      "sites": [
+        {
+          "begin": "zp77_site_0_begin",
+          "end": "zp77_site_0_end",
+          "instructions": 5,
+          "refs": [
+            [
+              "zeropage_math_tmp",
+              1
+            ]
+          ],
+          "y_overwrite_path": [
+            "sta zeropage_ptr_value",
+            "stx zeropage_ptr_value+1",
+            "lda touchBoard_board",
+            "sta zeropage_ptr_tmp",
+            "lda touchBoard_board+1",
+            "sta zeropage_ptr_tmp+1",
+            "ldy #4"
+          ],
+          "line": 138,
+          "physical_cells": [
+            2703
+          ]
+        },
+        {
+          "begin": "zp77_site_1_begin",
+          "end": "zp77_site_1_end",
+          "instructions": 5,
+          "refs": [
+            [
+              "zeropage_math_tmp",
+              1
+            ]
+          ],
+          "y_overwrite_path": [
+            "sta zeropage_ptr_value",
+            "stx zeropage_ptr_value+1",
+            "lda touchGame_game",
+            "sta zeropage_ptr_tmp",
+            "lda touchGame_game+1",
+            "sta zeropage_ptr_tmp+1",
+            "ldy #5"
+          ],
+          "line": 241,
+          "physical_cells": [
+            2703
+          ]
+        }
+      ],
+      "evidence": {
+        "build/opt-after/round76/artifacts/tests_fixtures_emu_lang_pass_parity_pointers_pointer_struct_address_optimization_zp64.prg": "dc3a082a280d7bf341a177b47ff7b73323b2df4aee8d00d4657c620bf45498fb",
+        "build/opt-after/round76/artifacts/tests_fixtures_emu_lang_pass_parity_pointers_pointer_struct_address_optimization_zp64.prg.asm": "9ca2d940e993e96f3c0206172c01d8dfa0673cd8a19e58019705ca208cfe6acb",
+        "build/opt-after/round76/artifacts/tests_fixtures_emu_lang_pass_parity_pointers_pointer_struct_address_optimization_zp64.prg.labels": "e12cf027dbac1cd75f4e3c6d2b0c0e3ed457881786d308981130108c24ed583e",
+        "build/opt-after/round76/artifacts/tests_fixtures_emu_lang_pass_parity_pointers_pointer_struct_address_optimization_zp64.prg.zpmap.json": "ced37d0c6140cba740ced33ad867aa42d50ce5fa46cd0b1b5a66116da6150102",
+        "build/opt-after/round77/artifacts/tests_fixtures_emu_lang_pass_parity_pointers_pointer_struct_address_optimization_zp64.prg": "3a965457111f4d083567af2d680b1c1417868ad64ef05a8e070abcb3d3aa9702",
+        "build/opt-after/round77/artifacts/tests_fixtures_emu_lang_pass_parity_pointers_pointer_struct_address_optimization_zp64.prg.asm": "552f7c4c65f411f922eb50a2994829c737ebc6b04b8384e53cbcc42df669961e",
+        "build/opt-after/round77/artifacts/tests_fixtures_emu_lang_pass_parity_pointers_pointer_struct_address_optimization_zp64.prg.labels": "e12cf027dbac1cd75f4e3c6d2b0c0e3ed457881786d308981130108c24ed583e",
+        "build/opt-after/round77/artifacts/tests_fixtures_emu_lang_pass_parity_pointers_pointer_struct_address_optimization_zp64.prg.zpmap.json": "ced37d0c6140cba740ced33ad867aa42d50ce5fa46cd0b1b5a66116da6150102",
+        "build/opt-after/round77/native-windows/pointer_struct_address_optimization/phase0.prg": "dc3a082a280d7bf341a177b47ff7b73323b2df4aee8d00d4657c620bf45498fb",
+        "build/opt-after/round77/native-windows/pointer_struct_address_optimization/phase1.prg": "3a965457111f4d083567af2d680b1c1417868ad64ef05a8e070abcb3d3aa9702",
+        "build/opt-after/round77/native-windows/pointer_struct_address_optimization/phase0.prg.labels": "95e24b99337f2d0c33cd15e59cc98eac5f34aa24ba240416ca88925cc42b29c4",
+        "build/opt-after/round77/native-windows/pointer_struct_address_optimization/phase1.prg.labels": "95e24b99337f2d0c33cd15e59cc98eac5f34aa24ba240416ca88925cc42b29c4",
+        "build/opt-after/round77/native-windows/pointer_struct_address_optimization/sites.txt": "103ff3c95d2d89f9d30168c111520a3f3dcfed417eab0636ffd4570172f3923b"
+      },
+      "whole_program_cycles": [
+        1016,
+        1010
+      ],
+      "official_host_cycles": [
+        902,
+        896
+      ]
+    }
+  },
+  "calibration": {
+    "odd_constant_multiply": {
+      "sizes": [
+        462,
+        462
+      ],
+      "native": {
+        "sites": 19,
+        "pairs": 4980736,
+        "decimal_pairs": 2490368,
+        "paired_data_transfers": 2621440
+      },
+      "sites": [
+        {
+          "begin": "zp77_site_0_begin",
+          "end": "zp77_site_0_end",
+          "instructions": 5,
+          "refs": [
+            [
+              "benchmark_value",
+              1
+            ]
+          ],
+          "y_overwrite_path": [
+            "clc",
+            "adc benchmark_value",
+            "pha",
+            "txa",
+            "adc benchmark_value+1",
+            "tax",
+            "pla",
+            "stx zeropage_ptr_value+1",
+            "ldx #$c1",
+            "ldy #0"
+          ],
+          "line": 60,
+          "physical_cells": [
+            2502
+          ]
+        },
+        {
+          "begin": "zp77_site_1_begin",
+          "end": "zp77_site_1_end",
+          "instructions": 5,
+          "refs": [
+            [
+              "benchmark_value",
+              1
+            ]
+          ],
+          "y_overwrite_path": [
+            "stx zeropage_ptr_value+1",
+            "ldx #$c1",
+            "ldy #0"
+          ],
+          "line": 67,
+          "physical_cells": [
+            2502
+          ]
+        },
+        {
+          "begin": "zp77_site_2_begin",
+          "end": "zp77_site_2_end",
+          "instructions": 5,
+          "refs": [
+            [
+              "benchmark_value",
+              1
+            ]
+          ],
+          "y_overwrite_path": [
+            "asl",
+            "pha",
+            "txa",
+            "rol",
+            "tax",
+            "pla",
+            "clc",
+            "adc benchmark_value",
+            "pha",
+            "txa",
+            "adc benchmark_value+1",
+            "tax",
+            "pla",
+            "stx zeropage_ptr_value+1",
+            "ldx #$c1",
+            "ldy #0"
+          ],
+          "line": 83,
+          "physical_cells": [
+            2502
+          ]
+        },
+        {
+          "begin": "zp77_site_3_begin",
+          "end": "zp77_site_3_end",
+          "instructions": 5,
+          "refs": [],
+          "y_overwrite_path": [
+            "clc",
+            "adc benchmark_value",
+            "pha",
+            "txa",
+            "adc benchmark_value+1",
+            "tax",
+            "pla",
+            "stx zeropage_ptr_value+1",
+            "ldx #$c1",
+            "ldy #0"
+          ],
+          "line": 89,
+          "physical_cells": []
+        },
+        {
+          "begin": "zp77_site_4_begin",
+          "end": "zp77_site_4_end",
+          "instructions": 5,
+          "refs": [
+            [
+              "benchmark_value",
+              1
+            ]
+          ],
+          "y_overwrite_path": [
+            "stx zeropage_ptr_value+1",
+            "ldx #$c1",
+            "ldy #0"
+          ],
+          "line": 96,
+          "physical_cells": [
+            2502
+          ]
+        },
+        {
+          "begin": "zp77_site_5_begin",
+          "end": "zp77_site_5_end",
+          "instructions": 5,
+          "refs": [
+            [
+              "zeropage_math_tmp",
+              1
+            ],
+            [
+              "benchmark_value",
+              1
+            ]
+          ],
+          "y_overwrite_path": [
+            "stx zeropage_ptr_value+1",
+            "ldx #$c1",
+            "ldy #0"
+          ],
+          "line": 121,
+          "physical_cells": [
+            2504,
+            2502
+          ]
+        },
+        {
+          "begin": "zp77_site_6_begin",
+          "end": "zp77_site_6_end",
+          "instructions": 5,
+          "refs": [
+            [
+              "zeropage_math_tmp",
+              1
+            ],
+            [
+              "benchmark_value",
+              1
+            ]
+          ],
+          "y_overwrite_path": [
+            "stx zeropage_ptr_value+1",
+            "ldx #$c1",
+            "ldy #0"
+          ],
+          "line": 146,
+          "physical_cells": [
+            2504,
+            2502
+          ]
+        },
+        {
+          "begin": "zp77_site_7_begin",
+          "end": "zp77_site_7_end",
+          "instructions": 5,
+          "refs": [
+            [
+              "benchmark_value",
+              1
+            ]
+          ],
+          "y_overwrite_path": [
+            "asl",
+            "pha",
+            "txa",
+            "rol",
+            "tax",
+            "pla",
+            "clc",
+            "adc benchmark_value",
+            "pha",
+            "txa",
+            "adc benchmark_value+1",
+            "tax",
+            "pla",
+            "asl",
+            "pha",
+            "txa",
+            "rol",
+            "tax",
+            "pla",
+            "stx zeropage_ptr_value+1",
+            "ldx #$c1",
+            "ldy #0"
+          ],
+          "line": 162,
+          "physical_cells": [
+            2502
+          ]
+        },
+        {
+          "begin": "zp77_site_8_begin",
+          "end": "zp77_site_8_end",
+          "instructions": 5,
+          "refs": [],
+          "y_overwrite_path": [
+            "clc",
+            "adc benchmark_value",
+            "pha",
+            "txa",
+            "adc benchmark_value+1",
+            "tax",
+            "pla",
+            "asl",
+            "pha",
+            "txa",
+            "rol",
+            "tax",
+            "pla",
+            "stx zeropage_ptr_value+1",
+            "ldx #$c1",
+            "ldy #0"
+          ],
+          "line": 168,
+          "physical_cells": []
+        },
+        {
+          "begin": "zp77_site_9_begin",
+          "end": "zp77_site_9_end",
+          "instructions": 5,
+          "refs": [
+            [
+              "benchmark_value",
+              1
+            ]
+          ],
+          "y_overwrite_path": [
+            "asl",
+            "pha",
+            "txa",
+            "rol",
+            "tax",
+            "pla",
+            "stx zeropage_ptr_value+1",
+            "ldx #$c1",
+            "ldy #0"
+          ],
+          "line": 175,
+          "physical_cells": [
+            2502
+          ]
+        },
+        {
+          "begin": "zp77_site_10_begin",
+          "end": "zp77_site_10_end",
+          "instructions": 5,
+          "refs": [],
+          "y_overwrite_path": [
+            "stx zeropage_ptr_value+1",
+            "ldx #$c1",
+            "ldy #0"
+          ],
+          "line": 181,
+          "physical_cells": []
+        },
+        {
+          "begin": "zp77_site_11_begin",
+          "end": "zp77_site_11_end",
+          "instructions": 3,
+          "refs": [],
+          "y_overwrite_path": [
+            "sta zeropage_mul_lhs",
+            "stx zeropage_mul_lhs+1",
+            "asl",
+            "adc zeropage_mul_lhs",
+            "pha",
+            "pla",
+            "pha",
+            "txa",
+            "pha",
+            "lda benchmark_value",
+            "and #63",
+            "pha",
+            "ldx #0",
+            "pla",
+            "sta zeropage_mul_lhs",
+            "stx zeropage_mul_lhs+1",
+            "asl",
+            "asl",
+            "asl",
+            "pha",
+            "txa",
+            "rol",
+            "tax",
+            "pla",
+            "sec",
+            "sbc zeropage_mul_lhs",
+            "pha",
+            "txa",
+            "sbc #0",
+            "tax",
+            "pla",
+            "sta zeropage_math_tmp",
+            "stx zeropage_math_tmp+1",
+            "pla",
+            "tax",
+            "pla",
+            "clc",
+            "adc zeropage_math_tmp",
+            "sta zeropage_math_tmp",
+            "txa",
+            "adc zeropage_math_tmp+1",
+            "tax",
+            "lda zeropage_math_tmp",
+            "pha",
+            "txa",
+            "pha",
+            "lda benchmark_value",
+            "and #127",
+            "pha",
+            "ldx #0",
+            "pla",
+            "sta zeropage_mul_lhs",
+            "stx zeropage_mul_lhs+1",
+            "asl",
+            "asl",
+            "pha",
+            "txa",
+            "rol",
+            "tax",
+            "pla",
+            "asl",
+            "pha",
+            "txa",
+            "rol",
+            "tax",
+            "pla",
+            "clc",
+            "adc zeropage_mul_lhs",
+            "pha",
+            "txa",
+            "adc #0",
+            "tax",
+            "pla",
+            "sta zeropage_math_tmp",
+            "stx zeropage_math_tmp+1",
+            "pla",
+            "tax",
+            "pla",
+            "clc",
+            "adc zeropage_math_tmp",
+            "sta zeropage_math_tmp",
+            "txa",
+            "adc zeropage_math_tmp+1",
+            "tax",
+            "lda zeropage_math_tmp",
+            "sta zeropage_ptr_value",
+            "stx zeropage_ptr_value+1",
+            "ldy #$1a"
+          ],
+          "line": 197,
+          "physical_cells": []
+        },
+        {
+          "begin": "zp77_site_12_begin",
+          "end": "zp77_site_12_end",
+          "instructions": 3,
+          "refs": [],
+          "y_overwrite_path": [
+            "sta zeropage_mul_lhs",
+            "stx zeropage_mul_lhs+1",
+            "asl",
+            "asl",
+            "asl",
+            "pha",
+            "txa",
+            "rol",
+            "tax",
+            "pla",
+            "sec",
+            "sbc zeropage_mul_lhs",
+            "pha",
+            "txa",
+            "sbc #0",
+            "tax",
+            "pla",
+            "sta zeropage_math_tmp",
+            "stx zeropage_math_tmp+1",
+            "pla",
+            "tax",
+            "pla",
+            "clc",
+            "adc zeropage_math_tmp",
+            "sta zeropage_math_tmp",
+            "txa",
+            "adc zeropage_math_tmp+1",
+            "tax",
+            "lda zeropage_math_tmp",
+            "pha",
+            "txa",
+            "pha",
+            "lda benchmark_value",
+            "and #127",
+            "pha",
+            "ldx #0",
+            "pla",
+            "sta zeropage_mul_lhs",
+            "stx zeropage_mul_lhs+1",
+            "asl",
+            "asl",
+            "pha",
+            "txa",
+            "rol",
+            "tax",
+            "pla",
+            "asl",
+            "pha",
+            "txa",
+            "rol",
+            "tax",
+            "pla",
+            "clc",
+            "adc zeropage_mul_lhs",
+            "pha",
+            "txa",
+            "adc #0",
+            "tax",
+            "pla",
+            "sta zeropage_math_tmp",
+            "stx zeropage_math_tmp+1",
+            "pla",
+            "tax",
+            "pla",
+            "clc",
+            "adc zeropage_math_tmp",
+            "sta zeropage_math_tmp",
+            "txa",
+            "adc zeropage_math_tmp+1",
+            "tax",
+            "lda zeropage_math_tmp",
+            "sta zeropage_ptr_value",
+            "stx zeropage_ptr_value+1",
+            "ldy #$1a"
+          ],
+          "line": 211,
+          "physical_cells": []
+        },
+        {
+          "begin": "zp77_site_13_begin",
+          "end": "zp77_site_13_end",
+          "instructions": 5,
+          "refs": [],
+          "y_overwrite_path": [
+            "sec",
+            "sbc zeropage_mul_lhs",
+            "pha",
+            "txa",
+            "sbc #0",
+            "tax",
+            "pla",
+            "sta zeropage_math_tmp",
+            "stx zeropage_math_tmp+1",
+            "pla",
+            "tax",
+            "pla",
+            "clc",
+            "adc zeropage_math_tmp",
+            "sta zeropage_math_tmp",
+            "txa",
+            "adc zeropage_math_tmp+1",
+            "tax",
+            "lda zeropage_math_tmp",
+            "pha",
+            "txa",
+            "pha",
+            "lda benchmark_value",
+            "and #127",
+            "pha",
+            "ldx #0",
+            "pla",
+            "sta zeropage_mul_lhs",
+            "stx zeropage_mul_lhs+1",
+            "asl",
+            "asl",
+            "pha",
+            "txa",
+            "rol",
+            "tax",
+            "pla",
+            "asl",
+            "pha",
+            "txa",
+            "rol",
+            "tax",
+            "pla",
+            "clc",
+            "adc zeropage_mul_lhs",
+            "pha",
+            "txa",
+            "adc #0",
+            "tax",
+            "pla",
+            "sta zeropage_math_tmp",
+            "stx zeropage_math_tmp+1",
+            "pla",
+            "tax",
+            "pla",
+            "clc",
+            "adc zeropage_math_tmp",
+            "sta zeropage_math_tmp",
+            "txa",
+            "adc zeropage_math_tmp+1",
+            "tax",
+            "lda zeropage_math_tmp",
+            "sta zeropage_ptr_value",
+            "stx zeropage_ptr_value+1",
+            "ldy #$1a"
+          ],
+          "line": 219,
+          "physical_cells": []
+        },
+        {
+          "begin": "zp77_site_14_begin",
+          "end": "zp77_site_14_end",
+          "instructions": 5,
+          "refs": [],
+          "y_overwrite_path": [
+            "sta zeropage_math_tmp",
+            "stx zeropage_math_tmp+1",
+            "pla",
+            "tax",
+            "pla",
+            "clc",
+            "adc zeropage_math_tmp",
+            "sta zeropage_math_tmp",
+            "txa",
+            "adc zeropage_math_tmp+1",
+            "tax",
+            "lda zeropage_math_tmp",
+            "pha",
+            "txa",
+            "pha",
+            "lda benchmark_value",
+            "and #127",
+            "pha",
+            "ldx #0",
+            "pla",
+            "sta zeropage_mul_lhs",
+            "stx zeropage_mul_lhs+1",
+            "asl",
+            "asl",
+            "pha",
+            "txa",
+            "rol",
+            "tax",
+            "pla",
+            "asl",
+            "pha",
+            "txa",
+            "rol",
+            "tax",
+            "pla",
+            "clc",
+            "adc zeropage_mul_lhs",
+            "pha",
+            "txa",
+            "adc #0",
+            "tax",
+            "pla",
+            "sta zeropage_math_tmp",
+            "stx zeropage_math_tmp+1",
+            "pla",
+            "tax",
+            "pla",
+            "clc",
+            "adc zeropage_math_tmp",
+            "sta zeropage_math_tmp",
+            "txa",
+            "adc zeropage_math_tmp+1",
+            "tax",
+            "lda zeropage_math_tmp",
+            "sta zeropage_ptr_value",
+            "stx zeropage_ptr_value+1",
+            "ldy #$1a"
+          ],
+          "line": 226,
+          "physical_cells": []
+        },
+        {
+          "begin": "zp77_site_15_begin",
+          "end": "zp77_site_15_end",
+          "instructions": 3,
+          "refs": [],
+          "y_overwrite_path": [
+            "sta zeropage_mul_lhs",
+            "stx zeropage_mul_lhs+1",
+            "asl",
+            "asl",
+            "pha",
+            "txa",
+            "rol",
+            "tax",
+            "pla",
+            "asl",
+            "pha",
+            "txa",
+            "rol",
+            "tax",
+            "pla",
+            "clc",
+            "adc zeropage_mul_lhs",
+            "pha",
+            "txa",
+            "adc #0",
+            "tax",
+            "pla",
+            "sta zeropage_math_tmp",
+            "stx zeropage_math_tmp+1",
+            "pla",
+            "tax",
+            "pla",
+            "clc",
+            "adc zeropage_math_tmp",
+            "sta zeropage_math_tmp",
+            "txa",
+            "adc zeropage_math_tmp+1",
+            "tax",
+            "lda zeropage_math_tmp",
+            "sta zeropage_ptr_value",
+            "stx zeropage_ptr_value+1",
+            "ldy #$1a"
+          ],
+          "line": 248,
+          "physical_cells": []
+        },
+        {
+          "begin": "zp77_site_16_begin",
+          "end": "zp77_site_16_end",
+          "instructions": 5,
+          "refs": [],
+          "y_overwrite_path": [
+            "asl",
+            "pha",
+            "txa",
+            "rol",
+            "tax",
+            "pla",
+            "clc",
+            "adc zeropage_mul_lhs",
+            "pha",
+            "txa",
+            "adc #0",
+            "tax",
+            "pla",
+            "sta zeropage_math_tmp",
+            "stx zeropage_math_tmp+1",
+            "pla",
+            "tax",
+            "pla",
+            "clc",
+            "adc zeropage_math_tmp",
+            "sta zeropage_math_tmp",
+            "txa",
+            "adc zeropage_math_tmp+1",
+            "tax",
+            "lda zeropage_math_tmp",
+            "sta zeropage_ptr_value",
+            "stx zeropage_ptr_value+1",
+            "ldy #$1a"
+          ],
+          "line": 255,
+          "physical_cells": []
+        },
+        {
+          "begin": "zp77_site_17_begin",
+          "end": "zp77_site_17_end",
+          "instructions": 5,
+          "refs": [],
+          "y_overwrite_path": [
+            "clc",
+            "adc zeropage_mul_lhs",
+            "pha",
+            "txa",
+            "adc #0",
+            "tax",
+            "pla",
+            "sta zeropage_math_tmp",
+            "stx zeropage_math_tmp+1",
+            "pla",
+            "tax",
+            "pla",
+            "clc",
+            "adc zeropage_math_tmp",
+            "sta zeropage_math_tmp",
+            "txa",
+            "adc zeropage_math_tmp+1",
+            "tax",
+            "lda zeropage_math_tmp",
+            "sta zeropage_ptr_value",
+            "stx zeropage_ptr_value+1",
+            "ldy #$1a"
+          ],
+          "line": 261,
+          "physical_cells": []
+        },
+        {
+          "begin": "zp77_site_18_begin",
+          "end": "zp77_site_18_end",
+          "instructions": 5,
+          "refs": [],
+          "y_overwrite_path": [
+            "sta zeropage_math_tmp",
+            "stx zeropage_math_tmp+1",
+            "pla",
+            "tax",
+            "pla",
+            "clc",
+            "adc zeropage_math_tmp",
+            "sta zeropage_math_tmp",
+            "txa",
+            "adc zeropage_math_tmp+1",
+            "tax",
+            "lda zeropage_math_tmp",
+            "sta zeropage_ptr_value",
+            "stx zeropage_ptr_value+1",
+            "ldy #$1a"
+          ],
+          "line": 268,
+          "physical_cells": []
+        }
+      ],
+      "evidence": {
+        "build/opt-after/round76/calibration/artifacts/odd_constant_multiply/workload.prg": "612996f5eadd194d1e8dab0cf8e0e8a3b826aecdfc56575c9d400df81c4732c1",
+        "build/opt-after/round76/calibration/artifacts/odd_constant_multiply/workload.prg.asm": "352883bae85d25076bdfece26577e1099c31d5d7ad4791c8385c3728545d287a",
+        "build/opt-after/round76/calibration/artifacts/odd_constant_multiply/workload.prg.labels": "ab6692e6ce7a6901f4e014fcd434b3dda1ce5bfa9fce615494480b69e81bf431",
+        "build/opt-after/round76/calibration/artifacts/odd_constant_multiply/workload.prg.zpmap.json": "64af2afbaf4bcb80393985d3d359cacdc76a1cec351e489d4aa07af5cd0804c4",
+        "build/opt-after/round77/calibration/artifacts/odd_constant_multiply/workload.prg": "9b17c520757c71bb1ec155823b628c0a7ca914306852bbd9c39f450546dc6e4d",
+        "build/opt-after/round77/calibration/artifacts/odd_constant_multiply/workload.prg.asm": "c5b447f9dd9141423cd626ecbad782523e40b169610dc2c2a7907b7f1b66a433",
+        "build/opt-after/round77/calibration/artifacts/odd_constant_multiply/workload.prg.labels": "ab6692e6ce7a6901f4e014fcd434b3dda1ce5bfa9fce615494480b69e81bf431",
+        "build/opt-after/round77/calibration/artifacts/odd_constant_multiply/workload.prg.zpmap.json": "64af2afbaf4bcb80393985d3d359cacdc76a1cec351e489d4aa07af5cd0804c4",
+        "build/opt-after/round77/native-windows/odd_constant_multiply/phase0.prg": "612996f5eadd194d1e8dab0cf8e0e8a3b826aecdfc56575c9d400df81c4732c1",
+        "build/opt-after/round77/native-windows/odd_constant_multiply/phase1.prg": "9b17c520757c71bb1ec155823b628c0a7ca914306852bbd9c39f450546dc6e4d",
+        "build/opt-after/round77/native-windows/odd_constant_multiply/phase0.prg.labels": "2d33818f18585cac0996c3d42740234cb190f8715c28d9260241766dbd2e6a06",
+        "build/opt-after/round77/native-windows/odd_constant_multiply/phase1.prg.labels": "2d33818f18585cac0996c3d42740234cb190f8715c28d9260241766dbd2e6a06",
+        "build/opt-after/round77/native-windows/odd_constant_multiply/sites.txt": "5a928cefeb767601e6f7028a64c05837b5d79600e293c32d42c9b9c4d4b80e0c"
+      }
+    },
+    "managed_odd_multiply": {
+      "sizes": [
+        488,
+        488
+      ],
+      "native": {
+        "sites": 15,
+        "pairs": 3932160,
+        "decimal_pairs": 1966080,
+        "paired_data_transfers": 2621440
+      },
+      "sites": [
+        {
+          "begin": "zp77_site_0_begin",
+          "end": "zp77_site_0_end",
+          "instructions": 5,
+          "refs": [
+            [
+              "benchmark_value",
+              1
+            ]
+          ],
+          "y_overwrite_path": [
+            "clc",
+            "adc benchmark_value",
+            "pha",
+            "txa",
+            "adc benchmark_value+1",
+            "tax",
+            "pla",
+            "stx zeropage_ptr_value+1",
+            "ldx #$c1",
+            "ldy #0"
+          ],
+          "line": 65,
+          "physical_cells": [
+            2463
+          ]
+        },
+        {
+          "begin": "zp77_site_1_begin",
+          "end": "zp77_site_1_end",
+          "instructions": 5,
+          "refs": [
+            [
+              "benchmark_value",
+              1
+            ]
+          ],
+          "y_overwrite_path": [
+            "stx zeropage_ptr_value+1",
+            "ldx #$c1",
+            "ldy #0"
+          ],
+          "line": 72,
+          "physical_cells": [
+            2463
+          ]
+        },
+        {
+          "begin": "zp77_site_2_begin",
+          "end": "zp77_site_2_end",
+          "instructions": 5,
+          "refs": [
+            [
+              "zeropage_math_tmp",
+              1
+            ],
+            [
+              "benchmark_value",
+              1
+            ]
+          ],
+          "y_overwrite_path": [
+            "stx zeropage_ptr_value+1",
+            "ldx #$c1",
+            "ldy #0"
+          ],
+          "line": 95,
+          "physical_cells": [
+            43,
+            2463
+          ]
+        },
+        {
+          "begin": "zp77_site_3_begin",
+          "end": "zp77_site_3_end",
+          "instructions": 5,
+          "refs": [
+            [
+              "zeropage_math_tmp",
+              1
+            ],
+            [
+              "benchmark_value",
+              1
+            ]
+          ],
+          "y_overwrite_path": [
+            "stx zeropage_ptr_value+1",
+            "ldx #$c1",
+            "ldy #0"
+          ],
+          "line": 120,
+          "physical_cells": [
+            43,
+            2463
+          ]
+        },
+        {
+          "begin": "zp77_site_4_begin",
+          "end": "zp77_site_4_end",
+          "instructions": 5,
+          "refs": [
+            [
+              "zeropage_math_tmp",
+              1
+            ],
+            [
+              "benchmark_value",
+              1
+            ]
+          ],
+          "y_overwrite_path": [
+            "stx zeropage_ptr_value+1",
+            "ldx #$c1",
+            "ldy #0"
+          ],
+          "line": 145,
+          "physical_cells": [
+            43,
+            2463
+          ]
+        },
+        {
+          "begin": "zp77_site_5_begin",
+          "end": "zp77_site_5_end",
+          "instructions": 5,
+          "refs": [
+            [
+              "zeropage_math_tmp",
+              1
+            ],
+            [
+              "benchmark_value",
+              1
+            ]
+          ],
+          "y_overwrite_path": [
+            "asl",
+            "pha",
+            "txa",
+            "rol",
+            "tax",
+            "pla",
+            "stx zeropage_ptr_value+1",
+            "ldx #$c1",
+            "ldy #0"
+          ],
+          "line": 168,
+          "physical_cells": [
+            43,
+            2463
+          ]
+        },
+        {
+          "begin": "zp77_site_6_begin",
+          "end": "zp77_site_6_end",
+          "instructions": 5,
+          "refs": [],
+          "y_overwrite_path": [
+            "stx zeropage_ptr_value+1",
+            "ldx #$c1",
+            "ldy #0"
+          ],
+          "line": 174,
+          "physical_cells": []
+        },
+        {
+          "begin": "zp77_site_7_begin",
+          "end": "zp77_site_7_end",
+          "instructions": 3,
+          "refs": [],
+          "y_overwrite_path": [
+            "sta zeropage_mul_lhs",
+            "stx zeropage_mul_lhs+1",
+            "asl",
+            "adc zeropage_mul_lhs",
+            "pha",
+            "pla",
+            "pha",
+            "txa",
+            "pha",
+            "lda benchmark_value",
+            "and #63",
+            "pha",
+            "ldx #0",
+            "pla",
+            "sta zeropage_mul_lhs",
+            "stx zeropage_mul_lhs+1",
+            "asl",
+            "asl",
+            "asl",
+            "pha",
+            "txa",
+            "rol",
+            "tax",
+            "pla",
+            "sec",
+            "sbc zeropage_mul_lhs",
+            "pha",
+            "txa",
+            "sbc #0",
+            "tax",
+            "pla",
+            "sta zeropage_math_tmp",
+            "stx zeropage_math_tmp+1",
+            "pla",
+            "tax",
+            "pla",
+            "clc",
+            "adc zeropage_math_tmp",
+            "sta zeropage_math_tmp",
+            "txa",
+            "adc zeropage_math_tmp+1",
+            "tax",
+            "lda zeropage_math_tmp",
+            "pha",
+            "txa",
+            "pha",
+            "lda benchmark_value",
+            "and #127",
+            "pha",
+            "ldx #0",
+            "pla",
+            "sta zeropage_mul_lhs",
+            "stx zeropage_mul_lhs+1",
+            "asl",
+            "asl",
+            "pha",
+            "txa",
+            "rol",
+            "tax",
+            "pla",
+            "asl",
+            "pha",
+            "txa",
+            "rol",
+            "tax",
+            "pla",
+            "clc",
+            "adc zeropage_mul_lhs",
+            "pha",
+            "txa",
+            "adc #0",
+            "tax",
+            "pla",
+            "sta zeropage_math_tmp",
+            "stx zeropage_math_tmp+1",
+            "pla",
+            "tax",
+            "pla",
+            "clc",
+            "adc zeropage_math_tmp",
+            "sta zeropage_math_tmp",
+            "txa",
+            "adc zeropage_math_tmp+1",
+            "tax",
+            "lda zeropage_math_tmp",
+            "sta zeropage_ptr_value",
+            "stx zeropage_ptr_value+1",
+            "ldy #$1a"
+          ],
+          "line": 190,
+          "physical_cells": []
+        },
+        {
+          "begin": "zp77_site_8_begin",
+          "end": "zp77_site_8_end",
+          "instructions": 3,
+          "refs": [],
+          "y_overwrite_path": [
+            "sta zeropage_mul_lhs",
+            "stx zeropage_mul_lhs+1",
+            "asl",
+            "asl",
+            "asl",
+            "pha",
+            "txa",
+            "rol",
+            "tax",
+            "pla",
+            "sec",
+            "sbc zeropage_mul_lhs",
+            "pha",
+            "txa",
+            "sbc #0",
+            "tax",
+            "pla",
+            "sta zeropage_math_tmp",
+            "stx zeropage_math_tmp+1",
+            "pla",
+            "tax",
+            "pla",
+            "clc",
+            "adc zeropage_math_tmp",
+            "sta zeropage_math_tmp",
+            "txa",
+            "adc zeropage_math_tmp+1",
+            "tax",
+            "lda zeropage_math_tmp",
+            "pha",
+            "txa",
+            "pha",
+            "lda benchmark_value",
+            "and #127",
+            "pha",
+            "ldx #0",
+            "pla",
+            "sta zeropage_mul_lhs",
+            "stx zeropage_mul_lhs+1",
+            "asl",
+            "asl",
+            "pha",
+            "txa",
+            "rol",
+            "tax",
+            "pla",
+            "asl",
+            "pha",
+            "txa",
+            "rol",
+            "tax",
+            "pla",
+            "clc",
+            "adc zeropage_mul_lhs",
+            "pha",
+            "txa",
+            "adc #0",
+            "tax",
+            "pla",
+            "sta zeropage_math_tmp",
+            "stx zeropage_math_tmp+1",
+            "pla",
+            "tax",
+            "pla",
+            "clc",
+            "adc zeropage_math_tmp",
+            "sta zeropage_math_tmp",
+            "txa",
+            "adc zeropage_math_tmp+1",
+            "tax",
+            "lda zeropage_math_tmp",
+            "sta zeropage_ptr_value",
+            "stx zeropage_ptr_value+1",
+            "ldy #$1a"
+          ],
+          "line": 204,
+          "physical_cells": []
+        },
+        {
+          "begin": "zp77_site_9_begin",
+          "end": "zp77_site_9_end",
+          "instructions": 5,
+          "refs": [],
+          "y_overwrite_path": [
+            "sec",
+            "sbc zeropage_mul_lhs",
+            "pha",
+            "txa",
+            "sbc #0",
+            "tax",
+            "pla",
+            "sta zeropage_math_tmp",
+            "stx zeropage_math_tmp+1",
+            "pla",
+            "tax",
+            "pla",
+            "clc",
+            "adc zeropage_math_tmp",
+            "sta zeropage_math_tmp",
+            "txa",
+            "adc zeropage_math_tmp+1",
+            "tax",
+            "lda zeropage_math_tmp",
+            "pha",
+            "txa",
+            "pha",
+            "lda benchmark_value",
+            "and #127",
+            "pha",
+            "ldx #0",
+            "pla",
+            "sta zeropage_mul_lhs",
+            "stx zeropage_mul_lhs+1",
+            "asl",
+            "asl",
+            "pha",
+            "txa",
+            "rol",
+            "tax",
+            "pla",
+            "asl",
+            "pha",
+            "txa",
+            "rol",
+            "tax",
+            "pla",
+            "clc",
+            "adc zeropage_mul_lhs",
+            "pha",
+            "txa",
+            "adc #0",
+            "tax",
+            "pla",
+            "sta zeropage_math_tmp",
+            "stx zeropage_math_tmp+1",
+            "pla",
+            "tax",
+            "pla",
+            "clc",
+            "adc zeropage_math_tmp",
+            "sta zeropage_math_tmp",
+            "txa",
+            "adc zeropage_math_tmp+1",
+            "tax",
+            "lda zeropage_math_tmp",
+            "sta zeropage_ptr_value",
+            "stx zeropage_ptr_value+1",
+            "ldy #$1a"
+          ],
+          "line": 212,
+          "physical_cells": []
+        },
+        {
+          "begin": "zp77_site_10_begin",
+          "end": "zp77_site_10_end",
+          "instructions": 5,
+          "refs": [],
+          "y_overwrite_path": [
+            "sta zeropage_math_tmp",
+            "stx zeropage_math_tmp+1",
+            "pla",
+            "tax",
+            "pla",
+            "clc",
+            "adc zeropage_math_tmp",
+            "sta zeropage_math_tmp",
+            "txa",
+            "adc zeropage_math_tmp+1",
+            "tax",
+            "lda zeropage_math_tmp",
+            "pha",
+            "txa",
+            "pha",
+            "lda benchmark_value",
+            "and #127",
+            "pha",
+            "ldx #0",
+            "pla",
+            "sta zeropage_mul_lhs",
+            "stx zeropage_mul_lhs+1",
+            "asl",
+            "asl",
+            "pha",
+            "txa",
+            "rol",
+            "tax",
+            "pla",
+            "asl",
+            "pha",
+            "txa",
+            "rol",
+            "tax",
+            "pla",
+            "clc",
+            "adc zeropage_mul_lhs",
+            "pha",
+            "txa",
+            "adc #0",
+            "tax",
+            "pla",
+            "sta zeropage_math_tmp",
+            "stx zeropage_math_tmp+1",
+            "pla",
+            "tax",
+            "pla",
+            "clc",
+            "adc zeropage_math_tmp",
+            "sta zeropage_math_tmp",
+            "txa",
+            "adc zeropage_math_tmp+1",
+            "tax",
+            "lda zeropage_math_tmp",
+            "sta zeropage_ptr_value",
+            "stx zeropage_ptr_value+1",
+            "ldy #$1a"
+          ],
+          "line": 219,
+          "physical_cells": []
+        },
+        {
+          "begin": "zp77_site_11_begin",
+          "end": "zp77_site_11_end",
+          "instructions": 3,
+          "refs": [],
+          "y_overwrite_path": [
+            "sta zeropage_mul_lhs",
+            "stx zeropage_mul_lhs+1",
+            "asl",
+            "asl",
+            "pha",
+            "txa",
+            "rol",
+            "tax",
+            "pla",
+            "asl",
+            "pha",
+            "txa",
+            "rol",
+            "tax",
+            "pla",
+            "clc",
+            "adc zeropage_mul_lhs",
+            "pha",
+            "txa",
+            "adc #0",
+            "tax",
+            "pla",
+            "sta zeropage_math_tmp",
+            "stx zeropage_math_tmp+1",
+            "pla",
+            "tax",
+            "pla",
+            "clc",
+            "adc zeropage_math_tmp",
+            "sta zeropage_math_tmp",
+            "txa",
+            "adc zeropage_math_tmp+1",
+            "tax",
+            "lda zeropage_math_tmp",
+            "sta zeropage_ptr_value",
+            "stx zeropage_ptr_value+1",
+            "ldy #$1a"
+          ],
+          "line": 241,
+          "physical_cells": []
+        },
+        {
+          "begin": "zp77_site_12_begin",
+          "end": "zp77_site_12_end",
+          "instructions": 5,
+          "refs": [],
+          "y_overwrite_path": [
+            "asl",
+            "pha",
+            "txa",
+            "rol",
+            "tax",
+            "pla",
+            "clc",
+            "adc zeropage_mul_lhs",
+            "pha",
+            "txa",
+            "adc #0",
+            "tax",
+            "pla",
+            "sta zeropage_math_tmp",
+            "stx zeropage_math_tmp+1",
+            "pla",
+            "tax",
+            "pla",
+            "clc",
+            "adc zeropage_math_tmp",
+            "sta zeropage_math_tmp",
+            "txa",
+            "adc zeropage_math_tmp+1",
+            "tax",
+            "lda zeropage_math_tmp",
+            "sta zeropage_ptr_value",
+            "stx zeropage_ptr_value+1",
+            "ldy #$1a"
+          ],
+          "line": 248,
+          "physical_cells": []
+        },
+        {
+          "begin": "zp77_site_13_begin",
+          "end": "zp77_site_13_end",
+          "instructions": 5,
+          "refs": [],
+          "y_overwrite_path": [
+            "clc",
+            "adc zeropage_mul_lhs",
+            "pha",
+            "txa",
+            "adc #0",
+            "tax",
+            "pla",
+            "sta zeropage_math_tmp",
+            "stx zeropage_math_tmp+1",
+            "pla",
+            "tax",
+            "pla",
+            "clc",
+            "adc zeropage_math_tmp",
+            "sta zeropage_math_tmp",
+            "txa",
+            "adc zeropage_math_tmp+1",
+            "tax",
+            "lda zeropage_math_tmp",
+            "sta zeropage_ptr_value",
+            "stx zeropage_ptr_value+1",
+            "ldy #$1a"
+          ],
+          "line": 254,
+          "physical_cells": []
+        },
+        {
+          "begin": "zp77_site_14_begin",
+          "end": "zp77_site_14_end",
+          "instructions": 5,
+          "refs": [],
+          "y_overwrite_path": [
+            "sta zeropage_math_tmp",
+            "stx zeropage_math_tmp+1",
+            "pla",
+            "tax",
+            "pla",
+            "clc",
+            "adc zeropage_math_tmp",
+            "sta zeropage_math_tmp",
+            "txa",
+            "adc zeropage_math_tmp+1",
+            "tax",
+            "lda zeropage_math_tmp",
+            "sta zeropage_ptr_value",
+            "stx zeropage_ptr_value+1",
+            "ldy #$1a"
+          ],
+          "line": 261,
+          "physical_cells": []
+        }
+      ],
+      "evidence": {
+        "build/opt-after/round77/managed-calibration/r76/workload.prg": "fddabf6a4da5a997a6d081428ef7de3ee2f0aaba6af2c2d124a7883527f5c4fc",
+        "build/opt-after/round77/managed-calibration/r76/workload.prg.asm": "538fd10a349758f58c9c926fa176c1e1ec2539bf0132dc9edddb941648c00da0",
+        "build/opt-after/round77/managed-calibration/r76/workload.prg.labels": "840e2290693ca78700a083ff77fb521ae7687d25c5f944d4384fccfafe0cfb88",
+        "build/opt-after/round77/managed-calibration/r76/workload.prg.zpmap.json": "ba2040b78f031eeb7e1559ee8f8280a7bd7e390650740eeddcd906178513f1c1",
+        "build/opt-after/round77/managed-calibration/r77/workload.prg": "b2c5faa4745e0c2583c27176f8fa41cd52d1590aa514e18c06f67a1bdfb1f188",
+        "build/opt-after/round77/managed-calibration/r77/workload.prg.asm": "4db7fd65eb6524e2bbe233424e36e316869df4419753eb5a5ea928ce86a4c72d",
+        "build/opt-after/round77/managed-calibration/r77/workload.prg.labels": "840e2290693ca78700a083ff77fb521ae7687d25c5f944d4384fccfafe0cfb88",
+        "build/opt-after/round77/managed-calibration/r77/workload.prg.zpmap.json": "5717fd162b47f7c8ac883a943870f1eb7a707efff61c76361a0155617a45810e",
+        "build/opt-after/round77/native-windows/managed_odd_multiply/phase0.prg": "fddabf6a4da5a997a6d081428ef7de3ee2f0aaba6af2c2d124a7883527f5c4fc",
+        "build/opt-after/round77/native-windows/managed_odd_multiply/phase1.prg": "b2c5faa4745e0c2583c27176f8fa41cd52d1590aa514e18c06f67a1bdfb1f188",
+        "build/opt-after/round77/native-windows/managed_odd_multiply/phase0.prg.labels": "78738985ed2720ac967ba7bd254de14ffe36bac62882f1c6f8fd6d4d14098679",
+        "build/opt-after/round77/native-windows/managed_odd_multiply/phase1.prg.labels": "78738985ed2720ac967ba7bd254de14ffe36bac62882f1c6f8fd6d4d14098679",
+        "build/opt-after/round77/native-windows/managed_odd_multiply/sites.txt": "5c24618ed5c14d658042aec557ae9ee2c18a6da60066ec0bf3fa77fb19eb3353"
+      }
+    }
+  },
+  "focus": {
+    "sizes": [
+      534,
+      534
+    ],
+    "native": {
+      "sites": 15,
+      "pairs": 3932160,
+      "decimal_pairs": 1966080,
+      "paired_data_transfers": 2621440
+    },
+    "sites": [
+      {
+        "begin": "zp77_site_0_begin",
+        "end": "zp77_site_0_end",
+        "instructions": 5,
+        "refs": [
+          [
+            "benchmark_value",
+            1
+          ]
+        ],
+        "y_overwrite_path": [
+          "clc",
+          "adc benchmark_value",
+          "pha",
+          "txa",
+          "adc benchmark_value+1",
+          "tax",
+          "pla",
+          "stx zeropage_ptr_value+1",
+          "ldx #$c1",
+          "ldy #0"
+        ],
+        "line": 87,
+        "physical_cells": [
+          2509
+        ]
+      },
+      {
+        "begin": "zp77_site_1_begin",
+        "end": "zp77_site_1_end",
+        "instructions": 5,
+        "refs": [
+          [
+            "benchmark_value",
+            1
+          ]
+        ],
+        "y_overwrite_path": [
+          "stx zeropage_ptr_value+1",
+          "ldx #$c1",
+          "ldy #0"
+        ],
+        "line": 94,
+        "physical_cells": [
+          2509
+        ]
+      },
+      {
+        "begin": "zp77_site_2_begin",
+        "end": "zp77_site_2_end",
+        "instructions": 5,
+        "refs": [
+          [
+            "zeropage_math_tmp",
+            1
+          ],
+          [
+            "benchmark_value",
+            1
+          ]
+        ],
+        "y_overwrite_path": [
+          "stx zeropage_ptr_value+1",
+          "ldx #$c1",
+          "ldy #0"
+        ],
+        "line": 117,
+        "physical_cells": [
+          43,
+          2509
+        ]
+      },
+      {
+        "begin": "zp77_site_3_begin",
+        "end": "zp77_site_3_end",
+        "instructions": 5,
+        "refs": [
+          [
+            "zeropage_math_tmp",
+            1
+          ],
+          [
+            "benchmark_value",
+            1
+          ]
+        ],
+        "y_overwrite_path": [
+          "stx zeropage_ptr_value+1",
+          "ldx #$c1",
+          "ldy #0"
+        ],
+        "line": 142,
+        "physical_cells": [
+          43,
+          2509
+        ]
+      },
+      {
+        "begin": "zp77_site_4_begin",
+        "end": "zp77_site_4_end",
+        "instructions": 5,
+        "refs": [
+          [
+            "zeropage_math_tmp",
+            1
+          ],
+          [
+            "benchmark_value",
+            1
+          ]
+        ],
+        "y_overwrite_path": [
+          "stx zeropage_ptr_value+1",
+          "ldx #$c1",
+          "ldy #0"
+        ],
+        "line": 167,
+        "physical_cells": [
+          43,
+          2509
+        ]
+      },
+      {
+        "begin": "zp77_site_5_begin",
+        "end": "zp77_site_5_end",
+        "instructions": 5,
+        "refs": [
+          [
+            "zeropage_math_tmp",
+            1
+          ],
+          [
+            "benchmark_value",
+            1
+          ]
+        ],
+        "y_overwrite_path": [
+          "asl",
+          "pha",
+          "txa",
+          "rol",
+          "tax",
+          "pla",
+          "stx zeropage_ptr_value+1",
+          "ldx #$c1",
+          "ldy #0"
+        ],
+        "line": 190,
+        "physical_cells": [
+          43,
+          2509
+        ]
+      },
+      {
+        "begin": "zp77_site_6_begin",
+        "end": "zp77_site_6_end",
+        "instructions": 5,
+        "refs": [],
+        "y_overwrite_path": [
+          "stx zeropage_ptr_value+1",
+          "ldx #$c1",
+          "ldy #0"
+        ],
+        "line": 196,
+        "physical_cells": []
+      },
+      {
+        "begin": "zp77_site_7_begin",
+        "end": "zp77_site_7_end",
+        "instructions": 3,
+        "refs": [],
+        "y_overwrite_path": [
+          "sta zeropage_mul_lhs",
+          "stx zeropage_mul_lhs+1",
+          "asl",
+          "adc zeropage_mul_lhs",
+          "pha",
+          "pla",
+          "pha",
+          "txa",
+          "pha",
+          "lda benchmark_value",
+          "and #63",
+          "pha",
+          "ldx #0",
+          "pla",
+          "sta zeropage_mul_lhs",
+          "stx zeropage_mul_lhs+1",
+          "asl",
+          "asl",
+          "asl",
+          "pha",
+          "txa",
+          "rol",
+          "tax",
+          "pla",
+          "sec",
+          "sbc zeropage_mul_lhs",
+          "pha",
+          "txa",
+          "sbc #0",
+          "tax",
+          "pla",
+          "sta zeropage_math_tmp",
+          "stx zeropage_math_tmp+1",
+          "pla",
+          "tax",
+          "pla",
+          "clc",
+          "adc zeropage_math_tmp",
+          "sta zeropage_math_tmp",
+          "txa",
+          "adc zeropage_math_tmp+1",
+          "tax",
+          "lda zeropage_math_tmp",
+          "pha",
+          "txa",
+          "pha",
+          "lda benchmark_value",
+          "and #127",
+          "pha",
+          "ldx #0",
+          "pla",
+          "sta zeropage_mul_lhs",
+          "stx zeropage_mul_lhs+1",
+          "asl",
+          "asl",
+          "pha",
+          "txa",
+          "rol",
+          "tax",
+          "pla",
+          "asl",
+          "pha",
+          "txa",
+          "rol",
+          "tax",
+          "pla",
+          "clc",
+          "adc zeropage_mul_lhs",
+          "pha",
+          "txa",
+          "adc #0",
+          "tax",
+          "pla",
+          "sta zeropage_math_tmp",
+          "stx zeropage_math_tmp+1",
+          "pla",
+          "tax",
+          "pla",
+          "clc",
+          "adc zeropage_math_tmp",
+          "sta zeropage_math_tmp",
+          "txa",
+          "adc zeropage_math_tmp+1",
+          "tax",
+          "lda zeropage_math_tmp",
+          "sta zeropage_ptr_value",
+          "stx zeropage_ptr_value+1",
+          "ldy #$1a"
+        ],
+        "line": 212,
+        "physical_cells": []
+      },
+      {
+        "begin": "zp77_site_8_begin",
+        "end": "zp77_site_8_end",
+        "instructions": 3,
+        "refs": [],
+        "y_overwrite_path": [
+          "sta zeropage_mul_lhs",
+          "stx zeropage_mul_lhs+1",
+          "asl",
+          "asl",
+          "asl",
+          "pha",
+          "txa",
+          "rol",
+          "tax",
+          "pla",
+          "sec",
+          "sbc zeropage_mul_lhs",
+          "pha",
+          "txa",
+          "sbc #0",
+          "tax",
+          "pla",
+          "sta zeropage_math_tmp",
+          "stx zeropage_math_tmp+1",
+          "pla",
+          "tax",
+          "pla",
+          "clc",
+          "adc zeropage_math_tmp",
+          "sta zeropage_math_tmp",
+          "txa",
+          "adc zeropage_math_tmp+1",
+          "tax",
+          "lda zeropage_math_tmp",
+          "pha",
+          "txa",
+          "pha",
+          "lda benchmark_value",
+          "and #127",
+          "pha",
+          "ldx #0",
+          "pla",
+          "sta zeropage_mul_lhs",
+          "stx zeropage_mul_lhs+1",
+          "asl",
+          "asl",
+          "pha",
+          "txa",
+          "rol",
+          "tax",
+          "pla",
+          "asl",
+          "pha",
+          "txa",
+          "rol",
+          "tax",
+          "pla",
+          "clc",
+          "adc zeropage_mul_lhs",
+          "pha",
+          "txa",
+          "adc #0",
+          "tax",
+          "pla",
+          "sta zeropage_math_tmp",
+          "stx zeropage_math_tmp+1",
+          "pla",
+          "tax",
+          "pla",
+          "clc",
+          "adc zeropage_math_tmp",
+          "sta zeropage_math_tmp",
+          "txa",
+          "adc zeropage_math_tmp+1",
+          "tax",
+          "lda zeropage_math_tmp",
+          "sta zeropage_ptr_value",
+          "stx zeropage_ptr_value+1",
+          "ldy #$1a"
+        ],
+        "line": 226,
+        "physical_cells": []
+      },
+      {
+        "begin": "zp77_site_9_begin",
+        "end": "zp77_site_9_end",
+        "instructions": 5,
+        "refs": [],
+        "y_overwrite_path": [
+          "sec",
+          "sbc zeropage_mul_lhs",
+          "pha",
+          "txa",
+          "sbc #0",
+          "tax",
+          "pla",
+          "sta zeropage_math_tmp",
+          "stx zeropage_math_tmp+1",
+          "pla",
+          "tax",
+          "pla",
+          "clc",
+          "adc zeropage_math_tmp",
+          "sta zeropage_math_tmp",
+          "txa",
+          "adc zeropage_math_tmp+1",
+          "tax",
+          "lda zeropage_math_tmp",
+          "pha",
+          "txa",
+          "pha",
+          "lda benchmark_value",
+          "and #127",
+          "pha",
+          "ldx #0",
+          "pla",
+          "sta zeropage_mul_lhs",
+          "stx zeropage_mul_lhs+1",
+          "asl",
+          "asl",
+          "pha",
+          "txa",
+          "rol",
+          "tax",
+          "pla",
+          "asl",
+          "pha",
+          "txa",
+          "rol",
+          "tax",
+          "pla",
+          "clc",
+          "adc zeropage_mul_lhs",
+          "pha",
+          "txa",
+          "adc #0",
+          "tax",
+          "pla",
+          "sta zeropage_math_tmp",
+          "stx zeropage_math_tmp+1",
+          "pla",
+          "tax",
+          "pla",
+          "clc",
+          "adc zeropage_math_tmp",
+          "sta zeropage_math_tmp",
+          "txa",
+          "adc zeropage_math_tmp+1",
+          "tax",
+          "lda zeropage_math_tmp",
+          "sta zeropage_ptr_value",
+          "stx zeropage_ptr_value+1",
+          "ldy #$1a"
+        ],
+        "line": 234,
+        "physical_cells": []
+      },
+      {
+        "begin": "zp77_site_10_begin",
+        "end": "zp77_site_10_end",
+        "instructions": 5,
+        "refs": [],
+        "y_overwrite_path": [
+          "sta zeropage_math_tmp",
+          "stx zeropage_math_tmp+1",
+          "pla",
+          "tax",
+          "pla",
+          "clc",
+          "adc zeropage_math_tmp",
+          "sta zeropage_math_tmp",
+          "txa",
+          "adc zeropage_math_tmp+1",
+          "tax",
+          "lda zeropage_math_tmp",
+          "pha",
+          "txa",
+          "pha",
+          "lda benchmark_value",
+          "and #127",
+          "pha",
+          "ldx #0",
+          "pla",
+          "sta zeropage_mul_lhs",
+          "stx zeropage_mul_lhs+1",
+          "asl",
+          "asl",
+          "pha",
+          "txa",
+          "rol",
+          "tax",
+          "pla",
+          "asl",
+          "pha",
+          "txa",
+          "rol",
+          "tax",
+          "pla",
+          "clc",
+          "adc zeropage_mul_lhs",
+          "pha",
+          "txa",
+          "adc #0",
+          "tax",
+          "pla",
+          "sta zeropage_math_tmp",
+          "stx zeropage_math_tmp+1",
+          "pla",
+          "tax",
+          "pla",
+          "clc",
+          "adc zeropage_math_tmp",
+          "sta zeropage_math_tmp",
+          "txa",
+          "adc zeropage_math_tmp+1",
+          "tax",
+          "lda zeropage_math_tmp",
+          "sta zeropage_ptr_value",
+          "stx zeropage_ptr_value+1",
+          "ldy #$1a"
+        ],
+        "line": 241,
+        "physical_cells": []
+      },
+      {
+        "begin": "zp77_site_11_begin",
+        "end": "zp77_site_11_end",
+        "instructions": 3,
+        "refs": [],
+        "y_overwrite_path": [
+          "sta zeropage_mul_lhs",
+          "stx zeropage_mul_lhs+1",
+          "asl",
+          "asl",
+          "pha",
+          "txa",
+          "rol",
+          "tax",
+          "pla",
+          "asl",
+          "pha",
+          "txa",
+          "rol",
+          "tax",
+          "pla",
+          "clc",
+          "adc zeropage_mul_lhs",
+          "pha",
+          "txa",
+          "adc #0",
+          "tax",
+          "pla",
+          "sta zeropage_math_tmp",
+          "stx zeropage_math_tmp+1",
+          "pla",
+          "tax",
+          "pla",
+          "clc",
+          "adc zeropage_math_tmp",
+          "sta zeropage_math_tmp",
+          "txa",
+          "adc zeropage_math_tmp+1",
+          "tax",
+          "lda zeropage_math_tmp",
+          "sta zeropage_ptr_value",
+          "stx zeropage_ptr_value+1",
+          "ldy #$1a"
+        ],
+        "line": 263,
+        "physical_cells": []
+      },
+      {
+        "begin": "zp77_site_12_begin",
+        "end": "zp77_site_12_end",
+        "instructions": 5,
+        "refs": [],
+        "y_overwrite_path": [
+          "asl",
+          "pha",
+          "txa",
+          "rol",
+          "tax",
+          "pla",
+          "clc",
+          "adc zeropage_mul_lhs",
+          "pha",
+          "txa",
+          "adc #0",
+          "tax",
+          "pla",
+          "sta zeropage_math_tmp",
+          "stx zeropage_math_tmp+1",
+          "pla",
+          "tax",
+          "pla",
+          "clc",
+          "adc zeropage_math_tmp",
+          "sta zeropage_math_tmp",
+          "txa",
+          "adc zeropage_math_tmp+1",
+          "tax",
+          "lda zeropage_math_tmp",
+          "sta zeropage_ptr_value",
+          "stx zeropage_ptr_value+1",
+          "ldy #$1a"
+        ],
+        "line": 270,
+        "physical_cells": []
+      },
+      {
+        "begin": "zp77_site_13_begin",
+        "end": "zp77_site_13_end",
+        "instructions": 5,
+        "refs": [],
+        "y_overwrite_path": [
+          "clc",
+          "adc zeropage_mul_lhs",
+          "pha",
+          "txa",
+          "adc #0",
+          "tax",
+          "pla",
+          "sta zeropage_math_tmp",
+          "stx zeropage_math_tmp+1",
+          "pla",
+          "tax",
+          "pla",
+          "clc",
+          "adc zeropage_math_tmp",
+          "sta zeropage_math_tmp",
+          "txa",
+          "adc zeropage_math_tmp+1",
+          "tax",
+          "lda zeropage_math_tmp",
+          "sta zeropage_ptr_value",
+          "stx zeropage_ptr_value+1",
+          "ldy #$1a"
+        ],
+        "line": 276,
+        "physical_cells": []
+      },
+      {
+        "begin": "zp77_site_14_begin",
+        "end": "zp77_site_14_end",
+        "instructions": 5,
+        "refs": [],
+        "y_overwrite_path": [
+          "sta zeropage_math_tmp",
+          "stx zeropage_math_tmp+1",
+          "pla",
+          "tax",
+          "pla",
+          "clc",
+          "adc zeropage_math_tmp",
+          "sta zeropage_math_tmp",
+          "txa",
+          "adc zeropage_math_tmp+1",
+          "tax",
+          "lda zeropage_math_tmp",
+          "sta zeropage_ptr_value",
+          "stx zeropage_ptr_value+1",
+          "ldy #$1a"
+        ],
+        "line": 283,
+        "physical_cells": []
+      }
+    ],
+    "evidence": {
+      "build/opt-after/round77/vice/baseline.prg": "b3d1d0e848fbebf63a9caee99729d4331ed15d70058bec687ac94e2d2de408f3",
+      "build/opt-after/round77/vice/baseline.prg.asm": "1d6b983b4ce5a25eccaee63a29ad1fe3acad2efd14bce128f9706e04198e7e90",
+      "build/opt-after/round77/vice/baseline.prg.labels": "e136dcc317de3ce559949b5b2adb5c9fe448aa34b8474de905c8c904d3563a66",
+      "build/opt-after/round77/vice/baseline.prg.zpmap.json": "0d455e310ca241263f6ae0076a8f00f4613256f5fa6201e34f71060fef5a5de0",
+      "build/opt-after/round77/vice/word_y_bridge.prg": "2238a63e30b4f7bea239cc65755535604e7da214a551edc5db449c5f704aaec4",
+      "build/opt-after/round77/vice/word_y_bridge.prg.asm": "26ba289160e864921168825f1532f78b7adb395240027f233cabb9afe985a4c5",
+      "build/opt-after/round77/vice/word_y_bridge.prg.labels": "e136dcc317de3ce559949b5b2adb5c9fe448aa34b8474de905c8c904d3563a66",
+      "build/opt-after/round77/vice/word_y_bridge.prg.zpmap.json": "0440ce9c6be6196047d8251dbf5744e531a6646d9723e0544f2b3f94127d59fb",
+      "build/opt-after/round77/native-windows/managed_vice/phase0.prg": "b3d1d0e848fbebf63a9caee99729d4331ed15d70058bec687ac94e2d2de408f3",
+      "build/opt-after/round77/native-windows/managed_vice/phase1.prg": "2238a63e30b4f7bea239cc65755535604e7da214a551edc5db449c5f704aaec4",
+      "build/opt-after/round77/native-windows/managed_vice/phase0.prg.labels": "b20649d93755eaea719fd6f52e1b33e8004021838395090bbbddbc6a7ce7910e",
+      "build/opt-after/round77/native-windows/managed_vice/phase1.prg.labels": "b20649d93755eaea719fd6f52e1b33e8004021838395090bbbddbc6a7ce7910e",
+      "build/opt-after/round77/native-windows/managed_vice/sites.txt": "f65bb390453ac6ad84e855e5742d858873b6311b1a2877d2afdbac0571aadb62"
+    }
+  },
+  "evidence": {
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round77/verify_actual.py": "44a06285c344e90c70ec40bb8ced8758a73d912cd26cd16f5bc3d0de0dfefcc3",
+    "build/opt-after/round77/native.cpp": "45706bedef45902687c8074de33ed101ec48166022c3a3b8c3345216d1ce15c7",
+    "build/opt-after/round77/native": "f586d2a6796b5efa26fea49e15b2bdfae1dea12ec2eff11119ce59229a1d320e",
+    "third_party/peddle/zeropage_peddle.cpp": "16b4a3ad99251311611c6dadfa4516efc73a0ab28b5c2ecb83f0ca0784bd60e2",
+    "build/r66-broad-profile-agent/counterfactual.py": "55a06db657519ae547e7dccddaba48095a9caf5cb12318f7ff0cc058b66c577b",
+    "build/cfg-identity-qa-agent/native_helpers.py": "498d99f9ce865b2c6f6de34dc40b91500944d6c14f1855108b45a1a1dc362619",
+    "build/cfg-identity-qa-agent/read-bulk.dylib": "c20d1845e4214575020dd9547440e469306b7dab18a774246a46b0bd0d05438c",
+    "build/opt-after/round13/peddle-profile.dylib": "a16fc2bf1029caf7c2e4e8c75902e930780d722ff30029a4c170a6e1960ffe49"
+  }
+}

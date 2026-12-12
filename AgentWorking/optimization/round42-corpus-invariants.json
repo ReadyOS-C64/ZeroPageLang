@@ -1,0 +1,25 @@
+{
+  "status": "green",
+  "sources": 290,
+  "complete_prior_PRGs_identical": 288,
+  "changed_prior_sources": [
+    "examples/small/23_as_casts.zp64",
+    "tests/fixtures/emu/lang/pass/parity/scalars/as_casts.zp64"
+  ],
+  "full_prior_label_sequences_equal": 290,
+  "prior_zero_page_policy_records_equal": 290,
+  "saved_module_placement_PRGs_equal": 103,
+  "same_input_and_frozen_PRG_hashes_verified": 290,
+  "relative_to_prior": {
+    "original_cases": 290,
+    "before_bytes": 339142,
+    "after_bytes": 339062,
+    "smaller": 2,
+    "same": 288,
+    "larger": 0,
+    "timed": 284,
+    "faster": 2,
+    "same_cycles": 282,
+    "slower": 0
+  }
+}

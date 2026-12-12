@@ -79,7 +79,7 @@ Check the resolved paths with:
 ./zig-out/bin/zp64c tools
 ```
 
-Repository scripts may also accept `ZEROPAGE_C1541`, `ZEROPAGE_VICE_TASKS`, and `ZEROPAGE_SIZE_BASELINE`. Use an absolute path when setting a tool override.
+Repository scripts may also accept `ZEROPAGE_C1541`, `ZEROPAGE_VICE_TASKS`, and `ZEROPAGE_SIZE_BASELINE`. If a script invokes Zig directly and you installed it outside the sibling layout, set `ZEROPAGE_ZIG` to its absolute path.
 
 ## Next steps
 

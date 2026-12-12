@@ -1,0 +1,4897 @@
+{
+  "format": "zeropage-r35-final-map-lifecycle-proof-v1",
+  "status": "success",
+  "phase_programs": 20,
+  "lifecycle_component_executions": 40,
+  "rows": [
+    {
+      "name": "focused_default",
+      "phase": "before",
+      "policy": {},
+      "lifecycle": {
+        "owned": 0,
+        "initialized": 0,
+        "restored": 0,
+        "executions": 0
+      },
+      "source_objects": {
+        "chooseImmediate_value": {
+          "width": 1,
+          "address": 2214
+        },
+        "chooseDirect_value": {
+          "width": 1,
+          "address": 2247
+        },
+        "chooseDirect_limit": {
+          "width": 1,
+          "address": 2248
+        },
+        "chooseChain_value": {
+          "width": 1,
+          "address": 2292
+        },
+        "chooseChain_limit": {
+          "width": 1,
+          "address": 2293
+        },
+        "chooseChain_other": {
+          "width": 1,
+          "address": 2294
+        },
+        "ordered_gate": {
+          "width": 1,
+          "address": 2347
+        },
+        "ordered_p": {
+          "width": 2,
+          "address": 2348
+        }
+      }
+    },
+    {
+      "name": "focused_default",
+      "phase": "after",
+      "policy": {},
+      "lifecycle": {
+        "owned": 0,
+        "initialized": 0,
+        "restored": 0,
+        "executions": 0
+      },
+      "source_objects": {
+        "chooseImmediate_value": {
+          "width": 1,
+          "address": 2210
+        },
+        "chooseDirect_value": {
+          "width": 1,
+          "address": 2239
+        },
+        "chooseDirect_limit": {
+          "width": 1,
+          "address": 2240
+        },
+        "chooseChain_value": {
+          "width": 1,
+          "address": 2277
+        },
+        "chooseChain_limit": {
+          "width": 1,
+          "address": 2278
+        },
+        "chooseChain_other": {
+          "width": 1,
+          "address": 2279
+        },
+        "ordered_gate": {
+          "width": 1,
+          "address": 2332
+        },
+        "ordered_p": {
+          "width": 2,
+          "address": 2333
+        }
+      }
+    },
+    {
+      "name": "focused_scratch",
+      "phase": "before",
+      "policy": {
+        "profile": "kernal",
+        "allocation": "scratch",
+        "interrupts": "system",
+        "restore_basic": true,
+        "restoration_scope": "normal_exit",
+        "async_basic_restore": false,
+        "general_pointer": 251,
+        "string_pointer": 253,
+        "owned_bytes": 4,
+        "restored_bytes": 0,
+        "entry_lifecycle": false,
+        "candidate_ranges": [
+          {
+            "addr": 2,
+            "size": 142,
+            "end": 144
+          },
+          {
+            "addr": 251,
+            "size": 4,
+            "end": 255
+          }
+        ],
+        "reserved_ranges": [],
+        "restored_ranges": [],
+        "claims": [
+          {
+            "label": "zeropage_ptr_tmp",
+            "addr": 251,
+            "size": 2,
+            "kind": "pointer",
+            "benefit": 0
+          },
+          {
+            "label": "zeropage_string_ptr",
+            "addr": 253,
+            "size": 2,
+            "kind": "string_pointer",
+            "benefit": 0
+          }
+        ],
+        "spills": [
+          {
+            "label": "zeropage_ptr_value",
+            "size": 2,
+            "reason": "unused"
+          }
+        ]
+      },
+      "lifecycle": {
+        "owned": 4,
+        "initialized": 0,
+        "restored": 0,
+        "executions": 0
+      },
+      "source_objects": {
+        "chooseImmediate_value": {
+          "width": 1,
+          "address": 2214
+        },
+        "chooseDirect_value": {
+          "width": 1,
+          "address": 2247
+        },
+        "chooseDirect_limit": {
+          "width": 1,
+          "address": 2248
+        },
+        "chooseChain_value": {
+          "width": 1,
+          "address": 2292
+        },
+        "chooseChain_limit": {
+          "width": 1,
+          "address": 2293
+        },
+        "chooseChain_other": {
+          "width": 1,
+          "address": 2294
+        },
+        "ordered_gate": {
+          "width": 1,
+          "address": 2347
+        },
+        "ordered_p": {
+          "width": 2,
+          "address": 2348
+        }
+      }
+    },
+    {
+      "name": "focused_scratch",
+      "phase": "after",
+      "policy": {
+        "profile": "kernal",
+        "allocation": "scratch",
+        "interrupts": "system",
+        "restore_basic": true,
+        "restoration_scope": "normal_exit",
+        "async_basic_restore": false,
+        "general_pointer": 251,
+        "string_pointer": 253,
+        "owned_bytes": 4,
+        "restored_bytes": 0,
+        "entry_lifecycle": false,
+        "candidate_ranges": [
+          {
+            "addr": 2,
+            "size": 142,
+            "end": 144
+          },
+          {
+            "addr": 251,
+            "size": 4,
+            "end": 255
+          }
+        ],
+        "reserved_ranges": [],
+        "restored_ranges": [],
+        "claims": [
+          {
+            "label": "zeropage_ptr_tmp",
+            "addr": 251,
+            "size": 2,
+            "kind": "pointer",
+            "benefit": 0
+          },
+          {
+            "label": "zeropage_string_ptr",
+            "addr": 253,
+            "size": 2,
+            "kind": "string_pointer",
+            "benefit": 0
+          }
+        ],
+        "spills": [
+          {
+            "label": "zeropage_ptr_value",
+            "size": 2,
+            "reason": "unused"
+          }
+        ]
+      },
+      "lifecycle": {
+        "owned": 4,
+        "initialized": 0,
+        "restored": 0,
+        "executions": 0
+      },
+      "source_objects": {
+        "chooseImmediate_value": {
+          "width": 1,
+          "address": 2210
+        },
+        "chooseDirect_value": {
+          "width": 1,
+          "address": 2239
+        },
+        "chooseDirect_limit": {
+          "width": 1,
+          "address": 2240
+        },
+        "chooseChain_value": {
+          "width": 1,
+          "address": 2277
+        },
+        "chooseChain_limit": {
+          "width": 1,
+          "address": 2278
+        },
+        "chooseChain_other": {
+          "width": 1,
+          "address": 2279
+        },
+        "ordered_gate": {
+          "width": 1,
+          "address": 2332
+        },
+        "ordered_p": {
+          "width": 2,
+          "address": 2333
+        }
+      }
+    },
+    {
+      "name": "focused_scalars",
+      "phase": "before",
+      "policy": {
+        "profile": "kernal",
+        "allocation": "scalars",
+        "interrupts": "system",
+        "restore_basic": true,
+        "restoration_scope": "normal_exit",
+        "async_basic_restore": false,
+        "general_pointer": 251,
+        "string_pointer": 253,
+        "owned_bytes": 11,
+        "restored_bytes": 7,
+        "entry_lifecycle": true,
+        "candidate_ranges": [
+          {
+            "addr": 2,
+            "size": 142,
+            "end": 144
+          },
+          {
+            "addr": 251,
+            "size": 4,
+            "end": 255
+          }
+        ],
+        "reserved_ranges": [],
+        "restored_ranges": [
+          {
+            "addr": 2,
+            "size": 7,
+            "end": 9
+          }
+        ],
+        "claims": [
+          {
+            "label": "zeropage_ptr_tmp",
+            "addr": 251,
+            "size": 2,
+            "kind": "pointer",
+            "benefit": 0
+          },
+          {
+            "label": "zeropage_string_ptr",
+            "addr": 253,
+            "size": 2,
+            "kind": "string_pointer",
+            "benefit": 0
+          },
+          {
+            "label": "chooseChain_value",
+            "addr": 2,
+            "size": 1,
+            "kind": "parameter",
+            "benefit": 6
+          },
+          {
+            "label": "chooseDirect_value",
+            "addr": 3,
+            "size": 1,
+            "kind": "parameter",
+            "benefit": 5
+          },
+          {
+            "label": "chooseImmediate_value",
+            "addr": 4,
+            "size": 1,
+            "kind": "parameter",
+            "benefit": 5
+          },
+          {
+            "label": "ordered_gate",
+            "addr": 5,
+            "size": 1,
+            "kind": "parameter",
+            "benefit": 4
+          },
+          {
+            "label": "chooseChain_limit",
+            "addr": 6,
+            "size": 1,
+            "kind": "parameter",
+            "benefit": 3
+          },
+          {
+            "label": "chooseChain_other",
+            "addr": 7,
+            "size": 1,
+            "kind": "parameter",
+            "benefit": 3
+          },
+          {
+            "label": "chooseDirect_limit",
+            "addr": 8,
+            "size": 1,
+            "kind": "parameter",
+            "benefit": 3
+          }
+        ],
+        "spills": [
+          {
+            "label": "zeropage_ptr_value",
+            "size": 2,
+            "reason": "unused"
+          }
+        ],
+        "parameters": [
+          {
+            "label": "chooseImmediate_value",
+            "size": 1,
+            "reason": "eligible",
+            "status": "allocated"
+          },
+          {
+            "label": "chooseDirect_value",
+            "size": 1,
+            "reason": "eligible",
+            "status": "allocated"
+          },
+          {
+            "label": "chooseDirect_limit",
+            "size": 1,
+            "reason": "eligible",
+            "status": "allocated"
+          },
+          {
+            "label": "chooseChain_value",
+            "size": 1,
+            "reason": "eligible",
+            "status": "allocated"
+          },
+          {
+            "label": "chooseChain_limit",
+            "size": 1,
+            "reason": "eligible",
+            "status": "allocated"
+          },
+          {
+            "label": "chooseChain_other",
+            "size": 1,
+            "reason": "eligible",
+            "status": "allocated"
+          },
+          {
+            "label": "ordered_gate",
+            "size": 1,
+            "reason": "eligible",
+            "status": "allocated"
+          }
+        ]
+      },
+      "lifecycle": {
+        "owned": 11,
+        "initialized": 7,
+        "restored": 7,
+        "executions": 4
+      },
+      "source_objects": {
+        "ordered_p": {
+          "width": 2,
+          "address": 2321
+        },
+        "chooseChain_value": {
+          "width": 1,
+          "address": 2
+        },
+        "chooseDirect_value": {
+          "width": 1,
+          "address": 3
+        },
+        "chooseImmediate_value": {
+          "width": 1,
+          "address": 4
+        },
+        "ordered_gate": {
+          "width": 1,
+          "address": 5
+        },
+        "chooseChain_limit": {
+          "width": 1,
+          "address": 6
+        },
+        "chooseChain_other": {
+          "width": 1,
+          "address": 7
+        },
+        "chooseDirect_limit": {
+          "width": 1,
+          "address": 8
+        }
+      }
+    },
+    {
+      "name": "focused_scalars",
+      "phase": "after",
+      "policy": {
+        "profile": "kernal",
+        "allocation": "scalars",
+        "interrupts": "system",
+        "restore_basic": true,
+        "restoration_scope": "normal_exit",
+        "async_basic_restore": false,
+        "general_pointer": 251,
+        "string_pointer": 253,
+        "owned_bytes": 11,
+        "restored_bytes": 7,
+        "entry_lifecycle": true,
+        "candidate_ranges": [
+          {
+            "addr": 2,
+            "size": 142,
+            "end": 144
+          },
+          {
+            "addr": 251,
+            "size": 4,
+            "end": 255
+          }
+        ],
+        "reserved_ranges": [],
+        "restored_ranges": [
+          {
+            "addr": 2,
+            "size": 7,
+            "end": 9
+          }
+        ],
+        "claims": [
+          {
+            "label": "zeropage_ptr_tmp",
+            "addr": 251,
+            "size": 2,
+            "kind": "pointer",
+            "benefit": 0
+          },
+          {
+            "label": "zeropage_string_ptr",
+            "addr": 253,
+            "size": 2,
+            "kind": "string_pointer",
+            "benefit": 0
+          },
+          {
+            "label": "ordered_gate",
+            "addr": 2,
+            "size": 1,
+            "kind": "parameter",
+            "benefit": 4
+          },
+          {
+            "label": "chooseChain_limit",
+            "addr": 3,
+            "size": 1,
+            "kind": "parameter",
+            "benefit": 3
+          },
+          {
+            "label": "chooseChain_other",
+            "addr": 4,
+            "size": 1,
+            "kind": "parameter",
+            "benefit": 3
+          },
+          {
+            "label": "chooseChain_value",
+            "addr": 5,
+            "size": 1,
+            "kind": "parameter",
+            "benefit": 3
+          },
+          {
+            "label": "chooseDirect_limit",
+            "addr": 6,
+            "size": 1,
+            "kind": "parameter",
+            "benefit": 3
+          },
+          {
+            "label": "chooseDirect_value",
+            "addr": 7,
+            "size": 1,
+            "kind": "parameter",
+            "benefit": 3
+          },
+          {
+            "label": "chooseImmediate_value",
+            "addr": 8,
+            "size": 1,
+            "kind": "parameter",
+            "benefit": 3
+          }
+        ],
+        "spills": [
+          {
+            "label": "zeropage_ptr_value",
+            "size": 2,
+            "reason": "unused"
+          }
+        ],
+        "parameters": [
+          {
+            "label": "chooseImmediate_value",
+            "size": 1,
+            "reason": "eligible",
+            "status": "allocated"
+          },
+          {
+            "label": "chooseDirect_value",
+            "size": 1,
+            "reason": "eligible",
+            "status": "allocated"
+          },
+          {
+            "label": "chooseDirect_limit",
+            "size": 1,
+            "reason": "eligible",
+            "status": "allocated"
+          },
+          {
+            "label": "chooseChain_value",
+            "size": 1,
+            "reason": "eligible",
+            "status": "allocated"
+          },
+          {
+            "label": "chooseChain_limit",
+            "size": 1,
+            "reason": "eligible",
+            "status": "allocated"
+          },
+          {
+            "label": "chooseChain_other",
+            "size": 1,
+            "reason": "eligible",
+            "status": "allocated"
+          },
+          {
+            "label": "ordered_gate",
+            "size": 1,
+            "reason": "eligible",
+            "status": "allocated"
+          }
+        ]
+      },
+      "lifecycle": {
+        "owned": 11,
+        "initialized": 7,
+        "restored": 7,
+        "executions": 4
+      },
+      "source_objects": {
+        "ordered_p": {
+          "width": 2,
+          "address": 2313
+        },
+        "ordered_gate": {
+          "width": 1,
+          "address": 2
+        },
+        "chooseChain_limit": {
+          "width": 1,
+          "address": 3
+        },
+        "chooseChain_other": {
+          "width": 1,
+          "address": 4
+        },
+        "chooseChain_value": {
+          "width": 1,
+          "address": 5
+        },
+        "chooseDirect_limit": {
+          "width": 1,
+          "address": 6
+        },
+        "chooseDirect_value": {
+          "width": 1,
+          "address": 7
+        },
+        "chooseImmediate_value": {
+          "width": 1,
+          "address": 8
+        }
+      }
+    },
+    {
+      "name": "focused_asm",
+      "phase": "before",
+      "policy": {
+        "profile": "kernal",
+        "allocation": "scalars",
+        "interrupts": "system",
+        "restore_basic": true,
+        "restoration_scope": "normal_exit",
+        "async_basic_restore": false,
+        "general_pointer": 251,
+        "string_pointer": 253,
+        "owned_bytes": 10,
+        "restored_bytes": 6,
+        "entry_lifecycle": true,
+        "candidate_ranges": [
+          {
+            "addr": 2,
+            "size": 142,
+            "end": 144
+          },
+          {
+            "addr": 251,
+            "size": 4,
+            "end": 255
+          }
+        ],
+        "reserved_ranges": [],
+        "restored_ranges": [
+          {
+            "addr": 2,
+            "size": 6,
+            "end": 8
+          }
+        ],
+        "claims": [
+          {
+            "label": "zeropage_ptr_tmp",
+            "addr": 251,
+            "size": 2,
+            "kind": "pointer",
+            "benefit": 0
+          },
+          {
+            "label": "zeropage_string_ptr",
+            "addr": 253,
+            "size": 2,
+            "kind": "string_pointer",
+            "benefit": 0
+          },
+          {
+            "label": "zeropage_call_arg_0",
+            "addr": 2,
+            "size": 2,
+            "kind": "scratch",
+            "benefit": 12
+          },
+          {
+            "label": "zeropage_call_arg_1",
+            "addr": 4,
+            "size": 2,
+            "kind": "scratch",
+            "benefit": 8
+          },
+          {
+            "label": "zeropage_call_arg_2",
+            "addr": 6,
+            "size": 2,
+            "kind": "scratch",
+            "benefit": 4
+          }
+        ],
+        "spills": [
+          {
+            "label": "zeropage_ptr_value",
+            "size": 2,
+            "reason": "unused"
+          },
+          {
+            "label": "chooseImmediate_value",
+            "size": 1,
+            "reason": "opaque_assembly"
+          },
+          {
+            "label": "chooseDirect_value",
+            "size": 1,
+            "reason": "opaque_assembly"
+          },
+          {
+            "label": "chooseDirect_limit",
+            "size": 1,
+            "reason": "opaque_assembly"
+          },
+          {
+            "label": "chooseChain_value",
+            "size": 1,
+            "reason": "opaque_assembly"
+          },
+          {
+            "label": "chooseChain_limit",
+            "size": 1,
+            "reason": "opaque_assembly"
+          },
+          {
+            "label": "chooseChain_other",
+            "size": 1,
+            "reason": "opaque_assembly"
+          },
+          {
+            "label": "ordered_gate",
+            "size": 1,
+            "reason": "opaque_assembly"
+          }
+        ],
+        "parameters": [
+          {
+            "label": "chooseImmediate_value",
+            "size": 1,
+            "reason": "opaque_assembly",
+            "status": "excluded"
+          },
+          {
+            "label": "chooseDirect_value",
+            "size": 1,
+            "reason": "opaque_assembly",
+            "status": "excluded"
+          },
+          {
+            "label": "chooseDirect_limit",
+            "size": 1,
+            "reason": "opaque_assembly",
+            "status": "excluded"
+          },
+          {
+            "label": "chooseChain_value",
+            "size": 1,
+            "reason": "opaque_assembly",
+            "status": "excluded"
+          },
+          {
+            "label": "chooseChain_limit",
+            "size": 1,
+            "reason": "opaque_assembly",
+            "status": "excluded"
+          },
+          {
+            "label": "chooseChain_other",
+            "size": 1,
+            "reason": "opaque_assembly",
+            "status": "excluded"
+          },
+          {
+            "label": "ordered_gate",
+            "size": 1,
+            "reason": "opaque_assembly",
+            "status": "excluded"
+          }
+        ]
+      },
+      "lifecycle": {
+        "owned": 10,
+        "initialized": 6,
+        "restored": 6,
+        "executions": 4
+      },
+      "source_objects": {
+        "chooseImmediate_value": {
+          "width": 1,
+          "address": 2272
+        },
+        "chooseDirect_value": {
+          "width": 1,
+          "address": 2305
+        },
+        "chooseDirect_limit": {
+          "width": 1,
+          "address": 2306
+        },
+        "chooseChain_value": {
+          "width": 1,
+          "address": 2350
+        },
+        "chooseChain_limit": {
+          "width": 1,
+          "address": 2351
+        },
+        "chooseChain_other": {
+          "width": 1,
+          "address": 2352
+        },
+        "ordered_gate": {
+          "width": 1,
+          "address": 2405
+        },
+        "ordered_p": {
+          "width": 2,
+          "address": 2406
+        }
+      }
+    },
+    {
+      "name": "focused_asm",
+      "phase": "after",
+      "policy": {
+        "profile": "kernal",
+        "allocation": "scalars",
+        "interrupts": "system",
+        "restore_basic": true,
+        "restoration_scope": "normal_exit",
+        "async_basic_restore": false,
+        "general_pointer": 251,
+        "string_pointer": 253,
+        "owned_bytes": 10,
+        "restored_bytes": 6,
+        "entry_lifecycle": true,
+        "candidate_ranges": [
+          {
+            "addr": 2,
+            "size": 142,
+            "end": 144
+          },
+          {
+            "addr": 251,
+            "size": 4,
+            "end": 255
+          }
+        ],
+        "reserved_ranges": [],
+        "restored_ranges": [
+          {
+            "addr": 2,
+            "size": 6,
+            "end": 8
+          }
+        ],
+        "claims": [
+          {
+            "label": "zeropage_ptr_tmp",
+            "addr": 251,
+            "size": 2,
+            "kind": "pointer",
+            "benefit": 0
+          },
+          {
+            "label": "zeropage_string_ptr",
+            "addr": 253,
+            "size": 2,
+            "kind": "string_pointer",
+            "benefit": 0
+          },
+          {
+            "label": "zeropage_call_arg_0",
+            "addr": 2,
+            "size": 2,
+            "kind": "scratch",
+            "benefit": 12
+          },
+          {
+            "label": "zeropage_call_arg_1",
+            "addr": 4,
+            "size": 2,
+            "kind": "scratch",
+            "benefit": 8
+          },
+          {
+            "label": "zeropage_call_arg_2",
+            "addr": 6,
+            "size": 2,
+            "kind": "scratch",
+            "benefit": 4
+          }
+        ],
+        "spills": [
+          {
+            "label": "zeropage_ptr_value",
+            "size": 2,
+            "reason": "unused"
+          },
+          {
+            "label": "chooseImmediate_value",
+            "size": 1,
+            "reason": "opaque_assembly"
+          },
+          {
+            "label": "chooseDirect_value",
+            "size": 1,
+            "reason": "opaque_assembly"
+          },
+          {
+            "label": "chooseDirect_limit",
+            "size": 1,
+            "reason": "opaque_assembly"
+          },
+          {
+            "label": "chooseChain_value",
+            "size": 1,
+            "reason": "opaque_assembly"
+          },
+          {
+            "label": "chooseChain_limit",
+            "size": 1,
+            "reason": "opaque_assembly"
+          },
+          {
+            "label": "chooseChain_other",
+            "size": 1,
+            "reason": "opaque_assembly"
+          },
+          {
+            "label": "ordered_gate",
+            "size": 1,
+            "reason": "opaque_assembly"
+          }
+        ],
+        "parameters": [
+          {
+            "label": "chooseImmediate_value",
+            "size": 1,
+            "reason": "opaque_assembly",
+            "status": "excluded"
+          },
+          {
+            "label": "chooseDirect_value",
+            "size": 1,
+            "reason": "opaque_assembly",
+            "status": "excluded"
+          },
+          {
+            "label": "chooseDirect_limit",
+            "size": 1,
+            "reason": "opaque_assembly",
+            "status": "excluded"
+          },
+          {
+            "label": "chooseChain_value",
+            "size": 1,
+            "reason": "opaque_assembly",
+            "status": "excluded"
+          },
+          {
+            "label": "chooseChain_limit",
+            "size": 1,
+            "reason": "opaque_assembly",
+            "status": "excluded"
+          },
+          {
+            "label": "chooseChain_other",
+            "size": 1,
+            "reason": "opaque_assembly",
+            "status": "excluded"
+          },
+          {
+            "label": "ordered_gate",
+            "size": 1,
+            "reason": "opaque_assembly",
+            "status": "excluded"
+          }
+        ]
+      },
+      "lifecycle": {
+        "owned": 10,
+        "initialized": 6,
+        "restored": 6,
+        "executions": 4
+      },
+      "source_objects": {
+        "chooseImmediate_value": {
+          "width": 1,
+          "address": 2272
+        },
+        "chooseDirect_value": {
+          "width": 1,
+          "address": 2305
+        },
+        "chooseDirect_limit": {
+          "width": 1,
+          "address": 2306
+        },
+        "chooseChain_value": {
+          "width": 1,
+          "address": 2350
+        },
+        "chooseChain_limit": {
+          "width": 1,
+          "address": 2351
+        },
+        "chooseChain_other": {
+          "width": 1,
+          "address": 2352
+        },
+        "ordered_gate": {
+          "width": 1,
+          "address": 2405
+        },
+        "ordered_p": {
+          "width": 2,
+          "address": 2406
+        }
+      }
+    },
+    {
+      "name": "legacy_default",
+      "phase": "before",
+      "policy": {},
+      "lifecycle": {
+        "owned": 0,
+        "initialized": 0,
+        "restored": 0,
+        "executions": 0
+      },
+      "source_objects": {
+        "fold_seed": {
+          "width": 1,
+          "address": 2184
+        },
+        "fold_total": {
+          "width": 2,
+          "address": 2185
+        },
+        "fold_for_0_index": {
+          "width": 2,
+          "address": 2187
+        },
+        "fold_index": {
+          "width": 2,
+          "address": 2189
+        },
+        "search_wanted": {
+          "width": 1,
+          "address": 2253
+        },
+        "search_for_1_index": {
+          "width": 2,
+          "address": 2254
+        },
+        "search_index": {
+          "width": 2,
+          "address": 2256
+        },
+        "search_value": {
+          "width": 1,
+          "address": 2258
+        },
+        "filtered_seed": {
+          "width": 1,
+          "address": 2364
+        },
+        "filtered_total": {
+          "width": 2,
+          "address": 2365
+        },
+        "filtered_for_2_index": {
+          "width": 2,
+          "address": 2367
+        },
+        "filtered_index": {
+          "width": 2,
+          "address": 2369
+        },
+        "filtered_value": {
+          "width": 1,
+          "address": 2371
+        }
+      }
+    },
+    {
+      "name": "legacy_default",
+      "phase": "after",
+      "policy": {},
+      "lifecycle": {
+        "owned": 0,
+        "initialized": 0,
+        "restored": 0,
+        "executions": 0
+      },
+      "source_objects": {
+        "fold_seed": {
+          "width": 1,
+          "address": 2184
+        },
+        "fold_total": {
+          "width": 2,
+          "address": 2185
+        },
+        "fold_for_0_index": {
+          "width": 2,
+          "address": 2187
+        },
+        "fold_index": {
+          "width": 2,
+          "address": 2189
+        },
+        "search_wanted": {
+          "width": 1,
+          "address": 2253
+        },
+        "search_for_1_index": {
+          "width": 2,
+          "address": 2254
+        },
+        "search_index": {
+          "width": 2,
+          "address": 2256
+        },
+        "search_value": {
+          "width": 1,
+          "address": 2258
+        },
+        "filtered_seed": {
+          "width": 1,
+          "address": 2364
+        },
+        "filtered_total": {
+          "width": 2,
+          "address": 2365
+        },
+        "filtered_for_2_index": {
+          "width": 2,
+          "address": 2367
+        },
+        "filtered_index": {
+          "width": 2,
+          "address": 2369
+        },
+        "filtered_value": {
+          "width": 1,
+          "address": 2371
+        }
+      }
+    },
+    {
+      "name": "legacy_scratch",
+      "phase": "before",
+      "policy": {
+        "profile": "kernal",
+        "allocation": "scratch",
+        "interrupts": "system",
+        "restore_basic": true,
+        "restoration_scope": "normal_exit",
+        "async_basic_restore": false,
+        "general_pointer": 251,
+        "string_pointer": 253,
+        "owned_bytes": 4,
+        "restored_bytes": 0,
+        "entry_lifecycle": false,
+        "candidate_ranges": [
+          {
+            "addr": 2,
+            "size": 142,
+            "end": 144
+          },
+          {
+            "addr": 251,
+            "size": 4,
+            "end": 255
+          }
+        ],
+        "reserved_ranges": [],
+        "restored_ranges": [],
+        "claims": [
+          {
+            "label": "zeropage_ptr_tmp",
+            "addr": 251,
+            "size": 2,
+            "kind": "pointer",
+            "benefit": 0
+          },
+          {
+            "label": "zeropage_string_ptr",
+            "addr": 253,
+            "size": 2,
+            "kind": "string_pointer",
+            "benefit": 0
+          }
+        ],
+        "spills": []
+      },
+      "lifecycle": {
+        "owned": 4,
+        "initialized": 0,
+        "restored": 0,
+        "executions": 0
+      },
+      "source_objects": {
+        "fold_seed": {
+          "width": 1,
+          "address": 2184
+        },
+        "fold_total": {
+          "width": 2,
+          "address": 2185
+        },
+        "fold_for_0_index": {
+          "width": 2,
+          "address": 2187
+        },
+        "fold_index": {
+          "width": 2,
+          "address": 2189
+        },
+        "search_wanted": {
+          "width": 1,
+          "address": 2253
+        },
+        "search_for_1_index": {
+          "width": 2,
+          "address": 2254
+        },
+        "search_index": {
+          "width": 2,
+          "address": 2256
+        },
+        "search_value": {
+          "width": 1,
+          "address": 2258
+        },
+        "filtered_seed": {
+          "width": 1,
+          "address": 2364
+        },
+        "filtered_total": {
+          "width": 2,
+          "address": 2365
+        },
+        "filtered_for_2_index": {
+          "width": 2,
+          "address": 2367
+        },
+        "filtered_index": {
+          "width": 2,
+          "address": 2369
+        },
+        "filtered_value": {
+          "width": 1,
+          "address": 2371
+        }
+      }
+    },
+    {
+      "name": "legacy_scratch",
+      "phase": "after",
+      "policy": {
+        "profile": "kernal",
+        "allocation": "scratch",
+        "interrupts": "system",
+        "restore_basic": true,
+        "restoration_scope": "normal_exit",
+        "async_basic_restore": false,
+        "general_pointer": 251,
+        "string_pointer": 253,
+        "owned_bytes": 4,
+        "restored_bytes": 0,
+        "entry_lifecycle": false,
+        "candidate_ranges": [
+          {
+            "addr": 2,
+            "size": 142,
+            "end": 144
+          },
+          {
+            "addr": 251,
+            "size": 4,
+            "end": 255
+          }
+        ],
+        "reserved_ranges": [],
+        "restored_ranges": [],
+        "claims": [
+          {
+            "label": "zeropage_ptr_tmp",
+            "addr": 251,
+            "size": 2,
+            "kind": "pointer",
+            "benefit": 0
+          },
+          {
+            "label": "zeropage_string_ptr",
+            "addr": 253,
+            "size": 2,
+            "kind": "string_pointer",
+            "benefit": 0
+          }
+        ],
+        "spills": []
+      },
+      "lifecycle": {
+        "owned": 4,
+        "initialized": 0,
+        "restored": 0,
+        "executions": 0
+      },
+      "source_objects": {
+        "fold_seed": {
+          "width": 1,
+          "address": 2184
+        },
+        "fold_total": {
+          "width": 2,
+          "address": 2185
+        },
+        "fold_for_0_index": {
+          "width": 2,
+          "address": 2187
+        },
+        "fold_index": {
+          "width": 2,
+          "address": 2189
+        },
+        "search_wanted": {
+          "width": 1,
+          "address": 2253
+        },
+        "search_for_1_index": {
+          "width": 2,
+          "address": 2254
+        },
+        "search_index": {
+          "width": 2,
+          "address": 2256
+        },
+        "search_value": {
+          "width": 1,
+          "address": 2258
+        },
+        "filtered_seed": {
+          "width": 1,
+          "address": 2364
+        },
+        "filtered_total": {
+          "width": 2,
+          "address": 2365
+        },
+        "filtered_for_2_index": {
+          "width": 2,
+          "address": 2367
+        },
+        "filtered_index": {
+          "width": 2,
+          "address": 2369
+        },
+        "filtered_value": {
+          "width": 1,
+          "address": 2371
+        }
+      }
+    },
+    {
+      "name": "legacy_scalars",
+      "phase": "before",
+      "policy": {
+        "profile": "kernal",
+        "allocation": "scalars",
+        "interrupts": "system",
+        "restore_basic": true,
+        "restoration_scope": "normal_exit",
+        "async_basic_restore": false,
+        "general_pointer": 251,
+        "string_pointer": 253,
+        "owned_bytes": 7,
+        "restored_bytes": 3,
+        "entry_lifecycle": true,
+        "candidate_ranges": [
+          {
+            "addr": 2,
+            "size": 142,
+            "end": 144
+          },
+          {
+            "addr": 251,
+            "size": 4,
+            "end": 255
+          }
+        ],
+        "reserved_ranges": [],
+        "restored_ranges": [
+          {
+            "addr": 2,
+            "size": 3,
+            "end": 5
+          }
+        ],
+        "claims": [
+          {
+            "label": "zeropage_ptr_tmp",
+            "addr": 251,
+            "size": 2,
+            "kind": "pointer",
+            "benefit": 0
+          },
+          {
+            "label": "zeropage_string_ptr",
+            "addr": 253,
+            "size": 2,
+            "kind": "string_pointer",
+            "benefit": 0
+          },
+          {
+            "label": "search_wanted",
+            "addr": 2,
+            "size": 1,
+            "kind": "parameter",
+            "benefit": 10
+          },
+          {
+            "label": "filtered_seed",
+            "addr": 3,
+            "size": 1,
+            "kind": "parameter",
+            "benefit": 9
+          },
+          {
+            "label": "fold_seed",
+            "addr": 4,
+            "size": 1,
+            "kind": "parameter",
+            "benefit": 9
+          }
+        ],
+        "spills": [],
+        "parameters": [
+          {
+            "label": "fold_seed",
+            "size": 1,
+            "reason": "eligible",
+            "status": "allocated"
+          },
+          {
+            "label": "search_wanted",
+            "size": 1,
+            "reason": "eligible",
+            "status": "allocated"
+          },
+          {
+            "label": "filtered_seed",
+            "size": 1,
+            "reason": "eligible",
+            "status": "allocated"
+          }
+        ]
+      },
+      "lifecycle": {
+        "owned": 7,
+        "initialized": 3,
+        "restored": 3,
+        "executions": 4
+      },
+      "source_objects": {
+        "fold_total": {
+          "width": 2,
+          "address": 2188
+        },
+        "fold_for_0_index": {
+          "width": 2,
+          "address": 2190
+        },
+        "fold_index": {
+          "width": 2,
+          "address": 2192
+        },
+        "search_for_1_index": {
+          "width": 2,
+          "address": 2255
+        },
+        "search_index": {
+          "width": 2,
+          "address": 2257
+        },
+        "search_value": {
+          "width": 1,
+          "address": 2259
+        },
+        "filtered_total": {
+          "width": 2,
+          "address": 2364
+        },
+        "filtered_for_2_index": {
+          "width": 2,
+          "address": 2366
+        },
+        "filtered_index": {
+          "width": 2,
+          "address": 2368
+        },
+        "filtered_value": {
+          "width": 1,
+          "address": 2370
+        },
+        "search_wanted": {
+          "width": 1,
+          "address": 2
+        },
+        "filtered_seed": {
+          "width": 1,
+          "address": 3
+        },
+        "fold_seed": {
+          "width": 1,
+          "address": 4
+        }
+      }
+    },
+    {
+      "name": "legacy_scalars",
+      "phase": "after",
+      "policy": {
+        "profile": "kernal",
+        "allocation": "scalars",
+        "interrupts": "system",
+        "restore_basic": true,
+        "restoration_scope": "normal_exit",
+        "async_basic_restore": false,
+        "general_pointer": 251,
+        "string_pointer": 253,
+        "owned_bytes": 7,
+        "restored_bytes": 3,
+        "entry_lifecycle": true,
+        "candidate_ranges": [
+          {
+            "addr": 2,
+            "size": 142,
+            "end": 144
+          },
+          {
+            "addr": 251,
+            "size": 4,
+            "end": 255
+          }
+        ],
+        "reserved_ranges": [],
+        "restored_ranges": [
+          {
+            "addr": 2,
+            "size": 3,
+            "end": 5
+          }
+        ],
+        "claims": [
+          {
+            "label": "zeropage_ptr_tmp",
+            "addr": 251,
+            "size": 2,
+            "kind": "pointer",
+            "benefit": 0
+          },
+          {
+            "label": "zeropage_string_ptr",
+            "addr": 253,
+            "size": 2,
+            "kind": "string_pointer",
+            "benefit": 0
+          },
+          {
+            "label": "search_wanted",
+            "addr": 2,
+            "size": 1,
+            "kind": "parameter",
+            "benefit": 10
+          },
+          {
+            "label": "filtered_seed",
+            "addr": 3,
+            "size": 1,
+            "kind": "parameter",
+            "benefit": 9
+          },
+          {
+            "label": "fold_seed",
+            "addr": 4,
+            "size": 1,
+            "kind": "parameter",
+            "benefit": 9
+          }
+        ],
+        "spills": [],
+        "parameters": [
+          {
+            "label": "fold_seed",
+            "size": 1,
+            "reason": "eligible",
+            "status": "allocated"
+          },
+          {
+            "label": "search_wanted",
+            "size": 1,
+            "reason": "eligible",
+            "status": "allocated"
+          },
+          {
+            "label": "filtered_seed",
+            "size": 1,
+            "reason": "eligible",
+            "status": "allocated"
+          }
+        ]
+      },
+      "lifecycle": {
+        "owned": 7,
+        "initialized": 3,
+        "restored": 3,
+        "executions": 4
+      },
+      "source_objects": {
+        "fold_total": {
+          "width": 2,
+          "address": 2188
+        },
+        "fold_for_0_index": {
+          "width": 2,
+          "address": 2190
+        },
+        "fold_index": {
+          "width": 2,
+          "address": 2192
+        },
+        "search_for_1_index": {
+          "width": 2,
+          "address": 2255
+        },
+        "search_index": {
+          "width": 2,
+          "address": 2257
+        },
+        "search_value": {
+          "width": 1,
+          "address": 2259
+        },
+        "filtered_total": {
+          "width": 2,
+          "address": 2364
+        },
+        "filtered_for_2_index": {
+          "width": 2,
+          "address": 2366
+        },
+        "filtered_index": {
+          "width": 2,
+          "address": 2368
+        },
+        "filtered_value": {
+          "width": 1,
+          "address": 2370
+        },
+        "search_wanted": {
+          "width": 1,
+          "address": 2
+        },
+        "filtered_seed": {
+          "width": 1,
+          "address": 3
+        },
+        "fold_seed": {
+          "width": 1,
+          "address": 4
+        }
+      }
+    },
+    {
+      "name": "core_default",
+      "phase": "before",
+      "policy": {},
+      "lifecycle": {
+        "owned": 0,
+        "initialized": 0,
+        "restored": 0,
+        "executions": 0
+      },
+      "source_objects": {
+        "main_game": {
+          "width": 9,
+          "address": 3446
+        },
+        "main_game_board": {
+          "width": 9,
+          "address": 3446
+        },
+        "main_game_board_cells": {
+          "width": 9,
+          "address": 3446
+        },
+        "main_game_moves": {
+          "width": 9,
+          "address": 3455
+        },
+        "main_game_x_history": {
+          "width": 20,
+          "address": 3464
+        },
+        "main_game_o_history": {
+          "width": 20,
+          "address": 3484
+        },
+        "main_game_move_count": {
+          "width": 1,
+          "address": 3504
+        },
+        "main_game_turn": {
+          "width": 1,
+          "address": 3505
+        },
+        "main_game_cursor": {
+          "width": 1,
+          "address": 3506
+        },
+        "main_game_mode": {
+          "width": 1,
+          "address": 3507
+        },
+        "main_game_outcome": {
+          "width": 1,
+          "address": 3508
+        },
+        "main_game_message": {
+          "width": 1,
+          "address": 3509
+        },
+        "emptyBoard_return": {
+          "width": 9,
+          "address": 3557
+        },
+        "emptyBoard_return_cells": {
+          "width": 9,
+          "address": 3557
+        },
+        "newGame_mode": {
+          "width": 1,
+          "address": 4000
+        },
+        "newGame_return": {
+          "width": 9,
+          "address": 4001
+        },
+        "newGame_return_board": {
+          "width": 9,
+          "address": 4001
+        },
+        "newGame_return_board_cells": {
+          "width": 9,
+          "address": 4001
+        },
+        "newGame_return_moves": {
+          "width": 9,
+          "address": 4010
+        },
+        "newGame_return_x_history": {
+          "width": 20,
+          "address": 4019
+        },
+        "newGame_return_o_history": {
+          "width": 20,
+          "address": 4039
+        },
+        "newGame_return_move_count": {
+          "width": 1,
+          "address": 4059
+        },
+        "newGame_return_turn": {
+          "width": 1,
+          "address": 4060
+        },
+        "newGame_return_cursor": {
+          "width": 1,
+          "address": 4061
+        },
+        "newGame_return_mode": {
+          "width": 1,
+          "address": 4062
+        },
+        "newGame_return_outcome": {
+          "width": 1,
+          "address": 4063
+        },
+        "newGame_return_message": {
+          "width": 1,
+          "address": 4064
+        },
+        "nextTurn_turn": {
+          "width": 1,
+          "address": 4084
+        },
+        "bitFor_index": {
+          "width": 1,
+          "address": 4111
+        },
+        "maskFor_board": {
+          "width": 2,
+          "address": 4208
+        },
+        "maskFor_mark": {
+          "width": 1,
+          "address": 4210
+        },
+        "maskFor_bits": {
+          "width": 2,
+          "address": 4211
+        },
+        "maskFor_for_0_index": {
+          "width": 2,
+          "address": 4213
+        },
+        "maskFor_i": {
+          "width": 2,
+          "address": 4215
+        },
+        "winner_board": {
+          "width": 2,
+          "address": 4348
+        },
+        "winner_for_1_index": {
+          "width": 2,
+          "address": 4350
+        },
+        "winner_i": {
+          "width": 2,
+          "address": 4352
+        },
+        "winner_a": {
+          "width": 1,
+          "address": 4354
+        },
+        "winner_b": {
+          "width": 1,
+          "address": 4355
+        },
+        "winner_c": {
+          "width": 1,
+          "address": 4356
+        },
+        "winner_a_cell": {
+          "width": 1,
+          "address": 4357
+        },
+        "winner_b_cell": {
+          "width": 1,
+          "address": 4358
+        },
+        "winner_c_cell": {
+          "width": 1,
+          "address": 4359
+        },
+        "blocksLine_cell": {
+          "width": 1,
+          "address": 4393
+        },
+        "blocksLine_mark": {
+          "width": 1,
+          "address": 4394
+        },
+        "hasPotentialWin_board": {
+          "width": 2,
+          "address": 4591
+        },
+        "hasPotentialWin_mark": {
+          "width": 1,
+          "address": 4593
+        },
+        "hasPotentialWin_for_2_index": {
+          "width": 2,
+          "address": 4594
+        },
+        "hasPotentialWin_i": {
+          "width": 2,
+          "address": 4596
+        },
+        "hasPotentialWin_a_clear": {
+          "width": 1,
+          "address": 4598
+        },
+        "hasPotentialWin_b_clear": {
+          "width": 1,
+          "address": 4599
+        },
+        "hasPotentialWin_c_clear": {
+          "width": 1,
+          "address": 4600
+        },
+        "boardFull_board": {
+          "width": 2,
+          "address": 4663
+        },
+        "boardFull_for_3_index": {
+          "width": 2,
+          "address": 4665
+        },
+        "boardFull_i": {
+          "width": 2,
+          "address": 4667
+        },
+        "deadBoard_board": {
+          "width": 2,
+          "address": 4772
+        },
+        "deadBoard_x_possible": {
+          "width": 1,
+          "address": 4774
+        },
+        "deadBoard_o_possible": {
+          "width": 1,
+          "address": 4775
+        },
+        "classifyOutcome_game": {
+          "width": 2,
+          "address": 4925
+        },
+        "classifyOutcome_won": {
+          "width": 1,
+          "address": 4927
+        },
+        "classifyOutcome_full": {
+          "width": 1,
+          "address": 4928
+        },
+        "classifyOutcome_dead": {
+          "width": 1,
+          "address": 4929
+        },
+        "recordSnapshot_game": {
+          "width": 2,
+          "address": 5079
+        },
+        "applyMove_game": {
+          "width": 2,
+          "address": 5455
+        },
+        "applyMove_index": {
+          "width": 1,
+          "address": 5457
+        },
+        "applyMove_valid": {
+          "width": 1,
+          "address": 5458
+        },
+        "findWinningMove_board": {
+          "width": 2,
+          "address": 5638
+        },
+        "findWinningMove_mark": {
+          "width": 1,
+          "address": 5640
+        },
+        "findWinningMove_for_4_index": {
+          "width": 2,
+          "address": 5641
+        },
+        "findWinningMove_i": {
+          "width": 2,
+          "address": 5643
+        },
+        "findWinningMove_trial": {
+          "width": 9,
+          "address": 5645
+        },
+        "findWinningMove_trial_cells": {
+          "width": 9,
+          "address": 5645
+        },
+        "findWinningMove_for_5_index": {
+          "width": 2,
+          "address": 5654
+        },
+        "findWinningMove_j": {
+          "width": 2,
+          "address": 5656
+        },
+        "findWinningMove_won": {
+          "width": 1,
+          "address": 5658
+        },
+        "firstPreferredEmpty_board": {
+          "width": 2,
+          "address": 5729
+        },
+        "firstPreferredEmpty_for_6_index": {
+          "width": 2,
+          "address": 5731
+        },
+        "firstPreferredEmpty_i": {
+          "width": 2,
+          "address": 5733
+        },
+        "firstPreferredEmpty_index": {
+          "width": 1,
+          "address": 5735
+        },
+        "chooseAiMove_game": {
+          "width": 2,
+          "address": 5852
+        },
+        "chooseAiMove_move": {
+          "width": 1,
+          "address": 5854
+        },
+        "applyAiIfNeeded_game": {
+          "width": 2,
+          "address": 6054
+        },
+        "applyAiIfNeeded_mode_ok": {
+          "width": 1,
+          "address": 6056
+        },
+        "applyAiIfNeeded_outcome_ok": {
+          "width": 1,
+          "address": 6057
+        },
+        "applyAiIfNeeded_turn_ok": {
+          "width": 1,
+          "address": 6058
+        },
+        "applyAiIfNeeded_should_move": {
+          "width": 1,
+          "address": 6059
+        },
+        "applyAiIfNeeded_move": {
+          "width": 1,
+          "address": 6060
+        },
+        "applyHumanAiMove_game": {
+          "width": 2,
+          "address": 6099
+        },
+        "applyHumanAiMove_index": {
+          "width": 1,
+          "address": 6101
+        },
+        "moveCursor_cursor": {
+          "width": 1,
+          "address": 6307
+        },
+        "moveCursor_key": {
+          "width": 1,
+          "address": 6308
+        }
+      }
+    },
+    {
+      "name": "core_default",
+      "phase": "after",
+      "policy": {},
+      "lifecycle": {
+        "owned": 0,
+        "initialized": 0,
+        "restored": 0,
+        "executions": 0
+      },
+      "source_objects": {
+        "main_game": {
+          "width": 9,
+          "address": 3446
+        },
+        "main_game_board": {
+          "width": 9,
+          "address": 3446
+        },
+        "main_game_board_cells": {
+          "width": 9,
+          "address": 3446
+        },
+        "main_game_moves": {
+          "width": 9,
+          "address": 3455
+        },
+        "main_game_x_history": {
+          "width": 20,
+          "address": 3464
+        },
+        "main_game_o_history": {
+          "width": 20,
+          "address": 3484
+        },
+        "main_game_move_count": {
+          "width": 1,
+          "address": 3504
+        },
+        "main_game_turn": {
+          "width": 1,
+          "address": 3505
+        },
+        "main_game_cursor": {
+          "width": 1,
+          "address": 3506
+        },
+        "main_game_mode": {
+          "width": 1,
+          "address": 3507
+        },
+        "main_game_outcome": {
+          "width": 1,
+          "address": 3508
+        },
+        "main_game_message": {
+          "width": 1,
+          "address": 3509
+        },
+        "emptyBoard_return": {
+          "width": 9,
+          "address": 3557
+        },
+        "emptyBoard_return_cells": {
+          "width": 9,
+          "address": 3557
+        },
+        "newGame_mode": {
+          "width": 1,
+          "address": 4000
+        },
+        "newGame_return": {
+          "width": 9,
+          "address": 4001
+        },
+        "newGame_return_board": {
+          "width": 9,
+          "address": 4001
+        },
+        "newGame_return_board_cells": {
+          "width": 9,
+          "address": 4001
+        },
+        "newGame_return_moves": {
+          "width": 9,
+          "address": 4010
+        },
+        "newGame_return_x_history": {
+          "width": 20,
+          "address": 4019
+        },
+        "newGame_return_o_history": {
+          "width": 20,
+          "address": 4039
+        },
+        "newGame_return_move_count": {
+          "width": 1,
+          "address": 4059
+        },
+        "newGame_return_turn": {
+          "width": 1,
+          "address": 4060
+        },
+        "newGame_return_cursor": {
+          "width": 1,
+          "address": 4061
+        },
+        "newGame_return_mode": {
+          "width": 1,
+          "address": 4062
+        },
+        "newGame_return_outcome": {
+          "width": 1,
+          "address": 4063
+        },
+        "newGame_return_message": {
+          "width": 1,
+          "address": 4064
+        },
+        "nextTurn_turn": {
+          "width": 1,
+          "address": 4084
+        },
+        "bitFor_index": {
+          "width": 1,
+          "address": 4111
+        },
+        "maskFor_board": {
+          "width": 2,
+          "address": 4208
+        },
+        "maskFor_mark": {
+          "width": 1,
+          "address": 4210
+        },
+        "maskFor_bits": {
+          "width": 2,
+          "address": 4211
+        },
+        "maskFor_for_0_index": {
+          "width": 2,
+          "address": 4213
+        },
+        "maskFor_i": {
+          "width": 2,
+          "address": 4215
+        },
+        "winner_board": {
+          "width": 2,
+          "address": 4341
+        },
+        "winner_for_1_index": {
+          "width": 2,
+          "address": 4343
+        },
+        "winner_i": {
+          "width": 2,
+          "address": 4345
+        },
+        "winner_a": {
+          "width": 1,
+          "address": 4347
+        },
+        "winner_b": {
+          "width": 1,
+          "address": 4348
+        },
+        "winner_c": {
+          "width": 1,
+          "address": 4349
+        },
+        "winner_a_cell": {
+          "width": 1,
+          "address": 4350
+        },
+        "winner_b_cell": {
+          "width": 1,
+          "address": 4351
+        },
+        "winner_c_cell": {
+          "width": 1,
+          "address": 4352
+        },
+        "blocksLine_cell": {
+          "width": 1,
+          "address": 4383
+        },
+        "blocksLine_mark": {
+          "width": 1,
+          "address": 4384
+        },
+        "hasPotentialWin_board": {
+          "width": 2,
+          "address": 4581
+        },
+        "hasPotentialWin_mark": {
+          "width": 1,
+          "address": 4583
+        },
+        "hasPotentialWin_for_2_index": {
+          "width": 2,
+          "address": 4584
+        },
+        "hasPotentialWin_i": {
+          "width": 2,
+          "address": 4586
+        },
+        "hasPotentialWin_a_clear": {
+          "width": 1,
+          "address": 4588
+        },
+        "hasPotentialWin_b_clear": {
+          "width": 1,
+          "address": 4589
+        },
+        "hasPotentialWin_c_clear": {
+          "width": 1,
+          "address": 4590
+        },
+        "boardFull_board": {
+          "width": 2,
+          "address": 4653
+        },
+        "boardFull_for_3_index": {
+          "width": 2,
+          "address": 4655
+        },
+        "boardFull_i": {
+          "width": 2,
+          "address": 4657
+        },
+        "deadBoard_board": {
+          "width": 2,
+          "address": 4762
+        },
+        "deadBoard_x_possible": {
+          "width": 1,
+          "address": 4764
+        },
+        "deadBoard_o_possible": {
+          "width": 1,
+          "address": 4765
+        },
+        "classifyOutcome_game": {
+          "width": 2,
+          "address": 4915
+        },
+        "classifyOutcome_won": {
+          "width": 1,
+          "address": 4917
+        },
+        "classifyOutcome_full": {
+          "width": 1,
+          "address": 4918
+        },
+        "classifyOutcome_dead": {
+          "width": 1,
+          "address": 4919
+        },
+        "recordSnapshot_game": {
+          "width": 2,
+          "address": 5069
+        },
+        "applyMove_game": {
+          "width": 2,
+          "address": 5445
+        },
+        "applyMove_index": {
+          "width": 1,
+          "address": 5447
+        },
+        "applyMove_valid": {
+          "width": 1,
+          "address": 5448
+        },
+        "findWinningMove_board": {
+          "width": 2,
+          "address": 5628
+        },
+        "findWinningMove_mark": {
+          "width": 1,
+          "address": 5630
+        },
+        "findWinningMove_for_4_index": {
+          "width": 2,
+          "address": 5631
+        },
+        "findWinningMove_i": {
+          "width": 2,
+          "address": 5633
+        },
+        "findWinningMove_trial": {
+          "width": 9,
+          "address": 5635
+        },
+        "findWinningMove_trial_cells": {
+          "width": 9,
+          "address": 5635
+        },
+        "findWinningMove_for_5_index": {
+          "width": 2,
+          "address": 5644
+        },
+        "findWinningMove_j": {
+          "width": 2,
+          "address": 5646
+        },
+        "findWinningMove_won": {
+          "width": 1,
+          "address": 5648
+        },
+        "firstPreferredEmpty_board": {
+          "width": 2,
+          "address": 5719
+        },
+        "firstPreferredEmpty_for_6_index": {
+          "width": 2,
+          "address": 5721
+        },
+        "firstPreferredEmpty_i": {
+          "width": 2,
+          "address": 5723
+        },
+        "firstPreferredEmpty_index": {
+          "width": 1,
+          "address": 5725
+        },
+        "chooseAiMove_game": {
+          "width": 2,
+          "address": 5842
+        },
+        "chooseAiMove_move": {
+          "width": 1,
+          "address": 5844
+        },
+        "applyAiIfNeeded_game": {
+          "width": 2,
+          "address": 6044
+        },
+        "applyAiIfNeeded_mode_ok": {
+          "width": 1,
+          "address": 6046
+        },
+        "applyAiIfNeeded_outcome_ok": {
+          "width": 1,
+          "address": 6047
+        },
+        "applyAiIfNeeded_turn_ok": {
+          "width": 1,
+          "address": 6048
+        },
+        "applyAiIfNeeded_should_move": {
+          "width": 1,
+          "address": 6049
+        },
+        "applyAiIfNeeded_move": {
+          "width": 1,
+          "address": 6050
+        },
+        "applyHumanAiMove_game": {
+          "width": 2,
+          "address": 6089
+        },
+        "applyHumanAiMove_index": {
+          "width": 1,
+          "address": 6091
+        },
+        "moveCursor_cursor": {
+          "width": 1,
+          "address": 6279
+        },
+        "moveCursor_key": {
+          "width": 1,
+          "address": 6280
+        }
+      }
+    },
+    {
+      "name": "core_scalars",
+      "phase": "before",
+      "policy": {
+        "profile": "kernal",
+        "allocation": "scalars",
+        "interrupts": "system",
+        "restore_basic": true,
+        "restoration_scope": "normal_exit",
+        "async_basic_restore": false,
+        "general_pointer": 251,
+        "string_pointer": 253,
+        "owned_bytes": 46,
+        "restored_bytes": 42,
+        "entry_lifecycle": true,
+        "candidate_ranges": [
+          {
+            "addr": 2,
+            "size": 142,
+            "end": 144
+          },
+          {
+            "addr": 251,
+            "size": 4,
+            "end": 255
+          }
+        ],
+        "reserved_ranges": [],
+        "restored_ranges": [
+          {
+            "addr": 2,
+            "size": 42,
+            "end": 44
+          }
+        ],
+        "claims": [
+          {
+            "label": "zeropage_ptr_tmp",
+            "addr": 251,
+            "size": 2,
+            "kind": "pointer",
+            "benefit": 0
+          },
+          {
+            "label": "zeropage_string_ptr",
+            "addr": 253,
+            "size": 2,
+            "kind": "string_pointer",
+            "benefit": 0
+          },
+          {
+            "label": "applyMove_game",
+            "addr": 2,
+            "size": 2,
+            "kind": "parameter",
+            "benefit": 98
+          },
+          {
+            "label": "applyMove_index",
+            "addr": 4,
+            "size": 1,
+            "kind": "parameter",
+            "benefit": 37
+          },
+          {
+            "label": "blocksLine_cell",
+            "addr": 5,
+            "size": 1,
+            "kind": "parameter",
+            "benefit": 26
+          },
+          {
+            "label": "hasPotentialWin_mark",
+            "addr": 6,
+            "size": 1,
+            "kind": "parameter",
+            "benefit": 26
+          },
+          {
+            "label": "blocksLine_mark",
+            "addr": 7,
+            "size": 1,
+            "kind": "parameter",
+            "benefit": 25
+          },
+          {
+            "label": "zeropage_math_tmp",
+            "addr": 8,
+            "size": 2,
+            "kind": "scratch",
+            "benefit": 48
+          },
+          {
+            "label": "moveCursor_cursor",
+            "addr": 10,
+            "size": 1,
+            "kind": "parameter",
+            "benefit": 21
+          },
+          {
+            "label": "applyHumanAiMove_game",
+            "addr": 11,
+            "size": 2,
+            "kind": "parameter",
+            "benefit": 36
+          },
+          {
+            "label": "findWinningMove_board",
+            "addr": 13,
+            "size": 2,
+            "kind": "parameter",
+            "benefit": 36
+          },
+          {
+            "label": "findWinningMove_mark",
+            "addr": 15,
+            "size": 1,
+            "kind": "parameter",
+            "benefit": 18
+          },
+          {
+            "label": "applyHumanAiMove_index",
+            "addr": 16,
+            "size": 1,
+            "kind": "parameter",
+            "benefit": 17
+          },
+          {
+            "label": "winner_board",
+            "addr": 17,
+            "size": 2,
+            "kind": "parameter",
+            "benefit": 34
+          },
+          {
+            "label": "hasPotentialWin_board",
+            "addr": 19,
+            "size": 2,
+            "kind": "parameter",
+            "benefit": 20
+          },
+          {
+            "label": "maskFor_board",
+            "addr": 21,
+            "size": 2,
+            "kind": "parameter",
+            "benefit": 20
+          },
+          {
+            "label": "maskFor_mark",
+            "addr": 23,
+            "size": 1,
+            "kind": "parameter",
+            "benefit": 10
+          },
+          {
+            "label": "newGame_mode",
+            "addr": 24,
+            "size": 1,
+            "kind": "parameter",
+            "benefit": 10
+          },
+          {
+            "label": "bitFor_index",
+            "addr": 25,
+            "size": 1,
+            "kind": "parameter",
+            "benefit": 9
+          },
+          {
+            "label": "boardFull_board",
+            "addr": 26,
+            "size": 2,
+            "kind": "parameter",
+            "benefit": 18
+          },
+          {
+            "label": "firstPreferredEmpty_board",
+            "addr": 28,
+            "size": 2,
+            "kind": "parameter",
+            "benefit": 18
+          },
+          {
+            "label": "moveCursor_key",
+            "addr": 30,
+            "size": 1,
+            "kind": "parameter",
+            "benefit": 8
+          },
+          {
+            "label": "recordSnapshot_game",
+            "addr": 31,
+            "size": 2,
+            "kind": "parameter",
+            "benefit": 14
+          },
+          {
+            "label": "applyAiIfNeeded_game",
+            "addr": 33,
+            "size": 2,
+            "kind": "parameter",
+            "benefit": 12
+          },
+          {
+            "label": "zeropage_ptr_value",
+            "addr": 35,
+            "size": 2,
+            "kind": "scratch",
+            "benefit": 10
+          },
+          {
+            "label": "chooseAiMove_game",
+            "addr": 37,
+            "size": 2,
+            "kind": "parameter",
+            "benefit": 8
+          },
+          {
+            "label": "classifyOutcome_game",
+            "addr": 39,
+            "size": 2,
+            "kind": "parameter",
+            "benefit": 8
+          },
+          {
+            "label": "deadBoard_board",
+            "addr": 41,
+            "size": 2,
+            "kind": "parameter",
+            "benefit": 6
+          },
+          {
+            "label": "nextTurn_turn",
+            "addr": 43,
+            "size": 1,
+            "kind": "parameter",
+            "benefit": 2
+          }
+        ],
+        "spills": [],
+        "parameters": [
+          {
+            "label": "newGame_mode",
+            "size": 1,
+            "reason": "eligible",
+            "status": "allocated"
+          },
+          {
+            "label": "nextTurn_turn",
+            "size": 1,
+            "reason": "eligible",
+            "status": "allocated"
+          },
+          {
+            "label": "bitFor_index",
+            "size": 1,
+            "reason": "eligible",
+            "status": "allocated"
+          },
+          {
+            "label": "maskFor_board",
+            "size": 2,
+            "reason": "eligible",
+            "status": "allocated"
+          },
+          {
+            "label": "maskFor_mark",
+            "size": 1,
+            "reason": "eligible",
+            "status": "allocated"
+          },
+          {
+            "label": "winner_board",
+            "size": 2,
+            "reason": "eligible",
+            "status": "allocated"
+          },
+          {
+            "label": "blocksLine_cell",
+            "size": 1,
+            "reason": "eligible",
+            "status": "allocated"
+          },
+          {
+            "label": "blocksLine_mark",
+            "size": 1,
+            "reason": "eligible",
+            "status": "allocated"
+          },
+          {
+            "label": "hasPotentialWin_board",
+            "size": 2,
+            "reason": "eligible",
+            "status": "allocated"
+          },
+          {
+            "label": "hasPotentialWin_mark",
+            "size": 1,
+            "reason": "eligible",
+            "status": "allocated"
+          },
+          {
+            "label": "boardFull_board",
+            "size": 2,
+            "reason": "eligible",
+            "status": "allocated"
+          },
+          {
+            "label": "deadBoard_board",
+            "size": 2,
+            "reason": "eligible",
+            "status": "allocated"
+          },
+          {
+            "label": "classifyOutcome_game",
+            "size": 2,
+            "reason": "eligible",
+            "status": "allocated"
+          },
+          {
+            "label": "recordSnapshot_game",
+            "size": 2,
+            "reason": "eligible",
+            "status": "allocated"
+          },
+          {
+            "label": "applyMove_game",
+            "size": 2,
+            "reason": "eligible",
+            "status": "allocated"
+          },
+          {
+            "label": "applyMove_index",
+            "size": 1,
+            "reason": "eligible",
+            "status": "allocated"
+          },
+          {
+            "label": "findWinningMove_board",
+            "size": 2,
+            "reason": "eligible",
+            "status": "allocated"
+          },
+          {
+            "label": "findWinningMove_mark",
+            "size": 1,
+            "reason": "eligible",
+            "status": "allocated"
+          },
+          {
+            "label": "firstPreferredEmpty_board",
+            "size": 2,
+            "reason": "eligible",
+            "status": "allocated"
+          },
+          {
+            "label": "chooseAiMove_game",
+            "size": 2,
+            "reason": "eligible",
+            "status": "allocated"
+          },
+          {
+            "label": "applyAiIfNeeded_game",
+            "size": 2,
+            "reason": "eligible",
+            "status": "allocated"
+          },
+          {
+            "label": "applyHumanAiMove_game",
+            "size": 2,
+            "reason": "eligible",
+            "status": "allocated"
+          },
+          {
+            "label": "applyHumanAiMove_index",
+            "size": 1,
+            "reason": "eligible",
+            "status": "allocated"
+          },
+          {
+            "label": "moveCursor_cursor",
+            "size": 1,
+            "reason": "eligible",
+            "status": "allocated"
+          },
+          {
+            "label": "moveCursor_key",
+            "size": 1,
+            "reason": "eligible",
+            "status": "allocated"
+          }
+        ]
+      },
+      "lifecycle": {
+        "owned": 46,
+        "initialized": 42,
+        "restored": 42,
+        "executions": 4
+      },
+      "source_objects": {
+        "main_game": {
+          "width": 9,
+          "address": 3297
+        },
+        "main_game_board": {
+          "width": 9,
+          "address": 3297
+        },
+        "main_game_board_cells": {
+          "width": 9,
+          "address": 3297
+        },
+        "main_game_moves": {
+          "width": 9,
+          "address": 3306
+        },
+        "main_game_x_history": {
+          "width": 20,
+          "address": 3315
+        },
+        "main_game_o_history": {
+          "width": 20,
+          "address": 3335
+        },
+        "main_game_move_count": {
+          "width": 1,
+          "address": 3355
+        },
+        "main_game_turn": {
+          "width": 1,
+          "address": 3356
+        },
+        "main_game_cursor": {
+          "width": 1,
+          "address": 3357
+        },
+        "main_game_mode": {
+          "width": 1,
+          "address": 3358
+        },
+        "main_game_outcome": {
+          "width": 1,
+          "address": 3359
+        },
+        "main_game_message": {
+          "width": 1,
+          "address": 3360
+        },
+        "emptyBoard_return": {
+          "width": 9,
+          "address": 3408
+        },
+        "emptyBoard_return_cells": {
+          "width": 9,
+          "address": 3408
+        },
+        "newGame_return": {
+          "width": 9,
+          "address": 3810
+        },
+        "newGame_return_board": {
+          "width": 9,
+          "address": 3810
+        },
+        "newGame_return_board_cells": {
+          "width": 9,
+          "address": 3810
+        },
+        "newGame_return_moves": {
+          "width": 9,
+          "address": 3819
+        },
+        "newGame_return_x_history": {
+          "width": 20,
+          "address": 3828
+        },
+        "newGame_return_o_history": {
+          "width": 20,
+          "address": 3848
+        },
+        "newGame_return_move_count": {
+          "width": 1,
+          "address": 3868
+        },
+        "newGame_return_turn": {
+          "width": 1,
+          "address": 3869
+        },
+        "newGame_return_cursor": {
+          "width": 1,
+          "address": 3870
+        },
+        "newGame_return_mode": {
+          "width": 1,
+          "address": 3871
+        },
+        "newGame_return_outcome": {
+          "width": 1,
+          "address": 3872
+        },
+        "newGame_return_message": {
+          "width": 1,
+          "address": 3873
+        },
+        "maskFor_bits": {
+          "width": 2,
+          "address": 4009
+        },
+        "maskFor_for_0_index": {
+          "width": 2,
+          "address": 4011
+        },
+        "maskFor_i": {
+          "width": 2,
+          "address": 4013
+        },
+        "winner_for_1_index": {
+          "width": 2,
+          "address": 4144
+        },
+        "winner_i": {
+          "width": 2,
+          "address": 4146
+        },
+        "winner_a": {
+          "width": 1,
+          "address": 4148
+        },
+        "winner_b": {
+          "width": 1,
+          "address": 4149
+        },
+        "winner_c": {
+          "width": 1,
+          "address": 4150
+        },
+        "winner_a_cell": {
+          "width": 1,
+          "address": 4151
+        },
+        "winner_b_cell": {
+          "width": 1,
+          "address": 4152
+        },
+        "winner_c_cell": {
+          "width": 1,
+          "address": 4153
+        },
+        "hasPotentialWin_for_2_index": {
+          "width": 2,
+          "address": 4369
+        },
+        "hasPotentialWin_i": {
+          "width": 2,
+          "address": 4371
+        },
+        "hasPotentialWin_a_clear": {
+          "width": 1,
+          "address": 4373
+        },
+        "hasPotentialWin_b_clear": {
+          "width": 1,
+          "address": 4374
+        },
+        "hasPotentialWin_c_clear": {
+          "width": 1,
+          "address": 4375
+        },
+        "boardFull_for_3_index": {
+          "width": 2,
+          "address": 4436
+        },
+        "boardFull_i": {
+          "width": 2,
+          "address": 4438
+        },
+        "deadBoard_x_possible": {
+          "width": 1,
+          "address": 4533
+        },
+        "deadBoard_o_possible": {
+          "width": 1,
+          "address": 4534
+        },
+        "classifyOutcome_won": {
+          "width": 1,
+          "address": 4672
+        },
+        "classifyOutcome_full": {
+          "width": 1,
+          "address": 4673
+        },
+        "classifyOutcome_dead": {
+          "width": 1,
+          "address": 4674
+        },
+        "applyMove_valid": {
+          "width": 1,
+          "address": 5121
+        },
+        "findWinningMove_for_4_index": {
+          "width": 2,
+          "address": 5293
+        },
+        "findWinningMove_i": {
+          "width": 2,
+          "address": 5295
+        },
+        "findWinningMove_trial": {
+          "width": 9,
+          "address": 5297
+        },
+        "findWinningMove_trial_cells": {
+          "width": 9,
+          "address": 5297
+        },
+        "findWinningMove_for_5_index": {
+          "width": 2,
+          "address": 5306
+        },
+        "findWinningMove_j": {
+          "width": 2,
+          "address": 5308
+        },
+        "findWinningMove_won": {
+          "width": 1,
+          "address": 5310
+        },
+        "firstPreferredEmpty_for_6_index": {
+          "width": 2,
+          "address": 5379
+        },
+        "firstPreferredEmpty_i": {
+          "width": 2,
+          "address": 5381
+        },
+        "firstPreferredEmpty_index": {
+          "width": 1,
+          "address": 5383
+        },
+        "chooseAiMove_move": {
+          "width": 1,
+          "address": 5486
+        },
+        "applyAiIfNeeded_mode_ok": {
+          "width": 1,
+          "address": 5671
+        },
+        "applyAiIfNeeded_outcome_ok": {
+          "width": 1,
+          "address": 5672
+        },
+        "applyAiIfNeeded_turn_ok": {
+          "width": 1,
+          "address": 5673
+        },
+        "applyAiIfNeeded_should_move": {
+          "width": 1,
+          "address": 5674
+        },
+        "applyAiIfNeeded_move": {
+          "width": 1,
+          "address": 5675
+        },
+        "applyMove_game": {
+          "width": 2,
+          "address": 2
+        },
+        "applyMove_index": {
+          "width": 1,
+          "address": 4
+        },
+        "blocksLine_cell": {
+          "width": 1,
+          "address": 5
+        },
+        "hasPotentialWin_mark": {
+          "width": 1,
+          "address": 6
+        },
+        "blocksLine_mark": {
+          "width": 1,
+          "address": 7
+        },
+        "moveCursor_cursor": {
+          "width": 1,
+          "address": 10
+        },
+        "applyHumanAiMove_game": {
+          "width": 2,
+          "address": 11
+        },
+        "findWinningMove_board": {
+          "width": 2,
+          "address": 13
+        },
+        "findWinningMove_mark": {
+          "width": 1,
+          "address": 15
+        },
+        "applyHumanAiMove_index": {
+          "width": 1,
+          "address": 16
+        },
+        "winner_board": {
+          "width": 2,
+          "address": 17
+        },
+        "hasPotentialWin_board": {
+          "width": 2,
+          "address": 19
+        },
+        "maskFor_board": {
+          "width": 2,
+          "address": 21
+        },
+        "maskFor_mark": {
+          "width": 1,
+          "address": 23
+        },
+        "newGame_mode": {
+          "width": 1,
+          "address": 24
+        },
+        "bitFor_index": {
+          "width": 1,
+          "address": 25
+        },
+        "boardFull_board": {
+          "width": 2,
+          "address": 26
+        },
+        "firstPreferredEmpty_board": {
+          "width": 2,
+          "address": 28
+        },
+        "moveCursor_key": {
+          "width": 1,
+          "address": 30
+        },
+        "recordSnapshot_game": {
+          "width": 2,
+          "address": 31
+        },
+        "applyAiIfNeeded_game": {
+          "width": 2,
+          "address": 33
+        },
+        "chooseAiMove_game": {
+          "width": 2,
+          "address": 37
+        },
+        "classifyOutcome_game": {
+          "width": 2,
+          "address": 39
+        },
+        "deadBoard_board": {
+          "width": 2,
+          "address": 41
+        },
+        "nextTurn_turn": {
+          "width": 1,
+          "address": 43
+        }
+      }
+    },
+    {
+      "name": "core_scalars",
+      "phase": "after",
+      "policy": {
+        "profile": "kernal",
+        "allocation": "scalars",
+        "interrupts": "system",
+        "restore_basic": true,
+        "restoration_scope": "normal_exit",
+        "async_basic_restore": false,
+        "general_pointer": 251,
+        "string_pointer": 253,
+        "owned_bytes": 46,
+        "restored_bytes": 42,
+        "entry_lifecycle": true,
+        "candidate_ranges": [
+          {
+            "addr": 2,
+            "size": 142,
+            "end": 144
+          },
+          {
+            "addr": 251,
+            "size": 4,
+            "end": 255
+          }
+        ],
+        "reserved_ranges": [],
+        "restored_ranges": [
+          {
+            "addr": 2,
+            "size": 42,
+            "end": 44
+          }
+        ],
+        "claims": [
+          {
+            "label": "zeropage_ptr_tmp",
+            "addr": 251,
+            "size": 2,
+            "kind": "pointer",
+            "benefit": 0
+          },
+          {
+            "label": "zeropage_string_ptr",
+            "addr": 253,
+            "size": 2,
+            "kind": "string_pointer",
+            "benefit": 0
+          },
+          {
+            "label": "applyMove_game",
+            "addr": 2,
+            "size": 2,
+            "kind": "parameter",
+            "benefit": 98
+          },
+          {
+            "label": "applyMove_index",
+            "addr": 4,
+            "size": 1,
+            "kind": "parameter",
+            "benefit": 37
+          },
+          {
+            "label": "hasPotentialWin_mark",
+            "addr": 5,
+            "size": 1,
+            "kind": "parameter",
+            "benefit": 26
+          },
+          {
+            "label": "blocksLine_cell",
+            "addr": 6,
+            "size": 1,
+            "kind": "parameter",
+            "benefit": 25
+          },
+          {
+            "label": "blocksLine_mark",
+            "addr": 7,
+            "size": 1,
+            "kind": "parameter",
+            "benefit": 25
+          },
+          {
+            "label": "zeropage_math_tmp",
+            "addr": 8,
+            "size": 2,
+            "kind": "scratch",
+            "benefit": 48
+          },
+          {
+            "label": "applyHumanAiMove_game",
+            "addr": 10,
+            "size": 2,
+            "kind": "parameter",
+            "benefit": 36
+          },
+          {
+            "label": "findWinningMove_board",
+            "addr": 12,
+            "size": 2,
+            "kind": "parameter",
+            "benefit": 36
+          },
+          {
+            "label": "findWinningMove_mark",
+            "addr": 14,
+            "size": 1,
+            "kind": "parameter",
+            "benefit": 18
+          },
+          {
+            "label": "applyHumanAiMove_index",
+            "addr": 15,
+            "size": 1,
+            "kind": "parameter",
+            "benefit": 17
+          },
+          {
+            "label": "winner_board",
+            "addr": 16,
+            "size": 2,
+            "kind": "parameter",
+            "benefit": 34
+          },
+          {
+            "label": "moveCursor_cursor",
+            "addr": 18,
+            "size": 1,
+            "kind": "parameter",
+            "benefit": 15
+          },
+          {
+            "label": "hasPotentialWin_board",
+            "addr": 19,
+            "size": 2,
+            "kind": "parameter",
+            "benefit": 20
+          },
+          {
+            "label": "maskFor_board",
+            "addr": 21,
+            "size": 2,
+            "kind": "parameter",
+            "benefit": 20
+          },
+          {
+            "label": "maskFor_mark",
+            "addr": 23,
+            "size": 1,
+            "kind": "parameter",
+            "benefit": 10
+          },
+          {
+            "label": "newGame_mode",
+            "addr": 24,
+            "size": 1,
+            "kind": "parameter",
+            "benefit": 10
+          },
+          {
+            "label": "bitFor_index",
+            "addr": 25,
+            "size": 1,
+            "kind": "parameter",
+            "benefit": 9
+          },
+          {
+            "label": "boardFull_board",
+            "addr": 26,
+            "size": 2,
+            "kind": "parameter",
+            "benefit": 18
+          },
+          {
+            "label": "firstPreferredEmpty_board",
+            "addr": 28,
+            "size": 2,
+            "kind": "parameter",
+            "benefit": 18
+          },
+          {
+            "label": "moveCursor_key",
+            "addr": 30,
+            "size": 1,
+            "kind": "parameter",
+            "benefit": 8
+          },
+          {
+            "label": "recordSnapshot_game",
+            "addr": 31,
+            "size": 2,
+            "kind": "parameter",
+            "benefit": 14
+          },
+          {
+            "label": "applyAiIfNeeded_game",
+            "addr": 33,
+            "size": 2,
+            "kind": "parameter",
+            "benefit": 12
+          },
+          {
+            "label": "zeropage_ptr_value",
+            "addr": 35,
+            "size": 2,
+            "kind": "scratch",
+            "benefit": 10
+          },
+          {
+            "label": "chooseAiMove_game",
+            "addr": 37,
+            "size": 2,
+            "kind": "parameter",
+            "benefit": 8
+          },
+          {
+            "label": "classifyOutcome_game",
+            "addr": 39,
+            "size": 2,
+            "kind": "parameter",
+            "benefit": 8
+          },
+          {
+            "label": "deadBoard_board",
+            "addr": 41,
+            "size": 2,
+            "kind": "parameter",
+            "benefit": 6
+          },
+          {
+            "label": "nextTurn_turn",
+            "addr": 43,
+            "size": 1,
+            "kind": "parameter",
+            "benefit": 2
+          }
+        ],
+        "spills": [],
+        "parameters": [
+          {
+            "label": "newGame_mode",
+            "size": 1,
+            "reason": "eligible",
+            "status": "allocated"
+          },
+          {
+            "label": "nextTurn_turn",
+            "size": 1,
+            "reason": "eligible",
+            "status": "allocated"
+          },
+          {
+            "label": "bitFor_index",
+            "size": 1,
+            "reason": "eligible",
+            "status": "allocated"
+          },
+          {
+            "label": "maskFor_board",
+            "size": 2,
+            "reason": "eligible",
+            "status": "allocated"
+          },
+          {
+            "label": "maskFor_mark",
+            "size": 1,
+            "reason": "eligible",
+            "status": "allocated"
+          },
+          {
+            "label": "winner_board",
+            "size": 2,
+            "reason": "eligible",
+            "status": "allocated"
+          },
+          {
+            "label": "blocksLine_cell",
+            "size": 1,
+            "reason": "eligible",
+            "status": "allocated"
+          },
+          {
+            "label": "blocksLine_mark",
+            "size": 1,
+            "reason": "eligible",
+            "status": "allocated"
+          },
+          {
+            "label": "hasPotentialWin_board",
+            "size": 2,
+            "reason": "eligible",
+            "status": "allocated"
+          },
+          {
+            "label": "hasPotentialWin_mark",
+            "size": 1,
+            "reason": "eligible",
+            "status": "allocated"
+          },
+          {
+            "label": "boardFull_board",
+            "size": 2,
+            "reason": "eligible",
+            "status": "allocated"
+          },
+          {
+            "label": "deadBoard_board",
+            "size": 2,
+            "reason": "eligible",
+            "status": "allocated"
+          },
+          {
+            "label": "classifyOutcome_game",
+            "size": 2,
+            "reason": "eligible",
+            "status": "allocated"
+          },
+          {
+            "label": "recordSnapshot_game",
+            "size": 2,
+            "reason": "eligible",
+            "status": "allocated"
+          },
+          {
+            "label": "applyMove_game",
+            "size": 2,
+            "reason": "eligible",
+            "status": "allocated"
+          },
+          {
+            "label": "applyMove_index",
+            "size": 1,
+            "reason": "eligible",
+            "status": "allocated"
+          },
+          {
+            "label": "findWinningMove_board",
+            "size": 2,
+            "reason": "eligible",
+            "status": "allocated"
+          },
+          {
+            "label": "findWinningMove_mark",
+            "size": 1,
+            "reason": "eligible",
+            "status": "allocated"
+          },
+          {
+            "label": "firstPreferredEmpty_board",
+            "size": 2,
+            "reason": "eligible",
+            "status": "allocated"
+          },
+          {
+            "label": "chooseAiMove_game",
+            "size": 2,
+            "reason": "eligible",
+            "status": "allocated"
+          },
+          {
+            "label": "applyAiIfNeeded_game",
+            "size": 2,
+            "reason": "eligible",
+            "status": "allocated"
+          },
+          {
+            "label": "applyHumanAiMove_game",
+            "size": 2,
+            "reason": "eligible",
+            "status": "allocated"
+          },
+          {
+            "label": "applyHumanAiMove_index",
+            "size": 1,
+            "reason": "eligible",
+            "status": "allocated"
+          },
+          {
+            "label": "moveCursor_cursor",
+            "size": 1,
+            "reason": "eligible",
+            "status": "allocated"
+          },
+          {
+            "label": "moveCursor_key",
+            "size": 1,
+            "reason": "eligible",
+            "status": "allocated"
+          }
+        ]
+      },
+      "lifecycle": {
+        "owned": 46,
+        "initialized": 42,
+        "restored": 42,
+        "executions": 4
+      },
+      "source_objects": {
+        "main_game": {
+          "width": 9,
+          "address": 3297
+        },
+        "main_game_board": {
+          "width": 9,
+          "address": 3297
+        },
+        "main_game_board_cells": {
+          "width": 9,
+          "address": 3297
+        },
+        "main_game_moves": {
+          "width": 9,
+          "address": 3306
+        },
+        "main_game_x_history": {
+          "width": 20,
+          "address": 3315
+        },
+        "main_game_o_history": {
+          "width": 20,
+          "address": 3335
+        },
+        "main_game_move_count": {
+          "width": 1,
+          "address": 3355
+        },
+        "main_game_turn": {
+          "width": 1,
+          "address": 3356
+        },
+        "main_game_cursor": {
+          "width": 1,
+          "address": 3357
+        },
+        "main_game_mode": {
+          "width": 1,
+          "address": 3358
+        },
+        "main_game_outcome": {
+          "width": 1,
+          "address": 3359
+        },
+        "main_game_message": {
+          "width": 1,
+          "address": 3360
+        },
+        "emptyBoard_return": {
+          "width": 9,
+          "address": 3408
+        },
+        "emptyBoard_return_cells": {
+          "width": 9,
+          "address": 3408
+        },
+        "newGame_return": {
+          "width": 9,
+          "address": 3810
+        },
+        "newGame_return_board": {
+          "width": 9,
+          "address": 3810
+        },
+        "newGame_return_board_cells": {
+          "width": 9,
+          "address": 3810
+        },
+        "newGame_return_moves": {
+          "width": 9,
+          "address": 3819
+        },
+        "newGame_return_x_history": {
+          "width": 20,
+          "address": 3828
+        },
+        "newGame_return_o_history": {
+          "width": 20,
+          "address": 3848
+        },
+        "newGame_return_move_count": {
+          "width": 1,
+          "address": 3868
+        },
+        "newGame_return_turn": {
+          "width": 1,
+          "address": 3869
+        },
+        "newGame_return_cursor": {
+          "width": 1,
+          "address": 3870
+        },
+        "newGame_return_mode": {
+          "width": 1,
+          "address": 3871
+        },
+        "newGame_return_outcome": {
+          "width": 1,
+          "address": 3872
+        },
+        "newGame_return_message": {
+          "width": 1,
+          "address": 3873
+        },
+        "maskFor_bits": {
+          "width": 2,
+          "address": 4009
+        },
+        "maskFor_for_0_index": {
+          "width": 2,
+          "address": 4011
+        },
+        "maskFor_i": {
+          "width": 2,
+          "address": 4013
+        },
+        "winner_for_1_index": {
+          "width": 2,
+          "address": 4137
+        },
+        "winner_i": {
+          "width": 2,
+          "address": 4139
+        },
+        "winner_a": {
+          "width": 1,
+          "address": 4141
+        },
+        "winner_b": {
+          "width": 1,
+          "address": 4142
+        },
+        "winner_c": {
+          "width": 1,
+          "address": 4143
+        },
+        "winner_a_cell": {
+          "width": 1,
+          "address": 4144
+        },
+        "winner_b_cell": {
+          "width": 1,
+          "address": 4145
+        },
+        "winner_c_cell": {
+          "width": 1,
+          "address": 4146
+        },
+        "hasPotentialWin_for_2_index": {
+          "width": 2,
+          "address": 4360
+        },
+        "hasPotentialWin_i": {
+          "width": 2,
+          "address": 4362
+        },
+        "hasPotentialWin_a_clear": {
+          "width": 1,
+          "address": 4364
+        },
+        "hasPotentialWin_b_clear": {
+          "width": 1,
+          "address": 4365
+        },
+        "hasPotentialWin_c_clear": {
+          "width": 1,
+          "address": 4366
+        },
+        "boardFull_for_3_index": {
+          "width": 2,
+          "address": 4427
+        },
+        "boardFull_i": {
+          "width": 2,
+          "address": 4429
+        },
+        "deadBoard_x_possible": {
+          "width": 1,
+          "address": 4524
+        },
+        "deadBoard_o_possible": {
+          "width": 1,
+          "address": 4525
+        },
+        "classifyOutcome_won": {
+          "width": 1,
+          "address": 4663
+        },
+        "classifyOutcome_full": {
+          "width": 1,
+          "address": 4664
+        },
+        "classifyOutcome_dead": {
+          "width": 1,
+          "address": 4665
+        },
+        "applyMove_valid": {
+          "width": 1,
+          "address": 5112
+        },
+        "findWinningMove_for_4_index": {
+          "width": 2,
+          "address": 5284
+        },
+        "findWinningMove_i": {
+          "width": 2,
+          "address": 5286
+        },
+        "findWinningMove_trial": {
+          "width": 9,
+          "address": 5288
+        },
+        "findWinningMove_trial_cells": {
+          "width": 9,
+          "address": 5288
+        },
+        "findWinningMove_for_5_index": {
+          "width": 2,
+          "address": 5297
+        },
+        "findWinningMove_j": {
+          "width": 2,
+          "address": 5299
+        },
+        "findWinningMove_won": {
+          "width": 1,
+          "address": 5301
+        },
+        "firstPreferredEmpty_for_6_index": {
+          "width": 2,
+          "address": 5370
+        },
+        "firstPreferredEmpty_i": {
+          "width": 2,
+          "address": 5372
+        },
+        "firstPreferredEmpty_index": {
+          "width": 1,
+          "address": 5374
+        },
+        "chooseAiMove_move": {
+          "width": 1,
+          "address": 5477
+        },
+        "applyAiIfNeeded_mode_ok": {
+          "width": 1,
+          "address": 5662
+        },
+        "applyAiIfNeeded_outcome_ok": {
+          "width": 1,
+          "address": 5663
+        },
+        "applyAiIfNeeded_turn_ok": {
+          "width": 1,
+          "address": 5664
+        },
+        "applyAiIfNeeded_should_move": {
+          "width": 1,
+          "address": 5665
+        },
+        "applyAiIfNeeded_move": {
+          "width": 1,
+          "address": 5666
+        },
+        "applyMove_game": {
+          "width": 2,
+          "address": 2
+        },
+        "applyMove_index": {
+          "width": 1,
+          "address": 4
+        },
+        "hasPotentialWin_mark": {
+          "width": 1,
+          "address": 5
+        },
+        "blocksLine_cell": {
+          "width": 1,
+          "address": 6
+        },
+        "blocksLine_mark": {
+          "width": 1,
+          "address": 7
+        },
+        "applyHumanAiMove_game": {
+          "width": 2,
+          "address": 10
+        },
+        "findWinningMove_board": {
+          "width": 2,
+          "address": 12
+        },
+        "findWinningMove_mark": {
+          "width": 1,
+          "address": 14
+        },
+        "applyHumanAiMove_index": {
+          "width": 1,
+          "address": 15
+        },
+        "winner_board": {
+          "width": 2,
+          "address": 16
+        },
+        "moveCursor_cursor": {
+          "width": 1,
+          "address": 18
+        },
+        "hasPotentialWin_board": {
+          "width": 2,
+          "address": 19
+        },
+        "maskFor_board": {
+          "width": 2,
+          "address": 21
+        },
+        "maskFor_mark": {
+          "width": 1,
+          "address": 23
+        },
+        "newGame_mode": {
+          "width": 1,
+          "address": 24
+        },
+        "bitFor_index": {
+          "width": 1,
+          "address": 25
+        },
+        "boardFull_board": {
+          "width": 2,
+          "address": 26
+        },
+        "firstPreferredEmpty_board": {
+          "width": 2,
+          "address": 28
+        },
+        "moveCursor_key": {
+          "width": 1,
+          "address": 30
+        },
+        "recordSnapshot_game": {
+          "width": 2,
+          "address": 31
+        },
+        "applyAiIfNeeded_game": {
+          "width": 2,
+          "address": 33
+        },
+        "chooseAiMove_game": {
+          "width": 2,
+          "address": 37
+        },
+        "classifyOutcome_game": {
+          "width": 2,
+          "address": 39
+        },
+        "deadBoard_board": {
+          "width": 2,
+          "address": 41
+        },
+        "nextTurn_turn": {
+          "width": 1,
+          "address": 43
+        }
+      }
+    },
+    {
+      "name": "core_scratch",
+      "phase": "before",
+      "policy": {
+        "profile": "kernal",
+        "allocation": "scratch",
+        "interrupts": "system",
+        "restore_basic": true,
+        "restoration_scope": "normal_exit",
+        "async_basic_restore": false,
+        "general_pointer": 251,
+        "string_pointer": 253,
+        "owned_bytes": 8,
+        "restored_bytes": 4,
+        "entry_lifecycle": true,
+        "candidate_ranges": [
+          {
+            "addr": 2,
+            "size": 142,
+            "end": 144
+          },
+          {
+            "addr": 251,
+            "size": 4,
+            "end": 255
+          }
+        ],
+        "reserved_ranges": [],
+        "restored_ranges": [
+          {
+            "addr": 2,
+            "size": 4,
+            "end": 6
+          }
+        ],
+        "claims": [
+          {
+            "label": "zeropage_ptr_tmp",
+            "addr": 251,
+            "size": 2,
+            "kind": "pointer",
+            "benefit": 0
+          },
+          {
+            "label": "zeropage_string_ptr",
+            "addr": 253,
+            "size": 2,
+            "kind": "string_pointer",
+            "benefit": 0
+          },
+          {
+            "label": "zeropage_math_tmp",
+            "addr": 2,
+            "size": 2,
+            "kind": "scratch",
+            "benefit": 48
+          },
+          {
+            "label": "zeropage_ptr_value",
+            "addr": 4,
+            "size": 2,
+            "kind": "scratch",
+            "benefit": 10
+          }
+        ],
+        "spills": []
+      },
+      "lifecycle": {
+        "owned": 8,
+        "initialized": 4,
+        "restored": 4,
+        "executions": 4
+      },
+      "source_objects": {
+        "main_game": {
+          "width": 9,
+          "address": 3455
+        },
+        "main_game_board": {
+          "width": 9,
+          "address": 3455
+        },
+        "main_game_board_cells": {
+          "width": 9,
+          "address": 3455
+        },
+        "main_game_moves": {
+          "width": 9,
+          "address": 3464
+        },
+        "main_game_x_history": {
+          "width": 20,
+          "address": 3473
+        },
+        "main_game_o_history": {
+          "width": 20,
+          "address": 3493
+        },
+        "main_game_move_count": {
+          "width": 1,
+          "address": 3513
+        },
+        "main_game_turn": {
+          "width": 1,
+          "address": 3514
+        },
+        "main_game_cursor": {
+          "width": 1,
+          "address": 3515
+        },
+        "main_game_mode": {
+          "width": 1,
+          "address": 3516
+        },
+        "main_game_outcome": {
+          "width": 1,
+          "address": 3517
+        },
+        "main_game_message": {
+          "width": 1,
+          "address": 3518
+        },
+        "emptyBoard_return": {
+          "width": 9,
+          "address": 3566
+        },
+        "emptyBoard_return_cells": {
+          "width": 9,
+          "address": 3566
+        },
+        "newGame_mode": {
+          "width": 1,
+          "address": 3969
+        },
+        "newGame_return": {
+          "width": 9,
+          "address": 3970
+        },
+        "newGame_return_board": {
+          "width": 9,
+          "address": 3970
+        },
+        "newGame_return_board_cells": {
+          "width": 9,
+          "address": 3970
+        },
+        "newGame_return_moves": {
+          "width": 9,
+          "address": 3979
+        },
+        "newGame_return_x_history": {
+          "width": 20,
+          "address": 3988
+        },
+        "newGame_return_o_history": {
+          "width": 20,
+          "address": 4008
+        },
+        "newGame_return_move_count": {
+          "width": 1,
+          "address": 4028
+        },
+        "newGame_return_turn": {
+          "width": 1,
+          "address": 4029
+        },
+        "newGame_return_cursor": {
+          "width": 1,
+          "address": 4030
+        },
+        "newGame_return_mode": {
+          "width": 1,
+          "address": 4031
+        },
+        "newGame_return_outcome": {
+          "width": 1,
+          "address": 4032
+        },
+        "newGame_return_message": {
+          "width": 1,
+          "address": 4033
+        },
+        "nextTurn_turn": {
+          "width": 1,
+          "address": 4053
+        },
+        "bitFor_index": {
+          "width": 1,
+          "address": 4080
+        },
+        "maskFor_board": {
+          "width": 2,
+          "address": 4177
+        },
+        "maskFor_mark": {
+          "width": 1,
+          "address": 4179
+        },
+        "maskFor_bits": {
+          "width": 2,
+          "address": 4180
+        },
+        "maskFor_for_0_index": {
+          "width": 2,
+          "address": 4182
+        },
+        "maskFor_i": {
+          "width": 2,
+          "address": 4184
+        },
+        "winner_board": {
+          "width": 2,
+          "address": 4317
+        },
+        "winner_for_1_index": {
+          "width": 2,
+          "address": 4319
+        },
+        "winner_i": {
+          "width": 2,
+          "address": 4321
+        },
+        "winner_a": {
+          "width": 1,
+          "address": 4323
+        },
+        "winner_b": {
+          "width": 1,
+          "address": 4324
+        },
+        "winner_c": {
+          "width": 1,
+          "address": 4325
+        },
+        "winner_a_cell": {
+          "width": 1,
+          "address": 4326
+        },
+        "winner_b_cell": {
+          "width": 1,
+          "address": 4327
+        },
+        "winner_c_cell": {
+          "width": 1,
+          "address": 4328
+        },
+        "blocksLine_cell": {
+          "width": 1,
+          "address": 4362
+        },
+        "blocksLine_mark": {
+          "width": 1,
+          "address": 4363
+        },
+        "hasPotentialWin_board": {
+          "width": 2,
+          "address": 4560
+        },
+        "hasPotentialWin_mark": {
+          "width": 1,
+          "address": 4562
+        },
+        "hasPotentialWin_for_2_index": {
+          "width": 2,
+          "address": 4563
+        },
+        "hasPotentialWin_i": {
+          "width": 2,
+          "address": 4565
+        },
+        "hasPotentialWin_a_clear": {
+          "width": 1,
+          "address": 4567
+        },
+        "hasPotentialWin_b_clear": {
+          "width": 1,
+          "address": 4568
+        },
+        "hasPotentialWin_c_clear": {
+          "width": 1,
+          "address": 4569
+        },
+        "boardFull_board": {
+          "width": 2,
+          "address": 4632
+        },
+        "boardFull_for_3_index": {
+          "width": 2,
+          "address": 4634
+        },
+        "boardFull_i": {
+          "width": 2,
+          "address": 4636
+        },
+        "deadBoard_board": {
+          "width": 2,
+          "address": 4741
+        },
+        "deadBoard_x_possible": {
+          "width": 1,
+          "address": 4743
+        },
+        "deadBoard_o_possible": {
+          "width": 1,
+          "address": 4744
+        },
+        "classifyOutcome_game": {
+          "width": 2,
+          "address": 4894
+        },
+        "classifyOutcome_won": {
+          "width": 1,
+          "address": 4896
+        },
+        "classifyOutcome_full": {
+          "width": 1,
+          "address": 4897
+        },
+        "classifyOutcome_dead": {
+          "width": 1,
+          "address": 4898
+        },
+        "recordSnapshot_game": {
+          "width": 2,
+          "address": 5040
+        },
+        "applyMove_game": {
+          "width": 2,
+          "address": 5406
+        },
+        "applyMove_index": {
+          "width": 1,
+          "address": 5408
+        },
+        "applyMove_valid": {
+          "width": 1,
+          "address": 5409
+        },
+        "findWinningMove_board": {
+          "width": 2,
+          "address": 5589
+        },
+        "findWinningMove_mark": {
+          "width": 1,
+          "address": 5591
+        },
+        "findWinningMove_for_4_index": {
+          "width": 2,
+          "address": 5592
+        },
+        "findWinningMove_i": {
+          "width": 2,
+          "address": 5594
+        },
+        "findWinningMove_trial": {
+          "width": 9,
+          "address": 5596
+        },
+        "findWinningMove_trial_cells": {
+          "width": 9,
+          "address": 5596
+        },
+        "findWinningMove_for_5_index": {
+          "width": 2,
+          "address": 5605
+        },
+        "findWinningMove_j": {
+          "width": 2,
+          "address": 5607
+        },
+        "findWinningMove_won": {
+          "width": 1,
+          "address": 5609
+        },
+        "firstPreferredEmpty_board": {
+          "width": 2,
+          "address": 5680
+        },
+        "firstPreferredEmpty_for_6_index": {
+          "width": 2,
+          "address": 5682
+        },
+        "firstPreferredEmpty_i": {
+          "width": 2,
+          "address": 5684
+        },
+        "firstPreferredEmpty_index": {
+          "width": 1,
+          "address": 5686
+        },
+        "chooseAiMove_game": {
+          "width": 2,
+          "address": 5803
+        },
+        "chooseAiMove_move": {
+          "width": 1,
+          "address": 5805
+        },
+        "applyAiIfNeeded_game": {
+          "width": 2,
+          "address": 6005
+        },
+        "applyAiIfNeeded_mode_ok": {
+          "width": 1,
+          "address": 6007
+        },
+        "applyAiIfNeeded_outcome_ok": {
+          "width": 1,
+          "address": 6008
+        },
+        "applyAiIfNeeded_turn_ok": {
+          "width": 1,
+          "address": 6009
+        },
+        "applyAiIfNeeded_should_move": {
+          "width": 1,
+          "address": 6010
+        },
+        "applyAiIfNeeded_move": {
+          "width": 1,
+          "address": 6011
+        },
+        "applyHumanAiMove_game": {
+          "width": 2,
+          "address": 6050
+        },
+        "applyHumanAiMove_index": {
+          "width": 1,
+          "address": 6052
+        },
+        "moveCursor_cursor": {
+          "width": 1,
+          "address": 6258
+        },
+        "moveCursor_key": {
+          "width": 1,
+          "address": 6259
+        }
+      }
+    },
+    {
+      "name": "core_scratch",
+      "phase": "after",
+      "policy": {
+        "profile": "kernal",
+        "allocation": "scratch",
+        "interrupts": "system",
+        "restore_basic": true,
+        "restoration_scope": "normal_exit",
+        "async_basic_restore": false,
+        "general_pointer": 251,
+        "string_pointer": 253,
+        "owned_bytes": 8,
+        "restored_bytes": 4,
+        "entry_lifecycle": true,
+        "candidate_ranges": [
+          {
+            "addr": 2,
+            "size": 142,
+            "end": 144
+          },
+          {
+            "addr": 251,
+            "size": 4,
+            "end": 255
+          }
+        ],
+        "reserved_ranges": [],
+        "restored_ranges": [
+          {
+            "addr": 2,
+            "size": 4,
+            "end": 6
+          }
+        ],
+        "claims": [
+          {
+            "label": "zeropage_ptr_tmp",
+            "addr": 251,
+            "size": 2,
+            "kind": "pointer",
+            "benefit": 0
+          },
+          {
+            "label": "zeropage_string_ptr",
+            "addr": 253,
+            "size": 2,
+            "kind": "string_pointer",
+            "benefit": 0
+          },
+          {
+            "label": "zeropage_math_tmp",
+            "addr": 2,
+            "size": 2,
+            "kind": "scratch",
+            "benefit": 48
+          },
+          {
+            "label": "zeropage_ptr_value",
+            "addr": 4,
+            "size": 2,
+            "kind": "scratch",
+            "benefit": 10
+          }
+        ],
+        "spills": []
+      },
+      "lifecycle": {
+        "owned": 8,
+        "initialized": 4,
+        "restored": 4,
+        "executions": 4
+      },
+      "source_objects": {
+        "main_game": {
+          "width": 9,
+          "address": 3455
+        },
+        "main_game_board": {
+          "width": 9,
+          "address": 3455
+        },
+        "main_game_board_cells": {
+          "width": 9,
+          "address": 3455
+        },
+        "main_game_moves": {
+          "width": 9,
+          "address": 3464
+        },
+        "main_game_x_history": {
+          "width": 20,
+          "address": 3473
+        },
+        "main_game_o_history": {
+          "width": 20,
+          "address": 3493
+        },
+        "main_game_move_count": {
+          "width": 1,
+          "address": 3513
+        },
+        "main_game_turn": {
+          "width": 1,
+          "address": 3514
+        },
+        "main_game_cursor": {
+          "width": 1,
+          "address": 3515
+        },
+        "main_game_mode": {
+          "width": 1,
+          "address": 3516
+        },
+        "main_game_outcome": {
+          "width": 1,
+          "address": 3517
+        },
+        "main_game_message": {
+          "width": 1,
+          "address": 3518
+        },
+        "emptyBoard_return": {
+          "width": 9,
+          "address": 3566
+        },
+        "emptyBoard_return_cells": {
+          "width": 9,
+          "address": 3566
+        },
+        "newGame_mode": {
+          "width": 1,
+          "address": 3969
+        },
+        "newGame_return": {
+          "width": 9,
+          "address": 3970
+        },
+        "newGame_return_board": {
+          "width": 9,
+          "address": 3970
+        },
+        "newGame_return_board_cells": {
+          "width": 9,
+          "address": 3970
+        },
+        "newGame_return_moves": {
+          "width": 9,
+          "address": 3979
+        },
+        "newGame_return_x_history": {
+          "width": 20,
+          "address": 3988
+        },
+        "newGame_return_o_history": {
+          "width": 20,
+          "address": 4008
+        },
+        "newGame_return_move_count": {
+          "width": 1,
+          "address": 4028
+        },
+        "newGame_return_turn": {
+          "width": 1,
+          "address": 4029
+        },
+        "newGame_return_cursor": {
+          "width": 1,
+          "address": 4030
+        },
+        "newGame_return_mode": {
+          "width": 1,
+          "address": 4031
+        },
+        "newGame_return_outcome": {
+          "width": 1,
+          "address": 4032
+        },
+        "newGame_return_message": {
+          "width": 1,
+          "address": 4033
+        },
+        "nextTurn_turn": {
+          "width": 1,
+          "address": 4053
+        },
+        "bitFor_index": {
+          "width": 1,
+          "address": 4080
+        },
+        "maskFor_board": {
+          "width": 2,
+          "address": 4177
+        },
+        "maskFor_mark": {
+          "width": 1,
+          "address": 4179
+        },
+        "maskFor_bits": {
+          "width": 2,
+          "address": 4180
+        },
+        "maskFor_for_0_index": {
+          "width": 2,
+          "address": 4182
+        },
+        "maskFor_i": {
+          "width": 2,
+          "address": 4184
+        },
+        "winner_board": {
+          "width": 2,
+          "address": 4310
+        },
+        "winner_for_1_index": {
+          "width": 2,
+          "address": 4312
+        },
+        "winner_i": {
+          "width": 2,
+          "address": 4314
+        },
+        "winner_a": {
+          "width": 1,
+          "address": 4316
+        },
+        "winner_b": {
+          "width": 1,
+          "address": 4317
+        },
+        "winner_c": {
+          "width": 1,
+          "address": 4318
+        },
+        "winner_a_cell": {
+          "width": 1,
+          "address": 4319
+        },
+        "winner_b_cell": {
+          "width": 1,
+          "address": 4320
+        },
+        "winner_c_cell": {
+          "width": 1,
+          "address": 4321
+        },
+        "blocksLine_cell": {
+          "width": 1,
+          "address": 4352
+        },
+        "blocksLine_mark": {
+          "width": 1,
+          "address": 4353
+        },
+        "hasPotentialWin_board": {
+          "width": 2,
+          "address": 4550
+        },
+        "hasPotentialWin_mark": {
+          "width": 1,
+          "address": 4552
+        },
+        "hasPotentialWin_for_2_index": {
+          "width": 2,
+          "address": 4553
+        },
+        "hasPotentialWin_i": {
+          "width": 2,
+          "address": 4555
+        },
+        "hasPotentialWin_a_clear": {
+          "width": 1,
+          "address": 4557
+        },
+        "hasPotentialWin_b_clear": {
+          "width": 1,
+          "address": 4558
+        },
+        "hasPotentialWin_c_clear": {
+          "width": 1,
+          "address": 4559
+        },
+        "boardFull_board": {
+          "width": 2,
+          "address": 4622
+        },
+        "boardFull_for_3_index": {
+          "width": 2,
+          "address": 4624
+        },
+        "boardFull_i": {
+          "width": 2,
+          "address": 4626
+        },
+        "deadBoard_board": {
+          "width": 2,
+          "address": 4731
+        },
+        "deadBoard_x_possible": {
+          "width": 1,
+          "address": 4733
+        },
+        "deadBoard_o_possible": {
+          "width": 1,
+          "address": 4734
+        },
+        "classifyOutcome_game": {
+          "width": 2,
+          "address": 4884
+        },
+        "classifyOutcome_won": {
+          "width": 1,
+          "address": 4886
+        },
+        "classifyOutcome_full": {
+          "width": 1,
+          "address": 4887
+        },
+        "classifyOutcome_dead": {
+          "width": 1,
+          "address": 4888
+        },
+        "recordSnapshot_game": {
+          "width": 2,
+          "address": 5030
+        },
+        "applyMove_game": {
+          "width": 2,
+          "address": 5396
+        },
+        "applyMove_index": {
+          "width": 1,
+          "address": 5398
+        },
+        "applyMove_valid": {
+          "width": 1,
+          "address": 5399
+        },
+        "findWinningMove_board": {
+          "width": 2,
+          "address": 5579
+        },
+        "findWinningMove_mark": {
+          "width": 1,
+          "address": 5581
+        },
+        "findWinningMove_for_4_index": {
+          "width": 2,
+          "address": 5582
+        },
+        "findWinningMove_i": {
+          "width": 2,
+          "address": 5584
+        },
+        "findWinningMove_trial": {
+          "width": 9,
+          "address": 5586
+        },
+        "findWinningMove_trial_cells": {
+          "width": 9,
+          "address": 5586
+        },
+        "findWinningMove_for_5_index": {
+          "width": 2,
+          "address": 5595
+        },
+        "findWinningMove_j": {
+          "width": 2,
+          "address": 5597
+        },
+        "findWinningMove_won": {
+          "width": 1,
+          "address": 5599
+        },
+        "firstPreferredEmpty_board": {
+          "width": 2,
+          "address": 5670
+        },
+        "firstPreferredEmpty_for_6_index": {
+          "width": 2,
+          "address": 5672
+        },
+        "firstPreferredEmpty_i": {
+          "width": 2,
+          "address": 5674
+        },
+        "firstPreferredEmpty_index": {
+          "width": 1,
+          "address": 5676
+        },
+        "chooseAiMove_game": {
+          "width": 2,
+          "address": 5793
+        },
+        "chooseAiMove_move": {
+          "width": 1,
+          "address": 5795
+        },
+        "applyAiIfNeeded_game": {
+          "width": 2,
+          "address": 5995
+        },
+        "applyAiIfNeeded_mode_ok": {
+          "width": 1,
+          "address": 5997
+        },
+        "applyAiIfNeeded_outcome_ok": {
+          "width": 1,
+          "address": 5998
+        },
+        "applyAiIfNeeded_turn_ok": {
+          "width": 1,
+          "address": 5999
+        },
+        "applyAiIfNeeded_should_move": {
+          "width": 1,
+          "address": 6000
+        },
+        "applyAiIfNeeded_move": {
+          "width": 1,
+          "address": 6001
+        },
+        "applyHumanAiMove_game": {
+          "width": 2,
+          "address": 6040
+        },
+        "applyHumanAiMove_index": {
+          "width": 1,
+          "address": 6042
+        },
+        "moveCursor_cursor": {
+          "width": 1,
+          "address": 6230
+        },
+        "moveCursor_key": {
+          "width": 1,
+          "address": 6231
+        }
+      }
+    }
+  ],
+  "scope": "Full targeted actual policy ranges/reservations, actual alias binding/nonoverlap, AST parameter widths and eligible reason/status, unchanged typed decision identities/source objects/widths, and independent map-derived lifecycle read/write footprint, AXYP/SP preservation and all ZP canaries. Actual parameter/scratch addresses may rerank after operand-use savings; no generic frame masking. Normal full entries and direct kernels separately counted."
+}

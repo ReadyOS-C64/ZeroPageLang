@@ -1,0 +1,111 @@
+{
+  "rows": [
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/stack_word_types.zp64",
+      "before": {
+        "prg": "build/opt-after/round150/native/main-stack_word_types-before.prg",
+        "bytes": 2033,
+        "cycles_including_test_stubs": 25522,
+        "software_live_peak": 7,
+        "software_written_high_water": 6,
+        "hardware_stack_peak": 4,
+        "assertions": 23,
+        "sha256": "cde279ab8579a3ec00cb2e25acd99926768c3809f579cf1fcbab04396bccc191"
+      },
+      "after": {
+        "prg": "build/opt-after/round150/native/main-stack_word_types-after.prg",
+        "bytes": 2033,
+        "cycles_including_test_stubs": 25522,
+        "software_live_peak": 6,
+        "software_written_high_water": 6,
+        "hardware_stack_peak": 4,
+        "assertions": 23,
+        "sha256": "442acad6e26c02bfa4cb0583320475698d99b4aa26cf099c5c1db317f208c534"
+      }
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/stack_direct_word_compare.zp64",
+      "before": {
+        "prg": "build/opt-after/round150/native/main-stack_direct_word_compare-before.prg",
+        "bytes": 892,
+        "cycles_including_test_stubs": 24530,
+        "software_live_peak": 11,
+        "software_written_high_water": 11,
+        "hardware_stack_peak": 4,
+        "assertions": 8,
+        "sha256": "43e561880feaed0ee52d3531bcfab63698d4a1ef8e9c7c47673d018e4cfdcb60"
+      },
+      "after": {
+        "prg": "build/opt-after/round150/native/main-stack_direct_word_compare-after.prg",
+        "bytes": 892,
+        "cycles_including_test_stubs": 24530,
+        "software_live_peak": 11,
+        "software_written_high_water": 11,
+        "hardware_stack_peak": 4,
+        "assertions": 8,
+        "sha256": "49dabd651a46240e733351ebdac7ea2be105571099d42f4c98ca634fefe5055c"
+      }
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/stack_absolute_alu.zp64",
+      "before": {
+        "prg": "build/opt-after/round150/native/main-stack_absolute_alu-before.prg",
+        "bytes": 899,
+        "cycles_including_test_stubs": 1477,
+        "software_live_peak": 8,
+        "software_written_high_water": 8,
+        "hardware_stack_peak": 4,
+        "assertions": 15,
+        "sha256": "00cc9da1171181a53670987d89dd6b3f20580d5faa64af1eca5f76c1def20f4a"
+      },
+      "after": {
+        "prg": "build/opt-after/round150/native/main-stack_absolute_alu-after.prg",
+        "bytes": 899,
+        "cycles_including_test_stubs": 1477,
+        "software_live_peak": 8,
+        "software_written_high_water": 8,
+        "hardware_stack_peak": 4,
+        "assertions": 15,
+        "sha256": "00cc9da1171181a53670987d89dd6b3f20580d5faa64af1eca5f76c1def20f4a"
+      }
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/stack_word_y_result.zp64",
+      "before": {
+        "prg": "build/opt-after/round150/native/main-stack_word_y_result-before.prg",
+        "bytes": 1144,
+        "cycles_including_test_stubs": 2068,
+        "software_live_peak": 11,
+        "software_written_high_water": 10,
+        "hardware_stack_peak": 6,
+        "assertions": 12,
+        "sha256": "7320da846a14c5b10adadd36dffdee3d7dcbd6da2fc1fce03af6c62c9557c816"
+      },
+      "after": {
+        "prg": "build/opt-after/round150/native/main-stack_word_y_result-after.prg",
+        "bytes": 1144,
+        "cycles_including_test_stubs": 2068,
+        "software_live_peak": 10,
+        "software_written_high_water": 10,
+        "hardware_stack_peak": 6,
+        "assertions": 12,
+        "sha256": "e76bc4b9a266f18d525beb3c8c6dd3d083216ec271d1f1a93a2f310a865359de"
+      }
+    }
+  ],
+  "sha256": {
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round150/native/main-proof.py": "895f44cfc11c4a88d72f7955e17da50afc1b48e3d06902455c594f1bd569f418",
+    "tests/fixtures/emu/lang/pass/parity/abi/stack_word_types.zp64": "7c044ecf9e7d421a1aef5469b04f49735ac326a96edb2ca7c74fab6007c71c86",
+    "build/opt-after/round150/native/main-stack_word_types-before.prg": "cde279ab8579a3ec00cb2e25acd99926768c3809f579cf1fcbab04396bccc191",
+    "build/opt-after/round150/native/main-stack_word_types-after.prg": "442acad6e26c02bfa4cb0583320475698d99b4aa26cf099c5c1db317f208c534",
+    "tests/fixtures/emu/lang/pass/parity/abi/stack_direct_word_compare.zp64": "8ce782099e363cc28d7fe128f63b3519da5f8bf1b70c2be81229409fd087bf18",
+    "build/opt-after/round150/native/main-stack_direct_word_compare-before.prg": "43e561880feaed0ee52d3531bcfab63698d4a1ef8e9c7c47673d018e4cfdcb60",
+    "build/opt-after/round150/native/main-stack_direct_word_compare-after.prg": "49dabd651a46240e733351ebdac7ea2be105571099d42f4c98ca634fefe5055c",
+    "tests/fixtures/emu/lang/pass/parity/abi/stack_absolute_alu.zp64": "885b0b9c44e02ceeec2deb8165c251daaad3816461795f2bac2e7dd2d47393b3",
+    "build/opt-after/round150/native/main-stack_absolute_alu-before.prg": "00cc9da1171181a53670987d89dd6b3f20580d5faa64af1eca5f76c1def20f4a",
+    "build/opt-after/round150/native/main-stack_absolute_alu-after.prg": "00cc9da1171181a53670987d89dd6b3f20580d5faa64af1eca5f76c1def20f4a",
+    "tests/fixtures/emu/lang/pass/parity/abi/stack_word_y_result.zp64": "d60d64529a3fa52f2d2b0d7144b3e0486e6143233ac8bb4a0bf6553c14e81623",
+    "build/opt-after/round150/native/main-stack_word_y_result-before.prg": "7320da846a14c5b10adadd36dffdee3d7dcbd6da2fc1fce03af6c62c9557c816",
+    "build/opt-after/round150/native/main-stack_word_y_result-after.prg": "e76bc4b9a266f18d525beb3c8c6dd3d083216ec271d1f1a93a2f310a865359de"
+  }
+}

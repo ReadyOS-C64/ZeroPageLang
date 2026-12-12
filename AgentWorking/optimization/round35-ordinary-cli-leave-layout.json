@@ -1,0 +1,31 @@
+{
+  "status": "success",
+  "rows": [
+    {
+      "phase": "before",
+      "loop": 6397,
+      "branch": 6405,
+      "next_PC": 6407,
+      "target": 6397,
+      "bound": 4,
+      "taken_count": 3,
+      "branch_cross_page": true,
+      "branch_penalty_cycles": 3,
+      "bytes": "bd0e199502e8e004d0f6"
+    },
+    {
+      "phase": "after",
+      "loop": 6369,
+      "branch": 6377,
+      "next_PC": 6379,
+      "target": 6369,
+      "bound": 4,
+      "taken_count": 3,
+      "branch_cross_page": false,
+      "branch_penalty_cycles": 0,
+      "bytes": "bdf2189502e8e004d0f6"
+    }
+  ],
+  "extra_full_entry_saving_cycles": 3,
+  "scope": "Static original encoded loop and bound4 plus accepted actual entry partitions; no additional emulation runs. Exactly3 fewer taken-BNE page penalties explain scratch leave109\u2192106 beyond through-pass metric."
+}

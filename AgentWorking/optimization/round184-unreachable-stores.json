@@ -1,0 +1,427 @@
+{
+  "status": "green",
+  "paired_programs": 6,
+  "negative_cases": 12,
+  "rows": [
+    {
+      "name": "overflow-20-e0-0",
+      "proof": {
+        "removed_loads": 0,
+        "replaced_loads": 0,
+        "pointer_stores": 3,
+        "edges": 0,
+        "store_proofs": [
+          {
+            "owner": "workload_update",
+            "old_line": 191,
+            "address": 225,
+            "observations": [],
+            "unreachable_from_closed_main": true,
+            "all_known_bytes_equal": false
+          },
+          {
+            "owner": "workload_update",
+            "old_line": 212,
+            "address": 225,
+            "observations": [],
+            "unreachable_from_closed_main": true,
+            "all_known_bytes_equal": false
+          },
+          {
+            "owner": "workload_update",
+            "old_line": 218,
+            "address": 225,
+            "observations": [],
+            "unreachable_from_closed_main": true,
+            "all_known_bytes_equal": false
+          }
+        ],
+        "all_reachable_old_and_stored_bytes_agree": true,
+        "unreachable_stores": 3,
+        "all_producer_and_source_assignments_retained": true,
+        "source_private_pointer_fields": true,
+        "before_store_analysis": {
+          "steps": 190,
+          "call_contexts": 3,
+          "main_starts_unknown": true,
+          "actual_equates_checked": true,
+          "production_certificates_not_used": true
+        }
+      },
+      "rejected_roots": [
+        "foreign",
+        "public"
+      ]
+    },
+    {
+      "name": "overflow-20-e0-1",
+      "proof": {
+        "removed_loads": 0,
+        "replaced_loads": 0,
+        "pointer_stores": 3,
+        "edges": 0,
+        "store_proofs": [
+          {
+            "owner": "workload_update",
+            "old_line": 191,
+            "address": 225,
+            "observations": [
+              [
+                225,
+                201,
+                201
+              ]
+            ],
+            "all_known_bytes_equal": true
+          },
+          {
+            "owner": "workload_update",
+            "old_line": 212,
+            "address": 225,
+            "observations": [
+              [
+                225,
+                201,
+                201
+              ]
+            ],
+            "all_known_bytes_equal": true
+          },
+          {
+            "owner": "workload_update",
+            "old_line": 218,
+            "address": 225,
+            "observations": [
+              [
+                225,
+                201,
+                201
+              ]
+            ],
+            "all_known_bytes_equal": true
+          }
+        ],
+        "all_reachable_old_and_stored_bytes_agree": true,
+        "unreachable_stores": 0,
+        "all_producer_and_source_assignments_retained": true,
+        "source_private_pointer_fields": true,
+        "before_store_analysis": {
+          "steps": 431,
+          "call_contexts": 7,
+          "main_starts_unknown": true,
+          "actual_equates_checked": true,
+          "production_certificates_not_used": true
+        }
+      },
+      "rejected_roots": [
+        "foreign",
+        "public"
+      ]
+    },
+    {
+      "name": "overflow-20-e0-255",
+      "proof": {
+        "removed_loads": 0,
+        "replaced_loads": 0,
+        "pointer_stores": 3,
+        "edges": 0,
+        "store_proofs": [
+          {
+            "owner": "workload_update",
+            "old_line": 191,
+            "address": 225,
+            "observations": [
+              [
+                225,
+                201,
+                201
+              ]
+            ],
+            "all_known_bytes_equal": true
+          },
+          {
+            "owner": "workload_update",
+            "old_line": 212,
+            "address": 225,
+            "observations": [
+              [
+                225,
+                201,
+                201
+              ]
+            ],
+            "all_known_bytes_equal": true
+          },
+          {
+            "owner": "workload_update",
+            "old_line": 218,
+            "address": 225,
+            "observations": [
+              [
+                225,
+                201,
+                201
+              ]
+            ],
+            "all_known_bytes_equal": true
+          }
+        ],
+        "all_reachable_old_and_stored_bytes_agree": true,
+        "unreachable_stores": 0,
+        "all_producer_and_source_assignments_retained": true,
+        "source_private_pointer_fields": true,
+        "before_store_analysis": {
+          "steps": 431,
+          "call_contexts": 7,
+          "main_starts_unknown": true,
+          "actual_equates_checked": true,
+          "production_certificates_not_used": true
+        }
+      },
+      "rejected_roots": [
+        "foreign",
+        "public"
+      ]
+    },
+    {
+      "name": "overflow-20-f7-0",
+      "proof": {
+        "removed_loads": 0,
+        "replaced_loads": 0,
+        "pointer_stores": 3,
+        "edges": 0,
+        "store_proofs": [
+          {
+            "owner": "workload_update",
+            "old_line": 191,
+            "address": 248,
+            "observations": [],
+            "unreachable_from_closed_main": true,
+            "all_known_bytes_equal": false
+          },
+          {
+            "owner": "workload_update",
+            "old_line": 212,
+            "address": 248,
+            "observations": [],
+            "unreachable_from_closed_main": true,
+            "all_known_bytes_equal": false
+          },
+          {
+            "owner": "workload_update",
+            "old_line": 218,
+            "address": 248,
+            "observations": [],
+            "unreachable_from_closed_main": true,
+            "all_known_bytes_equal": false
+          }
+        ],
+        "all_reachable_old_and_stored_bytes_agree": true,
+        "unreachable_stores": 3,
+        "all_producer_and_source_assignments_retained": true,
+        "source_private_pointer_fields": true,
+        "before_store_analysis": {
+          "steps": 190,
+          "call_contexts": 3,
+          "main_starts_unknown": true,
+          "actual_equates_checked": true,
+          "production_certificates_not_used": true
+        }
+      },
+      "rejected_roots": [
+        "foreign",
+        "public"
+      ]
+    },
+    {
+      "name": "overflow-20-f7-1",
+      "proof": {
+        "removed_loads": 0,
+        "replaced_loads": 0,
+        "pointer_stores": 3,
+        "edges": 0,
+        "store_proofs": [
+          {
+            "owner": "workload_update",
+            "old_line": 191,
+            "address": 248,
+            "observations": [
+              [
+                248,
+                201,
+                201
+              ]
+            ],
+            "all_known_bytes_equal": true
+          },
+          {
+            "owner": "workload_update",
+            "old_line": 212,
+            "address": 248,
+            "observations": [
+              [
+                248,
+                201,
+                201
+              ]
+            ],
+            "all_known_bytes_equal": true
+          },
+          {
+            "owner": "workload_update",
+            "old_line": 218,
+            "address": 248,
+            "observations": [
+              [
+                248,
+                201,
+                201
+              ]
+            ],
+            "all_known_bytes_equal": true
+          }
+        ],
+        "all_reachable_old_and_stored_bytes_agree": true,
+        "unreachable_stores": 0,
+        "all_producer_and_source_assignments_retained": true,
+        "source_private_pointer_fields": true,
+        "before_store_analysis": {
+          "steps": 431,
+          "call_contexts": 7,
+          "main_starts_unknown": true,
+          "actual_equates_checked": true,
+          "production_certificates_not_used": true
+        }
+      },
+      "rejected_roots": [
+        "foreign",
+        "public"
+      ]
+    },
+    {
+      "name": "overflow-20-f7-255",
+      "proof": {
+        "removed_loads": 0,
+        "replaced_loads": 0,
+        "pointer_stores": 3,
+        "edges": 0,
+        "store_proofs": [
+          {
+            "owner": "workload_update",
+            "old_line": 191,
+            "address": 248,
+            "observations": [
+              [
+                248,
+                201,
+                201
+              ]
+            ],
+            "all_known_bytes_equal": true
+          },
+          {
+            "owner": "workload_update",
+            "old_line": 212,
+            "address": 248,
+            "observations": [
+              [
+                248,
+                201,
+                201
+              ]
+            ],
+            "all_known_bytes_equal": true
+          },
+          {
+            "owner": "workload_update",
+            "old_line": 218,
+            "address": 248,
+            "observations": [
+              [
+                248,
+                201,
+                201
+              ]
+            ],
+            "all_known_bytes_equal": true
+          }
+        ],
+        "all_reachable_old_and_stored_bytes_agree": true,
+        "unreachable_stores": 0,
+        "all_producer_and_source_assignments_retained": true,
+        "source_private_pointer_fields": true,
+        "before_store_analysis": {
+          "steps": 431,
+          "call_contexts": 7,
+          "main_starts_unknown": true,
+          "actual_equates_checked": true,
+          "production_certificates_not_used": true
+        }
+      },
+      "rejected_roots": [
+        "foreign",
+        "public"
+      ]
+    }
+  ],
+  "method": "Exact-fit C8FD programs at zero/one/255 counts in both ZP bindings. Only fixed zero-iteration main makes any removed helper stores unreachable. Nonzero runs require actual known byte equality. All source catalogs reject both public and foreign roots. Independent closed-main worklist requires no address/store observation at each unreachable raw instruction; unknown byte equality is never inferred.",
+  "sha256": {
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round184/native/unreachable-stores.py": "9902a2f1ac17f07598d41732768d7f729de0e1240634febe0b5b96894afffb25",
+    "build/opt-after/round184/native/entry_audit.py": "c157dcca0118ebc52ec53ba1ee272ae3c5d3294668a4fa5f89e3c9c184c59e26",
+    "build/opt-after/round184/native/arena_addresses.py": "db1658888dad9f2ee9144285629fba87cbb26ce90a9cb717f7ff8e45bf52111e",
+    "build/opt-after/round184/native/overflow-20-e0-0-parameters.json": "b64ca95d6db5f082928325211e0978a551f2a2a1f14a49978178b5be465df64e",
+    "build/opt-after/round184/native/overflow-20-e0-0-before.prg": "0c80a4101c395a0a662e4d9d1f5bb48202d9007f9c18a6655ced906026c30d6d",
+    "build/opt-after/round184/native/overflow-20-e0-0-before.prg.asm": "b8cab3a5a1a761b6e8e3b6dbdfd4c0c8e0d84c6950af7b4dc43dcc28a2ad71f1",
+    "build/opt-after/round184/native/overflow-20-e0-0-before.prg.labels": "866fc22855103f927d6ca50b72548aa9bbcd7d9db6e3354298756b7058251f26",
+    "build/opt-after/round184/native/overflow-20-e0-0-before.prg.zpmap.json": "ff72551c0bea9a97559179647fe08ba4c0e6d0f1c062f756181300be8dd356cb",
+    "build/opt-after/round184/native/overflow-20-e0-0-after.prg": "d6995c4af586bc83509732d295ca14c91c8f36883f6662be76f3d0ea9efdd21d",
+    "build/opt-after/round184/native/overflow-20-e0-0-after.prg.asm": "9802c491a77fa4d8362c14d8133077d9000a242fdf3f82e4cc9cc020363256c3",
+    "build/opt-after/round184/native/overflow-20-e0-0-after.prg.labels": "732561aa4e53301b2c8b73ae6183442366abdf51d652162726aa22ac356f0d59",
+    "build/opt-after/round184/native/overflow-20-e0-0-after.prg.zpmap.json": "8da65864148561a60a5d3e08f32551a0a25091faf7e1200ea6b1d3bf8ad546ce",
+    "build/opt-after/round184/native/overflow-20-e0-1-parameters.json": "b64ca95d6db5f082928325211e0978a551f2a2a1f14a49978178b5be465df64e",
+    "build/opt-after/round184/native/overflow-20-e0-1-before.prg": "6c774c78ed00a4b85ab597168ae16f3821173a4d347e6623c965b12ef38cb73b",
+    "build/opt-after/round184/native/overflow-20-e0-1-before.prg.asm": "012034f07d646ab889b18daaabae3d1400abee733bf5bc71f3e4c277f2d76863",
+    "build/opt-after/round184/native/overflow-20-e0-1-before.prg.labels": "866fc22855103f927d6ca50b72548aa9bbcd7d9db6e3354298756b7058251f26",
+    "build/opt-after/round184/native/overflow-20-e0-1-before.prg.zpmap.json": "265cb9f9a583aabce4bbd91ed1a9387220e07f05a4cd4f4e8f2587897e0db334",
+    "build/opt-after/round184/native/overflow-20-e0-1-after.prg": "3b79719c2eb6ef8967f1cddfeb9c19531c3e492c15dc2fa2472c556212b7517d",
+    "build/opt-after/round184/native/overflow-20-e0-1-after.prg.asm": "662ed59f39f3cec55d386316e3f67848a5891a3c38af8208772ab0a453e3279c",
+    "build/opt-after/round184/native/overflow-20-e0-1-after.prg.labels": "732561aa4e53301b2c8b73ae6183442366abdf51d652162726aa22ac356f0d59",
+    "build/opt-after/round184/native/overflow-20-e0-1-after.prg.zpmap.json": "86b23c893f8abf72dd535f63ce74104ef0d40aaee4f2aef7e7f0deccc7dd8e9f",
+    "build/opt-after/round184/native/overflow-20-e0-255-parameters.json": "b64ca95d6db5f082928325211e0978a551f2a2a1f14a49978178b5be465df64e",
+    "build/opt-after/round184/native/overflow-20-e0-255-before.prg": "4603ae0ef5634968276a3912ae31d0a1d0866ef2bb94292d6d7f84fcb707b6f5",
+    "build/opt-after/round184/native/overflow-20-e0-255-before.prg.asm": "5df59cef0e7ca2a87358113cb5b6240800ff534a5de48c26ddf2af5169e188c8",
+    "build/opt-after/round184/native/overflow-20-e0-255-before.prg.labels": "866fc22855103f927d6ca50b72548aa9bbcd7d9db6e3354298756b7058251f26",
+    "build/opt-after/round184/native/overflow-20-e0-255-before.prg.zpmap.json": "91928ff6d9f32df629e1024b313873e9038feddc52258d769719d92f62b2fdee",
+    "build/opt-after/round184/native/overflow-20-e0-255-after.prg": "8ee47a56b2d68f0076afd961189baa433ecb57c7f6b4ed65ac138c3701a76ad5",
+    "build/opt-after/round184/native/overflow-20-e0-255-after.prg.asm": "9265fcc412ccd3bfc693178f09b26ff137685a70355688471752638a077e437b",
+    "build/opt-after/round184/native/overflow-20-e0-255-after.prg.labels": "732561aa4e53301b2c8b73ae6183442366abdf51d652162726aa22ac356f0d59",
+    "build/opt-after/round184/native/overflow-20-e0-255-after.prg.zpmap.json": "4d374694afae6aaa63e20de9d540055d39210acfa6cc97e199629d6dd6e0ba15",
+    "build/opt-after/round184/native/overflow-20-f7-0-parameters.json": "3f0a832dbea0ffb8129dc8079110c456b53e607f5bc69cbf302ce7468636d24d",
+    "build/opt-after/round184/native/overflow-20-f7-0-before.prg": "974f3c844eaa8ca040ab13f5a31395700402c33a547c00ab2418deea2188c668",
+    "build/opt-after/round184/native/overflow-20-f7-0-before.prg.asm": "a7bdec753146766f5f92780da495eca62a2605f1d040d714ca9b42ebc6c327f1",
+    "build/opt-after/round184/native/overflow-20-f7-0-before.prg.labels": "866fc22855103f927d6ca50b72548aa9bbcd7d9db6e3354298756b7058251f26",
+    "build/opt-after/round184/native/overflow-20-f7-0-before.prg.zpmap.json": "ed1f032b41e7eec1c1eb0c602d0c38f65632cd70cf32ff2bb1ede22524d18611",
+    "build/opt-after/round184/native/overflow-20-f7-0-after.prg": "5ce5d118dbf88ec72e742e5721292411ffc958ecdfc2f0f1116c65ec49d8b26a",
+    "build/opt-after/round184/native/overflow-20-f7-0-after.prg.asm": "b410590c4066b69218819c0b9a8b6c33f0c8b86db2711ff6e2886f6051f19228",
+    "build/opt-after/round184/native/overflow-20-f7-0-after.prg.labels": "732561aa4e53301b2c8b73ae6183442366abdf51d652162726aa22ac356f0d59",
+    "build/opt-after/round184/native/overflow-20-f7-0-after.prg.zpmap.json": "878695ec0fb0d1ab2c883d5e5fc0f7d731c8555ad21d797b2092f7370b37a17a",
+    "build/opt-after/round184/native/overflow-20-f7-1-parameters.json": "3f0a832dbea0ffb8129dc8079110c456b53e607f5bc69cbf302ce7468636d24d",
+    "build/opt-after/round184/native/overflow-20-f7-1-before.prg": "00eed7c810ba838f37044200a5ede38cb8568ac322f3c9de5f197864e7ad35ff",
+    "build/opt-after/round184/native/overflow-20-f7-1-before.prg.asm": "8fd16daed04e6dd17ebf8ed126c28454a434fe635dd3c82264b4aa4cd43be3bd",
+    "build/opt-after/round184/native/overflow-20-f7-1-before.prg.labels": "866fc22855103f927d6ca50b72548aa9bbcd7d9db6e3354298756b7058251f26",
+    "build/opt-after/round184/native/overflow-20-f7-1-before.prg.zpmap.json": "e9eab6050334f97075fe33a926f14c16724575548b99acc237aefe3e8d8bac58",
+    "build/opt-after/round184/native/overflow-20-f7-1-after.prg": "ca06f6ee7c581854d5290c5bf7c77e2c9919723c407f3021f0bc41844bbd2ccf",
+    "build/opt-after/round184/native/overflow-20-f7-1-after.prg.asm": "a56895cf43a89f3f112d211c1fffbe3c87a6eaaaf8b12adb05e8e373dd1d248a",
+    "build/opt-after/round184/native/overflow-20-f7-1-after.prg.labels": "732561aa4e53301b2c8b73ae6183442366abdf51d652162726aa22ac356f0d59",
+    "build/opt-after/round184/native/overflow-20-f7-1-after.prg.zpmap.json": "d28fcf0e3c73d4a9e3a6dd2a8be3a944131395e6119cd0298b59fcb74053c658",
+    "build/opt-after/round184/native/overflow-20-f7-255-parameters.json": "3f0a832dbea0ffb8129dc8079110c456b53e607f5bc69cbf302ce7468636d24d",
+    "build/opt-after/round184/native/overflow-20-f7-255-before.prg": "07a6c83c350b527a185933c23fc7ec4d9090ddcf2311156c95ce5d92fa614e52",
+    "build/opt-after/round184/native/overflow-20-f7-255-before.prg.asm": "af735c317e33177cd61ff26efdeec9b47d69b3789ede007306e8a36ac746a0f5",
+    "build/opt-after/round184/native/overflow-20-f7-255-before.prg.labels": "866fc22855103f927d6ca50b72548aa9bbcd7d9db6e3354298756b7058251f26",
+    "build/opt-after/round184/native/overflow-20-f7-255-before.prg.zpmap.json": "f967cb949300d49255882dfff20551186ad912b2524f6d63d755a5cb253f9ebd",
+    "build/opt-after/round184/native/overflow-20-f7-255-after.prg": "e26f5b9cec04d0db807200c4d4505297e24ad9148045343dadfe26ab65cc347b",
+    "build/opt-after/round184/native/overflow-20-f7-255-after.prg.asm": "7931c113a054b78558d66199ea555e91b5e037a12bdcd79bf341caf96bd20f76",
+    "build/opt-after/round184/native/overflow-20-f7-255-after.prg.labels": "732561aa4e53301b2c8b73ae6183442366abdf51d652162726aa22ac356f0d59",
+    "build/opt-after/round184/native/overflow-20-f7-255-after.prg.zpmap.json": "8b4531ae7e070e54cf6e35b364b1f33e3493238c3f9a9a95042231aedbf18d0f"
+  }
+}

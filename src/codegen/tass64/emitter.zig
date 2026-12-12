@@ -6,6 +6,7 @@ const c64_emit = @import("c64_emit.zig");
 const expr_model = @import("expr.zig");
 const inline_asm_emit = @import("inline_asm_emit.zig");
 const frame_layout = @import("frame_layout.zig");
+const stack_states = @import("stack_states.zig");
 const module_sidecars = @import("module_sidecars.zig");
 const placement_domains = @import("placement_domains.zig");
 const runtime = @import("runtime.zig");
@@ -122,6 +123,8 @@ fn emitProgramInternal(allocator: std.mem.Allocator, program: ast.Program, optio
         .module_dependency_unload_rows = .init(allocator),
     };
     errdefer emitter.out.deinit();
+    defer if (emitter.known_stack_bases) |known| allocator.free(known);
+    defer if (emitter.known_stack_frames) |known| allocator.free(known);
     defer emitter.loop_stack.deinit(allocator);
     defer emitter.switch_tables.deinit(allocator);
     defer emitter.block_stack.deinit(allocator);
@@ -148,6 +151,10 @@ fn referencesMultiplyRuntime(source: []const u8) bool {
         if (std.ascii.eqlIgnoreCase(source[start..][0..prefix.len], prefix)) return true;
     }
     return false;
+}
+
+fn anyAssemblyText(_: []const u8) bool {
+    return true;
 }
 
 const LoopLabels = struct {
@@ -215,6 +222,7 @@ const Emitter = struct {
     program: ast.Program,
     private_stack_layout: ?bool = null,
     private_stack_bridge: ?bool = null,
+    word_low_zero_allowed: ?bool = null,
     private_nested_stack_return: ?bool = null,
     options: module_sidecars.EmitOptions,
     out: std.Io.Writer.Allocating,
@@ -277,6 +285,8 @@ const Emitter = struct {
     max_call_arg_temps: usize = 0,
     field_value_temp_count: usize = 0,
     stack_guard_id: usize = 0,
+    known_stack_bases: ?[]bool = null,
+    known_stack_frames: ?[]?u16 = null,
     module_relocation_id: usize = 0,
     module_graph_load_id: usize = 0,
     module_graph_load_scratch: std.ArrayList(ModuleGraphLoadScratch) = .empty,
@@ -1450,8 +1460,22 @@ const Emitter = struct {
         const w = &self.out.writer;
         try sections.emitBegin(w, .{ .function = function.name }, .code, .static, .near);
         try w.print("{s}:\n", .{function.name});
-        try self.emitSoftwareStackInit();
-        try self.emitSoftwareStackPrologue(layout);
+        const stack = self.program.zeropage_options.stack.?;
+        if (layout.byte_size <= stack.size and try self.canRewritePrivateStackBridge()) {
+            // Preserve the old prologue's guard ID for subsequent nested calls.
+            if (layout.byte_size != 0 or layout.had_reservation) _ = self.nextStackGuardLabel();
+            const top = stack.base + layout.byte_size;
+            for ([_][]const u8{ "", "+1" }, [_]u4{ 0, 8 }) |suffix, shift| {
+                const sp_byte: u8 = @truncate(top >> shift);
+                const fp_byte: u8 = @truncate(stack.base >> shift);
+                try w.print("    lda #${x:0>2}\n    sta zeropage_stack_sp{s}\n", .{ sp_byte, suffix });
+                if (fp_byte != sp_byte) try w.print("    lda #${x:0>2}\n", .{fp_byte});
+                try w.print("    sta zeropage_stack_fp{s}\n", .{suffix});
+            }
+        } else {
+            try self.emitSoftwareStackInit();
+            try self.emitSoftwareStackPrologue(layout);
+        }
         try self.emitSoftwareStackStmtList(function.name, layout, function.body, true);
         try self.emitSoftwareStackEpilogue();
         try w.writeAll("zeropage_test_exit:\n    rts\n\n");
@@ -1508,7 +1532,73 @@ const Emitter = struct {
     }
 
     fn emitSoftwareStackStmtList(self: *Emitter, function_name: []const u8, layout: frame_layout.FrameLayout, statements: []const ast.Stmt, release_stack_on_return: bool) anyerror!void {
-        for (statements) |stmt| try self.emitSoftwareStackStmt(function_name, layout, stmt, release_stack_on_return);
+        var index: usize = 0;
+        while (index < statements.len) {
+            if (index + 1 < statements.len and
+                try self.tryEmitSoftwareStackForwardedReturn(function_name, layout, statements[index], statements[index + 1], release_stack_on_return))
+            {
+                index += 2;
+                continue;
+            }
+            try self.emitSoftwareStackStmt(function_name, layout, statements[index], release_stack_on_return);
+            index += 1;
+        }
+    }
+
+    fn stackResultNeedsNZ(self: *Emitter, expr: ast.Expr, expected_ty: ast.Type) bool {
+        return switch (expr) {
+            .value => |value| switch (value) {
+                .int, .ident => false,
+                // These word values zero-extend with a final LDX #0.
+                .bool, .char, .enum_literal => self.stackTyIsWide(expected_ty),
+                else => true,
+            },
+            .add, .sub, .size_of, .align_of, .offset_of => false,
+            .eq, .ne, .lt, .lte, .gt, .gte, .bool_and, .bool_or, .not => self.stackTyIsWide(expected_ty),
+            .as_cast => |cast| self.stackResultNeedsNZ(cast.expr.*, cast.ty),
+            // Calls and other producers promise a value, not N/Z derived
+            // from A. The omitted reload established those flags for return.
+            else => true,
+        };
+    }
+
+    fn tryEmitSoftwareStackForwardedReturn(self: *Emitter, function_name: []const u8, layout: frame_layout.FrameLayout, producer: ast.Stmt, next: ast.Stmt, release_stack_on_return: bool) !bool {
+        if (next != .return_expr or next.return_expr != .value or next.return_expr.value != .ident) return false;
+        const name = next.return_expr.value.ident;
+        const slot = layout.findSlot(name) orelse return false;
+        if (slot.kind != .param and slot.kind != .local) return false;
+        switch (slot.ty) {
+            .bool, .u8, .i8, .u16, .i16, .usize => {},
+            else => return false,
+        }
+        const function = self.program.findFunction(function_name) orelse return false;
+        if (!typesEqual(function.return_type, slot.ty) or
+            !typesEqual(try self.exprType(function_name, next.return_expr), slot.ty)) return false;
+        const value: ast.Expr = switch (producer) {
+            .var_decl => |decl| blk: {
+                if (!std.mem.eql(u8, decl.name, name) or
+                    !typesEqual(decl.ty orelse try self.exprType(function_name, decl.init), slot.ty)) return false;
+                break :blk decl.init;
+            },
+            inline .assign, .add_assign, .sub_assign => |assign| blk: {
+                if (!std.mem.eql(u8, assign.name, name)) return false;
+                break :blk assign.value;
+            },
+            else => return false,
+        };
+        if (!try self.canRewritePrivateStackBridge()) return false;
+
+        switch (producer) {
+            .add_assign => |assign| try self.emitSoftwareStackAddSubResult(function_name, layout, slot, assign, .add),
+            .sub_assign => |assign| try self.emitSoftwareStackAddSubResult(function_name, layout, slot, assign, .sub),
+            else => try self.emitSoftwareStackExprExpected(function_name, layout, value, slot.ty),
+        }
+        // Compound arithmetic already establishes flags from its low result.
+        if ((producer == .var_decl or producer == .assign) and self.stackResultNeedsNZ(value, slot.ty))
+            try self.out.writer.writeAll("    ora #0\n");
+        if (release_stack_on_return) try self.emitSoftwareStackEpilogue();
+        try self.out.writer.writeAll("    rts\n");
+        return true;
     }
 
     fn emitSoftwareStackStmt(self: *Emitter, function_name: []const u8, layout: frame_layout.FrameLayout, stmt: ast.Stmt, release_stack_on_return: bool) anyerror!void {
@@ -1531,8 +1621,8 @@ const Emitter = struct {
             .switch_stmt => |switch_stmt| try self.emitSoftwareStackSwitch(function_name, layout, switch_stmt, release_stack_on_return),
             .discard => |expr| try self.emitSoftwareStackExpr(function_name, layout, expr),
             .return_expr => |expr| {
-                const return_ty = try self.exprType(function_name, expr);
-                try self.emitSoftwareStackExprExpected(function_name, layout, expr, return_ty);
+                const function = self.findFunction(function_name) orelse return error.UnknownFunction;
+                try self.emitSoftwareStackExprExpected(function_name, layout, expr, function.return_type);
                 if (release_stack_on_return) try self.emitSoftwareStackEpilogue();
                 try self.out.writer.writeAll("    rts\n");
             },
@@ -1581,18 +1671,33 @@ const Emitter = struct {
         }
     }
 
-    const StackMathOp = enum { add, sub };
+    const StackMathOp = frame_layout.MathOp;
 
     fn emitSoftwareStackAddSubAssign(self: *Emitter, function_name: []const u8, layout: frame_layout.FrameLayout, assign: ast.AddAssign, op: StackMathOp) !void {
         const slot = layout.findSlot(assign.name) orelse return error.UnknownVariable;
-        if (try self.tryEmitSoftwareStackDirectWord(layout, assign.name, assign.value, op)) {
-            return self.storeSoftwareStackSlot(layout, assign.name, slot.ty);
-        }
+        try self.emitSoftwareStackAddSubResult(function_name, layout, slot, assign, op);
+        try self.storeSoftwareStackSlot(layout, assign.name, slot.ty);
+    }
+
+    fn emitSoftwareStackAddSubResult(self: *Emitter, function_name: []const u8, layout: frame_layout.FrameLayout, slot: frame_layout.FrameSlot, assign: ast.AddAssign, op: StackMathOp) !void {
+        if (try self.tryEmitSoftwareStackDirectWord(layout, assign.name, assign.value, op) or
+            try self.tryEmitSoftwareStackDirectByte(layout, assign.name, assign.value, op))
+            return;
         try self.emitSoftwareStackExprExpected(function_name, layout, assign.value, slot.ty);
         if (self.stackTyIsWide(slot.ty)) {
+            if (op == .add) if (frame_layout.selectDirectMathRhs(layout.slots, layout.byte_size, .{ .value = .{ .ident = assign.name } }, true)) |operand| {
+                if (try self.canSpillNestedStackReturn()) {
+                    // The original compound path evaluates RHS first, then
+                    // reads the destination. Keep that order and use the same
+                    // commutative low/high ADCs with the computed RHS in A/X.
+                    try self.out.writer.print("; zeropage_stack_word_accumulate owner={s} lhs={s} mode={s}\n", .{ function_name, assign.name, if (try self.knownStackFrameAddress(layout) != null) "absolute" else "relative" });
+                    try self.emitSoftwareStackDirectWordResult(layout, operand, op);
+                    return;
+                }
+            };
             try self.storeSoftwareStackScratchAX(layout, "zeropage_math_tmp");
             try self.loadSoftwareStackSlotAX(layout, assign.name);
-            try self.emitSoftwareStackMathScratchWord(layout, op);
+            try self.emitSoftwareStackMathScratchWord(layout, op, false);
         } else {
             try self.storeSoftwareStackScratchA(layout, "zeropage_math_tmp");
             try self.loadSoftwareStackSlotA(layout, assign.name);
@@ -1603,7 +1708,6 @@ const Emitter = struct {
                 .sub => try self.out.writer.writeAll("    sec\n    sbc (zeropage_stack_fp),y\n"),
             }
         }
-        try self.storeSoftwareStackSlot(layout, assign.name, slot.ty);
     }
 
     fn emitSoftwareStackWhile(self: *Emitter, function_name: []const u8, layout: frame_layout.FrameLayout, while_stmt: ast.WhileStmt, release_stack_on_return: bool) !void {
@@ -1629,31 +1733,35 @@ const Emitter = struct {
     }
 
     fn emitSoftwareStackCondition(self: *Emitter, function_name: []const u8, layout: frame_layout.FrameLayout, expr: ast.Expr, no: []const u8) !void {
-        if (try self.tryEmitSoftwareStackCompareBranch(layout, expr, no)) return;
+        if (try self.tryEmitSoftwareStackCompareBranch(function_name, layout, expr, no)) return;
         try self.emitSoftwareStackExpr(function_name, layout, expr);
-        try self.out.writer.print("    cmp #0\n    beq {s}\n", .{no});
+        try self.out.writer.writeAll("    cmp #0\n");
+        try self.emitSoftwareStackConditionFlags(.ne, no);
     }
 
-    fn stackByteOffset(layout: frame_layout.FrameLayout, expr: ast.Expr) ?u8 {
-        if (expr != .value or expr.value != .ident) return null;
-        const slot = layout.findSlot(expr.value.ident) orelse return null;
-        if (slot.ty != .u8 or (slot.kind != .param and slot.kind != .local)) return null;
-        return @intCast(slot.offset);
+    // Source bodies may exceed the signed branch range. Keep the predicate
+    // adjacent and let the existing range-proved late pass shorten safe cases.
+    // This counter is independent of source while/if/for label numbering.
+    fn emitSoftwareStackConditionFlags(self: *Emitter, op: CompareOp, no: []const u8) !void {
+        const id = self.condition_label_id;
+        self.condition_label_id += 1;
+        var label: [64]u8 = undefined;
+        const yes = try std.fmt.bufPrint(&label, "zeropage_stack_cond_{d}_body", .{id});
+        try self.emitConditionFlags(op, yes, no, true);
+        try self.out.writer.print("{s}:\n", .{yes});
     }
 
-    fn tryEmitSoftwareStackCompareBranch(self: *Emitter, layout: frame_layout.FrameLayout, expr: ast.Expr, no: []const u8) !bool {
-        const op: CompareOp, const binary = switch (expr) {
-            inline .eq, .ne, .lt, .lte, .gt, .gte => |pair, tag| .{ @field(CompareOp, @tagName(tag)), pair },
-            else => return false,
+    fn tryEmitSoftwareStackCompareBranch(self: *Emitter, function_name: []const u8, layout: frame_layout.FrameLayout, expr: ast.Expr, no: []const u8) !bool {
+        const selected = frame_layout.selectDirectCondition(layout.slots, layout.byte_size, expr) orelse return false;
+        const op: CompareOp = switch (expr) {
+            inline .eq, .ne, .lt, .lte, .gt, .gte => |_, tag| @field(CompareOp, @tagName(tag)),
+            else => unreachable,
         };
-        const lhs = stackByteOffset(layout, binary.lhs.*) orelse return false;
-        if (binary.rhs.* != .value) return false;
-        const rhs = binary.rhs.value;
-        const rhs_slot: ?u8 = switch (rhs) {
-            .int => if (rhs.int <= 255) null else return false,
-            .ident => stackByteOffset(layout, binary.rhs.*) orelse return false,
-            else => return false,
+        const binary = switch (expr) {
+            .eq, .ne, .lt, .lte, .gt, .gte => |binary| binary,
+            else => unreachable,
         };
+        try self.validateComparison(function_name, binary, op);
         if (!try self.hasPrivateStackLayout()) return false;
 
         // Preserve the expression label sequence used by the fallback.
@@ -1663,11 +1771,12 @@ const Emitter = struct {
         var label: [64]u8 = undefined;
         const yes = try std.fmt.bufPrint(&label, "zeropage_stack_cond_{d}_body", .{id});
         const w = &self.out.writer;
-        try w.print("    ldy #${x:0>2}\n    lda (zeropage_stack_fp),y\n", .{lhs});
-        if (rhs_slot) |offset| {
+        try w.print("    ldy #${x:0>2}\n    lda (zeropage_stack_fp),y\n", .{selected.lhs});
+        if (selected.rhs == .slot) {
+            const offset = selected.rhs.slot;
             try w.print("    ldy #${x:0>2}\n    cmp (zeropage_stack_fp),y\n", .{offset});
         } else {
-            try w.print("    cmp #${x:0>2}\n", .{@as(u8, @intCast(rhs.int))});
+            try w.print("    cmp #${x:0>2}\n", .{@as(u8, @intCast(selected.rhs.literal))});
         }
         try self.emitConditionFlags(op, yes, no, true);
         try w.print("{s}:\n", .{yes});
@@ -1689,7 +1798,9 @@ const Emitter = struct {
         try self.storeSoftwareStackSlot(layout, index_name, .usize);
         try self.out.writer.print("for_{d}_start:\n", .{for_stmt.id});
         try self.loadSoftwareStackSlotA(layout, index_name);
-        try self.out.writer.print("    cmp #${x:0>2}\n    bcs for_{d}_end\n", .{ @as(u8, @truncate(range_end)), for_stmt.id });
+        try self.out.writer.print("    cmp #${x:0>2}\n", .{@as(u8, @truncate(range_end))});
+        var target: [64]u8 = undefined;
+        try self.emitSoftwareStackConditionFlags(.lt, try std.fmt.bufPrint(&target, "for_{d}_end", .{for_stmt.id}));
         if (for_stmt.item_name) |name| {
             try self.loadSoftwareStackSlotAX(layout, index_name);
             try self.storeSoftwareStackSlot(layout, name, .usize);
@@ -1756,7 +1867,11 @@ const Emitter = struct {
         switch (expr) {
             .as_cast => |as_cast| {
                 _ = try self.validateAsCast(function_name, as_cast);
-                return try self.emitSoftwareStackExprExpected(function_name, layout, as_cast.expr.*, as_cast.ty);
+                if (!self.canUseTypedValueAs(as_cast.ty, expected_ty)) return error.UnsupportedCast;
+                try self.emitSoftwareStackExprExpected(function_name, layout, as_cast.expr.*, as_cast.ty);
+                if (self.stackTyIsWide(expected_ty) and !self.stackTyIsWide(as_cast.ty))
+                    try self.emitSoftwareStackZeroExtendA();
+                return;
             },
             else => {},
         }
@@ -1822,10 +1937,15 @@ const Emitter = struct {
                 const op: StackMathOp = if (tag == .add) .add else .sub;
                 if (binary.lhs.* == .value and binary.lhs.value == .ident and
                     try self.tryEmitSoftwareStackDirectWord(layout, binary.lhs.value.ident, binary.rhs.*, op)) return;
-                try self.emitSoftwareStackExprAX(function_name, layout, binary.rhs.*);
-                try self.storeSoftwareStackScratchAX(layout, "zeropage_math_tmp");
-                try self.emitSoftwareStackExprAX(function_name, layout, binary.lhs.*);
-                try self.emitSoftwareStackMathScratchWord(layout, op);
+                if (try self.tryEmitSoftwareStackLiteralMath(function_name, layout, binary, op, true)) return;
+                if (try self.tryEmitSoftwareStackWordOperand(function_name, layout, binary, op)) return;
+                const zero_low = if (exprIntLiteral(binary.rhs.*)) |literal|
+                    @as(u8, @truncate(literal)) == 0 and try self.canRewritePrivateStackBridge()
+                else
+                    false;
+                if (zero_low) try w.print("; zeropage_word_low_zero scratch={s} op={s}\n", .{ layout.function_name, @tagName(op) });
+                try self.emitSoftwareStackBinaryOperands(function_name, layout, binary, true);
+                try self.emitSoftwareStackMathScratchWord(layout, op, zero_low);
             },
             .size_of, .align_of, .offset_of => {
                 const value = try self.layoutComptimeValue(expr);
@@ -1834,6 +1954,7 @@ const Emitter = struct {
             .as_cast => |as_cast| {
                 _ = try self.validateAsCast(function_name, as_cast);
                 try self.emitSoftwareStackExprExpected(function_name, layout, as_cast.expr.*, as_cast.ty);
+                if (!self.stackTyIsWide(as_cast.ty)) try self.emitSoftwareStackZeroExtendA();
             },
             .eq, .ne, .lt, .lte, .gt, .gte, .bool_and, .bool_or, .not => {
                 try self.emitSoftwareStackExpr(function_name, layout, expr);
@@ -1847,7 +1968,11 @@ const Emitter = struct {
                 if (child.* != .address_of or !self.addressOfTargetsModuleRoData(child.*.address_of)) return error.UnsupportedStackFrameType;
                 try self.emitExprToAXExpected(function_name, child.*, try self.exprType(function_name, child.*));
             },
-            .call => |call| try self.emitSoftwareStackCall(function_name, layout, call),
+            .call => |call| {
+                try self.emitSoftwareStackCall(function_name, layout, call);
+                if (!self.stackTyIsWide(try self.exprType(function_name, expr)))
+                    try self.emitSoftwareStackZeroExtendA();
+            },
             else => return error.UnsupportedStackFrameType,
         }
     }
@@ -1880,10 +2005,47 @@ const Emitter = struct {
         }
     }
 
+    fn emitSoftwareStackZeroExtendA(self: *Emitter) !void {
+        // Byte-return calls need not preserve X. Keep N/Z derived from A for
+        // scalar return forwarding after establishing the high result byte.
+        try self.out.writer.writeAll("    ldx #0\n    ora #0\n");
+    }
+
+    fn stackOperandCanBeDelayed(expr: ast.Expr) bool {
+        return switch (expr) {
+            .value, .size_of, .align_of, .offset_of => true,
+            .as_cast => |cast| stackOperandCanBeDelayed(cast.expr.*),
+            else => false,
+        };
+    }
+
+    fn emitSoftwareStackBinaryOperands(self: *Emitter, function_name: []const u8, layout: frame_layout.FrameLayout, binary: ast.BinaryExpr, wide: bool) anyerror!void {
+        const w = &self.out.writer;
+        if (stackOperandCanBeDelayed(binary.lhs.*) and !frame_layout.exprContainsCall(binary.rhs.*)) {
+            // Pure leaf loads neither consume scratch nor change while this
+            // call-free RHS runs. Keep the original short staging path.
+            if (wide) try self.emitSoftwareStackExprAX(function_name, layout, binary.rhs.*) else try self.emitSoftwareStackExpr(function_name, layout, binary.rhs.*);
+            if (wide) try self.storeSoftwareStackScratchAX(layout, "zeropage_math_tmp") else try self.storeSoftwareStackScratchA(layout, "zeropage_math_tmp");
+            if (wide) try self.emitSoftwareStackExprAX(function_name, layout, binary.lhs.*) else try self.emitSoftwareStackExpr(function_name, layout, binary.lhs.*);
+            return;
+        }
+        // Recursive evaluation can reuse the frame's arithmetic scratch.
+        // Evaluate left first and keep it on the hardware stack until RHS
+        // evaluation has finished; only then publish the pending RHS.
+        if (wide) try self.emitSoftwareStackExprAX(function_name, layout, binary.lhs.*) else try self.emitSoftwareStackExpr(function_name, layout, binary.lhs.*);
+        try w.writeAll("    pha\n");
+        if (wide) try w.writeAll("    txa\n    pha\n");
+        if (wide) try self.emitSoftwareStackExprAX(function_name, layout, binary.rhs.*) else try self.emitSoftwareStackExpr(function_name, layout, binary.rhs.*);
+        if (wide) try self.storeSoftwareStackScratchAX(layout, "zeropage_math_tmp") else try self.storeSoftwareStackScratchA(layout, "zeropage_math_tmp");
+        if (wide) try w.writeAll("    pla\n    tax\n");
+        try w.writeAll("    pla\n");
+    }
+
     fn emitSoftwareStackBinaryMathA(self: *Emitter, function_name: []const u8, layout: frame_layout.FrameLayout, binary: ast.BinaryExpr, op: StackMathOp) !void {
-        try self.emitSoftwareStackExpr(function_name, layout, binary.rhs.*);
-        try self.storeSoftwareStackScratchA(layout, "zeropage_math_tmp");
-        try self.emitSoftwareStackExpr(function_name, layout, binary.lhs.*);
+        if (binary.lhs.* == .value and binary.lhs.value == .ident and
+            try self.tryEmitSoftwareStackDirectByte(layout, binary.lhs.value.ident, binary.rhs.*, op)) return;
+        if (try self.tryEmitSoftwareStackLiteralMath(function_name, layout, binary, op, false)) return;
+        try self.emitSoftwareStackBinaryOperands(function_name, layout, binary, false);
         const scratch = layout.findSlot("zeropage_math_tmp") orelse return error.MissingStackScratch;
         try self.out.writer.print("    ldy #${x:0>2}\n", .{@as(u8, @truncate(scratch.offset))});
         switch (op) {
@@ -1893,12 +2055,68 @@ const Emitter = struct {
     }
 
     fn emitSoftwareStackCompare(self: *Emitter, function_name: []const u8, layout: frame_layout.FrameLayout, binary: ast.BinaryExpr, op: CompareOp) !void {
+        try self.validateComparison(function_name, binary, op);
         const id = self.nextLabel();
-        try self.emitSoftwareStackExpr(function_name, layout, binary.rhs.*);
-        try self.storeSoftwareStackScratchA(layout, "zeropage_math_tmp");
-        try self.emitSoftwareStackExpr(function_name, layout, binary.lhs.*);
-        const scratch = layout.findSlot("zeropage_math_tmp") orelse return error.MissingStackScratch;
-        try self.out.writer.print("    ldy #${x:0>2}\n    cmp (zeropage_stack_fp),y\n", .{@as(u8, @truncate(scratch.offset))});
+        const wide = try self.comparisonNeedsWord(function_name, binary);
+        const direct = if (wide) frame_layout.selectDirectWordCompare(layout.slots, layout.byte_size, binary) else null;
+        if (direct != null and try self.canRewritePrivateStackBridge() and
+            // Mixed comparisons previously used general staging, including a
+            // possible low-byte hardware spill. Share its observer guard with
+            // planning before omitting that storage or its native effects.
+            ((!direct.?.lhs_is_byte and !direct.?.rhs_is_byte) or try self.canSpillNestedStackReturn()))
+        {
+            // Compare high first, then low only on equality. No pending value
+            // or RHS scratch survives either read, even when FP is unknown.
+            if (direct.?.lhs_is_byte or direct.?.rhs_is_byte) try self.out.writer.print("; zeropage_stack_compare_width owner={s} lhs={d} rhs={d} high=implicit_zero\n", .{
+                function_name, @as(u8, if (direct.?.lhs_is_byte) 1 else 2), @as(u8, if (direct.?.rhs_is_byte) 1 else 2),
+            });
+            if (direct.?.lhs_is_byte)
+                try self.out.writer.writeAll("    lda #$00\n")
+            else
+                try self.emitSoftwareStackOperandByte(layout, .{ .slot = direct.?.lhs }, 1, "lda");
+            if (direct.?.rhs_is_byte)
+                try self.out.writer.writeAll("    cmp #$00\n")
+            else
+                try self.emitSoftwareStackOperandByte(layout, direct.?.rhs, 1, "cmp");
+            try self.out.writer.print("    bne stack_cmp_{d}_flags\n", .{id});
+            try self.emitSoftwareStackOperandByte(layout, .{ .slot = direct.?.lhs }, 0, "lda");
+            try self.emitSoftwareStackOperandByte(layout, direct.?.rhs, 0, "cmp");
+            try self.out.writer.print("stack_cmp_{d}_flags:\n", .{id});
+        } else {
+            try self.emitSoftwareStackBinaryOperands(function_name, layout, binary, wide);
+            const scratch = layout.findSlot("zeropage_math_tmp") orelse return error.MissingStackScratch;
+            const w = &self.out.writer;
+            if (wide) {
+                if (scratch.size < 2) return error.MissingStackScratch;
+                if (try self.knownStackSlotAddress(layout, scratch, 2)) |address| {
+                    try w.print("    cpx ${x:0>4}\n    bne stack_cmp_{d}_flags\n    cmp ${x:0>4}\n", .{ address + 1, id, address });
+                } else {
+                    // CMP is independent of decimal mode. Keep the low byte while
+                    // comparing high bytes through (FP),Y. On a high difference,
+                    // discard it and restore Z=0 without changing CMP's carry.
+                    try w.print(
+                        \\    pha
+                        \\    txa
+                        \\    ldy #${x:0>2}
+                        \\    cmp (zeropage_stack_fp),y
+                        \\    bne stack_cmp_{d}_word_high
+                        \\    pla
+                        \\    dey
+                        \\    cmp (zeropage_stack_fp),y
+                        \\    jmp stack_cmp_{d}_flags
+                        \\stack_cmp_{d}_word_high:
+                        \\    pla
+                        \\    ora #1
+                        \\
+                    , .{ @as(u8, @intCast(scratch.offset + 1)), id, id, id });
+                }
+                // Reuse the comparison ID; adding this internal join must not
+                // perturb subsequent if/while/helper label numbering.
+                try w.print("stack_cmp_{d}_flags:\n", .{id});
+            } else {
+                try w.print("    ldy #${x:0>2}\n    cmp (zeropage_stack_fp),y\n", .{@as(u8, @truncate(scratch.offset))});
+            }
+        }
         switch (op) {
             .eq => try self.out.writer.print("    beq stack_cmp_{d}_true\n", .{id}),
             .ne => try self.out.writer.print("    bne stack_cmp_{d}_true\n", .{id}),
@@ -1910,8 +2128,54 @@ const Emitter = struct {
         try self.out.writer.print("stack_cmp_{d}_false:\n    lda #0\n    jmp stack_cmp_{d}_done\nstack_cmp_{d}_true:\n    lda #1\nstack_cmp_{d}_done:\n", .{ id, id, id, id });
     }
 
+    fn emitSoftwareStackOperandByte(self: *Emitter, layout: frame_layout.FrameLayout, operand: frame_layout.DirectOperand, byte: u1, mnemonic: []const u8) !void {
+        switch (operand) {
+            .literal => |value| try self.out.writer.print("    {s} #${x:0>2}\n", .{ mnemonic, @as(u8, @truncate(value >> (@as(u4, byte) * 8))) }),
+            .slot => |offset| {
+                if (try self.knownSoftwareStackOperandAddress(layout, operand, @as(u16, byte) + 1)) |address| {
+                    try self.out.writer.print("    {s} ${x:0>4}\n", .{ mnemonic, address + byte });
+                    return;
+                }
+                try self.out.writer.print("    ldy #${x:0>2}\n    {s} (zeropage_stack_fp),y\n", .{ offset + @as(u8, byte), mnemonic });
+            },
+        }
+    }
+
+    fn knownSoftwareStackOperandAddress(self: *Emitter, layout: frame_layout.FrameLayout, operand: frame_layout.DirectOperand, width: u16) !?u16 {
+        if (operand != .slot) return null;
+        for (layout.slots) |slot| {
+            if (slot.offset == operand.slot) return self.knownStackSlotAddress(layout, slot, width);
+        }
+        return null;
+    }
+
+    fn knownStackSlotAddress(self: *Emitter, layout: frame_layout.FrameLayout, slot: frame_layout.FrameSlot, width: u16) !?u16 {
+        if (layout.policy != .stack or width == 0 or width > slot.size or
+            @as(u32, slot.offset) + width > layout.byte_size) return null;
+        const base = try self.knownStackFrameAddress(layout) orelse return null;
+        return base + slot.offset;
+    }
+
+    fn knownStackFrameAddress(self: *Emitter, layout: frame_layout.FrameLayout) !?u16 {
+        if (layout.policy != .stack) return null;
+        if (self.known_stack_frames == null)
+            self.known_stack_frames = try stack_states.knownFrameOffsets(self.allocator, self.program);
+        const stack = self.program.zeropage_options.stack.?;
+        for (self.program.functions, 0..) |function, index| {
+            if (!std.mem.eql(u8, function.name, layout.function_name)) continue;
+            const frame = self.known_stack_frames.?[index] orelse return null;
+            if (@as(u32, frame) + layout.byte_size > stack.size) return null;
+            return @intCast(@as(u32, stack.base) + frame);
+        }
+        return null;
+    }
+
     fn loadSoftwareStackSlotA(self: *Emitter, layout: frame_layout.FrameLayout, name: []const u8) !void {
         const slot = layout.findSlot(name) orelse return error.UnknownVariable;
+        if (try self.knownStackSlotAddress(layout, slot, 1)) |address| {
+            try self.out.writer.print("    lda ${x:0>4}\n", .{address});
+            return;
+        }
         try self.out.writer.print("    ldy #${x:0>2}\n    lda (zeropage_stack_fp),y\n", .{@as(u8, @truncate(slot.offset))});
     }
 
@@ -1925,6 +2189,18 @@ const Emitter = struct {
     fn loadSoftwareStackSlotAX(self: *Emitter, layout: frame_layout.FrameLayout, name: []const u8) !void {
         const slot = layout.findSlot(name) orelse return error.UnknownVariable;
         const w = &self.out.writer;
+        if (slot.size == 1) {
+            if (slot.ty != .u8) return error.UnsupportedCast;
+            // Read only the declared byte. Loading A last keeps low-result N/Z.
+            try w.writeAll("    ldx #0\n");
+            return self.loadSoftwareStackSlotA(layout, name);
+        }
+        if (slot.size < 2) return error.UnsupportedStackFrameType;
+        if (try self.knownStackSlotAddress(layout, slot, 2)) |address| {
+            // The final low-byte load establishes the original A and N/Z.
+            try w.print("    ldx ${x:0>4}\n    lda ${x:0>4}\n", .{ address + 1, address });
+            return;
+        }
         // TAX already captures the high byte. Loading the low byte
         // establishes the same A and N/Z that the old PLA restored.
         try w.print("    ldy #${x:0>2}\n    lda (zeropage_stack_fp),y\n    tax\n    ldy #${x:0>2}\n    lda (zeropage_stack_fp),y\n", .{
@@ -1944,11 +2220,22 @@ const Emitter = struct {
 
     fn storeSoftwareStackScratchA(self: *Emitter, layout: frame_layout.FrameLayout, name: []const u8) !void {
         const slot = layout.findSlot(name) orelse return error.UnknownVariable;
+        if (try self.knownStackSlotAddress(layout, slot, 1)) |address| {
+            try self.out.writer.print("    sta ${x:0>4}\n", .{address});
+            return;
+        }
         try self.out.writer.print("    ldy #${x:0>2}\n    sta (zeropage_stack_fp),y\n", .{@as(u8, @truncate(slot.offset))});
     }
 
     fn storeSoftwareStackScratchAX(self: *Emitter, layout: frame_layout.FrameLayout, name: []const u8) !void {
         const slot = layout.findSlot(name) orelse return error.UnknownVariable;
+        if (std.mem.eql(u8, name, "zeropage_math_tmp") and slot.size < 2) return error.MissingStackScratch;
+        if (try self.knownStackSlotAddress(layout, slot, 2)) |address| {
+            // Later producers establish their own A/Y; X and low/high write
+            // order are retained. Keep the general pointer helper unchanged.
+            try self.out.writer.print("    sta ${x:0>4}\n    stx ${x:0>4}\n", .{ address, address + 1 });
+            return;
+        }
         try self.storeSoftwareStackPointerAX("zeropage_stack_fp", slot.offset);
     }
 
@@ -1973,49 +2260,129 @@ const Emitter = struct {
         try self.loadSoftwareStackSlotA(layout, name);
     }
 
-    fn stackNumericWord(layout: frame_layout.FrameLayout, name: []const u8) ?frame_layout.FrameSlot {
-        const slot = layout.findSlot(name) orelse return null;
-        return switch (slot.ty) {
-            .u16, .i16, .usize => if ((slot.kind == .param or slot.kind == .local or slot.kind == .hidden) and
-                @as(u32, slot.offset) + 2 <= layout.byte_size) slot else null,
-            else => null,
+    fn tryEmitSoftwareStackLiteralMath(self: *Emitter, function_name: []const u8, layout: frame_layout.FrameLayout, binary: ast.BinaryExpr, op: StackMathOp, wide: bool) !bool {
+        const selected = frame_layout.selectLiteralMath(binary, op) orelse return false;
+        const literal = selected.literal;
+        const offset = layout.math_result_offset orelse return false;
+        const width: u16 = if (wide) 2 else 1;
+        if (offset > 255 or !try self.canSpillNestedStackReturn()) return false;
+        // This operation never accesses math scratch. Its offset only retains
+        // the relative recipe's Y convention. Inner expressions independently
+        // reserve their actual storage through the shared selection/planner.
+        const absolute = try self.knownStackFrameAddress(layout) != null;
+        if (wide) try self.emitSoftwareStackExprAX(function_name, layout, selected.value) else try self.emitSoftwareStackExpr(function_name, layout, selected.value);
+        const w = &self.out.writer;
+        try w.print("; zeropage_stack_literal owner={s} offset={d} size={d} op={s} literal={d} mode={s}\n", .{ function_name, offset, width, if (selected.reverse) "rsub" else @tagName(op), literal, if (absolute) "absolute" else "relative" });
+        const carry, const mnemonic = switch (op) {
+            .add => .{ "clc", "adc" },
+            .sub => .{ "sec", if (selected.reverse) "adc" else "sbc" },
         };
+        if (!wide and (!absolute or selected.reverse)) try w.print("    ldy #${x:0>2}\n", .{@as(u8, @intCast(offset))});
+        try w.print("    {s}\n", .{carry});
+        // K - value = K + ~value + 1. EOR preserves carry, including the
+        // low-byte carry into the high ADC. Do not omit a zero low literal:
+        // the complemented value still needs the +1 established by SEC.
+        if (selected.reverse) try w.writeAll("    eor #$ff\n");
+        const low: u8 = @truncate(literal);
+        if (!wide or low != 0 or selected.reverse) try w.print("    {s} #${x:0>2}\n", .{ mnemonic, low });
+        if (wide) {
+            // Match the old scratch math's Y result as well as A/X/flags.
+            // Absolute scratch used Y for the low result; relative scratch
+            // returned its low offset in Y. PHA/PLA avoids losing that offset.
+            const low_in_y = absolute or selected.reverse;
+            try w.writeAll(if (low_in_y) "    tay\n    txa\n" else "    pha\n    txa\n");
+            if (!low_in_y) try w.print("    ldy #${x:0>2}\n", .{@as(u8, @intCast(offset))});
+            if (selected.reverse) try w.writeAll("    eor #$ff\n");
+            try w.print("    {s} #${x:0>2}\n    tax\n", .{ mnemonic, @as(u8, @truncate(literal >> 8)) });
+            try w.writeAll(if (low_in_y) "    tya\n" else "    pla\n");
+            if (selected.reverse and !absolute) {
+                // Literal-LHS fallback needed no pending hardware save.
+                // Restore its Y offset after returning low from Y, then
+                // restore low N/Z without changing the high ADC's C/V.
+                try w.print("    ldy #${x:0>2}\n    ora #$00\n", .{@as(u8, @intCast(offset))});
+            }
+        }
+        return true;
     }
 
-    fn tryEmitSoftwareStackDirectWord(self: *Emitter, layout: frame_layout.FrameLayout, lhs: []const u8, rhs: ast.Expr, op: StackMathOp) !bool {
-        _ = stackNumericWord(layout, lhs) orelse return false;
-        if (rhs != .value) return false;
-        const offset: ?u8 = switch (rhs.value) {
-            .int => null,
-            .ident => |name| @intCast((stackNumericWord(layout, name) orelse return false).offset),
-            else => return false,
-        };
-        if (!try self.hasPrivateStackLayout()) return false;
+    fn tryEmitSoftwareStackDirectByte(self: *Emitter, layout: frame_layout.FrameLayout, lhs: []const u8, rhs: ast.Expr, op: StackMathOp) !bool {
+        const operand = frame_layout.selectDirectMath(layout.slots, layout.byte_size, lhs, rhs, false) orelse return false;
+        if (!try self.canRewritePrivateStackBridge()) return false;
 
-        // Both operands are stable across the operation. Keep the low result
-        // in the existing scratch byte to preserve hardware-stack depth.
+        // Literal and private scalar operands cannot change between these reads.
+        // Omit the RHS scratch write without adding hardware-stack traffic.
         const w = &self.out.writer;
         const carry, const mnemonic = switch (op) {
             .add => .{ "clc", "adc" },
             .sub => .{ "sec", "sbc" },
         };
-        try self.loadSoftwareStackSlotAX(layout, lhs);
+        try self.loadSoftwareStackSlotA(layout, lhs);
         try w.print("    {s}\n", .{carry});
-        if (offset) |low| {
-            try w.print("    ldy #${x:0>2}\n    {s} (zeropage_stack_fp),y\n", .{ low, mnemonic });
-        } else {
-            try w.print("    {s} #${x:0>2}\n", .{ mnemonic, @as(u8, @truncate(rhs.value.int)) });
-        }
-        try self.storeSoftwareStackScratchA(layout, "zeropage_math_tmp");
-        try w.writeAll("    txa\n");
-        if (offset) |low| {
-            try w.print("    ldy #${x:0>2}\n    {s} (zeropage_stack_fp),y\n", .{ low + 1, mnemonic });
-        } else {
-            try w.print("    {s} #${x:0>2}\n", .{ mnemonic, @as(u8, @truncate(rhs.value.int >> 8)) });
-        }
-        try w.writeAll("    tax\n");
-        try self.loadSoftwareStackScratchA(layout, "zeropage_math_tmp");
+        try self.emitSoftwareStackOperandByte(layout, operand, 0, mnemonic);
         return true;
+    }
+
+    fn tryEmitSoftwareStackDirectWord(self: *Emitter, layout: frame_layout.FrameLayout, lhs: []const u8, rhs: ast.Expr, op: StackMathOp) !bool {
+        const operand = frame_layout.selectDirectMath(layout.slots, layout.byte_size, lhs, rhs, true) orelse return false;
+        const lhs_slot = layout.findSlot(lhs).?;
+        const offset: ?u8 = if (operand == .slot) operand.slot else null;
+        if (!try self.hasPrivateStackLayout()) return false;
+
+        // Both operands are stable across the operation. A relative high
+        // operand needs Y; absolute/immediate operands can leave the low
+        // result there without extra memory or hardware-stack traffic.
+        const w = &self.out.writer;
+        const carry, const mnemonic = switch (op) {
+            .add => .{ "clc", "adc" },
+            .sub => .{ "sec", "sbc" },
+        };
+        if (offset == null and @as(u8, @truncate(operand.literal)) == 0 and
+            try self.canRewritePrivateStackBridge())
+        {
+            // With a zero low literal, binary addition/subtraction leaves the
+            // low byte unchanged and supplies a known carry/borrow to the high.
+            try self.emitSoftwareStackOperandByte(layout, .{ .slot = @intCast(lhs_slot.offset) }, 1, "lda");
+            try w.print("    {s}\n    {s} #${x:0>2}\n    tax\n", .{ carry, mnemonic, @as(u8, @truncate(operand.literal >> 8)) });
+            try self.loadSoftwareStackSlotA(layout, lhs);
+            return true;
+        }
+        try self.loadSoftwareStackSlotAX(layout, lhs);
+        try self.emitSoftwareStackDirectWordResult(layout, operand, op);
+        return true;
+    }
+
+    fn tryEmitSoftwareStackWordOperand(self: *Emitter, function_name: []const u8, layout: frame_layout.FrameLayout, binary: ast.BinaryExpr, op: StackMathOp) !bool {
+        const operand = frame_layout.selectDirectMathRhs(layout.slots, layout.byte_size, binary.rhs.*, true) orelse return false;
+        if (operand != .slot or !try self.canSpillNestedStackReturn()) return false;
+        // Preserve left-before-right evaluation, including real calls. The RHS
+        // is a full private source word, never a shared arithmetic scratch cell.
+        // Frame planning deliberately retains its established scratch reserve;
+        // relative FP still needs a low-result byte and children may need more.
+        try self.emitSoftwareStackExprAX(function_name, layout, binary.lhs.*);
+        try self.out.writer.print("; zeropage_stack_word_operand owner={s} rhs={s} op={s} mode={s}\n", .{ function_name, binary.rhs.value.ident, @tagName(op), if (try self.knownStackFrameAddress(layout) != null) "absolute" else "relative" });
+        try self.emitSoftwareStackDirectWordResult(layout, operand, op);
+        return true;
+    }
+
+    fn emitSoftwareStackDirectWordResult(self: *Emitter, layout: frame_layout.FrameLayout, operand: frame_layout.DirectOperand, op: StackMathOp) !void {
+        const w = &self.out.writer;
+        const carry, const mnemonic = switch (op) {
+            .add => .{ "clc", "adc" },
+            .sub => .{ "sec", "sbc" },
+        };
+        try w.print("    {s}\n", .{carry});
+        try self.emitSoftwareStackOperandByte(layout, operand, 0, mnemonic);
+        const low_in_y = try self.canRewritePrivateStackBridge() and
+            (operand == .literal or try self.knownSoftwareStackOperandAddress(layout, operand, 2) != null);
+        if (low_in_y) {
+            try w.writeAll("    tay\n");
+        } else try self.storeSoftwareStackScratchA(layout, "zeropage_math_tmp");
+        try w.writeAll("    txa\n");
+        try self.emitSoftwareStackOperandByte(layout, operand, 1, mnemonic);
+        try w.writeAll("    tax\n");
+        if (low_in_y) {
+            try w.writeAll("    tya\n");
+        } else try self.loadSoftwareStackScratchA(layout, "zeropage_math_tmp");
     }
 
     fn hasPrivateStackLayout(self: *Emitter) !bool {
@@ -2025,22 +2392,28 @@ const Emitter = struct {
         return allowed;
     }
 
-    fn emitSoftwareStackMathScratchWord(self: *Emitter, layout: frame_layout.FrameLayout, op: StackMathOp) !void {
+    fn emitSoftwareStackMathScratchWord(self: *Emitter, layout: frame_layout.FrameLayout, op: StackMathOp, zero_low: bool) !void {
         const scratch = layout.findSlot("zeropage_math_tmp") orelse return error.MissingStackScratch;
+        if (scratch.size < 2) return error.MissingStackScratch;
         const offset: u8 = @truncate(scratch.offset);
         const w = &self.out.writer;
         const carry, const mnemonic = switch (op) {
             .add => .{ "clc", "adc" },
             .sub => .{ "sec", "sbc" },
         };
-        try w.print(
-            \\    ldy #${x:0>2}
-            \\    {s}
-            \\    {s} (zeropage_stack_fp),y
-            \\    sta (zeropage_stack_fp),y
-            \\    txa
-            \\
-        , .{ offset, carry, mnemonic });
+        if (try self.knownStackSlotAddress(layout, scratch, 2)) |address| {
+            // Proven absolute scratch never consumes Y between these two
+            // transfers. Keep the RHS intact and return low-result N/Z.
+            try w.print("    {s}\n", .{carry});
+            if (!zero_low) try w.print("    {s} ${x:0>4}\n", .{ mnemonic, address });
+            try w.print("    tay\n    txa\n    {s} ${x:0>4}\n    tax\n    tya\n", .{ mnemonic, address + 1 });
+            return;
+        }
+        try w.print("    ldy #${x:0>2}\n    {s}\n", .{ offset, carry });
+        if (!zero_low) try w.print("    {s} (zeropage_stack_fp),y\n", .{mnemonic});
+        // RHS publication and the low-result scratch store remain identical.
+        // Only a proved zero low read/arithmetic is omitted in binary mode.
+        try w.writeAll("    sta (zeropage_stack_fp),y\n    txa\n");
         const compact = self.optimizeSoftwareStack();
         if (compact) {
             try w.writeAll("    iny\n");
@@ -6569,6 +6942,17 @@ const Emitter = struct {
         }
     }
 
+    fn canSimplifyWordLowZero(self: *Emitter) !bool {
+        if (self.word_low_zero_allowed) |allowed| return allowed;
+        const options = self.program.zeropage_options;
+        const allowed = self.program.zeropage_module == null and options.modules == null and
+            options.memory.placements.len == 0 and options.image.load_addr >= 0x0200 and
+            !inline_asm.referencesText(self.program.functions, anyAssemblyText) and
+            !try placement_domains.observesMovableImage(self.allocator, self.program, .{ .start = options.image.load_addr, .end = options.image.address_limit });
+        self.word_low_zero_allowed = allowed;
+        return allowed;
+    }
+
     fn emitImmediateBinaryMath(self: *Emitter, function_name: []const u8, binary: ast.BinaryExpr, op: MathOp, word: bool) !bool {
         // A literal has no effects. Addition can select it on either side;
         // subtraction must preserve the original operand order.
@@ -6576,6 +6960,8 @@ const Emitter = struct {
             (if (op == .add) exprIntLiteral(binary.lhs.*) else null) orelse return false;
         const value = if (exprIntLiteral(binary.rhs.*) != null) binary.lhs.* else binary.rhs.*;
         const w = &self.out.writer;
+        const zero_low = word and @as(u8, @truncate(literal)) == 0 and try self.canSimplifyWordLowZero();
+        if (zero_low) try w.print("; zeropage_word_low_zero immediate={d} op={s}\n", .{ literal, @tagName(op) });
         if (word) {
             try self.emitExprToAX(function_name, value);
         } else {
@@ -6583,7 +6969,11 @@ const Emitter = struct {
         }
         const carry = if (op == .add) "clc" else "sec";
         const instruction = if (op == .add) "adc" else "sbc";
-        try w.print("    {s}\n    {s} #{d}\n", .{ carry, instruction, @as(u8, @truncate(literal)) });
+        try w.print("    {s}\n", .{carry});
+        // Under the source D-clear ABI, adding/subtracting zero neither
+        // changes the low value nor propagates carry/borrow to the high byte.
+        // The high operation still defines C/V and PLA supplies final low NZ.
+        if (!zero_low) try w.print("    {s} #{d}\n", .{ instruction, @as(u8, @truncate(literal)) });
         if (word) {
             // PHA/TXA preserve carry/borrow between the low and high bytes.
             // Save the low result on the hardware stack, avoiding global scratch
@@ -8389,36 +8779,58 @@ const Emitter = struct {
         if (layout.byte_size > 255) return error.UnsupportedStackFrameTooLarge;
 
         const w = &self.out.writer;
-        try w.writeAll(
-            \\    lda zeropage_stack_sp
-            \\    sta zeropage_stack_fp
-            \\    lda zeropage_stack_sp+1
-            \\    sta zeropage_stack_fp+1
-            \\
-        );
-        try self.emitSoftwareStackEnsureAvailable(layout.byte_size);
+        const stack = self.program.zeropage_options.stack.?;
+        const known_base = layout.byte_size <= stack.size and try self.staticCallerHasBasePointers(function_name);
         const publish_checked_end = layout.byte_size != 0 and
             canPublishStackBeforeArguments(callee.params, call.args) and try self.hasPrivateStackLayout();
-        if (publish_checked_end) {
-            // On success the guard leaves the checked end in A:X (high:low).
-            // FP still names the start of the parameter area.
-            try w.writeAll("    stx zeropage_stack_sp\n    sta zeropage_stack_sp+1\n");
+        if (known_base) {
+            // Keep subsequent dynamic guard IDs stable even when this check
+            // has a compile-time result. Undersized reservations stay general.
+            if (layout.byte_size != 0 or layout.had_reservation) _ = self.nextStackGuardLabel();
+            if (publish_checked_end) try self.emitKnownStackBaseEnd(layout.byte_size);
+        } else {
+            try w.writeAll(
+                \\    lda zeropage_stack_sp
+                \\    sta zeropage_stack_fp
+                \\    lda zeropage_stack_sp+1
+                \\    sta zeropage_stack_fp+1
+                \\
+            );
+            if (layout.byte_size == 0 and layout.had_reservation) _ = self.nextStackGuardLabel();
+            try self.emitSoftwareStackEnsureAvailable(layout.byte_size);
+            if (publish_checked_end) try w.writeAll("    stx zeropage_stack_sp\n    sta zeropage_stack_sp+1\n");
         }
 
         for (callee.params, 0..) |param, index| {
             const arg = call.args[index];
             if (frame_layout.exprContainsCall(arg)) return error.UnsupportedStackFrameBridgeArgument;
             const slot = layout.findSlot(param.name) orelse return error.UnknownVariable;
+            const width: u16 = if (isWideValueType(param.ty)) 2 else 1;
+            const slot_end = @as(u32, slot.offset) + width;
+            const direct_address: ?u16 = if (known_base and slot.kind == .param and
+                slot.size == width and slot_end <= layout.byte_size and slot_end <= stack.size)
+                stack.base + slot.offset
+            else
+                null;
             if (isWideValueType(param.ty)) {
                 try self.emitExprToAXExpected(function_name, arg, param.ty);
-                try self.storeSoftwareStackPointerAX("zeropage_stack_fp", slot.offset);
+                if (direct_address) |address| {
+                    // The private parameter ABI is in memory. Keep X and the
+                    // low/high write order; no continuation needs the indirect
+                    // copy's high byte in A or its offset in Y.
+                    try w.print("    sta ${x:0>4}\n    stx ${x:0>4}\n", .{ address, address + 1 });
+                } else try self.storeSoftwareStackPointerAX("zeropage_stack_fp", slot.offset);
             } else {
                 try self.emitExprToAExpected(function_name, arg, param.ty);
-                try self.storeSoftwareStackPointerA("zeropage_stack_fp", slot.offset);
+                if (direct_address) |address| {
+                    try w.print("    sta ${x:0>4}\n", .{address});
+                } else try self.storeSoftwareStackPointerA("zeropage_stack_fp", slot.offset);
             }
         }
 
-        if (!publish_checked_end) try self.emitSoftwareStackAdvanceStackPointerUnchecked(layout.byte_size);
+        if (!publish_checked_end) {
+            if (known_base) try self.emitKnownStackBaseEnd(layout.byte_size) else try self.emitSoftwareStackAdvanceStackPointerUnchecked(layout.byte_size);
+        }
         try self.emitModuleRelocationAnchor(callee.name);
         try w.print("    jsr {s}\n", .{callee.name});
 
@@ -8445,25 +8857,36 @@ const Emitter = struct {
         }
     }
 
+    fn staticCallerHasBasePointers(self: *Emitter, name: []const u8) !bool {
+        if (self.known_stack_bases == null)
+            self.known_stack_bases = try stack_states.knownBaseFunctions(self.allocator, self.program);
+        for (self.program.functions, 0..) |function, index| {
+            if (std.mem.eql(u8, function.name, name)) return self.known_stack_bases.?[index];
+        }
+        return false;
+    }
+
+    fn emitKnownStackBaseEnd(self: *Emitter, size: u16) !void {
+        const base = self.program.zeropage_options.stack.?.base;
+        const top = base + size;
+        for ([_][]const u8{ "", "+1" }, [_]u4{ 0, 8 }) |suffix, shift| {
+            const old_byte: u8 = @truncate(base >> shift);
+            const new_byte: u8 = @truncate(top >> shift);
+            if (old_byte != new_byte)
+                try self.out.writer.print("    lda #${x:0>2}\n    sta zeropage_stack_sp{s}\n", .{ new_byte, suffix });
+        }
+    }
+
     fn canRewritePrivateStackBridge(self: *Emitter) !bool {
         if (self.private_stack_bridge) |allowed| return allowed;
-        const image = self.program.zeropage_options.image;
-        // Keep the original bridge when source can observe resident addresses
-        // that change when its instructions or return cells shrink.
-        const allowed = try self.hasPrivateStackLayout() and
-            !try placement_domains.observesMovableImage(self.allocator, self.program, .{
-                .start = image.load_addr,
-                .end = image.address_limit,
-            });
+        const allowed = try frame_layout.canRewritePrivateStack(self.allocator, self.program);
         self.private_stack_bridge = allowed;
         return allowed;
     }
 
     fn canSpillNestedStackReturn(self: *Emitter) !bool {
         if (self.private_nested_stack_return) |allowed| return allowed;
-        const allowed = self.program.zeropage_options.image.load_addr >= 0x200 and
-            try self.canRewritePrivateStackBridge() and
-            !try placement_domains.observesMovableImage(self.allocator, self.program, .{ .start = 0x100, .end = 0x200 });
+        const allowed = try frame_layout.canElideLiteralMathScratch(self.allocator, self.program);
         self.private_nested_stack_return = allowed;
         return allowed;
     }

@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round187/native/source-liveness-tests.py", line 9, in <module>
+    check('explicit accumulator reads A before ROR writes carry','    txa\n    ror a\n    lda #4\n',A|NZ,False)
+    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round187/native/source-liveness-tests.py", line 8, in check
+    lines=('; zeropage_section_begin owner=function:f kind=code\nf:\n'+body+'    rts\n; zeropage_section_end owner=function:f kind=code\n').splitlines();observed=dead(lines,3,set(),mask,owner_index=2);assert observed==expected,(name,observed,expected);rows.append(dict(name=name,expected=expected))
+                                                                                                                                                                                                                ^^^^^^^^^^^^^^^^^^
+AssertionError: ('explicit accumulator reads A before ROR writes carry', True, False)

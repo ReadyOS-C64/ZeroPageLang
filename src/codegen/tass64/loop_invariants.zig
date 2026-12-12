@@ -2,6 +2,8 @@ const std = @import("std");
 const machine = @import("instruction.zig");
 const storage = @import("storage_model.zig");
 const pointers = @import("pointer_reuse.zig");
+const private_stack_memory = @import("private_stack_memory.zig");
+const stack_pointer_proof = @import("stack_pointer_proof.zig");
 
 pub const Function = struct { name: []const u8, first: usize, end: usize };
 const Plan = struct { start: usize, source: []const u8 };
@@ -40,6 +42,11 @@ pub const Analysis = struct {
     source_width: u32 = 2,
     allow_unknown_reads: bool = false,
     allow_pointer_scratch_writes: bool = false,
+    preserve_decimal_mode: bool = false,
+    require_closed_calls: bool = false,
+    require_owned_reads: bool = false,
+    private_stack: ?private_stack_memory.Domain = null,
+    stack_certificate: ?stack_pointer_proof.Certificate = null,
     callers: std.ArrayList([]const u8) = .empty,
 
     fn callSafe(self: *Analysis, name: []const u8) anyerror!bool {
@@ -47,38 +54,85 @@ pub const Analysis = struct {
         const function = for (self.functions) |function| {
             if (std.mem.eql(u8, function.name, name)) break function;
         } else return false;
+        if (self.require_closed_calls) {
+            var first: ?[]const u8 = null;
+            var last: ?[]const u8 = null;
+            for (self.lines[function.first..function.end]) |raw| {
+                const line = trim(raw);
+                if (line.len == 0 or line[0] == ';') continue;
+                if (first == null) first = line;
+                last = line;
+            }
+            const entry = first orelse return false;
+            if (entry.len != name.len + 1 or entry[entry.len - 1] != ':' or !std.mem.eql(u8, entry[0..name.len], name)) return false;
+            const terminal = machine.Instruction.parse(last orelse return false) orelse return false;
+            if (terminal.op != .rts and terminal.op != .jmp) return false;
+        }
         try self.callers.append(self.allocator, name);
         defer _ = self.callers.pop();
-        for (self.lines[function.first..function.end]) |raw| {
+        for (self.lines[function.first..function.end], function.first..) |raw, index| {
             const line = trim(raw);
             if (std.mem.startsWith(u8, line, "; inline asm")) return false;
             if (line.len == 0 or line[0] == ';' or std.mem.endsWith(u8, line, ":")) continue;
             const inst = machine.Instruction.parse(line) orelse return false;
-            if (!try self.instructionSafe(inst, function)) return false;
+            if (!try self.instructionSafeAt(inst, function, index)) return false;
         }
         return true;
     }
 
     pub fn instructionSafe(self: *Analysis, inst: machine.Instruction, function: Function) anyerror!bool {
+        return self.instructionSafeAt(inst, function, null);
+    }
+
+    pub fn instructionSafeAt(self: *Analysis, inst: machine.Instruction, function: Function, raw: ?usize) anyerror!bool {
         if (inst.op == .jsr) return inst.operand == .direct and inst.operand.direct.offset == 0 and try self.callSafe(inst.operand.direct.name);
         if (inst.op == .rts) return true;
-        if (isFlow(inst.op)) return inst.operand == .direct and inst.operand.direct.offset == 0 and hasLabel(self.lines[function.first..function.end], inst.operand.direct.name);
+        if (isFlow(inst.op)) {
+            if (inst.operand != .direct or inst.operand.direct.offset != 0) return false;
+            if (hasLabel(self.lines[function.first..function.end], inst.operand.direct.name)) return true;
+            return if (self.stack_certificate) |certificate|
+                certificate.overflow_trap and std.mem.eql(u8, inst.operand.direct.name, "zeropage_stack_overflow_trap")
+            else
+                false;
+        }
         const effect = inst.effects();
         if (effect.barrier) return false;
+        if (self.preserve_decimal_mode and effect.writes & machine.d != 0) return false;
+        if (self.require_closed_calls and effect.writes & machine.sp != 0 and inst.op != .pha and inst.op != .pla) return false;
+        if (effect.memory == .read or effect.memory == .write or effect.memory == .read_write) {
+            if (inst.operand == .indirect and raw != null) {
+                if (self.stack_certificate) |certificate| {
+                    if (self.private_stack) |domain| {
+                        const owner = self.model.frames.items[self.source.frame];
+                        if (owner.valid and owner.ordinary_ram and owner.lower >= 0x200 and owner.upper <= 0xa000 and
+                            @as(u64, self.source.offset) + self.source_width <= owner.bytes and
+                            domain.start >= 0xc000 and domain.end <= 0xd000 and raw.? < certificate.accesses.len and certificate.accesses[raw.?]) return true;
+                    }
+                }
+            }
+        }
         switch (effect.memory) {
             .none, .stack => return true,
             .write, .read_write => {
+                if (self.private_stack) |domain| if (domain.covers(self.model.*, self.source, self.source_width, inst)) return true;
                 if (inst.operand != .direct) return false;
                 if (self.allow_pointer_scratch_writes and std.mem.eql(u8, inst.operand.direct.name, "zeropage_ptr_tmp") and
                     (inst.operand.direct.offset == 0 or inst.operand.direct.offset == 1)) return true;
                 const written = self.model.resolve(inst.operand.direct, 1) orelse return false;
                 return self.model.disjoint(self.source, self.source_width, written, 1);
             },
-            .read => return self.allow_unknown_reads or switch (inst.operand) {
-                .direct => |reference| self.model.resolve(reference, 1) != null,
-                .indexed => |indexed| self.model.indexedReadIsRam(indexed.base),
-                .address => |address| address >= 0x0200 and (address < 0xd000 or address >= 0xe000),
-                else => false,
+            .read => {
+                if (self.private_stack) |domain| if (domain.covers(self.model.*, self.source, self.source_width, inst)) return true;
+                return if (self.require_owned_reads) switch (inst.operand) {
+                    .direct => |reference| self.model.resolveObject(reference, 1) != null,
+                    .indexed => |indexed| self.model.resolveObject(indexed.base, 256) != null,
+                    else => false,
+                } else self.allow_unknown_reads or switch (inst.operand) {
+                    .direct => |reference| self.model.resolve(reference, 1) != null,
+                    .indexed => |indexed| self.model.indexedReadIsRam(indexed.base),
+                    .address => |address| address >= 0x0200 and (address < 0xd000 or address >= 0xe000),
+                    else => false,
+                };
             },
         }
     }

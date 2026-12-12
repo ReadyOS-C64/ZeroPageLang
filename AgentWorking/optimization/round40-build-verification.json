@@ -1,0 +1,78 @@
+{
+  "status": "accepted",
+  "compiler_sha256": "efe4fcad17c309eff3bbbd2731202541fdf9b8ae71ff0219524c57c505a0197b",
+  "prior_compiler_sha256": "34b994f92b2be98a0c8b6f5afa37c236666c285f85944782011e5b3d26cc5c61",
+  "units": 756,
+  "host": {
+    "language_pass": 174,
+    "compile_fail": 546,
+    "runtime_fail": 7,
+    "smoke": 109
+  },
+  "other": {
+    "sections": 74,
+    "demos": 96,
+    "report_tests": 8
+  },
+  "measurement": {
+    "sources": 289,
+    "smaller": 72,
+    "larger": 0,
+    "prg_delta": -1746,
+    "faster": 70,
+    "slower": 2,
+    "slower_rows": [
+      {
+        "source": "tests/fixtures/emu/lang/pass/optimization_reference/scalars_oscar64_records_soa.zp64",
+        "before_bytes": 1413,
+        "after_bytes": 1410,
+        "before_cycles": 11072,
+        "after_cycles": 11086
+      },
+      {
+        "source": "tests/fixtures/emu/lang/pass/optimization_reference/zero_page_oscar64_records_soa.zp64",
+        "before_bytes": 1413,
+        "after_bytes": 1410,
+        "before_cycles": 11072,
+        "after_cycles": 11086
+      }
+    ]
+  },
+  "proofs": {
+    "graph_native_pairs": 655360,
+    "graph_native_D_pairs": 327680,
+    "graphs": 40,
+    "selected_graphs": 24,
+    "RAM_masks": 0,
+    "independent_final_assembler_cases": 76,
+    "source_core_profiles_reused": 3,
+    "production_core_full_assembly_replays": 3,
+    "fresh_slow_layout_source_executions": 4
+  },
+  "invariants": {
+    "full_label_sequences": 289,
+    "zero_page_policy_records": 289,
+    "saved_module_placement_control_PRGs": 103,
+    "frozen_source_files": 100
+  },
+  "scope": "Final post-ZP inverse-branch/JMP deletion under known-control/code-observer/section/mode/ASM and module/loader/placement guards. Full input/target identity history retained. SoA regressions14cycles from indexed-page penalties explicitly included. No localplacement/stackoverlay/newlanguage/ABI. Latest actualVICE/ROM R30, not rerunthisbatch.",
+  "sha256": {
+    "build/opt-after/round40/zp64c": "efe4fcad17c309eff3bbbd2731202541fdf9b8ae71ff0219524c57c505a0197b",
+    "build/opt-after/round40/unit.log": "fe341d226691e4f335c7f3cc364f49107825649dba5d15e639ea26bde1715ade",
+    "build/opt-after/round40/host.log": "58c5e3c1c634776e0e6d224d6975a443d10bffa8606ece90d2f17bca38c0c084",
+    "build/opt-after/round40/build.log": "986aa38652f78b59fc1979b436d368a466aaaff984ad08347b9d1abff321635d",
+    "build/opt-after/round40/sections-e2e-report.log": "ebcc7a7d267894505a1562fd3276f0604f5d9a9282215d724befb4cfd03e8626",
+    "build/opt-after/round40/core-selection.jsonl": "d58531fab4c2d1f4133c611b73d46bf02a8b30a922f55957c7e0736d9f8e9595",
+    "build/opt-after/round40/core-profile-binding-v2.json": "c58d9d2d14e6f1c57a95e27f8babd301ea2fcc2b9dbaee9103427e2ecf1528e3",
+    "build/opt-after/round40/slower-layout-proof.json": "cb7f3a5ba7ee0a776c8411e266773fd07a2cd17f866ce5f2f61bfe79816f7fd6",
+    "build/opt-after/round40/trace_layout.py": "55534b75c7e166400ddf22bdf25cc5e4d475e28b6e138fa46aad6d927b8886f6",
+    "AgentWorking/optimization/round40-source-freeze.json": "ab4349c567469189240925135d6357b5e0eb2cf22ae155d049ab3c63eef34ab4",
+    "AgentWorking/optimization/round40-before.jsonl": "cdf762f2a2851eef27bd3175db416e320db941c9df0b8f9fb9cf1612b2c0f1ac",
+    "AgentWorking/optimization/round40-after.jsonl": "5fd6f520b079c2efda095c784afe9c12b4fa91db29bbd6001010d2a11e21a3c7",
+    "AgentWorking/optimization/round40-comparison.md": "46aa751e7d1c33d0f1d00848d881b31119f50d108eb9948fd6889d75b171c9f8",
+    "AgentWorking/optimization/round40-corpus-invariants.json": "089f882ae2dfe3f591c852b7757eae9c4fc3c3fb7e0370734614bd2a07a2dca7",
+    "AgentWorking/optimization/round40-native-provenance.json": "64de517018b55ffb734d4b1ab29c68aca32e585c2778d2ec29e82c4cca063b46",
+    "AgentWorking/optimization/round40-core-profiles.json": "dd728d7fb6ac171caf594f999ec731905292767f1e76d49b0b2dbe22d5ffbeff",
+    "AgentWorking/optimization/round40-cumulative-summary.json": "b89d177a17c19a5bd7284a1ee69897167c5a64183ff7e0e2f4b53474c202eb85"
+  }
+}

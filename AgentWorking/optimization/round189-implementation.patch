@@ -1,0 +1,378 @@
+--- a/src/codegen/tass64/readonly_parameter_alias.zig
++++ b/src/codegen/tass64/readonly_parameter_alias.zig
+@@ -195,10 +195,25 @@
+     // Preserve all actual loads, raw registers, flags and source events. Only
+     // the two stores disappear. No control entry or call may skip the snapshot;
+     // no write may change either caller byte until the last inlined read.
++    var stack_depth: usize = 0;
+     for (lines[stores - 2 .. span.end], stores - 2..) |raw, index| {
+         const line = trim(raw);
+         if (line.len == 0 or line[0] == ';') continue;
+         const inst = machine.Instruction.parse(line) orelse return false;
++        // All original hardware operations remain. Their addresses are below
++        // $0200, disjoint from both complete ordinary-RAM words. Bound a
++        // relative LIFO window: never consume an earlier caller temporary or
++        // leave a new temporary live beyond the final inlined read.
++        if (same(line, "pha")) {
++            if (stack_depth == 255) return false;
++            stack_depth += 1;
++            continue;
++        }
++        if (same(line, "pla")) {
++            if (stack_depth == 0) return false;
++            stack_depth -= 1;
++            continue;
++        }
+         const effect = inst.effects();
+         if (effect.barrier or effect.memory == .stack or (effect.reads | effect.writes) & machine.sp != 0) return false;
+         if (inst.operand == .none) continue;
+@@ -215,7 +230,7 @@
+             }
+         } else if (!storage.claimedScratch(lines, ref)) return false;
+     }
+-    return true;
++    return stack_depth == 0;
+ }
+ 
+ /// Coalesce readonly ordinary-RAM word parameters of uniquely inlined private
+@@ -329,7 +344,7 @@
+     for ([_][]const u8{
+         "    inc run_state\n",   "    inc run_state+1\n",  "    sta run_state\n", "    sta run_state-1+1\n",
+         "    sta leaf_state\n",  "    stx leaf_state+1\n", "    sta $2000\n",     "    sta (ptr),y\n",
+-        "    sta run_state,x\n", "    jsr helper\n",       "    pha\n    pla\n",  "    php\n    plp\n",
++        "    sta run_state,x\n", "    jsr helper\n",       "    pla\n    pha\n",  "    php\n    plp\n",
+         "    sed\n",             "interior:\n",            "    bne run\n",
+     }) |intervening| {
+         const text = try std.mem.concat(test_allocator, u8, &.{ head, intervening, body, test_tail });
+@@ -403,3 +418,41 @@
+     program.zeropage_options.stack = .{ .base = 0xc800, .size = 256 };
+     try std.testing.expect((try rewrite(test_allocator, program, head ++ body ++ test_tail)) == null);
+ }
++test "readonly alias preserves balanced hardware temporaries in later arguments and body" {
++    for ([_][]const u8{
++        "    pha\n    pla\n",
++        "    pha\n    lda #3\n    pha\n    lda #0\n    pla\n    pla\n",
++    }) |temporary| {
++        const input = try std.mem.concat(test_allocator, u8, &.{ head, temporary, body, test_tail });
++        defer test_allocator.free(input);
++        try check(test_source, input, true);
++        const inner = try std.mem.replaceOwned(u8, test_allocator, head ++ body ++ test_tail, "    adc leaf_state\n", "    adc leaf_state\n    pha\n    lda #3\n    pha\n    pla\n    pla\n");
++        defer test_allocator.free(inner);
++        try check(test_source, inner, true);
++        const parsed = try parser.parseSource(test_allocator, test_source);
++        defer parsed.deinit(test_allocator);
++        const result = (try rewrite(test_allocator, parsed.program, input)).?;
++        defer test_allocator.free(result);
++        try std.testing.expect(std.mem.indexOf(u8, result, temporary) != null);
++    }
++}
++test "readonly alias rejects stack underflow leaks SP and flag-stack observers" {
++    for ([_][]const u8{
++        "    pla\n",          "    pha\n",             "    pla\n    pha\n",            "    pha\n    pla\n    pla\n",
++        "    tsx\n",          "    txs\n",             "    pha\n    tsx\n    pla\n",   "    php\n    plp\n",
++        "    pha\n    plp\n", "    pha #1\n    pla\n", "    pha\ninterior:\n    pla\n", "    pha\n    jsr helper\n    pla\n",
++    }) |temporary| {
++        const input = try std.mem.concat(test_allocator, u8, &.{ head, temporary, body, test_tail });
++        defer test_allocator.free(input);
++        try check(test_source, input, false);
++    }
++}
++test "readonly alias bounds hardware temporary window without wrapping a full page" {
++    var text: std.Io.Writer.Allocating = .init(test_allocator);
++    defer text.deinit();
++    try text.writer.writeAll(head);
++    for (0..256) |_| try text.writer.writeAll("    pha\n");
++    for (0..256) |_| try text.writer.writeAll("    pla\n");
++    try text.writer.writeAll(body ++ test_tail);
++    try check(test_source, text.written(), false);
++}
+--- a/scripts/call_calibration_measure.py
++++ b/scripts/call_calibration_measure.py
+@@ -126,7 +126,7 @@
+     return image
+ 
+ 
+-def run_workload(lib, machine, row):
++def run_workload(lib, machine, row, *, case_source=cases, required_inputs=required_input_offsets):
+     artifact = HERE / row['artifact']
+     prg = artifact.read_bytes()
+     assert SHA(artifact) == row['files']['workload.prg']
+@@ -140,7 +140,7 @@
+     accum = Counter()
+     all_samples = []
+     seen_buffers = set()
+-    for case in cases(row['workload']):
++    for case in case_source(row['workload']):
+         image = seed_memory(prg, origin, end, case)
+         caller_stack = bytes(image[0x1F8:0x200])
+         edge_canaries = {INPUT - 1: image[INPUT - 1], INPUT + len(case.inputs): image[INPUT + len(case.inputs)],
+@@ -162,7 +162,7 @@
+         expected_shims = {'prog8': 6, 'prog8-nosysinit': 2}.get(row['compiler'], 0)
+         assert stats[6] == expected_shims, (row['compiler'], row['workload'], stats[6])
+         assert image[INPUT:INPUT + len(case.inputs)] == case.inputs
+-        input_offsets = required_input_offsets(row['workload'], case)
++        input_offsets = required_inputs(row['workload'], case)
+         assert all(trace[INPUT + i] & 0x04 for i in input_offsets), (row['compiler'], row['workload'], case.name, 'result-relevant input bytes must be read inside the measured call')
+         assert not any(trace[INPUT + i] & 0x2A for i in range(len(case.inputs))), 'benchmark input is read-only'
+         assert image[OUTPUT:OUTPUT + len(case.outputs)] == case.outputs, (
+--- /dev/null
++++ b/scripts/parameter_alias_protocol.py
+@@ -0,0 +1,32 @@
++"""Runtime XOR/word-parameter profile, separate from original calling workloads."""
++from call_calibration_protocol import Case, COUNTS, SEEDS, word
++
++
++def oracle(seed, count):
++    value = seed
++    for index in range(count):
++        value = ((value ^ 0x8100) + index + 3) & 0xFFFF
++    return value
++
++
++def cases(workload):
++    if workload != 'xor':
++        raise ValueError(workload)
++    for seed in SEEDS:
++        for count in COUNTS:
++            yield Case(f'seed_{seed}_count_{count}', word(seed) + bytes((count,)),
++                       word(oracle(seed, count)), count=count)
++    yield Case('canonical_seed_65535_count_255', word(65535) + bytes((255,)), word(2173), count=255)
++
++
++def required_input_offsets(workload, case):
++    if workload != 'xor':
++        raise ValueError(workload)
++    return (0, 1, 2)
++
++
++assert oracle(65535, 255) == 2173
++assert oracle(0, 8) == 52
++assert oracle(33023, 3) == 523
++assert oracle(32768, 127) == 9150
++assert oracle(255, 254) == 31612
+--- /dev/null
++++ b/scripts/run_parameter_alias_calibration.py
+@@ -0,0 +1,69 @@
++"""Compile and measure matched static/stack XOR/word calling examples.
++
++Uses the existing Peddle runner and memory accounting with a separate integer
++oracle. A separate direct static XOR profile exercises multi-argument preparation.
++Original branch/leaf/nested source and measurement profiles stay intact.
++"""
++import argparse
++import json
++import os
++from pathlib import Path
++import shutil
++import sys
++
++from call_calibration_measure import make_machine, run_workload
++from parameter_alias_protocol import cases, required_input_offsets
++from run_call_calibration import ROOT, command_tool, run, sha
++
++
++def main():
++    if not __debug__:
++        raise SystemExit('Verification requires assertions; do not use Python -O.')
++    parser = argparse.ArgumentParser(description=__doc__)
++    parser.add_argument('--output', type=Path, required=True)
++    parser.add_argument('--compiler', type=Path, default=ROOT / 'zig-out/bin/zp64c')
++    parser.add_argument('--library', type=Path, required=True)
++    args = parser.parse_args()
++    output = args.output.resolve()
++    output.mkdir(parents=True, exist_ok=True)
++    compiler = output / 'zp64c-frozen'
++    if compiler.exists():
++        if sha(compiler) != sha(args.compiler):
++            raise RuntimeError('output belongs to a different compiler; use another directory')
++    else:
++        shutil.copy2(args.compiler.resolve(), compiler)
++    env = dict(os.environ, ZEROPAGE_64TASS=str(command_tool('ZEROPAGE_64TASS', '64tass', '64tass')))
++    rows = []
++    for variant, relative_source in (('static', 'examples/benchmarks/calls/xor_static.zp64'),
++                                     ('stack', 'examples/benchmarks/calls/xor_stack.zp64'),
++                                     ('direct-static', 'tests/fixtures/optimization/readonly_parameters_xor_runtime.zp64'),
++                                     ('addition-static', 'tests/fixtures/optimization/readonly_parameters_add_runtime.zp64')):
++        source = ROOT / relative_source
++        folder = output / variant
++        folder.mkdir(exist_ok=True)
++        artifact = folder / 'workload.prg'
++        command = [compiler, 'compile', source, '-o', artifact]
++        run(command, folder, folder / 'compile.log', env)
++        rows.append(dict(compiler='zeropage-xor-' + variant, compiler_sha256=sha(compiler),
++                         workload='leaf' if variant=='addition-static' else 'xor', source_profile='xor-word-parameters', source=str(source),
++                         source_sha256=sha(source), command=list(map(str, command)), artifact=str(artifact),
++                         software_stack=dict(base=0xC800, capacity=256, zp_sp=0xF7, zp_fp=0xF9) if variant == 'stack' else None,
++                         files={'workload.prg': sha(artifact)}))
++    manifest = output / 'xor-builds.json'
++    manifest.write_text(json.dumps(rows, indent=2) + '\n')
++    lib, machine = make_machine(args.library.resolve())
++    try:
++        measured = [run_workload(lib, machine, row) if row['workload']=='leaf' else
++                    run_workload(lib, machine, row, case_source=cases,
++                                 required_inputs=required_input_offsets) for row in rows]
++    finally:
++        lib.calibration_destroy(machine)
++    assert len(measured) == 4 and sum(row['cases'] for row in measured) == 900
++    (output / 'xor-measurements.json').write_text(json.dumps(dict(status='green',
++        runner_sha256=sha(args.library), manifest_sha256=sha(manifest), rows=measured), indent=2) + '\n')
++    for row in measured:
++        print(row['compiler'], row['cases'], row['footprint']['prg_bytes'], row['metrics']['cycles'])
++
++
++if __name__ == '__main__':
++    main()
+--- /dev/null
++++ b//Users/karlprosserpp/dev/c64projects/zig64/examples/benchmarks/calls/xor_static.zp64
+@@ -0,0 +1,37 @@
++memory {
++    region inputs: c64 at 0xc100 size 4;
++    region outputs: c64 at 0xc110 size 2;
++    image prg { address_limit = 0xc000; }
++}
++
++fn workload_xor(state: u16) u16 {
++    return state ^ 0x8100;
++}
++
++fn workload_step(state: u16, input: u16)  u16 {
++    const changed: u16 = workload_xor(state);
++    return changed + input;
++}
++fn workload_run(seed: u16, count: u8) u16 {
++    var state: u16 = seed;
++    var i: u16 = 0;
++    while (i < count) {
++        state = workload_step(state, i + 3);
++        i += 1;
++    }
++    return state;
++}
++
++// A word-returning API retains its raw return-state boundary.
++fn workload_root(seed: u16, count: u8) callconv(.static) u16 {
++    return workload_run(seed, count);
++}
++
++fn benchmark() callconv(.static) void {
++    const seed: *volatile u16 = @ptrFromInt(0xc100);
++    const count: *volatile u8 = @ptrFromInt(0xc102);
++    const output: *volatile u16 = @ptrFromInt(0xc110);
++    output.* = workload_root(seed.*, count.*);
++}
++
++export fn main() void { benchmark(); }
+--- /dev/null
++++ b//Users/karlprosserpp/dev/c64projects/zig64/examples/benchmarks/calls/xor_stack.zp64
+@@ -0,0 +1,39 @@
++memory {
++    region inputs: c64 at 0xc100 size 4;
++    region outputs: c64 at 0xc110 size 2;
++    region frames: c64 at 0xc800 size 256;
++    stack in frames;
++    image prg { address_limit = 0xc000; }
++}
++
++fn workload_xor(state: u16) u16 {
++    return state ^ 0x8100;
++}
++
++fn workload_step(state: u16, input: u16) callconv(.stack) u16 {
++    const changed: u16 = workload_xor(state);
++    return changed + input;
++}
++fn workload_run(seed: u16, count: u8) u16 {
++    var state: u16 = seed;
++    var i: u16 = 0;
++    while (i < count) {
++        state = workload_step(state, i + 3);
++        i += 1;
++    }
++    return state;
++}
++
++// A word-returning API retains its raw return-state boundary.
++fn workload_root(seed: u16, count: u8) callconv(.static) u16 {
++    return workload_run(seed, count);
++}
++
++fn benchmark() callconv(.static) void {
++    const seed: *volatile u16 = @ptrFromInt(0xc100);
++    const count: *volatile u8 = @ptrFromInt(0xc102);
++    const output: *volatile u16 = @ptrFromInt(0xc110);
++    output.* = workload_root(seed.*, count.*);
++}
++
++export fn main() void { benchmark(); }
+--- /dev/null
++++ b//Users/karlprosserpp/dev/c64projects/zig64/tests/fixtures/optimization/readonly_parameters_xor_runtime.zp64
+@@ -0,0 +1,33 @@
++memory {
++    region inputs: c64 at 0xc100 size 4;
++    region outputs: c64 at 0xc110 size 2;
++    image prg { address_limit = 0xc000; }
++}
++
++fn workload_step(state: u16, input: u16)  u16 {
++    const changed: u16 = state ^ 0x8100;
++    return changed + input;
++}
++fn workload_run(seed: u16, count: u8) u16 {
++    var state: u16 = seed;
++    var i: u16 = 0;
++    while (i < count) {
++        state = workload_step(state, i + 3);
++        i += 1;
++    }
++    return state;
++}
++
++// A word-returning API retains its raw return-state boundary.
++fn workload_root(seed: u16, count: u8) callconv(.static) u16 {
++    return workload_run(seed, count);
++}
++
++fn benchmark() callconv(.static) void {
++    const seed: *volatile u16 = @ptrFromInt(0xc100);
++    const count: *volatile u8 = @ptrFromInt(0xc102);
++    const output: *volatile u16 = @ptrFromInt(0xc110);
++    output.* = workload_root(seed.*, count.*);
++}
++
++export fn main() void { benchmark(); }
+--- /dev/null
++++ b//Users/karlprosserpp/dev/c64projects/zig64/tests/fixtures/optimization/readonly_parameters_add_runtime.zp64
+@@ -0,0 +1,33 @@
++memory {
++    region inputs: c64 at 0xc100 size 4;
++    region outputs: c64 at 0xc110 size 2;
++    image prg { address_limit = 0xc000; }
++}
++
++fn workload_step(state: u16, input: u16)  u16 {
++    const changed: u16 = input + 0x8100;
++    return state + changed;
++}
++fn workload_run(seed: u16, count: u8) u16 {
++    var state: u16 = seed;
++    var i: u16 = 0;
++    while (i < count) {
++        state = workload_step(state, i + 3);
++        i += 1;
++    }
++    return state;
++}
++
++// A word-returning API retains its raw return-state boundary.
++fn workload_root(seed: u16, count: u8) callconv(.static) u16 {
++    return workload_run(seed, count);
++}
++
++fn benchmark() callconv(.static) void {
++    const seed: *volatile u16 = @ptrFromInt(0xc100);
++    const count: *volatile u8 = @ptrFromInt(0xc102);
++    const output: *volatile u16 = @ptrFromInt(0xc110);
++    output.* = workload_root(seed.*, count.*);
++}
++
++export fn main() void { benchmark(); }

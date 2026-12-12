@@ -1,0 +1,173 @@
+{
+  "status": "green",
+  "method": "Actual normal CLI images, same full-word source engine and runtime inputs; only wrapper parameter ABI/arena differs. Source D-clear ABI. Complete AXYP/SP, own JSR/RTS bytes, ordered ordinary/compiler writes, all non-code final RAM; source and packet cuts include owned frames, arena, all ZP and all 256 hardware stack bytes. No opcode/flag/parameter/source substitutions.",
+  "before_compiler_sha256": "e6822e82649f33c830dd5b1b735cfde5dc79a65df53ba2ed6f69e79581c76cd1",
+  "after_compiler_sha256": "5b9379f2acb1021e8a63f866c1b1408256235bd4404394b43ffdfa15ad9e2c8b",
+  "rows": [
+    {
+      "mode": "static",
+      "source": "examples/benchmarks/arithmetic/divide_static.zp64",
+      "source_sha256": "d4b7ab83f2ba1043de3b7a263ef65bdcdd699c3b59f7f1e3ce3679e4648afde0",
+      "input_sha256": "89c7883246ead4cb888c36b2f7e99c29ed0a4438bc8b43f184d82e39104f370b",
+      "before": "build/opt-after/round263/divide/static-before.prg",
+      "after": "build/opt-after/round263/divide/static-after.prg",
+      "prg_bytes": [
+        504,
+        504
+      ],
+      "working_bytes": 29,
+      "arena_reserved_bytes": 0,
+      "packet": {
+        "owner": "math_divide",
+        "extent": 50,
+        "variant": 18,
+        "start": 2122,
+        "end": 2172
+      },
+      "metrics": {
+        "status": "green",
+        "pairs": 5879,
+        "oracles": 5879,
+        "benchmark_cycles": [
+          44630619,
+          41808699
+        ],
+        "total_cycles": [
+          44701167,
+          41879247
+        ],
+        "packet_cuts_per_phase": 376256,
+        "source_and_packet_cuts_per_phase": 446804,
+        "real_jsrs_per_phase": 29395,
+        "own_return_bytes_per_phase": 58790,
+        "hardware_peak": [
+          8,
+          8
+        ],
+        "arena_highwater": [
+          0,
+          0
+        ],
+        "zero_page_bytes": [
+          2,
+          2
+        ]
+      },
+      "rejected_actual_opcode_faults": [
+        {
+          "name": "lost-seed",
+          "address": 2129,
+          "expected_return_code": 5,
+          "diagnostic": "pair1 args0/1 flags24 valid1/1 oracle1 data0 cpu1 cuts0 writes0 peak8/8 high0/0 cycles8274/7794",
+          "sha256": "7d32ca8b49f2c30e887b69a5ee1e8ca5e48a595adf0d1525eb103baf215b72fa"
+        },
+        {
+          "name": "carry-only",
+          "address": 2162,
+          "expected_return_code": 5,
+          "diagnostic": "pair1 args0/1 flags24 valid1/1 oracle1 data1 cpu1 cuts0 writes1 peak8/8 high0/0 cycles8274/7794",
+          "sha256": "ba1663c9f8db3a102c52f2ac076011785b5f7a4eb79691df10fffbca8ef40ba8"
+        }
+      ]
+    },
+    {
+      "mode": "stack",
+      "source": "examples/benchmarks/arithmetic/divide_stack.zp64",
+      "source_sha256": "b3e59ae122ed620d97561d0a21df299b8b532487931aa3549a2314f39f05df8b",
+      "input_sha256": "54d0705c96133ecb50f7791ac6685ef868173860e53dee287889220c710c12b2",
+      "before": "build/opt-after/round263/divide/stack-before.prg",
+      "after": "build/opt-after/round263/divide/stack-after.prg",
+      "prg_bytes": [
+        568,
+        568
+      ],
+      "working_bytes": 23,
+      "arena_reserved_bytes": 256,
+      "packet": {
+        "owner": "math_divide",
+        "extent": 50,
+        "variant": 18,
+        "start": 2134,
+        "end": 2184
+      },
+      "metrics": {
+        "status": "green",
+        "pairs": 5879,
+        "oracles": 5879,
+        "benchmark_cycles": [
+          45770415,
+          42948495
+        ],
+        "total_cycles": [
+          45935027,
+          43113107
+        ],
+        "packet_cuts_per_phase": 376256,
+        "source_and_packet_cuts_per_phase": 446804,
+        "real_jsrs_per_phase": 29395,
+        "own_return_bytes_per_phase": 58790,
+        "hardware_peak": [
+          8,
+          8
+        ],
+        "arena_highwater": [
+          8,
+          8
+        ],
+        "zero_page_bytes": [
+          6,
+          6
+        ]
+      },
+      "rejected_actual_opcode_faults": [
+        {
+          "name": "lost-seed",
+          "address": 2141,
+          "expected_return_code": 5,
+          "diagnostic": "pair1 args0/1 flags24 valid1/1 oracle1 data0 cpu1 cuts0 writes0 peak8/8 high8/8 cycles8499/8019",
+          "sha256": "fce1a576d3373a2119a537c8f0653780ccad1403605b7a87d16ec6fa7d1fc861"
+        },
+        {
+          "name": "carry-only",
+          "address": 2174,
+          "expected_return_code": 5,
+          "diagnostic": "pair1 args0/1 flags24 valid1/1 oracle1 data1 cpu1 cuts0 writes1 peak8/8 high8/8 cycles8499/8019",
+          "sha256": "340dd305e35ceb26ea726cec90f4f080f7e11b7ba4335a40aa510da17f2366f7"
+        }
+      ]
+    }
+  ],
+  "sha256": {
+    "tests/perf/word_funnel_peddle.cpp": "a8a9f248fa5857802a5e6aec1758f48de2502923b05ea4fdc6517b4515fea3a1",
+    "/Users/karlprosserpp/dev/c64projects/zig64/scripts/verify_word_funnel.py": "332b02fd8c5500e9cb009d7379a3ca44e7e9cc293f4d52a02f7b35e3191c5d5e",
+    "build/opt-after/round263/divide/word-funnel-native": "9d826e59b30cbd037318b5fa8e42decf8003ca508dbbb51477f3ea0e782da657",
+    "build/opt-after/round263/divide/static-before.prg.log": "0f25d81470d8d867f73f14ba3d5d5ab516d076736240fb4d1ce845eb6f35e67d",
+    "build/opt-after/round263/divide/static-after.prg.zpmap.json": "428608b615ce2dc1926fced8055e80c2f551a1edf213fecce09ca969cbda2ea6",
+    "build/opt-after/round263/divide/stack-after.prg.zpmap.json": "c7f094681bce079cb696e54e428771eaa4a1d409e1d9193c03c5bb8702bf725b",
+    "build/opt-after/round263/divide/stack-lost-seed-fault.prg": "fce1a576d3373a2119a537c8f0653780ccad1403605b7a87d16ec6fa7d1fc861",
+    "build/opt-after/round263/divide/static-before.prg.labels": "d61a2591af47f60b8b24ee9c35554dfee0840e7844b2238260951c8c5ef5a62d",
+    "build/opt-after/round263/divide/static-after.prg.log": "8a1889f2d12ae81ca1b321474dfed33fc1d910203089a8c040d6f291ad15a905",
+    "build/opt-after/round263/divide/stack-after.prg.asm": "9fd85bf7054806ea010a09f81eb726c4c82e95dca05b6f090a97f6364a219edc",
+    "build/opt-after/round263/divide/stack-before.prg.log": "edf3262114f3c4ec80c07e6bac1e4ed0a9efc053a43c1f330eba1ef6ffeaf944",
+    "build/opt-after/round263/divide/static-before.prg.asm": "ed2800569b021559d9f65265ec0a9c220cac4ac9820724c5fe69e7cbd59f361c",
+    "build/opt-after/round263/divide/static-after.prg": "baa06c0e690fd3bb445b26aa5f3fb663004360dcb24e32343b0f81b9f54bb906",
+    "build/opt-after/round263/divide/stack-after.prg": "1b3fe823663e37afba5de6c31402537aa3a89c296790a1bbb2ef7cf8094f2eb9",
+    "build/opt-after/round263/divide/stack-carry-only-fault.prg": "340dd305e35ceb26ea726cec90f4f080f7e11b7ba4335a40aa510da17f2366f7",
+    "build/opt-after/round263/divide/static-after.prg.asm": "5c1ec9d396840dafe1a9c4fe306f32399c8723e26acda2c41993c474a318dd81",
+    "build/opt-after/round263/divide/static-carry-only-fault.prg": "ba1663c9f8db3a102c52f2ac076011785b5f7a4eb79691df10fffbca8ef40ba8",
+    "build/opt-after/round263/divide/stack-after.prg.labels": "33a65f1a902dfb61d2c7a19f59769a383fe1fc9dd6e0ea628610839de63867ee",
+    "build/opt-after/round263/divide/static-after.prg.labels": "687d2da1c914a382d1cfdb4888f9888f3317e12a604abab64d2078e01474860a",
+    "build/opt-after/round263/divide/static-before.prg.zpmap.json": "38cee4d8b14673ff290cc52fb6e27a1115c43e417fe4abf111b7e78d5187d97b",
+    "build/opt-after/round263/divide/static-lost-seed-fault.prg": "7d32ca8b49f2c30e887b69a5ee1e8ca5e48a595adf0d1525eb103baf215b72fa",
+    "build/opt-after/round263/divide/stack-after.prg.log": "47e30f88a9147f3b619873b359cd5cb31e2648f623b5df85d9542899859e2fd1",
+    "build/opt-after/round263/divide/stack-before.prg.zpmap.json": "3962eb58aeb6df559610e9abf2b4c946fdd538dc3b415b3a065661e9a7360927",
+    "build/opt-after/round263/divide/stack-before.prg": "8be6eda0dfb7913cb8ec1fde3b33973d4a20a0d58c13deaf0d9413062c7faff7",
+    "build/opt-after/round263/divide/stack-before.prg.asm": "d7007395a2f35e21fbd0498b704dabdfc46031fcd33d248433440885041e4479",
+    "build/opt-after/round263/divide/static-before.prg": "cc76290eba11ecdda39507ca7e21a6b0a9b9639fa1450e1dfd6e743df0d1b2fc",
+    "build/opt-after/round263/divide/stack-before.prg.labels": "e47a9d8b2bf0dbaa4952e04c5eb7d3c7ab3c324f09554a2b5abdad67f2371b72",
+    "build/opt-after/round263/divide/stack.plan": "57aa021099a722c7bcafd82ca677b40dc5ea6372c2133d4b56c20d09781a69f1",
+    "build/opt-after/round263/divide/static.plan": "0174384ae30c1f966c21121907fbd92ef8890c07eb5c27d5e279c96780047bc5",
+    "build/opt-after/round263/divide/static-native.log": "7ecfdab67a865b5a6bc23e156e23e35be41340b7f5dcf316f9eab2ff825a74f0",
+    "build/opt-after/round263/divide/stack-native.log": "35c75495952f92df32d08ecf91cd4212f677582717bf16566e9f9adf98697129"
+  }
+}

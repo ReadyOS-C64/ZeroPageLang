@@ -1,0 +1,572 @@
+--- a/src/codegen/tass64/byte_bound_induction.zig
++++ b/src/codegen/tass64/byte_bound_induction.zig
+@@ -8,6 +8,7 @@
+ const cfg = @import("cfg_dead_values.zig");
+ const frame_layout = @import("frame_layout.zig");
+ const private_stack_memory = @import("private_stack_memory.zig");
++const stack_pointer_proof = @import("stack_pointer_proof.zig");
+ 
+ const Plan = struct { top: usize, body: usize, tail: usize, done: usize, slot: []const u8, location: storage.Location, function: loops.Function };
+ const Edit = union(enum) { none, drop, zero, header: struct { slot: []const u8, keep_x: bool }, latch: []const u8 };
+@@ -62,8 +63,16 @@
+         .direct => |ref| model.ordinaryStorage(graph.raw.items, ref, 1, true),
+         else => false,
+     };
+-    if (!byte_bound or !stemLabel(nodes[top + 8], stem, "body")) return null;
+-    const done_name = target(nodes[top + 7], .bcs) orelse return null;
++    if (!byte_bound) return null;
++    var body_index = top + 8;
++    const done_name = target(nodes[top + 7], .bcs) orelse blk: {
++        // A runtime BRK keeps the earlier general branch shortener disabled.
++        // Accept the equivalent emitted guard before stack-aware shortening.
++        body_index = top + 9;
++        if (body_index >= nodes.len or !same(target(nodes[top + 7], .bcc) orelse return null, layout.label(nodes[body_index].text) orelse return null)) return null;
++        break :blk target(nodes[top + 8], .jmp) orelse return null;
++    };
++    if (!stemLabel(nodes[body_index], stem, "body")) return null;
+     const done = graph.target(done_name) orelse return null;
+     if (done <= top + 17 or !stemLabel(nodes[done], stem, "done")) return null;
+     const tail = done - 9;
+@@ -72,7 +81,7 @@
+         !exact(nodes[tail + 6], .adc, slot, 1) or !exact(nodes[tail + 7], .sta, slot, 1) or
+         !same(target(nodes[tail + 8], .jmp) orelse return null, name)) return null;
+     for (nodes[top - 4 .. done + 1]) |node| if (node.zone != .code or node.scope != nodes[top].scope) return null;
+-    return .{ .top = top, .body = top + 8, .tail = tail, .done = done, .slot = slot, .location = location, .function = function };
++    return .{ .top = top, .body = body_index, .tail = tail, .done = done, .slot = slot, .location = location, .function = function };
+ }
+ 
+ fn entriesSafe(graph: layout.Analysis, plan: Plan) bool {
+@@ -84,6 +93,7 @@
+         if (to < plan.top - 4 or to >= plan.done) continue;
+         if (inst.op == .jsr or from < plan.body or from >= plan.done) {
+             if (from == plan.top + 4 and to == plan.top + 6 and inst.op == .bne) continue;
++            if (plan.body == plan.top + 9 and from == plan.top + 7 and to == plan.body and inst.op == .bcc) continue;
+             return false;
+         }
+         if (to == plan.top) continue; // the latch or a body continue
+@@ -129,12 +139,17 @@
+         (try private_stack_memory.prove(a, program, graph.raw.items)) orelse return null
+     else
+         null;
++    const stack_certificate = if (private_stack != null and std.mem.indexOf(u8, assembly, "(zeropage_stack_") != null)
++        try stack_pointer_proof.prove(a, graph, &model, private_stack.?, functions.items)
++    else
++        null;
++    defer if (stack_certificate) |certificate| certificate.deinit(a);
+     var plans: std.ArrayList(Plan) = .empty;
+     defer plans.deinit(a);
+     for (graph.nodes.items, 0..) |_, top| {
+         const plan = match(graph, model, functions.items, top) orelse continue;
+         if (program.findFunction(plan.function.name) == null or frame_layout.effectivePolicy(program, plan.function.name) != .static or !entriesSafe(graph, plan)) continue;
+-        var proof: loops.Analysis = .{ .allocator = a, .model = &model, .lines = graph.raw.items, .functions = functions.items, .source = plan.location, .source_width = 2, .preserve_decimal_mode = true, .require_closed_calls = true, .require_owned_reads = true, .private_stack = private_stack };
++        var proof: loops.Analysis = .{ .allocator = a, .model = &model, .lines = graph.raw.items, .functions = functions.items, .source = plan.location, .source_width = 2, .preserve_decimal_mode = true, .require_closed_calls = true, .require_owned_reads = true, .private_stack = private_stack, .stack_certificate = stack_certificate };
+         defer proof.callers.deinit(a);
+         var safe = true;
+         for (graph.nodes.items[plan.body + 1 .. plan.tail]) |node| {
+@@ -143,7 +158,7 @@
+                 safe = false;
+                 break;
+             };
+-            if (!try proof.instructionSafe(inst, plan.function)) {
++            if (!try proof.instructionSafeAt(inst, plan.function, node.index)) {
+                 safe = false;
+                 break;
+             }
+@@ -152,7 +167,9 @@
+     }
+     if (plans.items.len == 0) return null;
+     if (has_stack) {
+-        if (!try image.permitsPrivateStackRewrite(a, graph, program)) return null;
++        if (stack_certificate != null) {
++            if (!try image.permitsPrivateStackRewriteWithOverflowTrap(a, graph, program)) return null;
++        } else if (!try image.permitsPrivateStackRewrite(a, graph, program)) return null;
+     } else if (!try image.permitsLocalShrink(a, graph, program)) return null;
+     const edits = try a.alloc(Edit, graph.raw.items.len);
+     defer a.free(edits);
+--- a/src/codegen/tass64/loop_invariants.zig
++++ b/src/codegen/tass64/loop_invariants.zig
+@@ -3,6 +3,7 @@
+ const storage = @import("storage_model.zig");
+ const pointers = @import("pointer_reuse.zig");
+ const private_stack_memory = @import("private_stack_memory.zig");
++const stack_pointer_proof = @import("stack_pointer_proof.zig");
+ 
+ pub const Function = struct { name: []const u8, first: usize, end: usize };
+ const Plan = struct { start: usize, source: []const u8 };
+@@ -45,6 +46,7 @@
+     require_closed_calls: bool = false,
+     require_owned_reads: bool = false,
+     private_stack: ?private_stack_memory.Domain = null,
++    stack_certificate: ?stack_pointer_proof.Certificate = null,
+     callers: std.ArrayList([]const u8) = .empty,
+ 
+     fn callSafe(self: *Analysis, name: []const u8) anyerror!bool {
+@@ -68,24 +70,47 @@
+         }
+         try self.callers.append(self.allocator, name);
+         defer _ = self.callers.pop();
+-        for (self.lines[function.first..function.end]) |raw| {
++        for (self.lines[function.first..function.end], function.first..) |raw, index| {
+             const line = trim(raw);
+             if (std.mem.startsWith(u8, line, "; inline asm")) return false;
+             if (line.len == 0 or line[0] == ';' or std.mem.endsWith(u8, line, ":")) continue;
+             const inst = machine.Instruction.parse(line) orelse return false;
+-            if (!try self.instructionSafe(inst, function)) return false;
++            if (!try self.instructionSafeAt(inst, function, index)) return false;
+         }
+         return true;
+     }
+ 
+     pub fn instructionSafe(self: *Analysis, inst: machine.Instruction, function: Function) anyerror!bool {
++        return self.instructionSafeAt(inst, function, null);
++    }
++
++    pub fn instructionSafeAt(self: *Analysis, inst: machine.Instruction, function: Function, raw: ?usize) anyerror!bool {
+         if (inst.op == .jsr) return inst.operand == .direct and inst.operand.direct.offset == 0 and try self.callSafe(inst.operand.direct.name);
+         if (inst.op == .rts) return true;
+-        if (isFlow(inst.op)) return inst.operand == .direct and inst.operand.direct.offset == 0 and hasLabel(self.lines[function.first..function.end], inst.operand.direct.name);
++        if (isFlow(inst.op)) {
++            if (inst.operand != .direct or inst.operand.direct.offset != 0) return false;
++            if (hasLabel(self.lines[function.first..function.end], inst.operand.direct.name)) return true;
++            return if (self.stack_certificate) |certificate|
++                certificate.overflow_trap and std.mem.eql(u8, inst.operand.direct.name, "zeropage_stack_overflow_trap")
++            else
++                false;
++        }
+         const effect = inst.effects();
+         if (effect.barrier) return false;
+         if (self.preserve_decimal_mode and effect.writes & machine.d != 0) return false;
+         if (self.require_closed_calls and effect.writes & machine.sp != 0 and inst.op != .pha and inst.op != .pla) return false;
++        if (effect.memory == .read or effect.memory == .write or effect.memory == .read_write) {
++            if (inst.operand == .indirect and raw != null) {
++                if (self.stack_certificate) |certificate| {
++                    if (self.private_stack) |domain| {
++                        const owner = self.model.frames.items[self.source.frame];
++                        if (owner.valid and owner.ordinary_ram and owner.lower >= 0x200 and owner.upper <= 0xa000 and
++                            @as(u64, self.source.offset) + self.source_width <= owner.bytes and
++                            domain.start >= 0xc000 and domain.end <= 0xd000 and raw.? < certificate.accesses.len and certificate.accesses[raw.?]) return true;
++                    }
++                }
++            }
++        }
+         switch (effect.memory) {
+             .none, .stack => return true,
+             .write, .read_write => {
+--- a/src/root.zig
++++ b/src/root.zig
+@@ -66,6 +66,7 @@
+     _ = @import("stack_reverse_literal_tests.zig");
+     _ = @import("mixed_induction_tests.zig");
+     _ = @import("stack_register_values_tests.zig");
++    _ = @import("stack_pointer_induction_tests.zig");
+     _ = @import("codegen/tass64/short_saves.zig");
+     _ = @import("codegen/tass64/literal_pointer_io.zig");
+     _ = @import("codegen/tass64/word_store.zig");
+--- /dev/null
++++ b/src/codegen/tass64/stack_pointer_proof.zig
+@@ -0,0 +1,326 @@
++const std = @import("std");
++const machine = @import("instruction.zig");
++const layout = @import("branch_layout.zig");
++const storage = @import("storage_model.zig");
++const loops = @import("loop_invariants.zig");
++const private = @import("private_stack_memory.zig");
++
++pub const Certificate = struct {
++    accesses: []bool,
++    overflow_trap: bool,
++
++    pub fn deinit(self: Certificate, a: std.mem.Allocator) void {
++        a.free(self.accesses);
++    }
++};
++
++const State = struct {
++    registers: [3]?u8 = @splat(null),
++    // C, Z, N, V. Unknown flags take both successors.
++    flags: [4]?bool = @splat(null),
++    cells: []?u8,
++
++    fn nz(self: *State, value: ?u8) void {
++        self.flags[1] = if (value) |v| v == 0 else null;
++        self.flags[2] = if (value) |v| v & 0x80 != 0 else null;
++    }
++
++    fn meet(self: *State, other: State) bool {
++        var changed = false;
++        for (&self.registers, other.registers) |*value, incoming| if (value.* != null and value.* != incoming) {
++            value.* = null;
++            changed = true;
++        };
++        for (&self.flags, other.flags) |*value, incoming| if (value.* != null and value.* != incoming) {
++            value.* = null;
++            changed = true;
++        };
++        for (self.cells, other.cells) |*value, incoming| if (value.* != null and value.* != incoming) {
++            value.* = null;
++            changed = true;
++        };
++        return changed;
++    }
++};
++
++const Engine = struct {
++    a: std.mem.Allocator,
++    graph: layout.Analysis,
++    model: *const storage.Model,
++    domain: private.Domain,
++    functions: []const loops.Function,
++    starts: []usize,
++    bindings: std.StringHashMap(u16),
++    accesses: []bool,
++    active: std.ArrayList([]const u8) = .empty,
++    // Bounds allocation and repeated interprocedural dataflow, independently
++    // of source execution time. Exhaustion declines this optional proof.
++    budget: usize = 8_000_000,
++
++    fn copy(self: *Engine, state: State) !State {
++        if (state.cells.len > self.budget) return error.Unproven;
++        self.budget -= state.cells.len;
++        var result = state;
++        result.cells = try self.a.dupe(?u8, state.cells);
++        return result;
++    }
++
++    fn numeric(self: *Engine, address: u32) !?usize {
++        if (address < 2 or address > 65535) return error.Unproven;
++        if (address < 256) return @intCast(address);
++        if (address >= self.domain.start and address < self.domain.end)
++            return @intCast(256 + address - self.domain.start);
++        // A fixed absolute address cannot silently alias an imprecisely
++        // placed symbolic cell, or a code byte whose meaning may move.
++        if (!(address >= 0x200 and (address < 0xa000 or (address >= 0xc000 and address < 0xd000)))) return error.Unproven;
++        for (self.model.frames.items) |frame| {
++            if (!frame.valid or !frame.ordinary_ram or (address >= frame.lower and address < frame.upper)) return error.Unproven;
++        }
++        return null; // Ordinary disjoint external data has unknown contents.
++    }
++
++    fn named(self: *Engine, reference: machine.Symbol) !?usize {
++        if (self.bindings.get(reference.name)) |base| {
++            const address = @as(i64, base) + reference.offset;
++            if (address < 0 or address > 65535) return error.Unproven;
++            return self.numeric(@intCast(address));
++        }
++        const location = self.model.resolve(reference, 1) orelse return error.Unproven;
++        const frame = self.model.frames.items[location.frame];
++        if (frame.lower < 0x200 or frame.upper > 0xa000) return error.Unproven;
++        return self.starts[location.frame] + location.offset;
++    }
++
++    fn cell(self: *Engine, state: State, operand: machine.Operand, raw: usize) !?usize {
++        return switch (operand) {
++            .address => |address| try self.numeric(address),
++            .direct => |reference| try self.named(reference),
++            .indirect => |text| indirect: {
++                if (!std.mem.startsWith(u8, text, "(") or !std.mem.endsWith(u8, text, "),y")) return error.Unproven;
++                const name = text[1 .. text.len - 3];
++                const base = self.bindings.get(name) orelse return error.Unproven;
++                if (base < 2 or base >= 255) return error.Unproven;
++                const low = state.cells[base] orelse return error.Unproven;
++                const high = state.cells[base + 1] orelse return error.Unproven;
++                const y = state.registers[2] orelse return error.Unproven;
++                const address = @as(u32, low) + (@as(u32, high) << 8) + y;
++                if (std.mem.eql(u8, name, "zeropage_stack_sp") or std.mem.eql(u8, name, "zeropage_stack_fp")) {
++                    if (address < self.domain.start or address >= self.domain.end) return error.Unproven;
++                    self.accesses[raw] = true;
++                }
++                break :indirect try self.numeric(address);
++            },
++            else => error.Unproven,
++        };
++    }
++
++    fn read(self: *Engine, state: State, operand: machine.Operand, raw: usize) !?u8 {
++        if (operand == .immediate) {
++            const value = machine.integer(operand.immediate) orelse return null;
++            return if (value <= 255) @intCast(value) else error.Unproven;
++        }
++        return if (try self.cell(state, operand, raw)) |index| state.cells[index] else null;
++    }
++
++    fn step(self: *Engine, state: *State, inst: machine.Instruction, raw: usize) !void {
++        switch (inst.op) {
++            .lda, .ldx, .ldy => {
++                const index: usize = if (inst.op == .lda) 0 else if (inst.op == .ldx) 1 else 2;
++                state.registers[index] = try self.read(state.*, inst.operand, raw);
++                state.nz(state.registers[index]);
++            },
++            .sta, .stx, .sty => {
++                const index: usize = if (inst.op == .sta) 0 else if (inst.op == .stx) 1 else 2;
++                if (try self.cell(state.*, inst.operand, raw)) |cell_| state.cells[cell_] = state.registers[index];
++            },
++            .tax, .tay, .txa, .tya => {
++                const from: usize = if (inst.op == .txa) 1 else if (inst.op == .tya) 2 else 0;
++                const to: usize = if (inst.op == .tax) 1 else if (inst.op == .tay) 2 else 0;
++                state.registers[to] = state.registers[from];
++                state.nz(state.registers[to]);
++            },
++            .inx, .dex, .iny, .dey => {
++                const index: usize = if (inst.op == .inx or inst.op == .dex) 1 else 2;
++                if (state.registers[index]) |value| state.registers[index] = if (inst.op == .inx or inst.op == .iny) value +% 1 else value -% 1;
++                state.nz(state.registers[index]);
++            },
++            .clc => state.flags[0] = false,
++            .sec => state.flags[0] = true,
++            .clv => state.flags[3] = false,
++            .adc, .sbc => {
++                const rhs = try self.read(state.*, inst.operand, raw);
++                if (state.registers[0] != null and rhs != null and state.flags[0] != null) {
++                    const left = state.registers[0].?;
++                    const right = if (inst.op == .sbc) ~rhs.? else rhs.?;
++                    const sum = @as(u16, left) + right + @intFromBool(state.flags[0].?);
++                    const value: u8 = @truncate(sum);
++                    state.registers[0] = value;
++                    state.flags[0] = sum > 255;
++                    state.flags[3] = (~(left ^ right) & (left ^ value) & 0x80) != 0;
++                } else {
++                    state.registers[0] = null;
++                    state.flags[0] = null;
++                    state.flags[3] = null;
++                }
++                state.nz(state.registers[0]);
++            },
++            .cmp, .cpx, .cpy => {
++                const index: usize = if (inst.op == .cmp) 0 else if (inst.op == .cpx) 1 else 2;
++                const rhs = try self.read(state.*, inst.operand, raw);
++                if (state.registers[index] != null and rhs != null) {
++                    state.flags[0] = state.registers[index].? >= rhs.?;
++                    state.nz(state.registers[index].? -% rhs.?);
++                } else {
++                    state.flags[0] = null;
++                    state.nz(null);
++                }
++            },
++            .@"and", .ora, .eor => {
++                const rhs = try self.read(state.*, inst.operand, raw);
++                state.registers[0] = if (state.registers[0] != null and rhs != null) switch (inst.op) {
++                    .@"and" => state.registers[0].? & rhs.?,
++                    .ora => state.registers[0].? | rhs.?,
++                    else => state.registers[0].? ^ rhs.?,
++                } else null;
++                state.nz(state.registers[0]);
++            },
++            .inc, .dec, .asl, .lsr, .rol, .ror => {
++                if (inst.operand == .none) {
++                    state.registers[0] = null;
++                } else if (try self.cell(state.*, inst.operand, raw)) |index| state.cells[index] = null;
++                state.nz(null);
++                if (inst.op != .inc and inst.op != .dec) state.flags[0] = null;
++            },
++            .pha, .php, .cld, .nop => {},
++            .pla => {
++                state.registers[0] = null;
++                state.nz(null);
++            },
++            else => return error.Unproven,
++        }
++    }
++
++    fn overflow(self: *Engine, target: usize) bool {
++        return target + 1 < self.graph.nodes.items.len and layout.isStackOverflowTrap(self.graph.nodes.items, target + 1);
++    }
++
++    fn enqueue(self: *Engine, states: []?State, pending: *std.ArrayList(usize), first: usize, index: usize, state: State) !void {
++        if (index < first or index - first >= states.len) return error.Unproven;
++        const slot = &states[index - first];
++        if (slot.*) |*existing| {
++            if (!existing.meet(state)) return;
++        } else slot.* = try self.copy(state);
++        try pending.append(self.a, index);
++    }
++
++    fn function(self: *Engine, name: []const u8, incoming: State) anyerror!?State {
++        for (self.active.items) |active| if (std.mem.eql(u8, active, name)) return error.Unproven;
++        const entry = self.graph.target(name) orelse return error.Unproven;
++        if (self.graph.nodes.items[entry].zone == .data) return error.Unproven;
++        const source = for (self.functions) |f| {
++            if (std.mem.eql(u8, f.name, name)) break f;
++        } else {
++            // An actual RTS-only helper has no software-memory/register effect.
++            if (entry + 1 < self.graph.nodes.items.len and std.mem.eql(u8, self.graph.nodes.items[entry + 1].text, "rts")) return try self.copy(incoming);
++            return error.Unproven;
++        };
++        var end = entry;
++        while (end < self.graph.nodes.items.len and self.graph.nodes.items[end].index < source.end) : (end += 1) {}
++        if (self.graph.nodes.items[entry].index < source.first or end == entry) return error.Unproven;
++        const states = try self.a.alloc(?State, end - entry);
++        @memset(states, null);
++        var pending: std.ArrayList(usize) = .empty;
++        try self.enqueue(states, &pending, entry, entry, incoming);
++        try self.active.append(self.a, name);
++        defer _ = self.active.pop();
++        var returned: ?State = null;
++        while (pending.pop()) |index| {
++            const node = self.graph.nodes.items[index];
++            var state = try self.copy(states[index - entry].?);
++            if (layout.label(node.text) != null) {
++                try self.enqueue(states, &pending, entry, index + 1, state);
++                continue;
++            }
++            const inst = machine.Instruction.parse(node.text) orelse return error.Unproven;
++            if (inst.op == .rts) {
++                if (returned) |*result| {
++                    _ = result.meet(state);
++                } else returned = try self.copy(state);
++                continue;
++            }
++            if (inst.op == .jsr or inst.op == .jmp or layout.conditional(inst.op)) {
++                if (inst.operand != .direct or inst.operand.direct.offset != 0) return error.Unproven;
++                const target = self.graph.target(inst.operand.direct.name) orelse return error.Unproven;
++                if (inst.op == .jsr) {
++                    state = (try self.function(inst.operand.direct.name, state)) orelse continue;
++                } else {
++                    const flag: usize = switch (inst.op) {
++                        .bcc, .bcs => 0,
++                        .beq, .bne => 1,
++                        .bmi, .bpl => 2,
++                        else => 3,
++                    };
++                    const want = inst.op == .bcs or inst.op == .beq or inst.op == .bmi or inst.op == .bvs;
++                    const decision: ?bool = if (inst.op == .jmp) true else if (state.flags[flag]) |value| value == want else null;
++                    if (decision == null or decision.?) {
++                        if (!self.overflow(target)) try self.enqueue(states, &pending, entry, target, state);
++                    }
++                    if (inst.op == .jmp or decision == true) continue;
++                }
++            } else try self.step(&state, inst, node.index);
++            try self.enqueue(states, &pending, entry, index + 1, state);
++        }
++        return returned;
++    }
++};
++
++/// Constants start unknown at actual main entry. No source FP annotation is
++/// treated as a machine fact. Any unproved path/effect declines the certificate.
++pub fn prove(a: std.mem.Allocator, graph: layout.Analysis, model: *const storage.Model, domain: private.Domain, functions: []const loops.Function) !?Certificate {
++    var arena = std.heap.ArenaAllocator.init(a);
++    defer arena.deinit();
++    const scratch = arena.allocator();
++    const starts = try scratch.alloc(usize, model.frames.items.len);
++    var count: usize = @intCast(256 + domain.end - domain.start);
++    for (model.frames.items, 0..) |frame, index| {
++        starts[index] = count;
++        count += frame.bytes;
++        if (count > 8192) return null;
++    }
++    var bindings = std.StringHashMap(u16).init(scratch);
++    // Resolve literal equates and then aliases. Duplicate names decline even
++    // if their values agree. No expression/claim is guessed to be an address.
++    var names = std.StringHashMap(void).init(scratch);
++    for (graph.raw.items) |raw| {
++        const text = std.mem.trim(u8, raw, " \t\r");
++        const split = std.mem.indexOf(u8, text, " = ") orelse continue;
++        if (split == 0 or text[0] == ';' or text[0] == '*') continue;
++        const slot = try names.getOrPut(text[0..split]);
++        if (slot.found_existing) return null;
++        if (machine.integer(text[split + 3 ..])) |value| if (value <= 65535) try bindings.put(text[0..split], @intCast(value));
++    }
++    for (0..names.count()) |_| {
++        var changed = false;
++        for (graph.raw.items) |raw| {
++            const text = std.mem.trim(u8, raw, " \t\r");
++            const split = std.mem.indexOf(u8, text, " = ") orelse continue;
++            if (bindings.contains(text[0..split])) continue;
++            if (bindings.get(text[split + 3 ..])) |value| {
++                try bindings.put(text[0..split], value);
++                changed = true;
++            }
++        }
++        if (!changed) break;
++    }
++    const accesses = try scratch.alloc(bool, graph.raw.items.len);
++    @memset(accesses, false);
++    var engine: Engine = .{ .a = scratch, .graph = graph, .model = model, .domain = domain, .functions = functions, .starts = starts, .bindings = bindings, .accesses = accesses };
++    const cells = try scratch.alloc(?u8, count);
++    @memset(cells, null);
++    _ = engine.function("main", .{ .cells = cells }) catch |err| switch (err) {
++        error.Unproven => return null,
++        else => return err,
++    };
++    const trap = if (graph.target("zeropage_stack_overflow_trap")) |target| engine.overflow(target) else false;
++    return .{ .accesses = try a.dupe(bool, accesses), .overflow_trap = trap };
++}
+--- /dev/null
++++ b/src/stack_pointer_induction_tests.zig
+@@ -0,0 +1,76 @@
++const std = @import("std");
++const parser = @import("parser.zig");
++const pipeline = @import("codegen/tass64/pipeline.zig");
++const pass = @import("codegen/tass64/byte_bound_induction.zig");
++const a = std.testing.allocator;
++fn source() ![]u8 {
++    return std.Io.Dir.cwd().readFileAlloc(std.testing.io, "examples/benchmarks/calls/nested_stack.zp64", a, .limited(65536));
++}
++
++fn original(from: ?[]const u8, to: []const u8, accept: bool) !void {
++    const text = try source();
++    defer a.free(text);
++    try check(text, from, to, accept);
++}
++
++fn check(text: []const u8, from: ?[]const u8, to: []const u8, accept: bool) !void {
++    const parsed = try parser.parseSource(a, text);
++    defer parsed.deinit(a);
++    const raw = try pipeline.emitBeforeSingleCallLeaf(a, parsed.program);
++    defer a.free(raw);
++    if (from) |needle| try std.testing.expect(std.mem.indexOf(u8, raw, needle) != null);
++    const input = if (from) |needle| try std.mem.replaceOwned(u8, a, raw, needle, to) else try a.dupe(u8, raw);
++    defer a.free(input);
++    const output = try pass.rewrite(a, parsed.program, input);
++    defer if (output) |value| a.free(value);
++    try std.testing.expectEqual(accept, output != null);
++    if (output) |value| {
++        try std.testing.expect(std.mem.indexOf(u8, value, "zeropage_byte_bound counter=workload_run_i high=0") != null);
++        try std.testing.expect(std.mem.indexOf(u8, value, "    stx workload_run_i+1\n") != null);
++        try std.testing.expect(std.mem.indexOf(u8, value, "workload_run_i:\n    .word 0\n") != null);
++        try std.testing.expect(std.mem.indexOf(u8, value, "    inc workload_run_i\n    clv\n") != null);
++    }
++}
++
++test "pointer induction follows emitted nested pointer and saved link packets" {
++    try original(null, "", true);
++}
++
++test "pointer induction rejects forged initialization and parent link data" {
++    try original("    lda #$c8\n    sta zeropage_stack_sp+1\n", "    lda #0\n    sta zeropage_stack_sp+1\n", false);
++    try original("    lda zeropage_stack_fp+1\n    sta (zeropage_stack_sp),y\n", "    lda #0\n    sta (zeropage_stack_sp),y\n", false);
++}
++
++test "pointer induction rejects unknown Y and pointer equates" {
++    try original("    ldy #$06\n    lda (zeropage_stack_fp),y\n", "    ldy workload_run_count\n    lda (zeropage_stack_fp),y\n", false);
++    try original("zeropage_stack_sp = $f7", "zeropage_stack_sp = $f8", false);
++}
++
++test "pointer induction rejects foreign recursive and malformed trap controls" {
++    try original("    jsr workload_mix\n", "    jsr foreign\n", false);
++    try original("    jsr workload_mix\n", "    jsr workload_update\n", false);
++    try original("    brk\n    jmp zeropage_stack_overflow_trap\n", "    brk\n    nop\n    jmp zeropage_stack_overflow_trap\n", false);
++}
++
++test "pointer induction accepts page crossing exact fit and alternate pointer pair" {
++    const text = try source();
++    defer a.free(text);
++    const placed = try std.mem.replaceOwned(u8, a, text, "at 0xc800 size 256", "at 0xc8fd size 20");
++    defer a.free(placed);
++    const configured = try std.mem.replaceOwned(u8, a, placed, "stack in frames;", "stack in frames zp sp 0xe0 fp 0xe2;");
++    defer a.free(configured);
++    try check(configured, null, "", true);
++}
++
++test "pointer induction requires the exact emitted unsigned split guard" {
++    try original("    bcc while_0_body\n", "    bcs while_0_body\n", false);
++    try original("    jmp while_0_done\n", "    jmp while_0_body\n", false);
++}
++
++test "pointer induction follows both static and active stack caller contexts" {
++    const text = try source();
++    defer a.free(text);
++    const mixed = try std.mem.replaceOwned(u8, a, text, "export fn main() void { benchmark(); }", "fn relay(value:u16) callconv(.stack) void {benchmark();_=value;}\nexport fn main() void {benchmark();relay(1);}");
++    defer a.free(mixed);
++    try check(mixed, null, "", true);
++}

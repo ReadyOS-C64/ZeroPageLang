@@ -1,0 +1,29 @@
+"""Assemble actual compiler-pass primitive pairs and run independent NMOS grids."""
+import json,os,subprocess,sys
+from pathlib import Path
+sys.path.insert(0,'scripts');from optimization_report import digest
+from run_call_calibration import command_tool
+w=Path('build/opt-after/round195');out=w/'primitive';out.mkdir(exist_ok=True);shim=Path('src/.r195_primitive.zig');assert not shim.exists()
+profiles=[]
+for first in ('txa','lda f_v+1'):
+ for op in ('adc f_rhs','sbc f_rhs','and f_rhs','ora f_rhs','eor f_rhs','asl','lsr','rol','ror'):
+  name=first.split()[0]+'-'+op.split()[0];body='    ldx f_v+1\n    lda f_v\n    pha\n    '+first+'\n    '+op+'\n    tax\n    pla\n';profiles.append((name,len(profiles),body,0,3))
+for op in ('adc','sbc'):profiles.append(('decimal-refresh-'+op,len(profiles),'    lda f_v\n    '+op+' f_rhs\n    pha\n    pla\n',0,5))
+head='* = $2000\n; zeropage_section_begin owner=function:main kind=code\nmain:\n    jsr f\n    rts\n; zeropage_section_end owner=function:main kind=code\n; zeropage_section_begin owner=function:f kind=code\nf:\n';tail='primitive_endpoint:\n    ldy #17\nprimitive_padding:\n    nop\n    nop\n    rts\n; zeropage_section_end owner=function:f kind=code\n; zeropage_section_begin owner=function:f kind=static_frame\nf_v:\n    .word 0\nf_rhs:\n    .byte 0\n; zeropage_section_end owner=function:f kind=static_frame\n'
+source='const std=@import("std");const parser=@import("parser.zig");const pass=@import("codegen/tass64/register_temporaries.zig");const refresh=@import("codegen/tass64/dead_hardware_temporaries.zig");pub fn main(init:std.process.Init)!void {const a=init.gpa;const parsed=try parser.parseSource(a,"fn f(v:u16)u16{return v;}export fn main()void{_=f(7);}");defer parsed.deinit(a);\n'
+for name,_,body,_,_ in profiles:
+ raw=head+body+(tail.replace('primitive_endpoint:\n','primitive_endpoint:\n    bne primitive_flags_used\n    nop\nprimitive_flags_used:\n')if name.startswith('decimal-refresh')else tail);source+=' {const before='+json.dumps(raw)+';const after=(try '+('refresh'if name.startswith('decimal-refresh')else'pass')+'.rewrite(a,parsed.program,before)) orelse return error.MissingRewrite;defer a.free(after);try std.Io.Dir.cwd().writeFile(init.io,.{.sub_path='+json.dumps(str(out/(name+'-before.asm')))+',.data=before});try std.Io.Dir.cwd().writeFile(init.io,.{.sub_path='+json.dumps(str(out/(name+'-after.asm')))+',.data=after});}\n'
+source+='}\n';generated=out/'generator.zig';generated.write_text(source);shim.write_text(source);env=dict(os.environ,DEVELOPER_DIR='/Library/Developer/CommandLineTools',SDKROOT='/Library/Developer/CommandLineTools/SDKs/MacOSX26.5.sdk')
+try:
+ q=subprocess.run(['../zeropage-tooling/bin/zig','run',str(shim),'-lc','--sysroot',env['SDKROOT'],'--libc',str(Path('build/opt-after/round137/libc-sdk26.txt').resolve())],capture_output=True,text=True,env=env);(out/'generator.log').write_text(q.stdout+q.stderr);q.check_returncode()
+finally:shim.unlink()
+files=[Path(__file__),w/'primitive-check.cpp',generated,out/'generator.log',Path('src/codegen/tass64/register_temporaries.zig'),Path('src/codegen/tass64/dead_hardware_temporaries.zig'),Path('src/codegen/tass64/cfg_dead_values.zig'),Path('src/codegen/tass64/word_y_bridge.zig')];rows=[];plan=[str(len(profiles))]
+import re
+def labels(p):return {m[2]:int(m[1],16)for line in Path(str(p)+'.labels').read_text().splitlines()if(m:=re.fullmatch(r'al ([0-9a-fA-F]+) \.(.+)',line))}
+for name,kind,_,saved,cycles in profiles:
+ images=[];labs=[]
+ for phase in('before','after'):
+  asm=out/(name+'-'+phase+'.asm');prg=asm.with_suffix('.prg');q=subprocess.run([str(command_tool('ZEROPAGE_64TASS','64tass','64tass')),'--m65xx','--cbm-prg','--vice-labels','-l',str(prg)+'.labels','-o',str(prg),str(asm)],capture_output=True,text=True);log=asm.with_suffix('.log');log.write_text(q.stdout+q.stderr);q.check_returncode();files.extend((asm,prg,Path(str(prg)+'.labels'),log));images.append(prg);labs.append(labels(prg))
+ plan.append(' '.join(map(str,[name,kind,*images,*[l['f']for l in labs],*[l['f_v']for l in labs],*[l['primitive_endpoint']for l in labs],saved,cycles])));rows.append(dict(name=name,kind=kind,bytes_saved=saved,cycles_saved=cycles))
+planfile=out/'plan.txt';planfile.write_text('\n'.join(plan)+'\n');files.append(planfile);binary=w/'primitive-check';command=[str(command_tool('CXX','clang++','clang++')),'-std=c++20','-O2','-Ithird_party/peddle',str(w/'primitive-check.cpp'),*map(str,sorted(Path('third_party/peddle/Peddle').glob('*.cpp'))),'-o',str(binary)];q=subprocess.run(command,env=env,capture_output=True,text=True);build=out/'build.log';build.write_text(q.stdout+q.stderr);q.check_returncode();run=subprocess.run([str(binary),str(planfile)],capture_output=True,text=True);log=out/'run.log';log.write_text(run.stdout+run.stderr);run.check_returncode();files.extend((binary,build,log,Path('third_party/peddle/zeropage_peddle.cpp'),*sorted(Path('third_party/peddle/Peddle').glob('*.cpp'))))
+(out/'proof.json').write_text(json.dumps(dict(status='green',paired_cases=11755520,families=rows,build_command=command,method='Actual production Y-loan/decimal-refresh passes on20 assembled primitive families. Every high/operand byte pair across8 flag edges plus256 value samples for every remaining status (587776 nonduplicated pairs per family), in four rotating SP contexts including wrap. Exact A/X/P/SP at packet endpoint and final raw CPU after a genuine Y overwrite; new loan Y must equal saved low A and flags must reflect restored A. Every physical hardware callback/active byte remains except exact certified dead free-cell lifetime. Independent byte/NZ/balance and cycle oracles; high ALU instruction and actual memory access are identical, so arithmetic semantics are compared rather than duplicated. No source D-clear assumption. Pinned Peddle PLA dummy-read omission remains outside the hardware callback claim.',sha256={str(p):digest(p)for p in files}),indent=2)+'\n');print(run.stdout,end='')

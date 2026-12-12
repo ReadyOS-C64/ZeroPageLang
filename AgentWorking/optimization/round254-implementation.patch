@@ -1,0 +1,1150 @@
+--- a/src/codegen/tass64/finite_predicate.zig
++++ b/src/codegen/tass64/finite_predicate.zig
+@@ -0,0 +1,244 @@
++const std = @import("std");
++const ast = @import("../../ast.zig");
++fn same(a: []const u8, b: []const u8) bool {
++    return std.mem.eql(u8, a, b);
++}
++pub const Compare = enum { eq, ne, lt, lte, gt, gte };
++pub const Operand = union(enum) { literal: u8, parameter: u8 };
++pub const Condition = struct {
++    parameter: u8,
++    operand: Operand,
++    op: Compare,
++    pub fn matches(self: Condition, values: [3]u8) bool {
++        const x = values[self.parameter];
++        const y = switch (self.operand) {
++            .literal => |v| v,
++            .parameter => |p| values[p],
++        };
++        return switch (self.op) {
++            .eq => x == y,
++            .ne => x != y,
++            .lt => x < y,
++            .lte => x <= y,
++            .gt => x > y,
++            .gte => x >= y,
++        };
++    }
++};
++pub const Node = union(enum) {
++    literal: u16,
++    select: struct { condition: Condition, yes: *const Node, no: *const Node },
++    pub fn mask(self: Node, values: [3]u8) u16 {
++        return switch (self) {
++            .literal => |v| v,
++            .select => |s| if (s.condition.matches(values)) s.yes.mask(values) else s.no.mask(values),
++        };
++    }
++};
++pub const Plan = struct { function: ast.Function, induction: u8, count: u8, root: *const Node };
++fn param(f: ast.Function, name: []const u8) ?u8 {
++    for (f.params, 0..) |p, i| if (same(p.name, name)) return @intCast(i);
++    return null;
++}
++fn byteType(p: ast.Program, t: ast.Type) bool {
++    return t == .u8 or t == .bool or (t == .custom and p.findEnum(t.custom) != null);
++}
++fn constant(p: ast.Program, v: ast.Value) ?u8 {
++    return switch (v) {
++        .int => |n| std.math.cast(u8, n),
++        .char => |n| n,
++        .bool => |b| @intFromBool(b),
++        .field => |field| blk: {
++            const decl = p.findEnum(field.base) orelse return null;
++            for (decl.tags) |tag| if (same(tag.name, field.field)) break :blk tag.value;
++            break :blk null;
++        },
++        .enum_literal => |e| blk: {
++            const d = p.findEnum(e.enum_name orelse return null) orelse return null;
++            for (d.tags) |tag| if (same(tag.name, e.tag)) break :blk tag.value;
++            break :blk null;
++        },
++        else => null,
++    };
++}
++fn operand(p: ast.Program, f: ast.Function, e: ast.Expr) ?Operand {
++    if (e != .value) return null;
++    if (e.value == .ident) return .{ .parameter = param(f, e.value.ident) orelse return null };
++    return .{ .literal = constant(p, e.value) orelse return null };
++}
++fn eval(p: ast.Program, f: ast.Function, e: ast.Expr, values: [3]u8, depth: usize) ?u8 {
++    if (depth > 64) return null;
++    if (e == .value) {
++        const o = operand(p, f, e) orelse return null;
++        return switch (o) {
++            .literal => |n| n,
++            .parameter => |i| values[i],
++        };
++    }
++    if (e == .not) return @intFromBool((eval(p, f, e.not.*, values, depth + 1) orelse return null) == 0);
++    const pair: ast.BinaryExpr = switch (e) {
++        .eq => |x| x,
++        .ne => |x| x,
++        .lt => |x| x,
++        .lte => |x| x,
++        .gt => |x| x,
++        .gte => |x| x,
++        .bool_and => |x| x,
++        .bool_or => |x| x,
++        .bit_and => |x| x,
++        .bit_or => |x| x,
++        .bit_xor => |x| x,
++        else => return null,
++    };
++    const x = eval(p, f, pair.lhs.*, values, depth + 1) orelse return null;
++    const y = eval(p, f, pair.rhs.*, values, depth + 1) orelse return null;
++    return switch (e) {
++        .eq => @intFromBool(x == y),
++        .ne => @intFromBool(x != y),
++        .lt => @intFromBool(x < y),
++        .lte => @intFromBool(x <= y),
++        .gt => @intFromBool(x > y),
++        .gte => @intFromBool(x >= y),
++        .bool_and => @intFromBool(x != 0 and y != 0),
++        .bool_or => @intFromBool(x != 0 or y != 0),
++        .bit_and => x & y,
++        .bit_or => x | y,
++        .bit_xor => x ^ y,
++        else => unreachable,
++    };
++}
++fn dependencies(p: ast.Program, f: ast.Function, e: ast.Expr, depth: usize) ?u8 {
++    if (depth > 64) return null;
++    if (e == .value) {
++        const o = operand(p, f, e) orelse return null;
++        return switch (o) {
++            .literal => 0,
++            .parameter => |i| @as(u8, 1) << @intCast(i),
++        };
++    }
++    if (e == .not) return dependencies(p, f, e.not.*, depth + 1);
++    const pair: ast.BinaryExpr = switch (e) {
++        .eq => |x| x,
++        .ne => |x| x,
++        .lt => |x| x,
++        .lte => |x| x,
++        .gt => |x| x,
++        .gte => |x| x,
++        .bool_and => |x| x,
++        .bool_or => |x| x,
++        .bit_and => |x| x,
++        .bit_or => |x| x,
++        .bit_xor => |x| x,
++        else => return null,
++    };
++    return (dependencies(p, f, pair.lhs.*, depth + 1) orelse return null) | (dependencies(p, f, pair.rhs.*, depth + 1) orelse return null);
++}
++fn condition(p: ast.Program, f: ast.Function, e: ast.Expr, induction: u8) ?Condition {
++    if (e == .value) {
++        const o = operand(p, f, e) orelse return null;
++        if (o != .parameter or o.parameter == induction) return null;
++        return .{ .parameter = o.parameter, .operand = .{ .literal = 0 }, .op = .ne };
++    }
++    if (e == .not) {
++        var c = condition(p, f, e.not.*, induction) orelse return null;
++        c.op = switch (c.op) {
++            .eq => .ne,
++            .ne => .eq,
++            .lt => .gte,
++            .lte => .gt,
++            .gt => .lte,
++            .gte => .lt,
++        };
++        return c;
++    }
++    const pair: ast.BinaryExpr = switch (e) {
++        .eq => |x| x,
++        .ne => |x| x,
++        .lt => |x| x,
++        .lte => |x| x,
++        .gt => |x| x,
++        .gte => |x| x,
++        else => return null,
++    };
++    const x = operand(p, f, pair.lhs.*) orelse return null;
++    const y = operand(p, f, pair.rhs.*) orelse return null;
++    if (x != .parameter or x.parameter == induction or (y == .parameter and y.parameter == induction)) return null;
++    return .{ .parameter = x.parameter, .operand = y, .op = switch (e) {
++        .eq => .eq,
++        .ne => .ne,
++        .lt => .lt,
++        .lte => .lte,
++        .gt => .gt,
++        .gte => .gte,
++        else => unreachable,
++    } };
++}
++fn leaf(a: std.mem.Allocator, value: u16) !*const Node {
++    const n = try a.create(Node);
++    n.* = .{ .literal = value };
++    return n;
++}
++fn choose(a: std.mem.Allocator, c: Condition, yes: *const Node, no: *const Node) !*const Node {
++    if (yes.* == .literal and no.* == .literal and yes.literal == no.literal) return yes;
++    const n = try a.create(Node);
++    n.* = .{ .select = .{ .condition = c, .yes = yes, .no = no } };
++    return n;
++}
++fn result(a: std.mem.Allocator, p: ast.Program, f: ast.Function, e: ast.Expr, induction: u8, count: u8) !?*const Node {
++    const deps = dependencies(p, f, e, 0) orelse return null;
++    const bit = @as(u8, 1) << @intCast(induction);
++    if (deps & ~bit == 0) {
++        var mask: u16 = 0;
++        for (0..count) |i| {
++            var values: [3]u8 = @splat(0);
++            values[induction] = @intCast(i);
++            if ((eval(p, f, e, values, 0) orelse return null) != 0) mask |= @as(u16, 1) << @intCast(i);
++        }
++        return try leaf(a, mask);
++    }
++    if (deps & bit == 0) {
++        const c = condition(p, f, e, induction) orelse return null;
++        return try choose(a, c, try leaf(a, @intCast((@as(u32, 1) << @intCast(count)) - 1)), try leaf(a, 0));
++    }
++    return null;
++}
++fn body(a: std.mem.Allocator, p: ast.Program, f: ast.Function, statements: []const ast.Stmt, induction: u8, count: u8, depth: usize) anyerror!?*const Node {
++    if (depth > 32 or statements.len == 0) return null;
++    switch (statements[0]) {
++        .return_expr => |e| return if (statements.len == 1) try result(a, p, f, e, induction, count) else null,
++        .if_stmt => |b| {
++            if (b.payload_name != null) return null;
++            const c = condition(p, f, b.condition, induction) orelse return null;
++            const yes = try body(a, p, f, b.then_body, induction, count, depth + 1) orelse return null;
++            const tail = if (b.else_body.len == 0) statements[1..] else if (statements.len == 1) b.else_body else return null;
++            const no = try body(a, p, f, tail, induction, count, depth + 1) orelse return null;
++            return try choose(a, c, yes, no);
++        },
++        else => return null,
++    }
++}
++/// Typed pure finite predicates only. Ordinary byte parameters retain their
++/// complete 0..255 physical domains, including enum and bool inputs. The
++/// consumer separately proves the induction domain and every native effect.
++pub fn plan(a: std.mem.Allocator, p: ast.Program, f: ast.Function, count: u8) !?Plan {
++    if (f.exported or f.return_type != .bool or f.params.len < 2 or f.params.len > 3 or count < 2 or count > 16) return null;
++    for (f.params) |q| if (!byteType(p, q.ty)) return null;
++    const induction: u8 = @intCast(f.params.len - 1);
++    return .{ .function = f, .induction = induction, .count = count, .root = try body(a, p, f, f.body, induction, count, 0) orelse return null };
++}
++/// Independent source execution for tests/proof: no mask-tree assumptions.
++pub fn sourceTruth(p: ast.Program, f: ast.Function, values: [3]u8) ?bool {
++    return truthBody(p, f, f.body, values, 0);
++}
++fn truthBody(p: ast.Program, f: ast.Function, statements: []const ast.Stmt, values: [3]u8, depth: usize) ?bool {
++    if (depth > 32) return null;
++    for (statements) |s| switch (s) {
++        .return_expr => |e| return (eval(p, f, e, values, 0) orelse return null) != 0,
++        .if_stmt => |b| {
++            const branch = if ((eval(p, f, b.condition, values, 0) orelse return null) != 0) b.then_body else b.else_body;
++            if (truthBody(p, f, branch, values, depth + 1)) |v| return v;
++        },
++        else => return null,
++    };
++    return null;
++}
+--- a/src/codegen/tass64/finite_predicate_native.zig
++++ b/src/codegen/tass64/finite_predicate_native.zig
+@@ -0,0 +1,170 @@
++const std = @import("std");
++const machine = @import("instruction.zig");
++const layout = @import("branch_layout.zig");
++fn same(a: []const u8, b: []const u8) bool {
++    return std.mem.eql(u8, a, b);
++}
++const Operand = union(enum) { literal: u8, parameter: u8 };
++const Branch = struct { op: machine.Op, to: usize };
++const Code = union(enum) { label, load: Operand, compare: Operand, logic: struct { op: machine.Op, value: u8 }, carry: bool, jump: usize, branch: Branch, store: u1, ret, nop };
++pub const Result = struct { truth: bool, mask: ?u16, cycles: u32 };
++pub const Machine = struct {
++    code: []Code,
++    setup: bool,
++    pub fn run(self: Machine, values: [3]u8) ?Result {
++        var acc: ?u8 = if (self.setup) 0 else null;
++        var carry: ?bool = null;
++        var zero: ?bool = null;
++        var negative: ?bool = null;
++        var cells: [2]?u8 = .{ null, null };
++        var pc: usize = 0;
++        var steps: usize = 0;
++        var cycles: u32 = 0;
++        while (pc < self.code.len and steps < 512) : (steps += 1) {
++            const op = self.code[pc];
++            pc += 1;
++            switch (op) {
++                .label => {},
++                .nop => cycles += 2,
++                .load => |o| {
++                    acc = switch (o) {
++                        .literal => |v| v,
++                        .parameter => |i| values[i],
++                    };
++                    zero = acc.? == 0;
++                    negative = acc.? & 128 != 0;
++                    cycles += if (o == .literal) @as(u32, 2) else 4;
++                },
++                .compare => |o| {
++                    const x = acc orelse return null;
++                    const y = switch (o) {
++                        .literal => |v| v,
++                        .parameter => |i| values[i],
++                    };
++                    carry = x >= y;
++                    zero = x == y;
++                    negative = (x -% y) & 128 != 0;
++                    cycles += if (o == .literal) @as(u32, 2) else 4;
++                },
++                .logic => |x| {
++                    const v = acc orelse return null;
++                    acc = switch (x.op) {
++                        .@"and" => v & x.value,
++                        .ora => v | x.value,
++                        .eor => v ^ x.value,
++                        else => return null,
++                    };
++                    zero = acc.? == 0;
++                    negative = acc.? & 128 != 0;
++                    cycles += 2;
++                },
++                .carry => |c| {
++                    carry = c;
++                    cycles += 2;
++                },
++                .jump => |to| {
++                    pc = to;
++                    cycles += 3;
++                },
++                .branch => |b| {
++                    const taken = switch (b.op) {
++                        .beq => zero orelse return null,
++                        .bne => !(zero orelse return null),
++                        .bcc => !(carry orelse return null),
++                        .bcs => carry orelse return null,
++                        .bmi => negative orelse return null,
++                        .bpl => !(negative orelse return null),
++                        else => return null,
++                    };
++                    cycles += if (taken) (if (self.setup) @as(u32, 4) else 3) else 2;
++                    if (taken) pc = b.to;
++                },
++                .store => |i| {
++                    cells[i] = acc orelse return null;
++                    cycles += 4;
++                },
++                .ret => return .{ .truth = (acc orelse return null) != 0, .mask = if (self.setup) @as(u16, cells[0] orelse return null) | (@as(u16, cells[1] orelse return null) << 8) else null, .cycles = cycles },
++            }
++        }
++        return null;
++    }
++};
++fn trim(s: []const u8) []const u8 {
++    return std.mem.trim(u8, s, " \t\r");
++}
++fn operand(inst: machine.Instruction, text: []const u8, names: []const []const u8, setup: bool) ?Operand {
++    const split = std.mem.indexOfAny(u8, text, " \t") orelse return null;
++    const actual = trim(text[split..]);
++    switch (inst.operand) {
++        .immediate => |v| {
++            const n = machine.integer(v) orelse return null;
++            if (n > 255 or actual.len < 2 or actual[0] != '#' or !same(actual[1..], v)) return null;
++            return .{ .literal = @intCast(n) };
++        },
++        .direct => |ref| {
++            if (ref.offset != 0 or !same(actual, ref.name)) return null;
++            for (names, 0..) |name, i| if (same(ref.name, name)) {
++                if (setup and i + 1 == names.len) return null;
++                return .{ .parameter = @intCast(i) };
++            };
++            return null;
++        },
++        else => return null,
++    }
++}
++/// Decode exact canonical ordinary-byte predicate operations only. All native
++/// control stays forward, memory reads are actual formals, incoming A/flags are
++/// unknown (setup alone has the separately proved A=0), and every needed flag
++/// must really be defined before use. V/D/I/X/Y/SP cannot be observed/changed.
++/// Returned code borrows no text; allocate into the consumer's short-lived arena.
++pub fn decode(a: std.mem.Allocator, graph: layout.Analysis, names: []const []const u8, mask_names: ?[2][]const u8) !?Machine {
++    if (!graph.complete or graph.nodes.items.len == 0 or graph.nodes.items.len > 512 or names.len < 2 or names.len > 3) return null;
++    const ns = graph.nodes.items;
++    const code = try a.alloc(Code, ns.len);
++    var success = false;
++    defer if (!success) a.free(code);
++    for (ns, 0..) |node, i| {
++        if (node.zone != .code or node.scope == 0 or node.scope != ns[0].scope) return null;
++        if (layout.label(node.text) != null) {
++            code[i] = .label;
++            continue;
++        }
++        const inst = machine.Instruction.parse(node.text) orelse return null;
++        switch (inst.op) {
++            .lda => code[i] = .{ .load = operand(inst, node.text, names, mask_names != null) orelse return null },
++            .cmp => code[i] = .{ .compare = operand(inst, node.text, names, mask_names != null) orelse return null },
++            .@"and", .ora, .eor => {
++                const o = operand(inst, node.text, names, mask_names != null) orelse return null;
++                if (o != .literal) return null;
++                code[i] = .{ .logic = .{ .op = inst.op, .value = o.literal } };
++            },
++            .clc, .sec, .nop, .rts => {
++                if (!same(node.text, @tagName(inst.op))) return null;
++                code[i] = switch (inst.op) {
++                    .clc => .{ .carry = false },
++                    .sec => .{ .carry = true },
++                    .nop => .nop,
++                    .rts => .ret,
++                    else => unreachable,
++                };
++            },
++            .jmp, .beq, .bne, .bcc, .bcs, .bmi, .bpl => {
++                if (inst.operand != .direct or inst.operand.direct.offset != 0) return null;
++                const split = std.mem.indexOfAny(u8, node.text, " \t") orelse return null;
++                if (!same(trim(node.text[split..]), inst.operand.direct.name)) return null;
++                const to = graph.target(inst.operand.direct.name) orelse return null;
++                if (to <= i) return null;
++                code[i] = if (inst.op == .jmp) .{ .jump = to } else .{ .branch = .{ .op = inst.op, .to = to } };
++            },
++            .sta => {
++                const masks = mask_names orelse return null;
++                if (inst.operand != .direct or inst.operand.direct.offset != 0 or !same(trim(node.text[3..]), inst.operand.direct.name)) return null;
++                const target: u1 = if (same(inst.operand.direct.name, masks[0])) 0 else if (same(inst.operand.direct.name, masks[1])) 1 else return null;
++                code[i] = .{ .store = target };
++            },
++            else => return null,
++        }
++    }
++    success = true;
++    return .{ .code = code, .setup = mask_names != null };
++}
+--- a/src/codegen/tass64/loop_predicate_masks.zig
++++ b/src/codegen/tass64/loop_predicate_masks.zig
+@@ -0,0 +1,445 @@
++const std = @import("std");
++const ast = @import("../../ast.zig");
++const machine = @import("instruction.zig");
++const layout = @import("branch_layout.zig");
++const storage = @import("storage_model.zig");
++const regions = @import("regional_control.zig");
++const loops = @import("loop_invariants.zig");
++const formals = @import("loop_formal_invariants.zig");
++const cfg = @import("cfg_dead_values.zig");
++const finite = @import("finite_predicate.zig");
++const native = @import("finite_predicate_native.zig");
++fn trim(s: []const u8) []const u8 {
++    return std.mem.trim(u8, s, " \t\r");
++}
++fn same(a: []const u8, b: []const u8) bool {
++    return std.mem.eql(u8, a, b);
++}
++fn direct(n: layout.Line, op: machine.Op, name: []const u8, offset: i32) bool {
++    const i = machine.Instruction.parse(n.text) orelse return false;
++    if (i.op != op or i.operand != .direct or !same(i.operand.direct.name, name) or i.operand.direct.offset != offset) return false;
++    const split = std.mem.indexOfAny(u8, n.text, " \t") orelse return false;
++    const actual = trim(n.text[split..]);
++    return if (offset == 0) same(actual, name) else offset == 1 and std.mem.startsWith(u8, actual, name) and same(actual[name.len..], "+1");
++}
++fn imm(n: layout.Line, op: machine.Op, value: u32) bool {
++    const i = machine.Instruction.parse(n.text) orelse return false;
++    if (i.op != op or i.operand != .immediate or machine.integer(i.operand.immediate) != value) return false;
++    const split = std.mem.indexOfAny(u8, n.text, " \t") orelse return false;
++    const actual = trim(n.text[split..]);
++    return actual.len > 1 and actual[0] == '#' and machine.integer(actual[1..]) == value;
++}
++fn fill(raw: []const u8) ?usize {
++    const s = trim(raw);
++    if (!std.mem.startsWith(u8, s, ".fill ") or !std.mem.endsWith(u8, s, ",0")) return null;
++    return std.fmt.parseInt(usize, s[6 .. s.len - 2], 10) catch null;
++}
++const Held = struct { parameter: ?u8 = null, nz: bool = false, zero: bool = false };
++const Setup = struct {
++    a: std.mem.Allocator,
++    out: std.Io.Writer.Allocating,
++    prefix: []const u8,
++    names: []const []const u8,
++    masks: [2][]const u8,
++    counter: usize = 0,
++    fn label(self: *Setup, kind: []const u8) ![]const u8 {
++        const id = self.counter;
++        self.counter += 1;
++        return std.fmt.allocPrint(self.a, "{s}{s}_{d}", .{ self.prefix, kind, id });
++    }
++    fn condition(self: *Setup, c: finite.Condition, prior: Held, no: []const u8) !Held {
++        var h = prior;
++        if (h.parameter != c.parameter) {
++            try self.out.writer.print("    lda {s}\n", .{self.names[c.parameter]});
++            h = .{ .parameter = c.parameter, .nz = true };
++        }
++        const zero_compare = c.operand == .literal and c.operand.literal == 0;
++        if (!zero_compare or !h.nz or (c.op != .eq and c.op != .ne)) {
++            switch (c.operand) {
++                .literal => |v| try self.out.writer.print("    cmp #{d}\n", .{v}),
++                .parameter => |p| try self.out.writer.print("    cmp {s}\n", .{self.names[p]}),
++            }
++            h.nz = zero_compare;
++        }
++        switch (c.op) {
++            .eq => try self.out.writer.print("    bne {s}\n", .{no}),
++            .ne => try self.out.writer.print("    beq {s}\n", .{no}),
++            .lt => try self.out.writer.print("    bcs {s}\n", .{no}),
++            .gte => try self.out.writer.print("    bcc {s}\n", .{no}),
++            .gt => try self.out.writer.print("    beq {s}\n    bcc {s}\n", .{ no, no }),
++            .lte => {
++                const yes = try self.label("yes");
++                try self.out.writer.print("    bcc {s}\n    bne {s}\n{s}:\n", .{ yes, no, yes });
++            },
++        }
++        return h;
++    }
++    fn tree(self: *Setup, node: finite.Node, held: Held, last: bool) !void {
++        const done = try std.fmt.allocPrint(self.a, "{s}ready", .{self.prefix});
++        switch (node) {
++            .literal => |word| {
++                const low: u8 = @truncate(word);
++                const high: u8 = @truncate(word >> 8);
++                if (low != 0 or !held.zero) try self.out.writer.print("    lda #{d}\n", .{low});
++                try self.out.writer.print("    sta {s}\n", .{self.masks[0]});
++                if (high != 0) try self.out.writer.print("    lda #{d}\n    sta {s}\n", .{ high, self.masks[1] });
++                if (!last) try self.out.writer.print("    jmp {s}\n", .{done});
++            },
++            .select => |s| {
++                const no = try self.label("else");
++                const h = try self.condition(s.condition, held, no);
++                var yes_h = h;
++                var no_h = h;
++                if (s.condition.operand == .literal and s.condition.operand.literal == 0) {
++                    if (s.condition.op == .eq) yes_h.zero = true;
++                    if (s.condition.op == .ne) no_h.zero = true;
++                }
++                try self.tree(s.yes.*, yes_h, false);
++                try self.out.writer.print("{s}:\n", .{no});
++                try self.tree(s.no.*, no_h, last);
++            },
++        }
++    }
++};
++pub fn setupForProof(a: std.mem.Allocator, p: finite.Plan, names: []const []const u8, prefix: []const u8, masks: [2][]const u8) ![]u8 {
++    var g = Setup{ .a = a, .out = .init(a), .prefix = prefix, .names = names, .masks = masks };
++    errdefer g.out.deinit();
++    // The caller proves the actual immediately preceding zero-counter packet.
++    try g.out.writer.print("{s}initialize:\n    sta {s}\n", .{ prefix, masks[1] });
++    try g.tree(p.root.*, .{ .zero = true }, true);
++    try g.out.writer.print("{s}ready:\n", .{prefix});
++    return g.out.toOwnedSlice();
++}
++fn vmGraph(a: std.mem.Allocator, text: []const u8) !layout.Analysis {
++    return layout.parseForSize(a, try std.fmt.allocPrint(a, "; zeropage_section_begin owner=function:proof kind=code\n{s}\n    rts\n; zeropage_section_end owner=function:proof kind=code\n", .{text}));
++}
++fn branchesFit(g: layout.Analysis) bool {
++    if (!g.complete) return false;
++    for (g.nodes.items, 0..) |n, i| {
++        const op = machine.Instruction.parse(n.text) orelse continue;
++        if (!layout.conditional(op.op)) continue;
++        if (op.operand != .direct) return false;
++        const to = g.target(op.operand.direct.name) orelse return false;
++        const width = g.maxBytes(if (to > i) i + 1 else to, if (to > i) to else i + 1) orelse return false;
++        if (width > (if (to > i) @as(usize, 127) else 128)) return false;
++    }
++    return true;
++}
++/// Exact finite native/source mask certificate over ALL physical invariant
++/// bytes. No bool/enum narrowing. Incoming predicate A/flags remain unknown;
++/// setup's A=0 is separately proved at the actual loop preheader.
++pub fn proveMasks(p: finite.Plan, old: native.Machine, setup: native.Machine, extra_branches: usize) bool {
++    for (0..256) |x| for (0..(if (p.induction == 2) @as(usize, 256) else 1)) |y| {
++        var values = [3]u8{ @intCast(x), @intCast(y), 0 };
++        if (p.induction == 1) values[1] = 0;
++        const mask = p.root.mask(values);
++        const built = setup.run(values) orelse return false;
++        if (built.mask != mask) return false;
++        var before: u32 = 0;
++        var after: u32 = built.cycles;
++        for (0..p.count) |i| {
++            values[p.induction] = @intCast(i);
++            const r = old.run(values) orelse return false;
++            const truth = mask & (@as(u16, 1) << @intCast(i)) != 0;
++            if (r.truth != truth) return false;
++            before += r.cycles + 2 + (if (truth) @as(u32, 2) else 3);
++            // Absolute RMW pair, real predicate branch, plus conservative
++            // page-crossing allowance for header/other retained branches.
++            after += 12 + (if (truth) @as(u32, 2) else 4) + @as(u32, @intCast(1 + extra_branches));
++        }
++        if (after > before) return false;
++    };
++    return true;
++}
++fn privateFrame(ctx: regions.Context, loc: storage.Location) bool {
++    const f = ctx.model.frames.items[loc.frame];
++    const span = ctx.bounds.frames[loc.frame] orelse return false;
++    if (!f.valid or !f.ordinary_ram or span.first < 0x200 or span.end >= 0x8000) return false;
++    for (ctx.origin_lines) |raw| {
++        if (ctx.bounds.disjointOrigins(ctx.model, &.{raw}, span, ctx.index_bytes)) continue;
++        const i = machine.Instruction.parse(trim(raw)) orelse return false;
++        if (i.operand != .indexed) return false;
++        const q = i.operand.indexed;
++        if (q.base.offset < 0 or (q.register != machine.x and q.register != machine.y)) return false;
++        switch (i.op) {
++            .lda, .sta, .adc, .sbc, .cmp, .@"and", .ora, .eor => {},
++            .ldx => if (q.register != machine.y) return false,
++            .ldy, .asl, .lsr, .rol, .ror, .inc, .dec => if (q.register != machine.x) return false,
++            else => return false,
++        }
++        const other = ctx.model.resolve(q.base, 1) orelse return false;
++        const frame = ctx.model.frames.items[other.frame];
++        const physical = ctx.bounds.frames[other.frame] orelse return false;
++        // Full unsigned indexed accesses to following frames cannot reach
++        // backwards. Ignored ordinary NMOS dummy reads are not observations
++        // under the original complete source/IRQ/bus observer certificate.
++        if (other.frame <= loc.frame or f.domain == 0 or f.domain != frame.domain or !frame.valid or !frame.ordinary_ram or physical.first < 0x200 or @as(u64, physical.end) + 255 > 0x8000) return false;
++    }
++    return true;
++}
++/// Replace one admitted private inline finite predicate in a fixed loop with
++/// a two-byte loop-carried mask. All original formal stores remain. Added
++/// state occupies existing unobservable tail fill, preserving loaded extent
++/// and every following source object/function; it is two new mutable bytes.
++pub fn rewrite(allocator: std.mem.Allocator, program: ast.Program, assembly: []const u8) !?[]u8 {
++    if (std.mem.indexOf(u8, assembly, "; loop predicate mask owner=") != null) return null;
++    var arena = std.heap.ArenaAllocator.init(allocator);
++    defer arena.deinit();
++    const a = arena.allocator();
++    const ctx = try regions.prepare(a, program, assembly) orelse return null;
++    const functions = try loops.collectFunctions(a, ctx.lines);
++    var cursor: usize = 0;
++    while (cursor < ctx.lines.len) : (cursor += 1) {
++        const owner = storage.sectionOwner(trim(ctx.lines[cursor]), "code") orelse continue;
++        const f = program.findFunction(owner) orelse continue;
++        var end = cursor + 1;
++        while (end < ctx.lines.len and !std.mem.startsWith(u8, trim(ctx.lines[end]), "; zeropage_section_end ")) : (end += 1) {}
++        if (end == ctx.lines.len) return null;
++        const graph = try layout.parseForSize(a, try std.mem.join(a, "\n", ctx.lines[cursor .. end + 1]));
++        if (!ctx.admits(owner, cursor, end, graph)) continue;
++        const ns = graph.nodes.items;
++        const function = for (functions.items) |q| {
++            if (same(q.name, owner)) break q;
++        } else continue;
++        for (f.body) |stmt| {
++            if (stmt != .for_stmt) continue;
++            const loop = stmt.for_stmt;
++            if (loop.source != .range or loop.source.range != .int or loop.source.range.int < 2 or loop.source.range.int > 16 or loop.body.len != 2 or loop.body[0] != .var_decl or loop.body[1] != .if_stmt or loop.item_name == null) continue;
++            const first = loop.body[0].var_decl;
++            const condition = loop.body[1].if_stmt;
++            if (first.init != .call or condition.condition != .call or condition.payload_name != null) continue;
++            const call = condition.condition.call;
++            const helper = program.findFunction(call.target) orelse continue;
++            const plan = try finite.plan(a, program, helper, @intCast(loop.source.range.int)) orelse continue;
++            if (call.args.len != helper.params.len or call.args[plan.induction] != .value or call.args[plan.induction].value != .ident or !same(call.args[plan.induction].value.ident, loop.item_name.?)) continue;
++            var formal_names: std.ArrayList([]const u8) = .empty;
++            var protected: std.ArrayList(formals.Protected) = .empty;
++            var safe = true;
++            for (helper.params, 0..) |param, j| {
++                const name = try std.fmt.allocPrint(a, "{s}_{s}", .{ helper.name, param.name });
++                try formal_names.append(a, name);
++                const loc = ctx.model.resolveObject(.{ .name = name }, 1) orelse {
++                    safe = false;
++                    break;
++                };
++                if (!same(ctx.model.frames.items[loc.frame].owner, helper.name) or !formals.protectedOrigins(ctx, loc)) {
++                    safe = false;
++                    break;
++                }
++                if (j != plan.induction) try protected.append(a, .{ .location = loc, .width = 1 });
++            }
++            if (!safe) continue;
++            const top_name = try std.fmt.allocPrint(a, "for_{d}_top", .{loop.id});
++            const body_name = try std.fmt.allocPrint(a, "for_{d}_body", .{loop.id});
++            const next_name = try std.fmt.allocPrint(a, "for_{d}_next", .{loop.id});
++            const done_name = try std.fmt.allocPrint(a, "for_{d}_done", .{loop.id});
++            const top = graph.target(top_name) orelse continue;
++            const body_at = graph.target(body_name) orelse continue;
++            const next = graph.target(next_name) orelse continue;
++            const done = graph.target(done_name) orelse continue;
++            if (top < 3 or body_at <= top or next <= body_at or done != next + 3) continue;
++            const counter_op = machine.Instruction.parse(ns[top + 1].text) orelse continue;
++            if (counter_op.op != .lda or counter_op.operand != .direct or counter_op.operand.direct.offset != 0) continue;
++            const counter = counter_op.operand.direct.name;
++            const counter_loc = ctx.model.resolveObject(.{ .name = counter }, 2) orelse continue;
++            const capture = try std.fmt.allocPrint(a, "{s}_{s}", .{ owner, loop.item_name.? });
++            const capture_loc = ctx.model.resolveObject(.{ .name = capture }, 2) orelse continue;
++            if (!same(ctx.model.frames.items[counter_loc.frame].owner, owner) or !same(ctx.model.frames.items[capture_loc.frame].owner, owner) or !formals.protectedOrigins(ctx, counter_loc) or !formals.protectedOrigins(ctx, capture_loc) or !direct(ns[body_at + 1], .sta, capture, 0) or !imm(ns[top + 2], .cmp, plan.count) or !direct(ns[next + 1], .inc, counter, 0) or !direct(ns[next + 2], .jmp, top_name, 0)) continue;
++            if (!((body_at == top + 4 and direct(ns[top + 3], .bcs, done_name, 0)) or (body_at == top + 5 and direct(ns[top + 3], .bcc, body_name, 0) and direct(ns[top + 4], .jmp, done_name, 0)))) continue;
++            var zero_start = top;
++            while (zero_start > 0 and top - zero_start < 8) {
++                zero_start -= 1;
++                if (imm(ns[zero_start], .lda, 0)) break;
++            }
++            if (!imm(ns[zero_start], .lda, 0)) continue;
++            var lo_zero = false;
++            var hi_zero = false;
++            for (ns[zero_start + 1 .. top]) |node| {
++                const op = machine.Instruction.parse(node.text) orelse {
++                    safe = false;
++                    break;
++                };
++                if (op.op != .sta or op.operand != .direct) {
++                    safe = false;
++                    break;
++                }
++                if (direct(node, .sta, counter, 0)) lo_zero = true;
++                if (direct(node, .sta, counter, 1)) hi_zero = true;
++            }
++            if (!safe or !lo_zero or !hi_zero) continue;
++            const inline_prefix = try std.fmt.allocPrint(a, "zeropage_regional_inline_{s}_{s}_", .{ owner, helper.name });
++            const entry = graph.target(try std.fmt.allocPrint(a, "{s}entry", .{inline_prefix})) orelse continue;
++            const join = graph.target(try std.fmt.allocPrint(a, "{s}done", .{inline_prefix})) orelse continue;
++            if (entry < body_at + 4 or join <= entry or join + 2 >= next or !imm(ns[join + 1], .cmp, 0)) continue;
++            const branch = machine.Instruction.parse(ns[join + 2].text) orelse continue;
++            if (branch.op != .beq or branch.operand != .direct or branch.operand.direct.offset != 0) continue;
++            const false_at = graph.target(branch.operand.direct.name) orelse continue;
++            if (false_at <= join + 2 or false_at >= next or !direct(ns[entry - 1], .sta, formal_names.items[plan.induction], 0)) continue;
++            var variable_load = entry - 1;
++            while (variable_load > body_at + 1 and entry - variable_load < 5) {
++                variable_load -= 1;
++                const op = machine.Instruction.parse(ns[variable_load].text) orelse break;
++                if (op.op == .lda) break;
++                if (op.op != .sta) {
++                    safe = false;
++                    break;
++                }
++            }
++            if (!safe or !direct(ns[variable_load], .lda, capture, 0)) continue;
++            var extra_branches: usize = 0;
++            for (ns, 0..) |node, from| {
++                const op = machine.Instruction.parse(node.text) orelse continue;
++                if (from > body_at and from < next and op.op == .rts) {
++                    safe = false;
++                    break;
++                }
++                if (op.op != .jmp and op.op != .jsr and !layout.conditional(op.op)) continue;
++                if (op.operand != .direct or op.operand.direct.offset != 0) {
++                    safe = false;
++                    break;
++                }
++                if (op.op == .jsr) continue;
++                const to = graph.target(op.operand.direct.name) orelse {
++                    safe = false;
++                    break;
++                };
++                if ((to > zero_start and to < top) or (to >= top and to < done and (from < top or from >= done)) or (to <= from and !(from == next + 2 and to == top)) or (from > body_at and from < next and to >= done) or (to >= entry and to <= join and (from < entry or from > join))) {
++                    safe = false;
++                    break;
++                }
++                if (from > body_at and from < next and (from < entry or from > join + 2) and layout.conditional(op.op)) extra_branches += 1;
++            }
++            if (!safe) continue;
++            // Every executed iteration must fall through its exact parameter
++            // load/store packet to the single inline entry, with no bypass.
++            for (ns[body_at + 2 .. entry]) |node| {
++                const op = machine.Instruction.parse(node.text) orelse {
++                    safe = false;
++                    break;
++                };
++                if (op.op == .jmp or layout.conditional(op.op) or op.op == .rts) {
++                    safe = false;
++                    break;
++                }
++            }
++            if (!safe) continue;
++            try protected.append(a, .{ .location = counter_loc, .width = 2 });
++            try protected.append(a, .{ .location = capture_loc, .width = 2 });
++            for (f.params) |param| if (param.ty == .pointer) {
++                const loc = ctx.model.resolveObject(.{ .name = try std.fmt.allocPrint(a, "{s}_{s}", .{ owner, param.name }) }, 2) orelse {
++                    safe = false;
++                    break;
++                };
++                if (!formals.protectedOrigins(ctx, loc)) {
++                    safe = false;
++                    break;
++                }
++                try protected.append(a, .{ .location = loc, .width = 2 });
++            };
++            const indirect = try a.alloc(bool, ns.len);
++            @memset(indirect, false);
++            for (ns[body_at + 1 .. next], body_at + 1..) |node, at| {
++                const op = machine.Instruction.parse(node.text) orelse continue;
++                if (op.effects().memory == .write and op.operand == .indirect) {
++                    if (!try formals.sourceIndirect(a, ctx, graph, f, loop.body, first.name, at)) {
++                        safe = false;
++                        break;
++                    }
++                    indirect[at] = true;
++                }
++            }
++            if (!safe or !try formals.writesSafe(a, ctx, graph, functions.items, function, body_at + 1, next, &.{body_at + 1}, protected.items, indirect)) continue;
++            var demand = try cfg.OutputQuery.initWithSourceConsumers(a, try std.mem.join(a, "\n", graph.raw.items));
++            const killed = machine.a | machine.nz | machine.c;
++            if (!try demand.deadAfterLine(ns[top].index, killed) or !try demand.deadAfterLine(ns[join + 2].index, killed) or !try demand.deadAfterLine(ns[false_at].index, killed)) continue;
++            const prefix = try std.fmt.allocPrint(a, "zeropage_loop_mask_{s}_{d}_", .{ owner, loop.id });
++            var collision = false;
++            for (ctx.lines) |line| if (std.mem.indexOf(u8, line, prefix) != null) {
++                collision = true;
++            };
++            if (collision) continue;
++            const masks = [2][]const u8{ try std.fmt.allocPrint(a, "{s}low", .{prefix}), try std.fmt.allocPrint(a, "{s}high", .{prefix}) };
++            const setup = try setupForProof(a, plan, formal_names.items, prefix, masks);
++            const setup_graph = try vmGraph(a, setup);
++            if (!branchesFit(setup_graph)) continue;
++            const old_text = try std.mem.join(a, "\n", graph.raw.items[ns[entry].index .. ns[join].index + 1]);
++            const old_graph = try vmGraph(a, old_text);
++            const old_vm = try native.decode(a, old_graph, formal_names.items, null) orelse continue;
++            const setup_vm = try native.decode(a, setup_graph, formal_names.items, masks) orelse continue;
++            if (!proveMasks(plan, old_vm, setup_vm, extra_branches)) continue;
++            var part: std.Io.Writer.Allocating = .init(a);
++            for (graph.raw.items, 0..) |raw, i| {
++                if (i == ns[top].index) try part.writer.print("; loop predicate mask owner={s} callee={s} count={d} words=1\n{s}", .{ owner, helper.name, plan.count, setup });
++                if (i == ns[entry].index) try part.writer.print("{s}\n    lsr {s}\n    ror {s}\n", .{ raw, masks[1], masks[0] }) else if (i > ns[entry].index and i < ns[join].index) {
++                    if (layout.label(trim(raw)) != null) try part.writer.print("{s}\n", .{raw});
++                } else if (i == ns[join + 1].index) {} else if (i == ns[join + 2].index) try part.writer.print("    bcc {s}\n", .{branch.operand.direct.name}) else try part.writer.print("{s}\n", .{raw});
++            }
++            const next_graph = try layout.parseForSize(a, part.written());
++            if (!branchesFit(next_graph)) continue;
++            const old_size = graph.maxBytes(0, ns.len) orelse continue;
++            const new_size = next_graph.maxBytes(0, next_graph.nodes.items.len) orelse continue;
++            var tail_end = end + 1;
++            var available: usize = 0;
++            while (tail_end < ctx.lines.len) : (tail_end += 1) {
++                const line = trim(ctx.lines[tail_end]);
++                if (line.len == 0 or (line[0] == ';' and !std.mem.startsWith(u8, line, "; zeropage_"))) continue;
++                available += fill(line) orelse break;
++            }
++            const budget = @as(i64, @intCast(available)) + @as(i64, @intCast(old_size)) - @as(i64, @intCast(new_size)) - 2;
++            if (budget < 0 or budget > 65535) continue;
++            var out: std.Io.Writer.Allocating = .init(a);
++            for (ctx.lines[0..cursor]) |line| try out.writer.print("{s}\n", .{line});
++            try out.writer.writeAll(part.written());
++            for (ctx.lines[end + 1 .. tail_end]) |line| if (fill(line) == null) try out.writer.print("{s}\n", .{line});
++            try out.writer.print("; fixed-extent loop predicate mask padding owner={s} bytes={d}\n    .fill {d},0\n; zeropage_section_begin owner=compiler kind=scratch lifetime=static address=near\n{s}:\n    .byte 0\n{s}:\n    .byte 0\n; zeropage_section_end owner=compiler kind=scratch\n", .{ owner, budget, budget, masks[0], masks[1] });
++            for (ctx.lines[tail_end..]) |line| try out.writer.print("{s}\n", .{line});
++            const verified = try regions.prepare(a, program, out.written()) orelse continue;
++            const mask_loc = verified.model.resolveObject(.{ .name = masks[0] }, 1) orelse continue;
++            const high_loc = verified.model.resolveObject(.{ .name = masks[1] }, 1) orelse continue;
++            const mask_frame = verified.model.frames.items[mask_loc.frame];
++            if (mask_loc.offset != 0 or high_loc.frame != mask_loc.frame or high_loc.offset != 1 or mask_frame.bytes != 2 or
++                !same(mask_frame.owner, "compiler:scratch") or !privateFrame(verified, mask_loc)) continue;
++            // Recheck the actual final code region and all original storage
++            // locations after insertion. Bounds are conservative intervals,
++            // so equality preserves both sides without guessing assembly size.
++            var new_first: ?usize = null;
++            var new_end: ?usize = null;
++            for (verified.lines, 0..) |line, raw| {
++                if (storage.sectionOwner(trim(line), "code")) |name| {
++                    if (same(name, owner)) new_first = raw;
++                }
++                if (new_first != null and std.mem.startsWith(u8, trim(line), "; zeropage_section_end ")) {
++                    new_end = raw;
++                    break;
++                }
++            }
++            if (!verified.admits(owner, new_first orelse continue, new_end orelse continue, next_graph)) continue;
++            var old_labels = ctx.model.labels.iterator();
++            while (old_labels.next()) |label| {
++                const original_loc = label.value_ptr.*;
++                const new_loc = verified.model.labels.get(label.key_ptr.*) orelse {
++                    safe = false;
++                    break;
++                };
++                const old_span = ctx.bounds.frames[original_loc.frame] orelse {
++                    safe = false;
++                    break;
++                };
++                const new_span = verified.bounds.frames[new_loc.frame] orelse {
++                    safe = false;
++                    break;
++                };
++                if (original_loc.offset != new_loc.offset or old_span.first != new_span.first or old_span.end != new_span.end or
++                    !same(ctx.model.frames.items[original_loc.frame].owner, verified.model.frames.items[new_loc.frame].owner))
++                {
++                    safe = false;
++                    break;
++                }
++            }
++            if (!safe) continue;
++            return try allocator.dupe(u8, out.written());
++        }
++        cursor = end;
++    }
++    return null;
++}
+--- a/src/codegen/tass64/pipeline.zig
++++ b/src/codegen/tass64/pipeline.zig
+@@ -98,7 +98,11 @@
+ 
+ // The final-only bypass is an internal test view of earlier value passes.
+ // Ordinary CLI emission always uses .final and includes structural recurrence.
+-const Stop = enum { before_unreachable, before_single_call_leaf, without_closed_recurrence, without_closed_affine, before_stack_affine, before_regional_pointer, before_selector_word_add, before_loop_stack, before_regional_control, without_regional_boolean, before_regional_ram, before_transient_stack, before_stack_prefix, before_loop_formals, before_loop_bytes, before_membership, before_capture_high, before_private_high, before_static_prefix, before_dead_scratch, before_return_tails, before_regional_inline, before_native_spills, final };
++const Stop = enum { before_unreachable, before_single_call_leaf, without_closed_recurrence, without_closed_affine, before_stack_affine, before_regional_pointer, before_selector_word_add, before_loop_stack, before_regional_control, without_regional_boolean, before_regional_ram, before_transient_stack, before_stack_prefix, before_loop_formals, before_loop_bytes, before_membership, before_capture_high, before_private_high, before_static_prefix, before_dead_scratch, before_return_tails, before_regional_inline, before_native_spills, before_loop_mask, final };
++
++pub fn emitBeforeLoopMaskForTest(allocator: std.mem.Allocator, program: ast.Program) ![]u8 {
++    return emitProgramInternal(allocator, program, .{}, null, .before_loop_mask);
++}
+ 
+ pub fn emitBeforeNativeSpillsForTest(allocator: std.mem.Allocator, program: ast.Program) ![]u8 {
+     return emitProgramInternal(allocator, program, .{}, null, .before_native_spills);
+@@ -1223,6 +1227,15 @@
+         return err;
+     };
+     if (selected_stack_values) |text| {
++        allocator.free(optimized);
++        optimized = text;
++    }
++    if (@import("builtin").is_test and stop == .before_loop_mask) return optimized;
++    const loop_mask = @import("loop_predicate_masks.zig").rewrite(allocator, program, optimized) catch |err| {
++        allocator.free(optimized);
++        return err;
++    };
++    if (loop_mask) |text| {
+         allocator.free(optimized);
+         optimized = text;
+     }
+--- a/src/finite_predicate_tests.zig
++++ b/src/finite_predicate_tests.zig
+@@ -0,0 +1,74 @@
++const std = @import("std");
++const parser = @import("parser.zig");
++const masks = @import("codegen/tass64/finite_predicate.zig");
++const native = @import("codegen/tass64/finite_predicate_native.zig");
++const layout = @import("codegen/tass64/branch_layout.zig");
++const a = std.testing.allocator;
++const source = "const Shape=enum(u8){none=0,cross=1,ring=2}; fn pattern(shape:Shape,selected:bool,position:u8)bool{if(shape==Shape.none){return selected;}else if(shape==Shape.cross){return position==0 or position==2 or position==4 or position==6 or position==8;}else{return position!=4;}} export fn main()void{}";
++test "finite predicate mask preserves full byte invariant domains and all finite induction values" {
++    var arena = std.heap.ArenaAllocator.init(a);
++    defer arena.deinit();
++    const aa = arena.allocator();
++    const parsed = try parser.parseSource(aa, source);
++    const f = parsed.program.findFunction("pattern").?;
++    for ([_]u8{ 2, 8, 9, 10, 16 }) |count| {
++        const p = try masks.plan(aa, parsed.program, f, count) orelse return error.ExpectedMask;
++        for (0..256) |shape| for (0..256) |selected| {
++            var inputs = [3]u8{ @intCast(shape), @intCast(selected), 0 };
++            const word = p.root.mask(inputs);
++            for (0..count) |i| {
++                inputs[2] = @intCast(i);
++                const expected = if (shape == 0) selected != 0 else if (shape == 1) (i == 0 or i == 2 or i == 4 or i == 6 or i == 8) else i != 4;
++                try std.testing.expectEqual(expected, (word & (@as(u16, 1) << @intCast(i))) != 0);
++                try std.testing.expectEqual(expected, masks.sourceTruth(parsed.program, f, inputs) orelse return error.ExpectedSourceTruth);
++            }
++        };
++    }
++}
++test "finite predicate mask handles renamed early return and rejects effects mixed dependencies widths and roots" {
++    for ([_][]const u8{ "fn shape(style:u8,k:u8)bool{if(style==3){return k<4;}return k!=5;} export fn main()void{}", "fn shape(style:u8,k:u8)bool{return style!=0;} export fn main()void{}" }) |text| {
++        var arena = std.heap.ArenaAllocator.init(a);
++        defer arena.deinit();
++        const aa = arena.allocator();
++        const parsed = try parser.parseSource(aa, text);
++        const f = parsed.program.findFunction("shape").?;
++        const p = try masks.plan(aa, parsed.program, f, 12) orelse return error.ExpectedMask;
++        for (0..256) |style| for (0..12) |i| {
++            const v = [3]u8{ @intCast(style), @intCast(i), 0 };
++            try std.testing.expectEqual(masks.sourceTruth(parsed.program, f, v).?, (p.root.mask(v) & (@as(u16, 1) << @intCast(i))) != 0);
++        };
++    }
++    for ([_][]const u8{
++        "fn shape(style:u8,k:u8)bool{var x:u8=style; x+=1;return k==x;} export fn main()void{}",
++        "fn shape(style:u8,k:u8)bool{return style==k;} export fn main()void{}",
++        "fn shape(style:u16,k:u8)bool{return k==0;} export fn main()void{}",
++        "export fn shape(style:u8,k:u8)bool{return k==0;} export fn main()void{}",
++        "fn shape(style:u8,k:u8)bool{return @as(u8,k)==0;} export fn main()void{}",
++    }) |text| {
++        var arena = std.heap.ArenaAllocator.init(a);
++        defer arena.deinit();
++        const aa = arena.allocator();
++        const parsed = try parser.parseSource(aa, text);
++        try std.testing.expect((try masks.plan(aa, parsed.program, parsed.program.findFunction("shape").?, 9)) == null);
++    }
++}
++fn vm(text: []const u8, setup: bool) !?native.Machine {
++    const wrapped = try std.fmt.allocPrint(a, "; zeropage_section_begin owner=function:f kind=code\nf:\n{s}; zeropage_section_end owner=function:f kind=code\n", .{text});
++    defer a.free(wrapped);
++    var graph = try layout.parseForSize(a, wrapped);
++    defer graph.deinit(a);
++    return native.decode(a, graph, &.{ "a0", "a1", "index" }, if (setup) [2][]const u8{ "low", "high" } else null);
++}
++test "finite native predicate proof uses actual formal reads and rejects incoming flags effects encodings and loops" {
++    const result = try vm(" lda a0\n cmp #3\n bne no\n lda index\n cmp #4\n bcs no\n lda #1\n rts\nno:\n lda #0\n rts\n", false) orelse return error.ExpectedNative;
++    defer a.free(result.code);
++    for (0..256) |x| for (0..16) |i| try std.testing.expectEqual(x == 3 and i < 4, result.run(.{ @intCast(x), 0, @intCast(i) }).?.truth);
++    for ([_][]const u8{ " bcc no\n lda #1\n rts\nno:\n lda #0\n rts\n", " lda @b a0\n rts\n", " lda #1\n sta a0\n rts\n", " lda (a0),y\n rts\n", " lda a0\n pha\n pla\n rts\n", " lda a0\nloop:\n bne loop\n rts\n" }) |text| {
++        const r = try vm(text, false);
++        defer if (r) |m| a.free(m.code);
++        try std.testing.expect(r == null or r.?.run(.{ 0, 0, 0 }) == null);
++    }
++    const setup = try vm(" sta high\n lda a0\n cmp #3\n bne zero\n lda #5\n sta low\n rts\nzero:\n lda #0\n sta low\n rts\n", true) orelse return error.ExpectedSetup;
++    defer a.free(setup.code);
++    for (0..256) |x| try std.testing.expectEqual(@as(?u16, if (x == 3) 5 else 0), setup.run(.{ @intCast(x), 0, 0 }).?.mask);
++}
+--- a/src/loop_predicate_masks_tests.zig
++++ b/src/loop_predicate_masks_tests.zig
+@@ -0,0 +1,149 @@
++const std = @import("std");
++const parser = @import("parser.zig");
++const pipeline = @import("codegen/tass64/pipeline.zig");
++const pass = @import("codegen/tass64/loop_predicate_masks.zig");
++const finite = @import("codegen/tass64/finite_predicate.zig");
++const native = @import("codegen/tass64/finite_predicate_native.zig");
++const layout = @import("codegen/tass64/branch_layout.zig");
++const a = std.testing.allocator;
++fn read(aa: std.mem.Allocator, path: []const u8) ![]u8 {
++    return std.Io.Dir.cwd().readFileAlloc(std.testing.io, path, aa, .limited(65536));
++}
++fn section(text: []const u8, name: []const u8) ![]const u8 {
++    const begin = try std.fmt.allocPrint(a, "; zeropage_section_begin owner=function:{s} kind=code", .{name});
++    defer a.free(begin);
++    const end = try std.fmt.allocPrint(a, "; zeropage_section_end owner=function:{s} kind=code", .{name});
++    defer a.free(end);
++    const at = std.mem.indexOf(u8, text, begin) orelse return error.MissingSection;
++    return text[at .. std.mem.indexOfPos(u8, text, at, end) orelse return error.MissingSection];
++}
++test "loop predicate mask complete applications preserve AST full helper interface stores and final shared consumer" {
++    for ([_][]const u8{ "sampleapps/tictactoe/tictactoe.zp64", "sampleapps/tictactoe/tictactoe_idiomatic.zp64" }) |path| {
++        var arena = std.heap.ArenaAllocator.init(a);
++        defer arena.deinit();
++        const aa = arena.allocator();
++        const parsed = try parser.parseSource(aa, try read(aa, path));
++        const saved = try std.json.Stringify.valueAlloc(aa, parsed.program, .{});
++        const before = try pipeline.emitBeforeLoopMaskForTest(aa, parsed.program);
++        const after = try pass.rewrite(aa, parsed.program, before) orelse return error.ExpectedLoopMask;
++        try std.testing.expectEqualStrings(after, try pipeline.emitProgram(aa, parsed.program));
++        try std.testing.expectEqualStrings(saved, try std.json.Stringify.valueAlloc(aa, parsed.program, .{}));
++        try std.testing.expect(std.mem.indexOf(u8, after, "; loop predicate mask owner=drawCell callee=glyphFilled count=9") != null);
++        try std.testing.expectEqualStrings(try section(before, "glyphFilled"), try section(after, "glyphFilled"));
++        for ([_][]const u8{ "    sta glyphFilled_cell\n", "    sta glyphFilled_selected\n", "    sta glyphFilled_pixel\n", "    jsr pixelOffset\n", "    sta drawCell_pixel\n" }) |packet| {
++            try std.testing.expectEqual(std.mem.count(u8, before, packet), std.mem.count(u8, after, packet));
++        }
++        try std.testing.expect((try pass.rewrite(aa, parsed.program, after)) == null);
++    }
++}
++test "loop predicate mask declines altered native truth flags loop state effects alias controls notes and encodings" {
++    var arena = std.heap.ArenaAllocator.init(a);
++    defer arena.deinit();
++    const aa = arena.allocator();
++    const parsed = try parser.parseSource(aa, try read(aa, "sampleapps/tictactoe/tictactoe.zp64"));
++    const before = try pipeline.emitBeforeLoopMaskForTest(aa, parsed.program);
++    for ([_][2][]const u8{
++        .{ "zeropage_regional_inline_drawCell_glyphFilled_entry:\n", "zeropage_regional_inline_drawCell_glyphFilled_entry:\n    sta glyphFilled_cell\n" },
++        .{ "zeropage_regional_inline_drawCell_glyphFilled_entry:\n    lda glyphFilled_cell", "zeropage_regional_inline_drawCell_glyphFilled_entry:\n    lda @b glyphFilled_cell" },
++        .{ "zeropage_regional_inline_drawCell_glyphFilled_entry:\n    lda glyphFilled_cell", "zeropage_regional_inline_drawCell_glyphFilled_entry:\n    bcs zeropage_regional_inline_drawCell_glyphFilled_done\n    lda glyphFilled_cell" },
++        .{ "zeropage_regional_inline_drawCell_glyphFilled_entry:\n    lda glyphFilled_cell", "zeropage_regional_inline_drawCell_glyphFilled_entry:\n    lda glyphFilled_selected" },
++        .{ "zeropage_regional_inline_drawCell_glyphFilled_entry:\n", "zeropage_regional_inline_drawCell_glyphFilled_entry:\n    ldx #0\n" },
++        .{ "if_39_then:\n", "if_39_then:\n    php\n    plp\n" },
++        .{ "if_39_else:\n", "if_39_else:\n    adc #0\n" },
++        .{ "for_8_top:\n", "for_8_top:\n    adc #0\n" },
++        .{ "for_8_top:\n    lda drawCell_for_8_index", "for_8_top:\n    lda @b drawCell_for_8_index" },
++        .{ "for_8_next:\n    inc drawCell_for_8_index", "for_8_next:\n    inc @b drawCell_for_8_index" },
++        .{ "    sta drawCell_pixel\n", "    sta @b drawCell_pixel\n" },
++        .{ "for_8_next:\n    inc", "for_8_next:\n    dec" },
++        .{ "    lda drawCell_pixel\n    sta zeropage_call_arg_2", "    lda #0\n    sta zeropage_call_arg_2" },
++        .{ "    sta drawCell_pixel+1\n", "    sta drawCell_pixel+1\n    ldx #0\n" },
++        .{ "pixelOffset:\n", "pixelOffset:\n    sta glyphFilled_selected\n" },
++        .{ "pixelOffset:\n", "pixelOffset:\n    sta drawCell_for_8_index\n" },
++        .{ "pixelOffset:\n", "pixelOffset:\n    sta drawCell_pixel\n" },
++        .{ "pixelOffset:\n", "pixelOffset:\n    lda $df00\n" },
++        .{ "    jsr drawCell\n", "    jsr for_8_body\n" },
++        .{ "    jsr pixelOffset\n", "    jmp zeropage_regional_inline_drawCell_glyphFilled_entry\n" },
++        .{ "for_8_top:\n", "for_8_top:\n; zeropage_future_consumer register=a\n" },
++        .{ "drawCell:\n", "drawCell:\nzeropage_loop_mask_drawCell_8_low:\n" },
++        .{ "entries=9", "entries=10" },
++        .{ "    adc drawCell_color\n", "    adc glyphFilled_cell\n" },
++    }) |pair| {
++        try std.testing.expect(std.mem.indexOf(u8, before, pair[0]) != null);
++        const changed = try std.mem.replaceOwned(u8, aa, before, pair[0], pair[1]);
++        if ((try pass.rewrite(aa, parsed.program, changed)) != null) {
++            std.debug.print("unexpected loop mask admission for {s}\n", .{pair[1]});
++            return error.UnsafeAdmission;
++        }
++    }
++}
++test "loop predicate mask retains source public configured zero trip nonfinite and observer fallbacks" {
++    var arena = std.heap.ArenaAllocator.init(a);
++    defer arena.deinit();
++    const aa = arena.allocator();
++    const source = try read(aa, "sampleapps/tictactoe/tictactoe.zp64");
++    for ([_][2][]const u8{
++        .{ "fn glyphFilled(", "export fn glyphFilled(" },
++        .{ "for (0..9) |pixel|", "for (0..0) |pixel|" },
++        .{ "for (0..9) |pixel|", "for (0..17) |pixel|" },
++        .{ "    lda @color", "    lda $0100" },
++        .{ "export fn main() void {", "export fn main() void {const watch:*volatile u8=@ptrFromInt(0x081c);_=watch.*;" },
++    }) |pair| {
++        const parsed = try parser.parseSource(aa, try std.mem.replaceOwned(u8, aa, source, pair[0], pair[1]));
++        const before = try pipeline.emitBeforeLoopMaskForTest(aa, parsed.program);
++        try std.testing.expect((try pass.rewrite(aa, parsed.program, before)) == null);
++    }
++    const parsed = try parser.parseSource(aa, source);
++    const before = try pipeline.emitBeforeLoopMaskForTest(aa, parsed.program);
++    var configured = parsed.program;
++    configured.zeropage_options.zero_page.declared = true;
++    try std.testing.expect((try pass.rewrite(aa, configured, before)) == null);
++    configured = parsed.program;
++    configured.zeropage_options.abi.default_frame = .stack;
++    try std.testing.expect((try pass.rewrite(aa, configured, before)) == null);
++}
++test "loop predicate mask source names and finite trip counts are not hardcoded" {
++    var arena = std.heap.ArenaAllocator.init(a);
++    defer arena.deinit();
++    const aa = arena.allocator();
++    var source = try read(aa, "sampleapps/tictactoe/tictactoe.zp64");
++    for ([_][2][]const u8{ .{ "drawCell", "paintTile" }, .{ "glyphFilled", "isCovered" }, .{ "pixelOffset", "locateDot" }, .{ "pixel", "dot" }, .{ "selected", "highlighted" } }) |pair| source = try std.mem.replaceOwned(u8, aa, source, pair[0], pair[1]);
++    for ([_]u8{ 9, 10, 16 }) |count| {
++        const range = try std.fmt.allocPrint(aa, "for (0..{d}) |dot|", .{count});
++        const parsed = try parser.parseSource(aa, try std.mem.replaceOwned(u8, aa, source, "for (0..9) |dot|", range));
++        const before = try pipeline.emitBeforeLoopMaskForTest(aa, parsed.program);
++        const after = try pass.rewrite(aa, parsed.program, before) orelse return error.ExpectedRenamedLoopMask;
++        try std.testing.expect(std.mem.indexOf(u8, after, "; loop predicate mask owner=paintTile callee=isCovered") != null);
++    }
++}
++fn graph(aa: std.mem.Allocator, text: []const u8) !layout.Analysis {
++    return layout.parseForSize(aa, try std.fmt.allocPrint(aa, "; zeropage_section_begin owner=function:proof kind=code\n{s}\n rts\n; zeropage_section_end owner=function:proof kind=code\n", .{text}));
++}
++test "loop predicate mask setup handles all invariant relations with actual NZ carry A reuse and all high mask bits" {
++    var arena = std.heap.ArenaAllocator.init(a);
++    defer arena.deinit();
++    const aa = arena.allocator();
++    for ([_][]const u8{ "==", "!=", "<", "<=", ">", ">=" }) |op| {
++        const source = try std.fmt.allocPrint(aa, "fn pred(left:u8,right:u8,index:u8)bool{{if(left{s}right){{return index!=5;}}return index==15;}} export fn main()void{{}}", .{op});
++        const parsed = try parser.parseSource(aa, source);
++        const f = parsed.program.findFunction("pred").?;
++        const plan = try finite.plan(aa, parsed.program, f, 16) orelse return error.ExpectedFinite;
++        const setup = try pass.setupForProof(aa, plan, &.{ "left", "right", "index" }, "proof_", .{ "low", "high" });
++        const vm = try native.decode(aa, try graph(aa, setup), &.{ "left", "right", "index" }, .{ "low", "high" }) orelse return error.ExpectedSetup;
++        for (0..256) |x| for (0..256) |y| {
++            const values = [3]u8{ @intCast(x), @intCast(y), 0 };
++            const actual = vm.run(values) orelse return error.InvalidSetup;
++            try std.testing.expectEqual(@as(?u16, plan.root.mask(values)), actual.mask);
++        };
++    }
++}
++test "loop predicate mask profitability rejects a cheaper predicate across the entire finite byte domain" {
++    var arena = std.heap.ArenaAllocator.init(a);
++    defer arena.deinit();
++    const aa = arena.allocator();
++    const parsed = try parser.parseSource(aa, "fn pred(flag:bool,index:u8)bool{return flag;} export fn main()void{}");
++    const plan = try finite.plan(aa, parsed.program, parsed.program.findFunction("pred").?, 9) orelse return error.ExpectedFinite;
++    const setup = try pass.setupForProof(aa, plan, &.{ "flag", "index" }, "proof_", .{ "low", "high" });
++    const old = try native.decode(aa, try graph(aa, " lda flag\n"), &.{ "flag", "index" }, null) orelse return error.ExpectedNative;
++    const next = try native.decode(aa, try graph(aa, setup), &.{ "flag", "index" }, .{ "low", "high" }) orelse return error.ExpectedSetup;
++    try std.testing.expect(!pass.proveMasks(plan, old, next, 0));
++}
+--- a/src/native_spill_forwarding_tests.zig
++++ b/src/native_spill_forwarding_tests.zig
+@@ -83,7 +83,7 @@
+             };
+         }
+         try std.testing.expect(std.mem.indexOf(u8, result, "; native spill forwarding owner=pixelOffset pairs=3 bytes=6") != null);
+-        try std.testing.expectEqualStrings(result, try pipeline.emitProgram(aa, parsed.program));
++        try std.testing.expectEqualStrings(result, try pipeline.emitBeforeLoopMaskForTest(aa, parsed.program));
+         try std.testing.expectEqualStrings(original, try std.json.Stringify.valueAlloc(aa, parsed.program, .{}));
+         try std.testing.expect((try pass.rewrite(aa, parsed.program, result)) == null);
+         var published = parsed.program;
+--- a/src/root.zig
++++ b/src/root.zig
+@@ -13,6 +13,8 @@
+ pub const vice_plan = @import("vice/plan.zig");
+ 
+ test {
++    _ = @import("finite_predicate_tests.zig");
++    _ = @import("loop_predicate_masks_tests.zig");
+     _ = @import("codegen/tass64/stack_available_loads.zig");
+     _ = @import("regional_control_tests.zig");
+     _ = @import("regional_boolean_tests.zig");

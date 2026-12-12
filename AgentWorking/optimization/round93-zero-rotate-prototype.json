@@ -1,0 +1,80 @@
+{
+  "scope": "Hand-assembled carry-to-X with branch and INX for masked word shifts whose original high byte is zero.",
+  "baseline_compiler_sha256": "00eb55f88374b2d1ae127e720a0b6310e16a01bbc91fd5a7b8ee819638ae0836",
+  "rows": [
+    {
+      "profile": "default",
+      "cases": 262,
+      "shared_instructions": 2,
+      "prg_bytes": [
+        326,
+        322
+      ],
+      "cycles": [
+        126022,
+        122616
+      ],
+      "files": {
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round93/calibration/artifacts/odd_constant_multiply/workload.prg": "00a3fff2230e6c71e83d5c51aeea2ac5561f027462eebdbfe9e65526fdff4aee",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round93/zero-rotate-prototype/default/workload.prg": "f3bc15a331f88f212fe47be28bd00e1c29e44336dc047e49dce9a8872d6cc831",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round93/zero-rotate-prototype/default/workload.prg.asm": "b619ab62f6673e3bd21cffea1e22d4bb9ff6b28e9f4b9896587412892395ac5c",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round93/zero-rotate-prototype/default/workload.prg.labels": "3f9600e3e18604ead10e95b6042fba401ca7ad34e477eff1dd7dd56707ad376d",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round93/zero-rotate-prototype/default/workload.prg.zpmap.json": "0ab88addbc0cd414d8b7ea8d2b610eed869ce4545cde92f862888505e6f20782",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round93/zero-rotate-prototype/default/native.txt": "e502b5578b7390c322f62edd96699bed41ed15f48543ba51ac4ad37303494f11",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round93/zero-rotate-prototype/default/native.log": "349590cf17aca6b8a0e55e99dfb558fe209263d6cc36e519e73df2930919e0ab",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round93/calibration/artifacts/odd_constant_multiply/workload.prg.labels": "d83ebc3332b0d6c8968f5c41e5c17ac7ce63af29cbae74b5c523630511dab2ab",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round93/calibration/artifacts/odd_constant_multiply/workload.prg.zpmap.json": "bdbfd584e63016cb8352fd48ee33e25cae655511b9ea86832ab6ce04d1d67ef0"
+      },
+      "native": {
+        "pairs": 131072,
+        "bus_accesses": 3538944,
+        "verified_boundaries": 0,
+        "gain": [
+          12,
+          14
+        ]
+      }
+    },
+    {
+      "profile": "managed",
+      "cases": 262,
+      "shared_instructions": 2,
+      "prg_bytes": [
+        362,
+        358
+      ],
+      "cycles": [
+        112922,
+        109516
+      ],
+      "files": {
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round93/managed-calibration/r93/workload.prg": "151d7f6f4a70e258f6999acd8d46d2bdc3ca26557bbae61161f96be17eebae75",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round93/zero-rotate-prototype/managed/workload.prg": "4d7dbb03b50f8670924d136d1340b9473276ae25a5258ac27e6088f36cbf7656",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round93/zero-rotate-prototype/managed/workload.prg.asm": "5cffe7ffe246efc7a09980d5b282a7488803088f75deccac93cb305982ea2b0e",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round93/zero-rotate-prototype/managed/workload.prg.labels": "384ceee6a7c6c286bae314fedcf03944fe88923e7e6496c3bbb7ed0095906a1c",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round93/zero-rotate-prototype/managed/workload.prg.zpmap.json": "32cd75c26c6531f47155102cab9bb5ed1e9d0134eb080de43b373713d41680e7",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round93/zero-rotate-prototype/managed/native.txt": "27b28574364a838ec3eccca7d2f25ae500892c83a2ab01dc93444cd4abf96535",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round93/zero-rotate-prototype/managed/native.log": "349590cf17aca6b8a0e55e99dfb558fe209263d6cc36e519e73df2930919e0ab",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round93/managed-calibration/r93/workload.prg.labels": "565d9c2b71090a744e1ab0098ea71f47cd5df2ced2639320371ea1ad145434f9",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round93/managed-calibration/r93/workload.prg.zpmap.json": "d99762224a2fc113457db931a1e3d66f4c00e1f717262be76658996eed824dec"
+      },
+      "native": {
+        "pairs": 131072,
+        "bus_accesses": 3538944,
+        "verified_boundaries": 0,
+        "gain": [
+          12,
+          14
+        ]
+      }
+    }
+  ],
+  "evidence": {
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round93/zero-rotate-prototype/replay.py": "e53cf74f5aafe88e5d220360b981465464eb12f16cf1241e0e95af818560c192",
+    "/opt/homebrew/Cellar/tass64/1.60.3243/bin/64tass": "dec9a69ac468394f015a7ec7cd528f0a04aaa79b540df619170852c3fd5b6360",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round90/native/compare.cpp": "e308ff447c57ffded00931e23fdfe3f984d957f9e817b4afe663b3e393bb7e48",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round90/native/compare": "cf2c4294f92458a0f34220220e98d883dc41bd862ce046b047faf6ce665ea7c1",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round93/zero-rotate-prototype/native.py": "a4085fbe104aeeeb871ce1a1b96a29158c5ddee8758292fbf8918202fe963b4f"
+  },
+  "native_scope": "Full SYS entry through RTS, all word inputs in both decimal modes. Registers, flags, stack and RAM match, including all read/write events in $c000-$cfff."
+}

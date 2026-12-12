@@ -1,0 +1,47 @@
+{
+  "status": "accepted",
+  "compiler_sha256": "991955236c846ddf79f8674ca73cea8e4f87bb5a977d8ec13dfc16a7907c8bef",
+  "prior_compiler_sha256": "46c2496a8885dbeab4f4661ba55ec892fc439772c88e358f2fd407003217028b",
+  "units": 709,
+  "host": {
+    "language_pass": 173,
+    "compile_fail": 546,
+    "runtime_fail": 7,
+    "smoke": 109
+  },
+  "other": {
+    "sections": 74,
+    "demos": 96,
+    "report_tests": 8
+  },
+  "measurement": {
+    "sources": 288,
+    "smaller": 0,
+    "larger": 0,
+    "prg_delta": 0,
+    "faster": 0,
+    "slower": 0,
+    "complete_PRG_ASM_labels_identities": 288,
+    "maps_equal_except_path": 288,
+    "current_parameter_claims": 61,
+    "current_parameter_claim_bytes": 95,
+    "claims_affected": 0
+  },
+  "new_domain_probe_complete_PRG_identities": 11,
+  "scope": "Bounded rejection-only memory-domain analysis and map replay; R33 local argument proof remains independent. No local allocation or target gain. Not fullaliasproof; core frontier still unsolved. Existing pointerfield highbyte defect preserved as explicit separate-fix evidence.",
+  "verification_history": "Initial test-only import normalization used unsupported ZeroPage.screen receiver; three tests failed. Corrected receiver to c64 while retaining @import(ZeroPage), no parser changes. Fresh unit709, full host combined build and all section/demo/report commands now exit0. Both full host282 metric streams are exactly equal. Prior failed logs retained. Latest realROM/VICE R30.",
+  "sha256": {
+    "build/opt-after/round37/zp64c": "991955236c846ddf79f8674ca73cea8e4f87bb5a977d8ec13dfc16a7907c8bef",
+    "build/opt-after/round37/unit.log": "d7af89cda616dba10c8cb96bc83c2c3e469b3e9768894e85e723ddd1d0e92d72",
+    "build/opt-after/round37/host.log": "851a3e5861f460fbe911e5812129ba2f17c5e61c5686b8cf7198ab6543641dce",
+    "build/opt-after/round37/host-clean.log": "851a3e5861f460fbe911e5812129ba2f17c5e61c5686b8cf7198ab6543641dce",
+    "build/opt-after/round37/build.log": "31e81050d75041f36805f4e98243c97df1b80329a327364d6bea6041358cc4ef",
+    "build/opt-after/round37/sections-e2e-report.log": "560385788196a201d2509449fb98e9f04e77b38ef7334861e0ef78f60550892c",
+    "AgentWorking/optimization/round37-source-freeze.json": "46df4498c285daa709e64c138e6b4f4c06cd1d40fdfa8f8e9e09eea15309bcb6",
+    "AgentWorking/optimization/round37-before.jsonl": "b783475c572711bdecfca2548890c1abc86f0908a045ff8cd38639de3775ccee",
+    "AgentWorking/optimization/round37-after.jsonl": "ae5c0eb6ea47ee81aa3377d275eda63e64c69f73cae911019c7f567c64e901c8",
+    "AgentWorking/optimization/round37-output-identity.json": "68690d60d142b3dd6c094245f9a4057735d3136ace932de93057ef4ffed05ef0",
+    "AgentWorking/optimization/round37-domain-probe-identity.json": "8d7394562b8dca33f775b8c0a2632cb2007e18318a05ded4d116ea20325fd8ee",
+    "AgentWorking/optimization/round37-private-handoff.json": "9567b6a72af10418df62c3334d0c2c58b79b7ec7d4ec9486ab23299107571f12"
+  }
+}

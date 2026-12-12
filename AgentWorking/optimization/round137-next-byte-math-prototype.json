@@ -1,0 +1,92 @@
+[
+  {
+    "sample": "27_stack_main_border",
+    "replacements": 2,
+    "before": {
+      "bytes": 125,
+      "cycles": 350,
+      "state": [
+        5,
+        255,
+        0,
+        200,
+        0,
+        200
+      ],
+      "sha256": "bd509cf149711fe40466d411fbb4e8647ae9f0d1c3bd0f7b5f6a7fe027c2be04"
+    },
+    "after": {
+      "bytes": 109,
+      "cycles": 260,
+      "state": [
+        5,
+        255,
+        0,
+        200,
+        0,
+        200
+      ],
+      "sha256": "99c6c6a02f4b4b3264262fe2359005df43f6807ba059eadcda1b5ed7baea4b17"
+    }
+  },
+  {
+    "sample": "31_stack_calls_stack_helper",
+    "replacements": 0,
+    "before": {
+      "bytes": 218,
+      "cycles": 302,
+      "state": [
+        5,
+        255,
+        0,
+        200,
+        0,
+        200
+      ],
+      "sha256": "b361ec3a1161f8c2fdf45735d3db28eabd2859e6d7781013fe932de7a60533bb"
+    },
+    "after": {
+      "bytes": 218,
+      "cycles": 302,
+      "state": [
+        5,
+        255,
+        0,
+        200,
+        0,
+        200
+      ],
+      "sha256": "b361ec3a1161f8c2fdf45735d3db28eabd2859e6d7781013fe932de7a60533bb"
+    }
+  },
+  {
+    "sample": "32_stack_recursive_border",
+    "replacements": 1,
+    "before": {
+      "bytes": 303,
+      "cycles": 1061,
+      "state": [
+        5,
+        255,
+        0,
+        200,
+        0,
+        200
+      ],
+      "sha256": "6fc44ccd0195afbccbbe70f96feaef0f2532cdc9c72adcf0fdc2e7439d226486"
+    },
+    "after": {
+      "bytes": 295,
+      "cycles": 1001,
+      "state": [
+        5,
+        255,
+        0,
+        200,
+        0,
+        200
+      ],
+      "sha256": "362de04093611786509118dda9b8e24bbe506bb1de407858a892cde41281eaaa"
+    }
+  }
+]

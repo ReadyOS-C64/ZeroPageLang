@@ -1,0 +1,33 @@
+{
+  "relation_input_pairs": 65536,
+  "relations": [
+    "==",
+    "!=",
+    "<",
+    "<=",
+    ">",
+    ">="
+  ],
+  "boundary_replay": {
+    "cases": 5120,
+    "cycles_saved": [
+      21,
+      22,
+      43,
+      44,
+      45,
+      46
+    ],
+    "sha256": {
+      "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round129/native/verify_branch.py": "c091619d47f55e2006b3b0311e4198479731bd0ec041227ae552f8ff14f46b3f",
+      "build/opt-after/round13/peddle-profile.dylib": "a16fc2bf1029caf7c2e4e8c75902e930780d722ff30029a4c170a6e1960ffe49",
+      "tests/fixtures/emu/lang/pass/optimization_reference/abi_calls/branch_stack.zp64": "5c62cf4146f06213a25e50db0fc0a73d7f720868d8b979a3f8964f297219ca73",
+      "tests/fixtures/emu/lang/pass/parity/abi/stack_direct_byte_conditions.zp64": "53dc6c581a107af97839f90163bd9b69e51549ea0533f87537971a5fc49fc4f1",
+      "build/opt-after/round129/native/relations.prg": "c3d1591dde1af3d8fe444b69193224ef082bb7e30dbb017fa5ca1d935c7067bf",
+      "build/opt-after/round128/zp64c-final": "ada7c74906279adff75fe9f4ad4d288a52ce5aa2e53b346ee667a32b463538d6",
+      "build/opt-after/round129/zp64c-final": "edc25988a2f2dcef4a426d0b69ad21c486a30ea7f9f894f97c7fecacd81692bd",
+      "build/opt-after/round129/branch-before.prg": "87d27d7b11206facb97271173011977dd0f3f7fc6fec826ea9c5d8c3ee443156",
+      "build/opt-after/round129/branch-after.prg": "d35e8aa240a57d7f03c7bf78be51cd7f4940cb7e83ee6175a509ed94d857619c"
+    }
+  }
+}

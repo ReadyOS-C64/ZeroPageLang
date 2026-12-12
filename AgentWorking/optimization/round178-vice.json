@@ -1,0 +1,49 @@
+{
+  "status": "green",
+  "steps": 2,
+  "manifest": "/Users/karlprosserpp/dev/c64projects/zig64/logs/vice_auto_20261208_144858/manifest.json",
+  "expected": 254,
+  "contract": {
+    "allocation_proof": {
+      "reclaimed_cells": 0,
+      "reclaimed_bytes": 0,
+      "existing_elided_identities_unchanged": true,
+      "retained_data_geometry_verified": true,
+      "shift": {
+        "packet_rewrites": 1,
+        "bounded_packet_rewrites": 1,
+        "stack_packet_rewrites": 1,
+        "y_packet_rewrites": 0,
+        "scratch_reload_removals": 0,
+        "mask_bridge_removals": 0,
+        "local_zero_x_and_low_a_below128": true,
+        "all_flags_exact_even_when_live": true,
+        "all_stack_operations_values_and_other_instructions_retained": true
+      }
+    },
+    "removed_stores": 0,
+    "logical_cells": 0,
+    "arena_cells": 0,
+    "retained_instructions_unchanged_outside_shift": true,
+    "code_owner_and_address_match": true,
+    "direct_read_absence": true
+  },
+  "method": "Actual public stack-parameter bridge to the public static arithmetic kernel with self-initialized byte FF and independently expected word254. Status byte5 requires the returned result. Normal interrupts remain enabled. R177/R178 images differ only by one certified bounded shift with exact live flags. All arbitrary-input source ABI checks are separate fresh Peddle proofs.",
+  "sha256": {
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round178/vice/public-stack.py": "2dbba43dcd528c4f403bc60a40b26ac2ea716e05e63f84f5a8adfb0d320f7c9d",
+    "/Users/karlprosserpp/dev/c64projects/zig64/logs/vice_auto_20261208_144858/manifest.json": "1f55f3568110e9b90ea6a82020a769fd1bea8799088871293661956460794794",
+    "build/opt-after/round178/vice/after.prg": "8299c1021c00567150ba338c4247d8f138b55f12e213c393216f657329f4c608",
+    "build/opt-after/round178/vice/after.prg.asm": "85a0743f1a042ac8eebf094ae87f7440d3315c123e0273ebab96e0273a176fb8",
+    "build/opt-after/round178/vice/after.prg.labels": "0c0e2f0d128a1f73d939553058d5231c7c093c791b060c5c50ee9751f9bcbac9",
+    "build/opt-after/round178/vice/after.prg.zpmap.json": "b26d3b07cb09c51e902010ded1394783578c07e5c60aebf942cde9a153448931",
+    "build/opt-after/round178/vice/before.prg": "d5f03ac8d9e672ac29ce8e26ed672e7c140f64e2ca377099eed2edd31de6b0d4",
+    "build/opt-after/round178/vice/before.prg.asm": "773255fc130db00b136bf8854b5f57dd777040ab3089fb376f3fbafa6f991def",
+    "build/opt-after/round178/vice/before.prg.labels": "f1a648940cc6432bd0fab309adce5e0e9bafbb2c8fff04752a0fbbe6f731d0b4",
+    "build/opt-after/round178/vice/before.prg.zpmap.json": "acbbcf921950b2c072db783cb238281ee74f6259d52231b3b2331d4a8d9fb146",
+    "build/opt-after/round178/vice/private-stores.vice.yaml": "f18af93f5f5cac67e894295abbd37ea753d53351cfd353b19f8cc882c0866d3f",
+    "build/opt-after/round178/vice/public-stack.zp64": "4f1f779502f86e3b2a4e567ab31a8f300441c13907ee70995f9aa45edbcce721",
+    "build/opt-after/round178/zp64c-after": "b2c2e7a5a0cc418a90bd47c3eabaea2ba7caaedbaa4f0123cc33c379ba7af7d2",
+    "build/opt-after/round178/zp64c-before": "9e5a4c5b733d5a75a68baaf371ab3397819a1494f60bf8bc12b918a89994f69b",
+    "examples/benchmarks/calls/word_bounded_shift_stack.zp64": "965f2454a91005429bb5e73e9ddd3ca8c82378c0b67aa3e505a25e3ecafdae30"
+  }
+}

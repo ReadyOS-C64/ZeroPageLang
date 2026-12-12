@@ -1,0 +1,109 @@
+{
+  "status": "success",
+  "checks": [
+    {
+      "name": "cross_next",
+      "mock_operand": "lda zeropage_call_arg_0+2",
+      "delete": "zeropage_call_arg_1",
+      "expected_accept": false,
+      "observed_accept": false,
+      "reason": "(PosixPath('build/dead-storage-qa-agent/validator-mocks/cross_next-before.prg'), 'family cross-base/index/address escape prevents pruning', [{'line': 4, 'text': 'lda zeropage_call_arg_0+2', 'symbols': ['zeropage_call_arg_0']}])"
+    },
+    {
+      "name": "cross_previous",
+      "mock_operand": "lda zeropage_call_arg_1-1",
+      "delete": "zeropage_call_arg_0",
+      "expected_accept": false,
+      "observed_accept": false,
+      "reason": "(PosixPath('build/dead-storage-qa-agent/validator-mocks/cross_previous-before.prg'), 'family cross-base/index/address escape prevents pruning', [{'line': 4, 'text': 'lda zeropage_call_arg_1-1', 'symbols': ['zeropage_call_arg_1']}])"
+    },
+    {
+      "name": "address",
+      "mock_operand": "lda #<zeropage_call_arg_0",
+      "delete": "zeropage_call_arg_1",
+      "expected_accept": false,
+      "observed_accept": false,
+      "reason": "(PosixPath('build/dead-storage-qa-agent/validator-mocks/address-before.prg'), 'family cross-base/index/address escape prevents pruning', [{'line': 4, 'text': 'lda #<zeropage_call_arg_0', 'symbols': ['zeropage_call_arg_0']}])"
+    },
+    {
+      "name": "index",
+      "mock_operand": "lda zeropage_call_arg_0,x",
+      "delete": "zeropage_call_arg_1",
+      "expected_accept": false,
+      "observed_accept": false,
+      "reason": "(PosixPath('build/dead-storage-qa-agent/validator-mocks/index-before.prg'), 'family cross-base/index/address escape prevents pruning', [{'line': 4, 'text': 'lda zeropage_call_arg_0,x', 'symbols': ['zeropage_call_arg_0']}])"
+    },
+    {
+      "name": "indirect",
+      "mock_operand": "lda (zeropage_call_arg_0),y",
+      "delete": "zeropage_call_arg_1",
+      "expected_accept": false,
+      "observed_accept": false,
+      "reason": "(PosixPath('build/dead-storage-qa-agent/validator-mocks/indirect-before.prg'), 'family cross-base/index/address escape prevents pruning', [{'line': 4, 'text': 'lda (zeropage_call_arg_0),y', 'symbols': ['zeropage_call_arg_0']}])"
+    },
+    {
+      "name": "data",
+      "mock_operand": ".word zeropage_call_arg_0",
+      "delete": "zeropage_call_arg_1",
+      "expected_accept": false,
+      "observed_accept": false,
+      "reason": "(PosixPath('build/dead-storage-qa-agent/validator-mocks/data-before.prg'), 'family cross-base/index/address escape prevents pruning', [{'line': 4, 'text': '.word zeropage_call_arg_0', 'symbols': ['zeropage_call_arg_0']}])"
+    },
+    {
+      "name": "unknown",
+      "mock_operand": "mystery zeropage_call_arg_0",
+      "delete": "zeropage_call_arg_1",
+      "expected_accept": false,
+      "observed_accept": false,
+      "reason": "(PosixPath('build/dead-storage-qa-agent/validator-mocks/unknown-before.prg'), 'family cross-base/index/address escape prevents pruning', [{'line': 4, 'text': 'mystery zeropage_call_arg_0', 'symbols': ['zeropage_call_arg_0']}])"
+    },
+    {
+      "name": "other_cross",
+      "mock_operand": "lda zeropage_math_tmp+2",
+      "delete": "zeropage_call_arg_0",
+      "expected_accept": false,
+      "observed_accept": false,
+      "reason": "(PosixPath('build/dead-storage-qa-agent/validator-mocks/other_cross-before.prg'), 'family cross-base/index/address escape prevents pruning', [{'line': 4, 'text': 'lda zeropage_math_tmp+2', 'symbols': ['zeropage_math_tmp']}])"
+    },
+    {
+      "name": "other_index",
+      "mock_operand": "lda zeropage_math_tmp,x",
+      "delete": "zeropage_call_arg_1",
+      "expected_accept": false,
+      "observed_accept": false,
+      "reason": "(PosixPath('build/dead-storage-qa-agent/validator-mocks/other_index-before.prg'), 'family cross-base/index/address escape prevents pruning', [{'line': 4, 'text': 'lda zeropage_math_tmp,x', 'symbols': ['zeropage_math_tmp']}])"
+    },
+    {
+      "name": "bounded_direct",
+      "mock_operand": "lda zeropage_call_arg_0+1",
+      "delete": "zeropage_call_arg_1",
+      "expected_accept": true,
+      "observed_accept": true,
+      "reason": "accepted bounded valid deletion"
+    },
+    {
+      "name": "verified_claim_alias",
+      "expected_accept": true,
+      "observed_accept": true
+    },
+    {
+      "name": "source_cross_next",
+      "expected_accept": false,
+      "observed_accept": false,
+      "reason": "(PosixPath('build/dead-storage-qa-agent/validator-mocks/source_cross_next-before.prg'), 'family cross-base/index/address escape prevents pruning', [{'line': 2, 'text': 'lda source_value+2', 'symbols': ['source_value'], 'kind': 'out_of_source_object_direct_reference'}])"
+    },
+    {
+      "name": "source_cross_previous",
+      "expected_accept": false,
+      "observed_accept": false,
+      "reason": "(PosixPath('build/dead-storage-qa-agent/validator-mocks/source_cross_previous-before.prg'), 'family cross-base/index/address escape prevents pruning', [{'line': 2, 'text': 'lda source_value-1', 'symbols': ['source_value'], 'kind': 'out_of_source_object_direct_reference'}])"
+    },
+    {
+      "name": "source_bounded",
+      "expected_accept": true,
+      "observed_accept": true,
+      "reason": "accepted in-bounds source offset"
+    }
+  ],
+  "scope": "Verifier-only synthetic textual mocks, not assembled/executed and not counted as native cases. Explicitly prove rejection of cross-base alias deletion even with zero own-name uses, and acceptance of bounded direct refs plus verified post-ZP aliases."
+}

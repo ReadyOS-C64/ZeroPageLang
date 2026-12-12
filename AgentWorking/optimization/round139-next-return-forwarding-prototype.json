@@ -1,0 +1,26 @@
+[
+  {
+    "function": "compound",
+    "cases": 131072,
+    "bytes_saved": 17,
+    "before_cycles": 16973824,
+    "after_cycles": 12386304,
+    "sha256": {
+      "build/opt-after/round139/native/after.prg": "39feb72b6178fa1197410c4afb547f6019bd142ee5d5f1256ec1d37df760c81c",
+      "build/opt-after/round139/return-forward/compound.prg": "46062a71e4abe5ac4fbcbcee8d91399160ae4f00ef1508215361487891d1c73c",
+      "build/opt-after/round139/return-forward/compound.asm": "e57eefe2d4f2a523033a0a314c95ca226cd902c4e0af47fcbee4806417dd9ac9"
+    }
+  },
+  {
+    "function": "update",
+    "cases": 131072,
+    "bytes_saved": 8,
+    "before_cycles": 8781824,
+    "after_cycles": 6750208,
+    "sha256": {
+      "build/opt-after/round138/native/after.prg": "f815814f75dd1e4d308744b97536db38b35bc97e8c003a4e5a6b6e06f4fefc9b",
+      "build/opt-after/round139/return-forward/update.prg": "e6b1d89b809d70579c55f57a277ad9ce58f639b508fdeebc27f0c5219abea15d",
+      "build/opt-after/round139/return-forward/update.asm": "25ff0229a7ae47bcebd5a511aeb9022f2b5042d0835bc53405b6e7a7f35a8641"
+    }
+  }
+]

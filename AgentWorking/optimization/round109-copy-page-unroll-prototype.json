@@ -1,0 +1,23 @@
+{
+  "status": "measured",
+  "rows": [
+    {
+      "variant": "two_bytes_per_iteration",
+      "cases": 18,
+      "prg_bytes": [
+        490,
+        495
+      ],
+      "cycles": [
+        48800,
+        46499
+      ],
+      "files": {
+        "build/opt-after/round109/calibration/artifacts/page_cross_copy/workload.prg": "48a0a43cb603a9a6de668fdb03a351b374b8d38b2d8aa497bd05f6c4277dff93",
+        "build/opt-after/round109/copy-page-unroll-prototype/two_bytes_per_iteration/workload.prg": "04c37cb13bbfddb78cd8e0c7165cf5ee11890e57ebf8cd1434be91192abb5d70",
+        "build/opt-after/round109/copy-page-unroll-prototype/two_bytes_per_iteration/workload.prg.asm": "010ad066e5a6f84a3fb8af2f5fd4a825a2c2a88b10dce263a4243a429dcd510e",
+        "build/opt-after/round109/copy-page-unroll-prototype/two_bytes_per_iteration/workload.prg.labels": "0535c206cc690117a49c5e160cb37d2b845fbc32f7335d1cc159fb8364e4cdf7"
+      }
+    }
+  ]
+}

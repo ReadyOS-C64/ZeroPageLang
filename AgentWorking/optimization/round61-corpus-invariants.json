@@ -1,0 +1,32 @@
+{
+  "status": "green",
+  "sources": 295,
+  "complete_prior_PRGs_identical": 294,
+  "changed_prior_sources": [
+    "tests/fixtures/emu/lang/pass/optimization_reference/affine_reduction.zp64"
+  ],
+  "full_prior_label_sequences_equal": 294,
+  "prior_source_label_sequences_equal": 295,
+  "prior_zero_page_policy_records_equal": 295,
+  "new_private_affine_labels": {
+    "tests/fixtures/emu/lang/pass/optimization_reference/affine_reduction.zp64": [
+      "zeropage_affine_reduce_while_0_top",
+      "zeropage_affine_reduce_while_1_top"
+    ]
+  },
+  "prior_physical_zero_page_layouts_equal": 295,
+  "saved_module_placement_PRGs_equal": 103,
+  "same_input_and_frozen_PRG_hashes_verified": 295,
+  "relative_to_prior": {
+    "original_cases": 295,
+    "before_bytes": 337960,
+    "after_bytes": 337934,
+    "smaller": 1,
+    "same": 294,
+    "larger": 0,
+    "timed": 289,
+    "faster": 1,
+    "same_cycles": 288,
+    "slower": 0
+  }
+}

@@ -1,0 +1,80 @@
+{
+  "scope": "Hand-assembled reuse of the shifted high byte in adjacent 3x and 5x products. Both source-oracle profiles.",
+  "baseline_compiler_sha256": "3106057a65bada4d6c9568e3e1e2be866a0460c7c89e571f3a6af190c34bff34",
+  "rows": [
+    {
+      "profile": "default",
+      "cases": 262,
+      "shared_instructions": 7,
+      "prg_bytes": [
+        345,
+        338
+      ],
+      "cycles": [
+        134668,
+        131524
+      ],
+      "files": {
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round91/calibration/artifacts/odd_constant_multiply/workload.prg": "7f6f86010b74a1db1873880ecf28e4fe403e9929f251fd8dc2f024cf4a288d3d",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round91/shift-bridge-prototype/default/workload.prg": "8a6adab4dd181c0dfc129085c91b1adae8923ab8ed940242ae2090916fcd4317",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round91/shift-bridge-prototype/default/workload.prg.asm": "6df018f03cf9e81232ee32808dfe76926eacfb7ab3f344ee36fe595b36cd5646",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round91/shift-bridge-prototype/default/workload.prg.labels": "e176234d1d03e410f3e4dbd3188dde879a53224b0d8bb667d1d3916e423fe0bb",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round91/shift-bridge-prototype/default/workload.prg.zpmap.json": "426794b29026690dd7739b06cb6e815d4f04e88e5da37221af239cc2def202a1",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round91/shift-bridge-prototype/default/native.txt": "aaf25574b73fcc5541165d9b543a8225cb8bebb58b758b5fd40d683eec53a285",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round91/shift-bridge-prototype/default/native.log": "4384dfe263b238f5cd58cbc6967404629f4d7ad8073f1a6cdb777b089fab16a2",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round91/calibration/artifacts/odd_constant_multiply/workload.prg.labels": "32921dbf84f1dcbb114fa3319aaf7d17a0668bc9bbee89e1a5eeebd8a293f5f3",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round91/calibration/artifacts/odd_constant_multiply/workload.prg.zpmap.json": "1b956c21aee395eab1b0eb2c6bcde71cce195c8b766a8b2e706b24814a0a1d85"
+      },
+      "native": {
+        "pairs": 131072,
+        "bus_accesses": 3538944,
+        "verified_boundaries": 0,
+        "gain": [
+          12,
+          12
+        ]
+      }
+    },
+    {
+      "profile": "managed",
+      "cases": 262,
+      "shared_instructions": 5,
+      "prg_bytes": [
+        375,
+        370
+      ],
+      "cycles": [
+        119734,
+        117376
+      ],
+      "files": {
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round91/managed-calibration/r91/workload.prg": "8a06b0b6edd97f57e948a318b1f07e233adcf5f0141ff44512d387010f693877",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round91/shift-bridge-prototype/managed/workload.prg": "859b95810f42ad434e1c98c3e4b1ac3c0728ed26ccc965b5f36482044f63f158",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round91/shift-bridge-prototype/managed/workload.prg.asm": "f7a7bea1e4a73c4e30a456af29e330cc0f4e4346922a8adad52a9cffc24e7345",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round91/shift-bridge-prototype/managed/workload.prg.labels": "1c6ce9aaff1e7e88bbc5060b7b944146652f95f3add80ba619b26bdd0f354a54",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round91/shift-bridge-prototype/managed/workload.prg.zpmap.json": "a83e0969a52e50a18d98a6d0ef0b79d12eaa7ee3c1bb81f7f09a95549c00e716",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round91/shift-bridge-prototype/managed/native.txt": "9782d3352e40c40af8e8e1317e9b3f686f61658a8e6ce9b160ffd67d7cf588f4",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round91/shift-bridge-prototype/managed/native.log": "c415e7e663fec74471516304037f008d3b6547242639b74741ca530ee8d04552",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round91/managed-calibration/r91/workload.prg.labels": "32105eb4f2d2bf518d86d05884fad10463185d525cb0cd9625ccdc6ee80ac58a",
+        "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round91/managed-calibration/r91/workload.prg.zpmap.json": "203eef2ff1c8abf84d3048a8c00ec27a37cf19b661cc03bb6357aa7c706c5a16"
+      },
+      "native": {
+        "pairs": 131072,
+        "bus_accesses": 3538944,
+        "verified_boundaries": 0,
+        "gain": [
+          9,
+          9
+        ]
+      }
+    }
+  ],
+  "evidence": {
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round91/shift-bridge-prototype/replay.py": "5e56135842495759bccfde68cb0296768c2e89aaba4d724933248682876f9dbe",
+    "/opt/homebrew/Cellar/tass64/1.60.3243/bin/64tass": "dec9a69ac468394f015a7ec7cd528f0a04aaa79b540df619170852c3fd5b6360",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round90/native/compare.cpp": "e308ff447c57ffded00931e23fdfe3f984d957f9e817b4afe663b3e393bb7e48",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round90/native/compare": "cf2c4294f92458a0f34220220e98d883dc41bd862ce046b047faf6ce665ea7c1",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round91/shift-bridge-prototype/native.py": "a4085fbe104aeeeb871ce1a1b96a29158c5ddee8758292fbf8918202fe963b4f"
+  },
+  "native_scope": "Full SYS entry through RTS, all word inputs in both decimal modes. Registers, flags, stack and RAM match, including all read/write events in $c000-$cfff."
+}

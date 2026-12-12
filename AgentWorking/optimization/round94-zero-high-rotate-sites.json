@@ -1,0 +1,59 @@
+{
+  "status": "green",
+  "compiler_sha256": "d766acd46eb582501504868cfa00bb7a05b419201477384ec8581cd00cb0d067",
+  "baseline_sha256": "00eb55f88374b2d1ae127e720a0b6310e16a01bbc91fd5a7b8ee819638ae0836",
+  "corpus_changes": [],
+  "profiles": [
+    {
+      "profile": "default",
+      "prg_bytes": [
+        326,
+        322
+      ],
+      "files": {
+        "build/opt-after/round93/calibration/artifacts/odd_constant_multiply/workload.prg": "00a3fff2230e6c71e83d5c51aeea2ac5561f027462eebdbfe9e65526fdff4aee",
+        "build/opt-after/round93/calibration/artifacts/odd_constant_multiply/workload.prg.asm": "d93c621b70531ff53f887219b30117a20328c74589b627d0baed93264b96246b",
+        "build/opt-after/round93/calibration/artifacts/odd_constant_multiply/workload.prg.labels": "d83ebc3332b0d6c8968f5c41e5c17ac7ce63af29cbae74b5c523630511dab2ab",
+        "build/opt-after/round93/calibration/artifacts/odd_constant_multiply/workload.prg.zpmap.json": "bdbfd584e63016cb8352fd48ee33e25cae655511b9ea86832ab6ce04d1d67ef0",
+        "build/opt-after/round94/calibration/artifacts/odd_constant_multiply/workload.prg": "f3bc15a331f88f212fe47be28bd00e1c29e44336dc047e49dce9a8872d6cc831",
+        "build/opt-after/round94/calibration/artifacts/odd_constant_multiply/workload.prg.asm": "9b467c8d0fd5a010d4351190e22ebd124f4b408ad10db6b946875c72b1d09b99",
+        "build/opt-after/round94/calibration/artifacts/odd_constant_multiply/workload.prg.labels": "e8f64ceaa85794b338c893489466d24a2d8e0bab5d64b6f7456efcdf3425f962",
+        "build/opt-after/round94/calibration/artifacts/odd_constant_multiply/workload.prg.zpmap.json": "9f368ce74d4209797457930ef99ccdd44465f6f6805a1dbbe4c0dab78e9f959d"
+      }
+    },
+    {
+      "profile": "managed",
+      "prg_bytes": [
+        362,
+        358
+      ],
+      "files": {
+        "build/opt-after/round94/managed-calibration/r93/workload.prg": "151d7f6f4a70e258f6999acd8d46d2bdc3ca26557bbae61161f96be17eebae75",
+        "build/opt-after/round94/managed-calibration/r93/workload.prg.asm": "116ab501ec4ee968b9755a1db7a92aa05a92bf5a387a10261538dfc9fc90d818",
+        "build/opt-after/round94/managed-calibration/r93/workload.prg.labels": "565d9c2b71090a744e1ab0098ea71f47cd5df2ced2639320371ea1ad145434f9",
+        "build/opt-after/round94/managed-calibration/r93/workload.prg.zpmap.json": "169fff2444b3cafbebe4e379b6ad699b958e45746ad01a91b3c4f7125e2d7a8e",
+        "build/opt-after/round94/managed-calibration/r94/workload.prg": "4d7dbb03b50f8670924d136d1340b9473276ae25a5258ac27e6088f36cbf7656",
+        "build/opt-after/round94/managed-calibration/r94/workload.prg.asm": "74c52985d0459f86449d59d19007fb9772ea6e47a26dcb730babf7008730cb20",
+        "build/opt-after/round94/managed-calibration/r94/workload.prg.labels": "ed601c4069892447c46657fceecbf632f4917ecb89e37777a0ece2b8d989c214",
+        "build/opt-after/round94/managed-calibration/r94/workload.prg.zpmap.json": "bfd044b990bcb1f2c6ad118c53f795067e9fdd5fc3f90b00a05ef5577937a40c"
+      }
+    },
+    {
+      "profile": "vice",
+      "prg_bytes": [
+        456,
+        452
+      ],
+      "files": {
+        "build/opt-after/round94/vice/baseline.prg": "71899605f268ede90cdb276e3e342279d7dccdd65258414c530fdb19e968d8c6",
+        "build/opt-after/round94/vice/baseline.prg.asm": "ca8b5081f7f84b19cf75aaaae22eb72f590bdcd7a6f6c2397dcf1f23aa8a1f9b",
+        "build/opt-after/round94/vice/baseline.prg.labels": "8f10714e0561c0cfb6bf11987d5571b128dd41bd9fe82b5911d89d3aeb14aa55",
+        "build/opt-after/round94/vice/baseline.prg.zpmap.json": "8c82e46c7a9b6e1db22fcab2b7a6e4fecfaebff9dc5dd9cf475d32554250f09c",
+        "build/opt-after/round94/vice/zero_rotate.prg": "d38f1862fff9daf363d8351983abada77344c03723575c2a43543978cb65f1e9",
+        "build/opt-after/round94/vice/zero_rotate.prg.asm": "805902d1784a9ff5a8710a3fcc709630c895a84c5ba8b15f654f3cfe81aa9787",
+        "build/opt-after/round94/vice/zero_rotate.prg.labels": "01284fde85208050ea27e5686f758b0b704edd03e91d66472af02f077e99ffd8",
+        "build/opt-after/round94/vice/zero_rotate.prg.zpmap.json": "7cc01ed2bd6b3a566fe714faa3bd807bbe806a4e3a63eae213b65671789ca3e6"
+      }
+    }
+  ]
+}

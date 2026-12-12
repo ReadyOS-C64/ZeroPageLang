@@ -1,0 +1,45 @@
+{
+  "status": "green",
+  "source": "tests/fixtures/emu/lang/pass/optimization_reference/literal_pointer_io.zp64",
+  "scope": "Exact assembled live-flags read packets. Byte-neutral labels mark the actual instructions. Replace the following JSR opcode with RTS to observe packet exit. Compare final registers, flags, physical bus order, live stack, and other RAM. The baseline writes the sole inactive stack byte and the candidate leaves that byte at its original seed.",
+  "observed": {
+    "pairs": 131072,
+    "decimal_pairs": 65536,
+    "bus_transfers": 524288,
+    "cycles_saved_per_call": 9,
+    "output_dummy_read": false,
+    "input_dummy_read": true
+  },
+  "phases": [
+    {
+      "entry": 2207,
+      "stop": 2219,
+      "prg": "build/opt-after/round81/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_literal_pointer_io_zp64.prg",
+      "annotated": "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round82/native-live-flags/before-annotated.prg",
+      "asm": "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round82/native-live-flags/before-annotated.asm",
+      "patched": "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round82/native-live-flags/before-stop.prg"
+    },
+    {
+      "entry": 2203,
+      "stop": 2213,
+      "prg": "build/opt-after/round82/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_literal_pointer_io_zp64.prg",
+      "annotated": "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round82/native-live-flags/after-annotated.prg",
+      "asm": "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round82/native-live-flags/after-annotated.asm",
+      "patched": "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round82/native-live-flags/after-stop.prg"
+    }
+  ],
+  "evidence": {
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round82/native-live-flags/measure.py": "dd85445b8372214231fcf5c04245fff098a72f29816f1517aa13ebfe4e4662a3",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round82/native-live-flags/plan.txt": "2716d47fd2ae4b86c228edd721397d66427e771acbc6594cab9cf70c07e8db79",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round82/native-live-flags/native": "b1f9ea91a5597cc8d7d169717d581ed54d9944ca43636475965492a01f06e5ad",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round82/native-live-flags/native.cpp": "79042929c07fb5ac7491bd2a5140836d9d5a88ef0de69a9383c938fc5d4482c7",
+    "build/opt-after/round81/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_literal_pointer_io_zp64.prg": "31e54090bd977436115b30759d5860ef139f8bfecd4ac0637dae571e693c5950",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round82/native-live-flags/before-annotated.prg": "31e54090bd977436115b30759d5860ef139f8bfecd4ac0637dae571e693c5950",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round82/native-live-flags/before-annotated.asm": "6e1ffc448a5ed69b01c3594204e7df52d35ba289ecd448da01cc5890181c56bc",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round82/native-live-flags/before-stop.prg": "6c674c0b3b0d2767edf0448b9ac25016f0bbf53056af644844496e2e7dd84932",
+    "build/opt-after/round82/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_literal_pointer_io_zp64.prg": "798547aab968ac1b1d66a8c625507945dafa37615d7df828e5c2bcc5f9c57185",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round82/native-live-flags/after-annotated.prg": "798547aab968ac1b1d66a8c625507945dafa37615d7df828e5c2bcc5f9c57185",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round82/native-live-flags/after-annotated.asm": "d9d72347c2e3c171554e07b2088a0756be4e7a7dd0dd2cc14828854af579954a",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round82/native-live-flags/after-stop.prg": "abdfb881a81166f93fea5ae010b979cbd140c1f54cbf743e13e822e28ea40633"
+  }
+}

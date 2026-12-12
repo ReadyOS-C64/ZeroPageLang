@@ -1,0 +1,143 @@
+{
+  "status": "green",
+  "paired_calls": 278528,
+  "rows": [
+    {
+      "prefix": 0,
+      "observed": {
+        "cases": 69632,
+        "binary_oracles": 69632,
+        "cycles": [
+          451039232,
+          451039232
+        ],
+        "gain_range": [
+          0,
+          0
+        ],
+        "peak": [
+          6,
+          6
+        ],
+        "software_peak": [
+          20,
+          20
+        ],
+        "dead_frame_byte_differences": 0,
+        "max_dead_frame_bytes": 0
+      }
+    },
+    {
+      "prefix": 7,
+      "observed": {
+        "cases": 69632,
+        "binary_oracles": 69632,
+        "cycles": [
+          451039232,
+          451039232
+        ],
+        "gain_range": [
+          0,
+          0
+        ],
+        "peak": [
+          6,
+          6
+        ],
+        "software_peak": [
+          27,
+          27
+        ],
+        "dead_frame_byte_differences": 0,
+        "max_dead_frame_bytes": 0
+      }
+    },
+    {
+      "prefix": 127,
+      "observed": {
+        "cases": 69632,
+        "binary_oracles": 69632,
+        "cycles": [
+          451039232,
+          451039232
+        ],
+        "gain_range": [
+          0,
+          0
+        ],
+        "peak": [
+          6,
+          6
+        ],
+        "software_peak": [
+          147,
+          147
+        ],
+        "dead_frame_byte_differences": 0,
+        "max_dead_frame_bytes": 0
+      }
+    },
+    {
+      "prefix": 193,
+      "observed": {
+        "cases": 69632,
+        "binary_oracles": 69632,
+        "cycles": [
+          451039232,
+          451039232
+        ],
+        "gain_range": [
+          0,
+          0
+        ],
+        "peak": [
+          6,
+          6
+        ],
+        "software_peak": [
+          213,
+          213
+        ],
+        "dead_frame_byte_differences": 0,
+        "max_dead_frame_bytes": 0
+      }
+    }
+  ],
+  "method": "Original nested computation in a separate whole-program profile that invokes the static benchmark from both main and an active stack relay. Conflicting source FP contexts force dynamic addressing. Actual benchmark entries at four software prefixes, every word seed at count one plus all byte counts for sixteen edge seeds. Independent recurrence, raw stack callee entry/RTS A/X/Y/P/SP, typed source roles, caller canaries and full ordinary RAM checked. It supplements rather than replaces the original fourteen benchmark profiles.",
+  "sha256": {
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round165/native/contexts.py": "c8322505708c2aeac985092606c442aff2e6ce0ff01c0f709e93050e8d6d39f6",
+    "examples/benchmarks/calls/nested_stack.zp64": "c6007fc7936f1602456021e49ea709e64e0486c1a2b12f34cb44772983aae9b7",
+    "build/opt-after/round165/native/compare.cpp": "254b40d6baa1e0fc6dfa053ab25911e61bfc12e0c6972461fa3b1f89442960ec",
+    "build/opt-after/round165/native/compare": "f94846d15774e61040dffcac6608af6518fb239d41015e252af574ddb2d8ee0e",
+    "build/opt-after/round165/zp64c-before": "7372b74cb04cd74d8f3525d08d71a885907dc029fd940944a252d15f5ed42e5c",
+    "build/opt-after/round165/zp64c-after": "768fec652dc734861056581e619ba452107870a1d8102b87ad3160373cba0bca",
+    "build/opt-after/round165/native/contexts.zp64": "0be8323fcc35dedc241f62169affb0eef6af6eac5950df073c2847cca28a0014",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round165/native/support.py": "2046f81e8982a25faa208e0c5c55ec19324de0497ed32f307f13904f2d577d3b",
+    "build/opt-after/round165/native/frame_metadata.py": "676926cf63d6d9230968c060d9304dffd64b10b6030c6bb2463be11e78f9701a",
+    "src/codegen/tass64/frame_layout.zig": "4d118877fb4a21c936d6366182aa474a00c0603b56c26336198f4fb8803897f8",
+    "build/opt-after/round165/frame_layout-before.zig": "4d118877fb4a21c936d6366182aa474a00c0603b56c26336198f4fb8803897f8",
+    "src/codegen/tass64/placement_domains.zig": "2fbaefb8d291bb183be285eea6c5c4185e06569039177b4d9538602a899bda16",
+    "build/opt-after/round165/native/contexts-before-layouts.json": "4e05d22251b8e8d302e3b43b28143e486d1925d1db44874f7ad3d17d3582b9a7",
+    "build/opt-after/round165/native/contexts-before-layouts.generator.zig": "7f4c0fd6d1b53fd5d1d088d1dc8ceabed130c0a172fddb290c168dc2a97d4600",
+    "build/opt-after/round165/native/contexts-before-layouts.generator.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "build/opt-after/round165/native/contexts-after-layouts.json": "4e05d22251b8e8d302e3b43b28143e486d1925d1db44874f7ad3d17d3582b9a7",
+    "build/opt-after/round165/native/contexts-after-layouts.generator.zig": "e336eeae4fcbe4aa18f6d623987aef63f6905c281ac1c927f2bf958a53448308",
+    "build/opt-after/round165/native/contexts-after-layouts.generator.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "build/opt-after/round165/native/contexts-before.prg": "2553cb84d03631b14b08e9bc920c3b750ff009117d8105c0226c04ec6c2879a1",
+    "build/opt-after/round165/native/contexts-before.prg.asm": "ea5715717ce090c322d021beb69a0f701436f6a859606e56824fc3f3795b084f",
+    "build/opt-after/round165/native/contexts-before.prg.labels": "024daf41f9aad645b9f30952dbd1a7ff73fd2eb4fed985bcacf976ec183c0df1",
+    "build/opt-after/round165/native/contexts-before.prg.zpmap.json": "4d1da0f1668a1eaa5238d6db4f18c383f43a5a29c1bd1665e6e475c9a5792618",
+    "build/opt-after/round165/native/contexts-after.prg": "2553cb84d03631b14b08e9bc920c3b750ff009117d8105c0226c04ec6c2879a1",
+    "build/opt-after/round165/native/contexts-after.prg.asm": "ea5715717ce090c322d021beb69a0f701436f6a859606e56824fc3f3795b084f",
+    "build/opt-after/round165/native/contexts-after.prg.labels": "024daf41f9aad645b9f30952dbd1a7ff73fd2eb4fed985bcacf976ec183c0df1",
+    "build/opt-after/round165/native/contexts-after.prg.zpmap.json": "153c522bb79006045d784a7facb17934173fb113a80492e4c6bc54e71e0b92d9",
+    "build/opt-after/round165/native/contexts-0.txt": "ca851c7e25dc657cf60572d38410d90218d7cb01328b8627d283cbd08b8916b4",
+    "build/opt-after/round165/native/contexts-0.log": "543b558a0867d7333dddda6744fae8931edf5a710e74561159e9d026725e7bfe",
+    "build/opt-after/round165/native/contexts-7.txt": "1ba4b768ace0fe2c674c5cef02e5eb3fa9a2931c0ff3315e9c58bfbd85feb483",
+    "build/opt-after/round165/native/contexts-7.log": "0260f5759ec25278d5952f47c93c05966287fa365172cfb67f2098c6f42e65ec",
+    "build/opt-after/round165/native/contexts-127.txt": "eef161bee5dfa4920f38db32c49d8e1e02c3ea5275c897e15874a8138a0fa1c7",
+    "build/opt-after/round165/native/contexts-127.log": "f33896186306b4f620d4e515795861c39cdc9f5c312752b8fc26ae2e6ae6211d",
+    "build/opt-after/round165/native/contexts-193.txt": "32d76ab7469d13345f659d3d89d7b3dc93609d60f2d6c8ac12011857b5be09e3",
+    "build/opt-after/round165/native/contexts-193.log": "d15d72848cb894f2ec0f84def17eb9334012cca0e2c687bd4c601cac0f368b19"
+  }
+}

@@ -1,0 +1,546 @@
+{
+  "status": "green",
+  "compiler_sha256": "9c179497d8f8dcf8be30c230f341fa373ec3d79f54239f954f3d15dbcf971671",
+  "baseline_sha256": "be8b94ab14bde91eb2dac711b33af4127c392089b00463eebef4ea5e065e2472",
+  "summary": {
+    "sites": 21,
+    "pairs": 2752512,
+    "decimal_pairs": 1376256
+  },
+  "corpus": {
+    "tests/fixtures/emu/lang/pass/optimization_reference/oscar64_odd_constant_multiply.zp64": {
+      "sizes": [
+        1577,
+        1577
+      ],
+      "native": {
+        "sites": 2,
+        "pairs": 262144,
+        "decimal_pairs": 131072
+      },
+      "sites": [
+        {
+          "source": "times7_value",
+          "cell": "zeropage_math_tmp",
+          "begin": "zp75_check_0_begin",
+          "end": "zp75_check_0_end",
+          "factor": 7,
+          "shifts": 3,
+          "physical_scratch": [
+            3621,
+            3621
+          ],
+          "bytes_saved": 0,
+          "cycles_saved": 13
+        },
+        {
+          "source": "times9_value",
+          "cell": "zeropage_math_tmp",
+          "begin": "zp75_check_1_begin",
+          "end": "zp75_check_1_end",
+          "factor": 9,
+          "shifts": 3,
+          "physical_scratch": [
+            3621,
+            3621
+          ],
+          "bytes_saved": 0,
+          "cycles_saved": 13
+        }
+      ],
+      "evidence": {
+        "build/opt-after/round74/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_oscar64_odd_constant_multiply_zp64.prg": "279ecf713f1c19cead583bb75036d6fed2babbe892302408a883bea69f59c000",
+        "build/opt-after/round74/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_oscar64_odd_constant_multiply_zp64.prg.asm": "ac0097ac590a4d1c40200ca4f8e24a97c47ec3b4acbee26f1354d6b78e80a05d",
+        "build/opt-after/round74/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_oscar64_odd_constant_multiply_zp64.prg.labels": "dd24b1b40f5a89f89cd0596109606931efbf37d0fd26eece83de5cd9c352884f",
+        "build/opt-after/round74/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_oscar64_odd_constant_multiply_zp64.prg.zpmap.json": "cf1d5c5987244472802ab13814d5c7ce4769e8a5cc2df6fca72f58f0dbdb0ac8",
+        "build/opt-after/round75/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_oscar64_odd_constant_multiply_zp64.prg": "7c79dfdb280f282f0cdad5a57c2348284d06d9cae09072253660df18475bc3ea",
+        "build/opt-after/round75/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_oscar64_odd_constant_multiply_zp64.prg.asm": "3d364cc6d8a2502123b67dfae41eb85e1521008a42f25e41ef70ecbbce845b6a",
+        "build/opt-after/round75/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_oscar64_odd_constant_multiply_zp64.prg.labels": "dd24b1b40f5a89f89cd0596109606931efbf37d0fd26eece83de5cd9c352884f",
+        "build/opt-after/round75/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_oscar64_odd_constant_multiply_zp64.prg.zpmap.json": "cf1d5c5987244472802ab13814d5c7ce4769e8a5cc2df6fca72f58f0dbdb0ac8",
+        "build/opt-after/round75/native-windows/oscar64_odd_constant_multiply/phase0.prg": "279ecf713f1c19cead583bb75036d6fed2babbe892302408a883bea69f59c000",
+        "build/opt-after/round75/native-windows/oscar64_odd_constant_multiply/phase1.prg": "7c79dfdb280f282f0cdad5a57c2348284d06d9cae09072253660df18475bc3ea",
+        "build/opt-after/round75/native-windows/oscar64_odd_constant_multiply/phase0.prg.labels": "304647d0417a848d2eeb84e28820f64bb970dabe7395c8a1d640943064cdef01",
+        "build/opt-after/round75/native-windows/oscar64_odd_constant_multiply/phase1.prg.labels": "304647d0417a848d2eeb84e28820f64bb970dabe7395c8a1d640943064cdef01",
+        "build/opt-after/round75/native-windows/oscar64_odd_constant_multiply/sites.txt": "2d73b348fc68f6b45bfcb710c354ef9a5e0c0cd61a28393842af03495d36b6dd"
+      },
+      "whole_program_cycles": [
+        8138,
+        7956
+      ],
+      "official_host_cycles": [
+        7676,
+        7494
+      ]
+    },
+    "tests/fixtures/emu/lang/pass/optimization_reference/private_leaf_coalescing.zp64": {
+      "sizes": [
+        265,
+        265
+      ],
+      "native": {
+        "sites": 1,
+        "pairs": 131072,
+        "decimal_pairs": 65536
+      },
+      "sites": [
+        {
+          "source": "main_word",
+          "cell": "zeropage_math_tmp",
+          "begin": "zp75_check_0_begin",
+          "end": "zp75_check_0_end",
+          "factor": 7,
+          "shifts": 3,
+          "physical_scratch": [
+            2309,
+            2309
+          ],
+          "bytes_saved": 0,
+          "cycles_saved": 13
+        }
+      ],
+      "evidence": {
+        "build/opt-after/round74/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_private_leaf_coalescing_zp64.prg": "7b17458cf1f5d9a20180622fff2b0eecb3081031857887d918e8a1f83bf9d9fe",
+        "build/opt-after/round74/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_private_leaf_coalescing_zp64.prg.asm": "06d9f1673c66d2c9a8f364fcc60e883944c9ea4aa59ef13933f69cdb320a9859",
+        "build/opt-after/round74/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_private_leaf_coalescing_zp64.prg.labels": "11022dfeab0c216c7c59b2fdcc7544ed6357fed3023346757f669280a7c09aec",
+        "build/opt-after/round74/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_private_leaf_coalescing_zp64.prg.zpmap.json": "c01156640624d1d1e93c4ec86368f1a6b86e5a9d28a48111c06a34bcf4bd1197",
+        "build/opt-after/round75/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_private_leaf_coalescing_zp64.prg": "8752ac00c30f7e810bf5e3bb611857cb3cb2597179541af10d90e7a24d0fcbf3",
+        "build/opt-after/round75/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_private_leaf_coalescing_zp64.prg.asm": "3deaf3c9749ec1f870cd765959405ba232b61e8a34ff0cdcf0044e56d98b074c",
+        "build/opt-after/round75/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_private_leaf_coalescing_zp64.prg.labels": "11022dfeab0c216c7c59b2fdcc7544ed6357fed3023346757f669280a7c09aec",
+        "build/opt-after/round75/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_private_leaf_coalescing_zp64.prg.zpmap.json": "c01156640624d1d1e93c4ec86368f1a6b86e5a9d28a48111c06a34bcf4bd1197",
+        "build/opt-after/round75/native-windows/private_leaf_coalescing/phase0.prg": "7b17458cf1f5d9a20180622fff2b0eecb3081031857887d918e8a1f83bf9d9fe",
+        "build/opt-after/round75/native-windows/private_leaf_coalescing/phase1.prg": "8752ac00c30f7e810bf5e3bb611857cb3cb2597179541af10d90e7a24d0fcbf3",
+        "build/opt-after/round75/native-windows/private_leaf_coalescing/phase0.prg.labels": "2995ac3a94af82effc4b0c9d432cd40e37583ddeb1e7cd304fd546d55bc83812",
+        "build/opt-after/round75/native-windows/private_leaf_coalescing/phase1.prg.labels": "2995ac3a94af82effc4b0c9d432cd40e37583ddeb1e7cd304fd546d55bc83812",
+        "build/opt-after/round75/native-windows/private_leaf_coalescing/sites.txt": "7ac2559fa8157810db1ee4cc5205d3136554f4dcd9d72151318d708d0d5d594b"
+      },
+      "whole_program_cycles": [
+        5114,
+        4698
+      ],
+      "official_host_cycles": [
+        5060,
+        4644
+      ]
+    },
+    "tests/fixtures/emu/lang/pass/optimization_reference/scalars_oscar64_odd_constant_multiply.zp64": {
+      "sizes": [
+        1482,
+        1468
+      ],
+      "native": {
+        "sites": 4,
+        "pairs": 524288,
+        "decimal_pairs": 262144
+      },
+      "sites": [
+        {
+          "source": "times5_value",
+          "cell": "zeropage_math_tmp",
+          "begin": "zp75_check_0_begin",
+          "end": "zp75_check_0_end",
+          "factor": 5,
+          "shifts": 2,
+          "physical_scratch": [
+            3,
+            3
+          ],
+          "bytes_saved": 2,
+          "cycles_saved": 10
+        },
+        {
+          "source": "times7_value",
+          "cell": "zeropage_math_tmp",
+          "begin": "zp75_check_1_begin",
+          "end": "zp75_check_1_end",
+          "factor": 7,
+          "shifts": 3,
+          "physical_scratch": [
+            3,
+            3
+          ],
+          "bytes_saved": 5,
+          "cycles_saved": 18
+        },
+        {
+          "source": "times9_value",
+          "cell": "zeropage_math_tmp",
+          "begin": "zp75_check_2_begin",
+          "end": "zp75_check_2_end",
+          "factor": 9,
+          "shifts": 3,
+          "physical_scratch": [
+            3,
+            3
+          ],
+          "bytes_saved": 5,
+          "cycles_saved": 18
+        },
+        {
+          "source": "times10_value",
+          "cell": "zeropage_math_tmp",
+          "begin": "zp75_check_3_begin",
+          "end": "zp75_check_3_end",
+          "factor": 10,
+          "shifts": 2,
+          "physical_scratch": [
+            3,
+            3
+          ],
+          "bytes_saved": 2,
+          "cycles_saved": 10
+        }
+      ],
+      "evidence": {
+        "build/opt-after/round74/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_scalars_oscar64_odd_constant_multiply_zp64.prg": "f4650201e14c8b52563dc8cb90a557175d27247132ce5dc34a00d7c9cafd462f",
+        "build/opt-after/round74/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_scalars_oscar64_odd_constant_multiply_zp64.prg.asm": "4ca8d81c8664812551e9f88d25e5be852ee06e60ddc15587847271775831a2ed",
+        "build/opt-after/round74/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_scalars_oscar64_odd_constant_multiply_zp64.prg.labels": "6caab023e320af374ebfb2f39f1a1e36aee54dd3c0c4c6f3b7a548c78b708a12",
+        "build/opt-after/round74/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_scalars_oscar64_odd_constant_multiply_zp64.prg.zpmap.json": "0628f38cce58809106d8e69796cf31927b3e2ea8c1c9ec86564a1289ec44c2f7",
+        "build/opt-after/round75/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_scalars_oscar64_odd_constant_multiply_zp64.prg": "b557a1f451f4f687150347f4317ced8a6a6ef72b427bdddbfe5213912c87a704",
+        "build/opt-after/round75/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_scalars_oscar64_odd_constant_multiply_zp64.prg.asm": "0171a22d695b6af02a36f7afdc8994bf461bcc0eae6333147a54d4fd24ba8d58",
+        "build/opt-after/round75/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_scalars_oscar64_odd_constant_multiply_zp64.prg.labels": "b114ce4bd330ae57d8dc413752f943e1f44c42b100becb05e7994082b2f50582",
+        "build/opt-after/round75/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_scalars_oscar64_odd_constant_multiply_zp64.prg.zpmap.json": "21393c8ba761fa24ff3cdc8d7f044577f3c48bd89bac977b71c0368226b983db",
+        "build/opt-after/round75/native-windows/scalars_oscar64_odd_constant_multiply/phase0.prg": "f4650201e14c8b52563dc8cb90a557175d27247132ce5dc34a00d7c9cafd462f",
+        "build/opt-after/round75/native-windows/scalars_oscar64_odd_constant_multiply/phase1.prg": "b557a1f451f4f687150347f4317ced8a6a6ef72b427bdddbfe5213912c87a704",
+        "build/opt-after/round75/native-windows/scalars_oscar64_odd_constant_multiply/phase0.prg.labels": "967e5af34ebf7f60dfdc2d97ad21ec79302caf64d5ab090bc5a537621562f7b0",
+        "build/opt-after/round75/native-windows/scalars_oscar64_odd_constant_multiply/phase1.prg.labels": "159ed885f26ec02f7c7ad9a59da9b6019fd64e38ed94b8c9591749be7416190e",
+        "build/opt-after/round75/native-windows/scalars_oscar64_odd_constant_multiply/sites.txt": "2995bb94b3672b408eb400cd225e8f71f31f2e007a23c1ace74db2774f345baf"
+      },
+      "whole_program_cycles": [
+        8433,
+        8041
+      ],
+      "official_host_cycles": [
+        7685,
+        7293
+      ]
+    },
+    "tests/fixtures/emu/lang/pass/optimization_reference/zero_page_oscar64_odd_constant_multiply.zp64": {
+      "sizes": [
+        1518,
+        1504
+      ],
+      "native": {
+        "sites": 4,
+        "pairs": 524288,
+        "decimal_pairs": 262144
+      },
+      "sites": [
+        {
+          "source": "times5_value",
+          "cell": "zeropage_math_tmp",
+          "begin": "zp75_check_0_begin",
+          "end": "zp75_check_0_end",
+          "factor": 5,
+          "shifts": 2,
+          "physical_scratch": [
+            3,
+            3
+          ],
+          "bytes_saved": 2,
+          "cycles_saved": 10
+        },
+        {
+          "source": "times7_value",
+          "cell": "zeropage_math_tmp",
+          "begin": "zp75_check_1_begin",
+          "end": "zp75_check_1_end",
+          "factor": 7,
+          "shifts": 3,
+          "physical_scratch": [
+            3,
+            3
+          ],
+          "bytes_saved": 5,
+          "cycles_saved": 18
+        },
+        {
+          "source": "times9_value",
+          "cell": "zeropage_math_tmp",
+          "begin": "zp75_check_2_begin",
+          "end": "zp75_check_2_end",
+          "factor": 9,
+          "shifts": 3,
+          "physical_scratch": [
+            3,
+            3
+          ],
+          "bytes_saved": 5,
+          "cycles_saved": 18
+        },
+        {
+          "source": "times10_value",
+          "cell": "zeropage_math_tmp",
+          "begin": "zp75_check_3_begin",
+          "end": "zp75_check_3_end",
+          "factor": 10,
+          "shifts": 2,
+          "physical_scratch": [
+            3,
+            3
+          ],
+          "bytes_saved": 2,
+          "cycles_saved": 10
+        }
+      ],
+      "evidence": {
+        "build/opt-after/round74/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_zero_page_oscar64_odd_constant_multiply_zp64.prg": "bcacc249839e4e96c68caafcc745b5688e5b2417306c0394fa9f1564866b9a59",
+        "build/opt-after/round74/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_zero_page_oscar64_odd_constant_multiply_zp64.prg.asm": "f811fd8e97a235fb2e194e7ce4e96bc90954f317ca19d65954f9c74f9d46d7ee",
+        "build/opt-after/round74/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_zero_page_oscar64_odd_constant_multiply_zp64.prg.labels": "d9380d5c2b5b3e3b9c5435bc760251593e6ddb60edbe94b96a13a2ad72ef7d9a",
+        "build/opt-after/round74/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_zero_page_oscar64_odd_constant_multiply_zp64.prg.zpmap.json": "5670461bc25136fdfabc042be7e0d330427d106642c9648dbe9873bb49aa4ffa",
+        "build/opt-after/round75/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_zero_page_oscar64_odd_constant_multiply_zp64.prg": "9b7ae906e04c4ba05275040a3a3bc595cd77fe2113858abcccabdef2a98d4fed",
+        "build/opt-after/round75/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_zero_page_oscar64_odd_constant_multiply_zp64.prg.asm": "e6fff25c1b4322730b1705e6c90d47d9e3fcc144507da61aab861914b22e68da",
+        "build/opt-after/round75/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_zero_page_oscar64_odd_constant_multiply_zp64.prg.labels": "34b288c7f2ce32d12c2fdb2d209162f05d378220a1a7f52b56b2c50024f55023",
+        "build/opt-after/round75/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_zero_page_oscar64_odd_constant_multiply_zp64.prg.zpmap.json": "40b3404fce56dd54639a9975978aec5d7fe3331461ee6b38481ef79835d0cf22",
+        "build/opt-after/round75/native-windows/zero_page_oscar64_odd_constant_multiply/phase0.prg": "bcacc249839e4e96c68caafcc745b5688e5b2417306c0394fa9f1564866b9a59",
+        "build/opt-after/round75/native-windows/zero_page_oscar64_odd_constant_multiply/phase1.prg": "9b7ae906e04c4ba05275040a3a3bc595cd77fe2113858abcccabdef2a98d4fed",
+        "build/opt-after/round75/native-windows/zero_page_oscar64_odd_constant_multiply/phase0.prg.labels": "78d7fd1ba69fa880820410b52f55cb8d50f43c3df3c4f1468361b5ce9cca7035",
+        "build/opt-after/round75/native-windows/zero_page_oscar64_odd_constant_multiply/phase1.prg.labels": "32bb60b964311981576387d50aea2428a76a820ce2d79beae5f0ad701f568ca6",
+        "build/opt-after/round75/native-windows/zero_page_oscar64_odd_constant_multiply/sites.txt": "97d187861cae8b059a81d4b5dbbcc6c058511c832f3f4e1ead44c27222ed66f3"
+      },
+      "whole_program_cycles": [
+        8105,
+        7713
+      ],
+      "official_host_cycles": [
+        7537,
+        7145
+      ]
+    }
+  },
+  "calibration": {
+    "odd_constant_multiply": {
+      "sizes": [
+        486,
+        486
+      ],
+      "native": {
+        "sites": 2,
+        "pairs": 262144,
+        "decimal_pairs": 131072
+      },
+      "sites": [
+        {
+          "source": "benchmark_value",
+          "cell": "zeropage_math_tmp",
+          "begin": "zp75_check_0_begin",
+          "end": "zp75_check_0_end",
+          "factor": 7,
+          "shifts": 3,
+          "physical_scratch": [
+            2528,
+            2528
+          ],
+          "bytes_saved": 0,
+          "cycles_saved": 13
+        },
+        {
+          "source": "benchmark_value",
+          "cell": "zeropage_math_tmp",
+          "begin": "zp75_check_1_begin",
+          "end": "zp75_check_1_end",
+          "factor": 9,
+          "shifts": 3,
+          "physical_scratch": [
+            2528,
+            2528
+          ],
+          "bytes_saved": 0,
+          "cycles_saved": 13
+        }
+      ],
+      "evidence": {
+        "build/opt-after/round74/calibration/artifacts/odd_constant_multiply/workload.prg": "daac9711554fe5d91747f93cc33a773403e256f5aebad72d370dfb6514804e5a",
+        "build/opt-after/round74/calibration/artifacts/odd_constant_multiply/workload.prg.asm": "f529ac8017a7eabc7357fbba57c84677f85b6f192fc608afe533213396115613",
+        "build/opt-after/round74/calibration/artifacts/odd_constant_multiply/workload.prg.labels": "c6dfd5b83ac6cad236ee4bf15426e5866c93f8cff23fcc5721e4db4be651b13c",
+        "build/opt-after/round74/calibration/artifacts/odd_constant_multiply/workload.prg.zpmap.json": "3ab02459104db0f4d6696ac2af6dc26b04e286f5177cde88b5a74282a45a0d02",
+        "build/opt-after/round75/calibration/artifacts/odd_constant_multiply/workload.prg": "7ed5d0c1feed924dafe2248d41e21e55224d4e72320d6d56831b4f9cbb6f5849",
+        "build/opt-after/round75/calibration/artifacts/odd_constant_multiply/workload.prg.asm": "8572ef3ce224a08b8ebe6a460c2132d6e2025a91c8da680daba5259f32641fbf",
+        "build/opt-after/round75/calibration/artifacts/odd_constant_multiply/workload.prg.labels": "c6dfd5b83ac6cad236ee4bf15426e5866c93f8cff23fcc5721e4db4be651b13c",
+        "build/opt-after/round75/calibration/artifacts/odd_constant_multiply/workload.prg.zpmap.json": "3ab02459104db0f4d6696ac2af6dc26b04e286f5177cde88b5a74282a45a0d02",
+        "build/opt-after/round75/native-windows/odd_constant_multiply/phase0.prg": "daac9711554fe5d91747f93cc33a773403e256f5aebad72d370dfb6514804e5a",
+        "build/opt-after/round75/native-windows/odd_constant_multiply/phase1.prg": "7ed5d0c1feed924dafe2248d41e21e55224d4e72320d6d56831b4f9cbb6f5849",
+        "build/opt-after/round75/native-windows/odd_constant_multiply/phase0.prg.labels": "7825fa4442b28847533d4dfe57cf96c837f47f7e13e710236d393bbcf81bd9d4",
+        "build/opt-after/round75/native-windows/odd_constant_multiply/phase1.prg.labels": "7825fa4442b28847533d4dfe57cf96c837f47f7e13e710236d393bbcf81bd9d4",
+        "build/opt-after/round75/native-windows/odd_constant_multiply/sites.txt": "1a465dd4b31c25ea9975c204c73716ea965abfe8d9e5e9957a13481b9a7fa867"
+      }
+    },
+    "managed_odd_multiply": {
+      "sizes": [
+        526,
+        512
+      ],
+      "native": {
+        "sites": 4,
+        "pairs": 524288,
+        "decimal_pairs": 262144
+      },
+      "sites": [
+        {
+          "source": "benchmark_value",
+          "cell": "zeropage_math_tmp",
+          "begin": "zp75_check_0_begin",
+          "end": "zp75_check_0_end",
+          "factor": 5,
+          "shifts": 2,
+          "physical_scratch": [
+            43,
+            43
+          ],
+          "bytes_saved": 2,
+          "cycles_saved": 10
+        },
+        {
+          "source": "benchmark_value",
+          "cell": "zeropage_math_tmp",
+          "begin": "zp75_check_1_begin",
+          "end": "zp75_check_1_end",
+          "factor": 7,
+          "shifts": 3,
+          "physical_scratch": [
+            43,
+            43
+          ],
+          "bytes_saved": 5,
+          "cycles_saved": 18
+        },
+        {
+          "source": "benchmark_value",
+          "cell": "zeropage_math_tmp",
+          "begin": "zp75_check_2_begin",
+          "end": "zp75_check_2_end",
+          "factor": 9,
+          "shifts": 3,
+          "physical_scratch": [
+            43,
+            43
+          ],
+          "bytes_saved": 5,
+          "cycles_saved": 18
+        },
+        {
+          "source": "benchmark_value",
+          "cell": "zeropage_math_tmp",
+          "begin": "zp75_check_3_begin",
+          "end": "zp75_check_3_end",
+          "factor": 10,
+          "shifts": 2,
+          "physical_scratch": [
+            43,
+            43
+          ],
+          "bytes_saved": 2,
+          "cycles_saved": 10
+        }
+      ],
+      "evidence": {
+        "build/opt-after/round75/managed-calibration/r74/workload.prg": "1631afa22438234e4aa7d7f05afe3649c2a818ef7b10a95ceeff31dda86be10b",
+        "build/opt-after/round75/managed-calibration/r74/workload.prg.asm": "09592db12e81739befa2985538a8ae0ebaa485b51831dd1104c63c258948fb0a",
+        "build/opt-after/round75/managed-calibration/r74/workload.prg.labels": "06a6057ef515668079353305fc400653139d11b58659ca1a03f69b5f0649faa0",
+        "build/opt-after/round75/managed-calibration/r74/workload.prg.zpmap.json": "248c31b6f9ff4b0103c188453cfee46e3b00d505bf429595faf860fea7176dab",
+        "build/opt-after/round75/managed-calibration/r75/workload.prg": "f417f747ae4146dc3818e87eab6b628e66348700cd310c30037eda642cf5d8d4",
+        "build/opt-after/round75/managed-calibration/r75/workload.prg.asm": "04492a41761f1a50f0a43eb3e987615fb5f182160fb0a4c7d4ef3d9f5f43de95",
+        "build/opt-after/round75/managed-calibration/r75/workload.prg.labels": "d3041685b13637040186daf54240aab8b328c5a57df1beb4b8ec1ec317e58180",
+        "build/opt-after/round75/managed-calibration/r75/workload.prg.zpmap.json": "a7bb880f14b71ec50518f6937ba6321faf844e0fdc15712c3c16c0d7f4af6dd1",
+        "build/opt-after/round75/native-windows/managed_odd_multiply/phase0.prg": "1631afa22438234e4aa7d7f05afe3649c2a818ef7b10a95ceeff31dda86be10b",
+        "build/opt-after/round75/native-windows/managed_odd_multiply/phase1.prg": "f417f747ae4146dc3818e87eab6b628e66348700cd310c30037eda642cf5d8d4",
+        "build/opt-after/round75/native-windows/managed_odd_multiply/phase0.prg.labels": "cdc23295a93ab9cbb490ff4efcc156da388506738544819db65dd13e4a68c83b",
+        "build/opt-after/round75/native-windows/managed_odd_multiply/phase1.prg.labels": "45fe75f75b9c59c1ebd21882c6c64effca04d61df8eb180628bdb3510dee7d13",
+        "build/opt-after/round75/native-windows/managed_odd_multiply/sites.txt": "5951cefeba2e29d52c7669c9bdc6544d4cd7f40d2a9bc58eeb6bfa6759529f48"
+      }
+    }
+  },
+  "focus": {
+    "sizes": [
+      572,
+      558
+    ],
+    "native": {
+      "sites": 4,
+      "pairs": 524288,
+      "decimal_pairs": 262144
+    },
+    "sites": [
+      {
+        "source": "benchmark_value",
+        "cell": "zeropage_math_tmp",
+        "begin": "zp75_check_0_begin",
+        "end": "zp75_check_0_end",
+        "factor": 5,
+        "shifts": 2,
+        "physical_scratch": [
+          43,
+          43
+        ],
+        "bytes_saved": 2,
+        "cycles_saved": 10
+      },
+      {
+        "source": "benchmark_value",
+        "cell": "zeropage_math_tmp",
+        "begin": "zp75_check_1_begin",
+        "end": "zp75_check_1_end",
+        "factor": 7,
+        "shifts": 3,
+        "physical_scratch": [
+          43,
+          43
+        ],
+        "bytes_saved": 5,
+        "cycles_saved": 18
+      },
+      {
+        "source": "benchmark_value",
+        "cell": "zeropage_math_tmp",
+        "begin": "zp75_check_2_begin",
+        "end": "zp75_check_2_end",
+        "factor": 9,
+        "shifts": 3,
+        "physical_scratch": [
+          43,
+          43
+        ],
+        "bytes_saved": 5,
+        "cycles_saved": 18
+      },
+      {
+        "source": "benchmark_value",
+        "cell": "zeropage_math_tmp",
+        "begin": "zp75_check_3_begin",
+        "end": "zp75_check_3_end",
+        "factor": 10,
+        "shifts": 2,
+        "physical_scratch": [
+          43,
+          43
+        ],
+        "bytes_saved": 2,
+        "cycles_saved": 10
+      }
+    ],
+    "evidence": {
+      "build/opt-after/round75/vice/baseline.prg": "612ef3b7efc979ace30760cd8b1b4248a17bd6f559f0c0f9ba739581bc75909a",
+      "build/opt-after/round75/vice/baseline.prg.asm": "e54df23541f0d11e53cbaad1b7555ec5d5a302668c41b30243702e5e557c4624",
+      "build/opt-after/round75/vice/baseline.prg.labels": "2511c8143d875dc0a09b193006b5c413266ced3ffb3bb9315520fa98ee3cace8",
+      "build/opt-after/round75/vice/baseline.prg.zpmap.json": "8fc3bc42f25669cd397df0007b374bd4ec2e619b29849c000a970acfea966e06",
+      "build/opt-after/round75/vice/word_rotate.prg": "4e34b64b1499a31c5f750dbe26cd0dafcb81e291841be3c4af36e05fa06ca810",
+      "build/opt-after/round75/vice/word_rotate.prg.asm": "03692a1b9c14e825558996f2f8bdec1a022057efedd9344dec775dc3b3b1dd2d",
+      "build/opt-after/round75/vice/word_rotate.prg.labels": "ae5fbd5cf7d7d0b16f442b7a8e45f33ed511244931980adc7f92f45c57d55b6d",
+      "build/opt-after/round75/vice/word_rotate.prg.zpmap.json": "de824c846aed763df634d6990e787adc04bdaff0e655c385c0c725a2d6750e78",
+      "build/opt-after/round75/native-windows/managed_vice/phase0.prg": "612ef3b7efc979ace30760cd8b1b4248a17bd6f559f0c0f9ba739581bc75909a",
+      "build/opt-after/round75/native-windows/managed_vice/phase1.prg": "4e34b64b1499a31c5f750dbe26cd0dafcb81e291841be3c4af36e05fa06ca810",
+      "build/opt-after/round75/native-windows/managed_vice/phase0.prg.labels": "19969746904bef1e4bc703cb94d2e8448a6988a6c0c9f9d23ee334785435b822",
+      "build/opt-after/round75/native-windows/managed_vice/phase1.prg.labels": "c3c9641507d57cce073992fd9f5f9d18e65fedde55cad48f89830498bd7a0834",
+      "build/opt-after/round75/native-windows/managed_vice/sites.txt": "c8e721ec39b8bdd3b875d367f8313a2c6beef72c570c6bbd00f9af4079700361"
+    }
+  },
+  "evidence": {
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round75/verify_actual.py": "73aef3bc07ee246d9db78a8f5e1d13e367fcc32a9b678449cea259ac33681ca9",
+    "build/opt-after/round75/native.cpp": "6050c7284b27768b797ee522f37790241c2fd36f07e2a22e0e0533ce28818f63",
+    "build/opt-after/round75/native": "47d531ca220c98e6ac9780f38768b8698948f8179b6f26ea134c8c74d724363c",
+    "third_party/peddle/zeropage_peddle.cpp": "16b4a3ad99251311611c6dadfa4516efc73a0ab28b5c2ecb83f0ca0784bd60e2",
+    "build/r66-broad-profile-agent/counterfactual.py": "55a06db657519ae547e7dccddaba48095a9caf5cb12318f7ff0cc058b66c577b",
+    "build/cfg-identity-qa-agent/native_helpers.py": "498d99f9ce865b2c6f6de34dc40b91500944d6c14f1855108b45a1a1dc362619",
+    "build/cfg-identity-qa-agent/read-bulk.dylib": "c20d1845e4214575020dd9547440e469306b7dab18a774246a46b0bd0d05438c",
+    "build/opt-after/round13/peddle-profile.dylib": "a16fc2bf1029caf7c2e4e8c75902e930780d722ff30029a4c170a6e1960ffe49"
+  }
+}

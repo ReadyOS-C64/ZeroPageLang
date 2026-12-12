@@ -1,0 +1,13 @@
+"""Exhaustively compare real probe bytes, including decimal and live flags."""
+import json,os,re,shutil,subprocess,sys
+from pathlib import Path
+sys.path.insert(0,'scripts');from optimization_report import digest
+w=Path('build/opt-after/round186');p=w/'primitives';exe=w/'primitive-check';tool=os.environ.get('CXX')or(str(Path('../zeropage-tooling/bin/clang++').resolve())if Path('../zeropage-tooling/bin/clang++').is_file()else shutil.which('clang++'));assert tool
+inputs=[w/'primitive-check.cpp',Path('third_party/peddle/zeropage_peddle.cpp'),*sorted(Path('third_party/peddle/Peddle').glob('*.cpp'))];command=[tool,'-std=c++20','-O2',*map(str,inputs),'-o',str(exe)];q=subprocess.run(command,env=dict(os.environ,DEVELOPER_DIR='/Library/Developer/CommandLineTools',SDKROOT='/Library/Developer/CommandLineTools/SDKs/MacOSX26.5.sdk'),capture_output=True,text=True);log=w/'primitives-build.log';log.write_text(q.stdout+q.stderr);q.check_returncode();rows=[];files=[Path(__file__),w/'primitive-generate.py',*inputs,Path('third_party/peddle/zeropage_peddle.h'),Path('src/codegen/tass64/register_values.zig'),exe,log,p/'cases.json',p/'generate.zig',p/'generate.log']
+for name in json.loads((p/'cases.json').read_text()):
+ images=[p/(name+'-'+phase+'.prg')for phase in ('before','after')];cells=[]
+ for image in images:
+  labels={m[2]:int(m[1],16)for line in Path(str(image)+'.labels').read_text().splitlines()if(m:=re.fullmatch(r'al ([0-9a-fA-F]+) \.(.+)',line))};cells.append(labels['f_a']);files.extend((image,Path(str(image)+'.labels'),image.with_suffix('.asm'),image.with_suffix('.log')))
+ q=subprocess.run([str(exe),*map(str,images),*map(str,cells)],capture_output=True,text=True);log=p/(name+'-proof.log');log.write_text(q.stdout+q.stderr);q.check_returncode();row=dict(name=name,observed=json.loads(q.stdout));rows.append(row);files.append(log);print(name,row['observed'],flush=True)
+assert len(rows)==9 and all(r['observed']['cases']==196608 for r in rows)
+(p/'proof.json').write_text(json.dumps(dict(status='green',paired_cases=sum(r['observed']['cases']for r in rows),rows=rows,command=command,method='Nine exact production-API transfer probes, all256 status bytes including decimal, all256 source bytes and three other-register patterns. Execute actual RTS, compare complete raw AXYP/SP/return PC, relocated source byte and all256 hardware-stack bytes. Every removed byte must save exactly two instruction cycles; live compare/BIT controls retain their bytes. These are separate instruction domains, not original source-language benchmark inputs.',sha256={str(f):digest(f)for f in files}),indent=2)+'\n')

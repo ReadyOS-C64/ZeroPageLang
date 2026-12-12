@@ -1,0 +1,2401 @@
+{
+  "format": "zeropage-r35-independent-actual-ordinary-edge-CFG-proof-v1",
+  "status": "success",
+  "totals": {
+    "ordinary_reloads": 51,
+    "root_dependencies": 24,
+    "second_CFG_deletions": 39,
+    "second_CFG_identity_deletions": 39,
+    "changed_images": 6,
+    "source_pairs": 10,
+    "actual_stage_phase_programs": 20
+  },
+  "rows": [
+    {
+      "name": "focused_default",
+      "family": "focused",
+      "legacy_and_prior_stage_buffers_exactly_unchanged": true,
+      "ordinary_proofs": [
+        {
+          "line": 88,
+          "node": 78,
+          "header_node": 73,
+          "header_line": 83,
+          "branch_line": 85,
+          "aliases": [
+            "zeropage_cond_0_rhs"
+          ],
+          "cell": [
+            2,
+            0
+          ],
+          "frame": "function:chooseImmediate",
+          "offset": 0,
+          "address": 2238,
+          "compare": "cmp #0",
+          "original": "lda chooseImmediate_value",
+          "replacement": "ora #0",
+          "legacy": false,
+          "root_node": 73,
+          "root_line": 83,
+          "root_unmodified_LDA": true,
+          "dependency_identity_line": null
+        },
+        {
+          "line": 93,
+          "node": 83,
+          "header_node": 78,
+          "header_line": 88,
+          "branch_line": 90,
+          "aliases": [
+            "if_0_then"
+          ],
+          "cell": [
+            2,
+            0
+          ],
+          "frame": "function:chooseImmediate",
+          "offset": 0,
+          "address": 2238,
+          "compare": "cmp #128",
+          "original": "lda chooseImmediate_value",
+          "replacement": "ora #0",
+          "legacy": false,
+          "root_node": 73,
+          "root_line": 83,
+          "root_unmodified_LDA": true,
+          "dependency_identity_line": 88
+        },
+        {
+          "line": 114,
+          "node": 99,
+          "header_node": 94,
+          "header_line": 109,
+          "branch_line": 111,
+          "aliases": [
+            "zeropage_cond_1_rhs"
+          ],
+          "cell": [
+            3,
+            0
+          ],
+          "frame": "function:chooseDirect",
+          "offset": 0,
+          "address": 2271,
+          "compare": "cmp #0",
+          "original": "lda chooseDirect_value",
+          "replacement": "ora #0",
+          "legacy": false,
+          "root_node": 94,
+          "root_line": 109,
+          "root_unmodified_LDA": true,
+          "dependency_identity_line": null
+        },
+        {
+          "line": 119,
+          "node": 104,
+          "header_node": 99,
+          "header_line": 114,
+          "branch_line": 116,
+          "aliases": [
+            "if_1_then"
+          ],
+          "cell": [
+            3,
+            0
+          ],
+          "frame": "function:chooseDirect",
+          "offset": 0,
+          "address": 2271,
+          "compare": "cmp chooseDirect_limit",
+          "original": "lda chooseDirect_value",
+          "replacement": "ora #0",
+          "legacy": false,
+          "root_node": 94,
+          "root_line": 109,
+          "root_unmodified_LDA": true,
+          "dependency_identity_line": 114
+        },
+        {
+          "line": 142,
+          "node": 122,
+          "header_node": 117,
+          "header_line": 137,
+          "branch_line": 139,
+          "aliases": [
+            "zeropage_cond_3_rhs"
+          ],
+          "cell": [
+            4,
+            0
+          ],
+          "frame": "function:chooseChain",
+          "offset": 0,
+          "address": 2316,
+          "compare": "cmp #0",
+          "original": "lda chooseChain_value",
+          "replacement": "ora #0",
+          "legacy": false,
+          "root_node": 117,
+          "root_line": 137,
+          "root_unmodified_LDA": true,
+          "dependency_identity_line": null
+        },
+        {
+          "line": 147,
+          "node": 127,
+          "header_node": 122,
+          "header_line": 142,
+          "branch_line": 144,
+          "aliases": [
+            "zeropage_cond_2_rhs"
+          ],
+          "cell": [
+            4,
+            0
+          ],
+          "frame": "function:chooseChain",
+          "offset": 0,
+          "address": 2316,
+          "compare": "cmp chooseChain_limit",
+          "original": "lda chooseChain_value",
+          "replacement": "ora #0",
+          "legacy": false,
+          "root_node": 117,
+          "root_line": 137,
+          "root_unmodified_LDA": true,
+          "dependency_identity_line": 142
+        },
+        {
+          "line": 152,
+          "node": 132,
+          "header_node": 127,
+          "header_line": 147,
+          "branch_line": 149,
+          "aliases": [
+            "if_2_then"
+          ],
+          "cell": [
+            4,
+            0
+          ],
+          "frame": "function:chooseChain",
+          "offset": 0,
+          "address": 2316,
+          "compare": "cmp chooseChain_other",
+          "original": "lda chooseChain_value",
+          "replacement": "ora #0",
+          "legacy": false,
+          "root_node": 117,
+          "root_line": 137,
+          "root_unmodified_LDA": true,
+          "dependency_identity_line": 147
+        }
+      ],
+      "first_CFG_deletions": [],
+      "second_CFG_deletions": [
+        {
+          "line": 88,
+          "text": "ora #0",
+          "kind": "identity",
+          "outputs": [
+            "N",
+            "Z"
+          ],
+          "visited_states": 1,
+          "all_successors_dead_before_read_on_final_survivors": true
+        },
+        {
+          "line": 114,
+          "text": "ora #0",
+          "kind": "identity",
+          "outputs": [
+            "N",
+            "Z"
+          ],
+          "visited_states": 1,
+          "all_successors_dead_before_read_on_final_survivors": true
+        },
+        {
+          "line": 142,
+          "text": "ora #0",
+          "kind": "identity",
+          "outputs": [
+            "N",
+            "Z"
+          ],
+          "visited_states": 1,
+          "all_successors_dead_before_read_on_final_survivors": true
+        },
+        {
+          "line": 147,
+          "text": "ora #0",
+          "kind": "identity",
+          "outputs": [
+            "N",
+            "Z"
+          ],
+          "visited_states": 1,
+          "all_successors_dead_before_read_on_final_survivors": true
+        }
+      ],
+      "ordinary_RAM_reads_removed": 7,
+      "root_dependencies": 4,
+      "all_final_roots_unchanged_LDA": true,
+      "all_memory_writes_and_label_order_unchanged": true
+    },
+    {
+      "name": "focused_scratch",
+      "family": "focused",
+      "legacy_and_prior_stage_buffers_exactly_unchanged": true,
+      "ordinary_proofs": [
+        {
+          "line": 88,
+          "node": 78,
+          "header_node": 73,
+          "header_line": 83,
+          "branch_line": 85,
+          "aliases": [
+            "zeropage_cond_0_rhs"
+          ],
+          "cell": [
+            2,
+            0
+          ],
+          "frame": "function:chooseImmediate",
+          "offset": 0,
+          "address": 2238,
+          "compare": "cmp #0",
+          "original": "lda chooseImmediate_value",
+          "replacement": "ora #0",
+          "legacy": false,
+          "root_node": 73,
+          "root_line": 83,
+          "root_unmodified_LDA": true,
+          "dependency_identity_line": null
+        },
+        {
+          "line": 93,
+          "node": 83,
+          "header_node": 78,
+          "header_line": 88,
+          "branch_line": 90,
+          "aliases": [
+            "if_0_then"
+          ],
+          "cell": [
+            2,
+            0
+          ],
+          "frame": "function:chooseImmediate",
+          "offset": 0,
+          "address": 2238,
+          "compare": "cmp #128",
+          "original": "lda chooseImmediate_value",
+          "replacement": "ora #0",
+          "legacy": false,
+          "root_node": 73,
+          "root_line": 83,
+          "root_unmodified_LDA": true,
+          "dependency_identity_line": 88
+        },
+        {
+          "line": 114,
+          "node": 99,
+          "header_node": 94,
+          "header_line": 109,
+          "branch_line": 111,
+          "aliases": [
+            "zeropage_cond_1_rhs"
+          ],
+          "cell": [
+            3,
+            0
+          ],
+          "frame": "function:chooseDirect",
+          "offset": 0,
+          "address": 2271,
+          "compare": "cmp #0",
+          "original": "lda chooseDirect_value",
+          "replacement": "ora #0",
+          "legacy": false,
+          "root_node": 94,
+          "root_line": 109,
+          "root_unmodified_LDA": true,
+          "dependency_identity_line": null
+        },
+        {
+          "line": 119,
+          "node": 104,
+          "header_node": 99,
+          "header_line": 114,
+          "branch_line": 116,
+          "aliases": [
+            "if_1_then"
+          ],
+          "cell": [
+            3,
+            0
+          ],
+          "frame": "function:chooseDirect",
+          "offset": 0,
+          "address": 2271,
+          "compare": "cmp chooseDirect_limit",
+          "original": "lda chooseDirect_value",
+          "replacement": "ora #0",
+          "legacy": false,
+          "root_node": 94,
+          "root_line": 109,
+          "root_unmodified_LDA": true,
+          "dependency_identity_line": 114
+        },
+        {
+          "line": 142,
+          "node": 122,
+          "header_node": 117,
+          "header_line": 137,
+          "branch_line": 139,
+          "aliases": [
+            "zeropage_cond_3_rhs"
+          ],
+          "cell": [
+            4,
+            0
+          ],
+          "frame": "function:chooseChain",
+          "offset": 0,
+          "address": 2316,
+          "compare": "cmp #0",
+          "original": "lda chooseChain_value",
+          "replacement": "ora #0",
+          "legacy": false,
+          "root_node": 117,
+          "root_line": 137,
+          "root_unmodified_LDA": true,
+          "dependency_identity_line": null
+        },
+        {
+          "line": 147,
+          "node": 127,
+          "header_node": 122,
+          "header_line": 142,
+          "branch_line": 144,
+          "aliases": [
+            "zeropage_cond_2_rhs"
+          ],
+          "cell": [
+            4,
+            0
+          ],
+          "frame": "function:chooseChain",
+          "offset": 0,
+          "address": 2316,
+          "compare": "cmp chooseChain_limit",
+          "original": "lda chooseChain_value",
+          "replacement": "ora #0",
+          "legacy": false,
+          "root_node": 117,
+          "root_line": 137,
+          "root_unmodified_LDA": true,
+          "dependency_identity_line": 142
+        },
+        {
+          "line": 152,
+          "node": 132,
+          "header_node": 127,
+          "header_line": 147,
+          "branch_line": 149,
+          "aliases": [
+            "if_2_then"
+          ],
+          "cell": [
+            4,
+            0
+          ],
+          "frame": "function:chooseChain",
+          "offset": 0,
+          "address": 2316,
+          "compare": "cmp chooseChain_other",
+          "original": "lda chooseChain_value",
+          "replacement": "ora #0",
+          "legacy": false,
+          "root_node": 117,
+          "root_line": 137,
+          "root_unmodified_LDA": true,
+          "dependency_identity_line": 147
+        }
+      ],
+      "first_CFG_deletions": [],
+      "second_CFG_deletions": [
+        {
+          "line": 88,
+          "text": "ora #0",
+          "kind": "identity",
+          "outputs": [
+            "N",
+            "Z"
+          ],
+          "visited_states": 1,
+          "all_successors_dead_before_read_on_final_survivors": true
+        },
+        {
+          "line": 114,
+          "text": "ora #0",
+          "kind": "identity",
+          "outputs": [
+            "N",
+            "Z"
+          ],
+          "visited_states": 1,
+          "all_successors_dead_before_read_on_final_survivors": true
+        },
+        {
+          "line": 142,
+          "text": "ora #0",
+          "kind": "identity",
+          "outputs": [
+            "N",
+            "Z"
+          ],
+          "visited_states": 1,
+          "all_successors_dead_before_read_on_final_survivors": true
+        },
+        {
+          "line": 147,
+          "text": "ora #0",
+          "kind": "identity",
+          "outputs": [
+            "N",
+            "Z"
+          ],
+          "visited_states": 1,
+          "all_successors_dead_before_read_on_final_survivors": true
+        }
+      ],
+      "ordinary_RAM_reads_removed": 7,
+      "root_dependencies": 4,
+      "all_final_roots_unchanged_LDA": true,
+      "all_memory_writes_and_label_order_unchanged": true
+    },
+    {
+      "name": "focused_scalars",
+      "family": "focused",
+      "legacy_and_prior_stage_buffers_exactly_unchanged": true,
+      "ordinary_proofs": [
+        {
+          "line": 88,
+          "node": 78,
+          "header_node": 73,
+          "header_line": 83,
+          "branch_line": 85,
+          "aliases": [
+            "zeropage_cond_0_rhs"
+          ],
+          "cell": [
+            2,
+            0
+          ],
+          "frame": "function:chooseImmediate",
+          "offset": 0,
+          "address": 2238,
+          "compare": "cmp #0",
+          "original": "lda chooseImmediate_value",
+          "replacement": "ora #0",
+          "legacy": false,
+          "root_node": 73,
+          "root_line": 83,
+          "root_unmodified_LDA": true,
+          "dependency_identity_line": null
+        },
+        {
+          "line": 93,
+          "node": 83,
+          "header_node": 78,
+          "header_line": 88,
+          "branch_line": 90,
+          "aliases": [
+            "if_0_then"
+          ],
+          "cell": [
+            2,
+            0
+          ],
+          "frame": "function:chooseImmediate",
+          "offset": 0,
+          "address": 2238,
+          "compare": "cmp #128",
+          "original": "lda chooseImmediate_value",
+          "replacement": "ora #0",
+          "legacy": false,
+          "root_node": 73,
+          "root_line": 83,
+          "root_unmodified_LDA": true,
+          "dependency_identity_line": 88
+        },
+        {
+          "line": 114,
+          "node": 99,
+          "header_node": 94,
+          "header_line": 109,
+          "branch_line": 111,
+          "aliases": [
+            "zeropage_cond_1_rhs"
+          ],
+          "cell": [
+            3,
+            0
+          ],
+          "frame": "function:chooseDirect",
+          "offset": 0,
+          "address": 2271,
+          "compare": "cmp #0",
+          "original": "lda chooseDirect_value",
+          "replacement": "ora #0",
+          "legacy": false,
+          "root_node": 94,
+          "root_line": 109,
+          "root_unmodified_LDA": true,
+          "dependency_identity_line": null
+        },
+        {
+          "line": 119,
+          "node": 104,
+          "header_node": 99,
+          "header_line": 114,
+          "branch_line": 116,
+          "aliases": [
+            "if_1_then"
+          ],
+          "cell": [
+            3,
+            0
+          ],
+          "frame": "function:chooseDirect",
+          "offset": 0,
+          "address": 2271,
+          "compare": "cmp chooseDirect_limit",
+          "original": "lda chooseDirect_value",
+          "replacement": "ora #0",
+          "legacy": false,
+          "root_node": 94,
+          "root_line": 109,
+          "root_unmodified_LDA": true,
+          "dependency_identity_line": 114
+        },
+        {
+          "line": 142,
+          "node": 122,
+          "header_node": 117,
+          "header_line": 137,
+          "branch_line": 139,
+          "aliases": [
+            "zeropage_cond_3_rhs"
+          ],
+          "cell": [
+            4,
+            0
+          ],
+          "frame": "function:chooseChain",
+          "offset": 0,
+          "address": 2316,
+          "compare": "cmp #0",
+          "original": "lda chooseChain_value",
+          "replacement": "ora #0",
+          "legacy": false,
+          "root_node": 117,
+          "root_line": 137,
+          "root_unmodified_LDA": true,
+          "dependency_identity_line": null
+        },
+        {
+          "line": 147,
+          "node": 127,
+          "header_node": 122,
+          "header_line": 142,
+          "branch_line": 144,
+          "aliases": [
+            "zeropage_cond_2_rhs"
+          ],
+          "cell": [
+            4,
+            0
+          ],
+          "frame": "function:chooseChain",
+          "offset": 0,
+          "address": 2316,
+          "compare": "cmp chooseChain_limit",
+          "original": "lda chooseChain_value",
+          "replacement": "ora #0",
+          "legacy": false,
+          "root_node": 117,
+          "root_line": 137,
+          "root_unmodified_LDA": true,
+          "dependency_identity_line": 142
+        },
+        {
+          "line": 152,
+          "node": 132,
+          "header_node": 127,
+          "header_line": 147,
+          "branch_line": 149,
+          "aliases": [
+            "if_2_then"
+          ],
+          "cell": [
+            4,
+            0
+          ],
+          "frame": "function:chooseChain",
+          "offset": 0,
+          "address": 2316,
+          "compare": "cmp chooseChain_other",
+          "original": "lda chooseChain_value",
+          "replacement": "ora #0",
+          "legacy": false,
+          "root_node": 117,
+          "root_line": 137,
+          "root_unmodified_LDA": true,
+          "dependency_identity_line": 147
+        }
+      ],
+      "first_CFG_deletions": [],
+      "second_CFG_deletions": [
+        {
+          "line": 88,
+          "text": "ora #0",
+          "kind": "identity",
+          "outputs": [
+            "N",
+            "Z"
+          ],
+          "visited_states": 1,
+          "all_successors_dead_before_read_on_final_survivors": true
+        },
+        {
+          "line": 114,
+          "text": "ora #0",
+          "kind": "identity",
+          "outputs": [
+            "N",
+            "Z"
+          ],
+          "visited_states": 1,
+          "all_successors_dead_before_read_on_final_survivors": true
+        },
+        {
+          "line": 142,
+          "text": "ora #0",
+          "kind": "identity",
+          "outputs": [
+            "N",
+            "Z"
+          ],
+          "visited_states": 1,
+          "all_successors_dead_before_read_on_final_survivors": true
+        },
+        {
+          "line": 147,
+          "text": "ora #0",
+          "kind": "identity",
+          "outputs": [
+            "N",
+            "Z"
+          ],
+          "visited_states": 1,
+          "all_successors_dead_before_read_on_final_survivors": true
+        }
+      ],
+      "ordinary_RAM_reads_removed": 7,
+      "root_dependencies": 4,
+      "all_final_roots_unchanged_LDA": true,
+      "all_memory_writes_and_label_order_unchanged": true
+    },
+    {
+      "name": "focused_asm",
+      "family": "focused",
+      "legacy_and_prior_stage_buffers_exactly_unchanged": true,
+      "ordinary_proofs": [],
+      "first_CFG_deletions": [],
+      "second_CFG_deletions": [],
+      "ordinary_RAM_reads_removed": 0,
+      "root_dependencies": 0,
+      "all_final_roots_unchanged_LDA": true,
+      "all_memory_writes_and_label_order_unchanged": true
+    },
+    {
+      "name": "legacy_default",
+      "family": "legacy",
+      "legacy_and_prior_stage_buffers_exactly_unchanged": true,
+      "ordinary_proofs": [],
+      "first_CFG_deletions": [
+        {
+          "line": 69,
+          "text": "ora #0",
+          "kind": "identity",
+          "outputs": [
+            "N",
+            "Z"
+          ],
+          "visited_states": 2,
+          "all_successors_dead_before_read_on_final_survivors": true
+        },
+        {
+          "line": 76,
+          "text": "eor #0",
+          "kind": "identity",
+          "outputs": [
+            "N",
+            "Z"
+          ],
+          "visited_states": 1,
+          "all_successors_dead_before_read_on_final_survivors": true
+        },
+        {
+          "line": 121,
+          "text": "ora #0",
+          "kind": "identity",
+          "outputs": [
+            "N",
+            "Z"
+          ],
+          "visited_states": 2,
+          "all_successors_dead_before_read_on_final_survivors": true
+        },
+        {
+          "line": 177,
+          "text": "ora #0",
+          "kind": "identity",
+          "outputs": [
+            "N",
+            "Z"
+          ],
+          "visited_states": 2,
+          "all_successors_dead_before_read_on_final_survivors": true
+        }
+      ],
+      "second_CFG_deletions": [],
+      "ordinary_RAM_reads_removed": 0,
+      "root_dependencies": 0,
+      "all_final_roots_unchanged_LDA": true,
+      "all_memory_writes_and_label_order_unchanged": true
+    },
+    {
+      "name": "legacy_scratch",
+      "family": "legacy",
+      "legacy_and_prior_stage_buffers_exactly_unchanged": true,
+      "ordinary_proofs": [],
+      "first_CFG_deletions": [
+        {
+          "line": 69,
+          "text": "ora #0",
+          "kind": "identity",
+          "outputs": [
+            "N",
+            "Z"
+          ],
+          "visited_states": 2,
+          "all_successors_dead_before_read_on_final_survivors": true
+        },
+        {
+          "line": 76,
+          "text": "eor #0",
+          "kind": "identity",
+          "outputs": [
+            "N",
+            "Z"
+          ],
+          "visited_states": 1,
+          "all_successors_dead_before_read_on_final_survivors": true
+        },
+        {
+          "line": 121,
+          "text": "ora #0",
+          "kind": "identity",
+          "outputs": [
+            "N",
+            "Z"
+          ],
+          "visited_states": 2,
+          "all_successors_dead_before_read_on_final_survivors": true
+        },
+        {
+          "line": 177,
+          "text": "ora #0",
+          "kind": "identity",
+          "outputs": [
+            "N",
+            "Z"
+          ],
+          "visited_states": 2,
+          "all_successors_dead_before_read_on_final_survivors": true
+        }
+      ],
+      "second_CFG_deletions": [],
+      "ordinary_RAM_reads_removed": 0,
+      "root_dependencies": 0,
+      "all_final_roots_unchanged_LDA": true,
+      "all_memory_writes_and_label_order_unchanged": true
+    },
+    {
+      "name": "legacy_scalars",
+      "family": "legacy",
+      "legacy_and_prior_stage_buffers_exactly_unchanged": true,
+      "ordinary_proofs": [],
+      "first_CFG_deletions": [
+        {
+          "line": 69,
+          "text": "ora #0",
+          "kind": "identity",
+          "outputs": [
+            "N",
+            "Z"
+          ],
+          "visited_states": 2,
+          "all_successors_dead_before_read_on_final_survivors": true
+        },
+        {
+          "line": 76,
+          "text": "eor #0",
+          "kind": "identity",
+          "outputs": [
+            "N",
+            "Z"
+          ],
+          "visited_states": 1,
+          "all_successors_dead_before_read_on_final_survivors": true
+        },
+        {
+          "line": 121,
+          "text": "ora #0",
+          "kind": "identity",
+          "outputs": [
+            "N",
+            "Z"
+          ],
+          "visited_states": 2,
+          "all_successors_dead_before_read_on_final_survivors": true
+        },
+        {
+          "line": 177,
+          "text": "ora #0",
+          "kind": "identity",
+          "outputs": [
+            "N",
+            "Z"
+          ],
+          "visited_states": 2,
+          "all_successors_dead_before_read_on_final_survivors": true
+        }
+      ],
+      "second_CFG_deletions": [],
+      "ordinary_RAM_reads_removed": 0,
+      "root_dependencies": 0,
+      "all_final_roots_unchanged_LDA": true,
+      "all_memory_writes_and_label_order_unchanged": true
+    },
+    {
+      "name": "core_default",
+      "family": "core",
+      "legacy_and_prior_stage_buffers_exactly_unchanged": true,
+      "ordinary_proofs": [
+        {
+          "line": 1124,
+          "node": 1025,
+          "header_node": 1020,
+          "header_line": 1119,
+          "branch_line": 1121,
+          "aliases": [
+            "zeropage_cond_1_rhs"
+          ],
+          "cell": [
+            7,
+            9
+          ],
+          "frame": "function:winner",
+          "offset": 9,
+          "address": 4540,
+          "compare": "cmp #0",
+          "original": "lda winner_a_cell",
+          "replacement": "ora #0",
+          "legacy": false,
+          "root_node": 1020,
+          "root_line": 1119,
+          "root_unmodified_LDA": true,
+          "dependency_identity_line": null
+        },
+        {
+          "line": 1129,
+          "node": 1030,
+          "header_node": 1025,
+          "header_line": 1124,
+          "branch_line": 1126,
+          "aliases": [
+            "zeropage_cond_0_rhs"
+          ],
+          "cell": [
+            7,
+            9
+          ],
+          "frame": "function:winner",
+          "offset": 9,
+          "address": 4540,
+          "compare": "cmp winner_b_cell",
+          "original": "lda winner_a_cell",
+          "replacement": "ora #0",
+          "legacy": false,
+          "root_node": 1020,
+          "root_line": 1119,
+          "root_unmodified_LDA": true,
+          "dependency_identity_line": 1124
+        },
+        {
+          "line": 1134,
+          "node": 1035,
+          "header_node": 1030,
+          "header_line": 1129,
+          "branch_line": 1131,
+          "aliases": [
+            "if_1_then"
+          ],
+          "cell": [
+            7,
+            9
+          ],
+          "frame": "function:winner",
+          "offset": 9,
+          "address": 4540,
+          "compare": "cmp winner_c_cell",
+          "original": "lda winner_a_cell",
+          "replacement": "ora #0",
+          "legacy": false,
+          "root_node": 1020,
+          "root_line": 1119,
+          "root_unmodified_LDA": true,
+          "dependency_identity_line": 1129
+        },
+        {
+          "line": 1180,
+          "node": 1075,
+          "header_node": 1066,
+          "header_line": 1171,
+          "branch_line": 1173,
+          "aliases": [
+            "cmp_19_true",
+            "cmp_19_done",
+            "bool_and_18_rhs"
+          ],
+          "cell": [
+            8,
+            0
+          ],
+          "frame": "function:blocksLine",
+          "offset": 0,
+          "address": 4576,
+          "compare": "cmp #0",
+          "original": "lda blocksLine_cell",
+          "replacement": "ora #0",
+          "legacy": false,
+          "root_node": 1066,
+          "root_line": 1171,
+          "root_unmodified_LDA": true,
+          "dependency_identity_line": null
+        },
+        {
+          "line": 2226,
+          "node": 2017,
+          "header_node": 2012,
+          "header_line": 2221,
+          "branch_line": 2223,
+          "aliases": [
+            "if_22_then"
+          ],
+          "cell": [
+            20,
+            0
+          ],
+          "frame": "function:moveCursor",
+          "offset": 0,
+          "address": 6526,
+          "compare": "cmp #6",
+          "original": "lda moveCursor_cursor",
+          "replacement": "ora #0",
+          "legacy": false,
+          "root_node": 2012,
+          "root_line": 2221,
+          "root_unmodified_LDA": true,
+          "dependency_identity_line": null
+        },
+        {
+          "line": 2249,
+          "node": 2040,
+          "header_node": 2035,
+          "header_line": 2244,
+          "branch_line": 2246,
+          "aliases": [
+            "if_24_then"
+          ],
+          "cell": [
+            20,
+            0
+          ],
+          "frame": "function:moveCursor",
+          "offset": 0,
+          "address": 6526,
+          "compare": "cmp #3",
+          "original": "lda moveCursor_cursor",
+          "replacement": "ora #0",
+          "legacy": false,
+          "root_node": 2035,
+          "root_line": 2244,
+          "root_unmodified_LDA": true,
+          "dependency_identity_line": null
+        },
+        {
+          "line": 2272,
+          "node": 2063,
+          "header_node": 2058,
+          "header_line": 2267,
+          "branch_line": 2269,
+          "aliases": [
+            "zeropage_cond_5_rhs"
+          ],
+          "cell": [
+            20,
+            0
+          ],
+          "frame": "function:moveCursor",
+          "offset": 0,
+          "address": 6526,
+          "compare": "cmp #2",
+          "original": "lda moveCursor_cursor",
+          "replacement": "ora #0",
+          "legacy": false,
+          "root_node": 2058,
+          "root_line": 2267,
+          "root_unmodified_LDA": true,
+          "dependency_identity_line": null
+        },
+        {
+          "line": 2277,
+          "node": 2068,
+          "header_node": 2063,
+          "header_line": 2272,
+          "branch_line": 2274,
+          "aliases": [
+            "zeropage_cond_4_rhs"
+          ],
+          "cell": [
+            20,
+            0
+          ],
+          "frame": "function:moveCursor",
+          "offset": 0,
+          "address": 6526,
+          "compare": "cmp #5",
+          "original": "lda moveCursor_cursor",
+          "replacement": "ora #0",
+          "legacy": false,
+          "root_node": 2058,
+          "root_line": 2267,
+          "root_unmodified_LDA": true,
+          "dependency_identity_line": 2272
+        },
+        {
+          "line": 2305,
+          "node": 2096,
+          "header_node": 2091,
+          "header_line": 2300,
+          "branch_line": 2302,
+          "aliases": [
+            "zeropage_cond_7_rhs"
+          ],
+          "cell": [
+            20,
+            0
+          ],
+          "frame": "function:moveCursor",
+          "offset": 0,
+          "address": 6526,
+          "compare": "cmp #0",
+          "original": "lda moveCursor_cursor",
+          "replacement": "ora #0",
+          "legacy": false,
+          "root_node": 2091,
+          "root_line": 2300,
+          "root_unmodified_LDA": true,
+          "dependency_identity_line": null
+        },
+        {
+          "line": 2310,
+          "node": 2101,
+          "header_node": 2096,
+          "header_line": 2305,
+          "branch_line": 2307,
+          "aliases": [
+            "zeropage_cond_6_rhs"
+          ],
+          "cell": [
+            20,
+            0
+          ],
+          "frame": "function:moveCursor",
+          "offset": 0,
+          "address": 6526,
+          "compare": "cmp #3",
+          "original": "lda moveCursor_cursor",
+          "replacement": "ora #0",
+          "legacy": false,
+          "root_node": 2091,
+          "root_line": 2300,
+          "root_unmodified_LDA": true,
+          "dependency_identity_line": 2305
+        }
+      ],
+      "first_CFG_deletions": [
+        {
+          "line": 1032,
+          "text": "ora #0",
+          "kind": "identity",
+          "outputs": [
+            "N",
+            "Z"
+          ],
+          "visited_states": 2,
+          "all_successors_dead_before_read_on_final_survivors": true
+        },
+        {
+          "line": 1097,
+          "text": "ora #0",
+          "kind": "identity",
+          "outputs": [
+            "N",
+            "Z"
+          ],
+          "visited_states": 2,
+          "all_successors_dead_before_read_on_final_survivors": true
+        },
+        {
+          "line": 1177,
+          "text": "lda #0",
+          "kind": "literal",
+          "outputs": [
+            "A",
+            "N",
+            "Z"
+          ],
+          "visited_states": 4,
+          "all_successors_dead_before_read_on_final_survivors": true
+        },
+        {
+          "line": 1181,
+          "text": "lda #1",
+          "kind": "literal",
+          "outputs": [
+            "A",
+            "N",
+            "Z"
+          ],
+          "visited_states": 4,
+          "all_successors_dead_before_read_on_final_survivors": true
+        },
+        {
+          "line": 1183,
+          "text": "sec",
+          "kind": "carry",
+          "outputs": [
+            "C"
+          ],
+          "visited_states": 3,
+          "all_successors_dead_before_read_on_final_survivors": true
+        },
+        {
+          "line": 1189,
+          "text": "lda #0",
+          "kind": "literal",
+          "outputs": [
+            "A",
+            "N",
+            "Z"
+          ],
+          "visited_states": 4,
+          "all_successors_dead_before_read_on_final_survivors": true
+        },
+        {
+          "line": 1193,
+          "text": "lda #1",
+          "kind": "literal",
+          "outputs": [
+            "A",
+            "N",
+            "Z"
+          ],
+          "visited_states": 4,
+          "all_successors_dead_before_read_on_final_survivors": true
+        },
+        {
+          "line": 1233,
+          "text": "ora #0",
+          "kind": "identity",
+          "outputs": [
+            "N",
+            "Z"
+          ],
+          "visited_states": 2,
+          "all_successors_dead_before_read_on_final_survivors": true
+        },
+        {
+          "line": 1364,
+          "text": "ora #0",
+          "kind": "identity",
+          "outputs": [
+            "N",
+            "Z"
+          ],
+          "visited_states": 2,
+          "all_successors_dead_before_read_on_final_survivors": true
+        },
+        {
+          "line": 1837,
+          "text": "ora #0",
+          "kind": "identity",
+          "outputs": [
+            "N",
+            "Z"
+          ],
+          "visited_states": 2,
+          "all_successors_dead_before_read_on_final_survivors": true
+        },
+        {
+          "line": 1872,
+          "text": "ora #0",
+          "kind": "identity",
+          "outputs": [
+            "N",
+            "Z"
+          ],
+          "visited_states": 2,
+          "all_successors_dead_before_read_on_final_survivors": true
+        },
+        {
+          "line": 1969,
+          "text": "ora #0",
+          "kind": "identity",
+          "outputs": [
+            "N",
+            "Z"
+          ],
+          "visited_states": 2,
+          "all_successors_dead_before_read_on_final_survivors": true
+        }
+      ],
+      "second_CFG_deletions": [
+        {
+          "line": 1124,
+          "text": "ora #0",
+          "kind": "identity",
+          "outputs": [
+            "N",
+            "Z"
+          ],
+          "visited_states": 1,
+          "all_successors_dead_before_read_on_final_survivors": true
+        },
+        {
+          "line": 1129,
+          "text": "ora #0",
+          "kind": "identity",
+          "outputs": [
+            "N",
+            "Z"
+          ],
+          "visited_states": 1,
+          "all_successors_dead_before_read_on_final_survivors": true
+        },
+        {
+          "line": 1180,
+          "text": "ora #0",
+          "kind": "identity",
+          "outputs": [
+            "N",
+            "Z"
+          ],
+          "visited_states": 1,
+          "all_successors_dead_before_read_on_final_survivors": true
+        },
+        {
+          "line": 2226,
+          "text": "ora #0",
+          "kind": "identity",
+          "outputs": [
+            "N",
+            "Z"
+          ],
+          "visited_states": 2,
+          "all_successors_dead_before_read_on_final_survivors": true
+        },
+        {
+          "line": 2249,
+          "text": "ora #0",
+          "kind": "identity",
+          "outputs": [
+            "N",
+            "Z"
+          ],
+          "visited_states": 2,
+          "all_successors_dead_before_read_on_final_survivors": true
+        },
+        {
+          "line": 2272,
+          "text": "ora #0",
+          "kind": "identity",
+          "outputs": [
+            "N",
+            "Z"
+          ],
+          "visited_states": 1,
+          "all_successors_dead_before_read_on_final_survivors": true
+        },
+        {
+          "line": 2277,
+          "text": "ora #0",
+          "kind": "identity",
+          "outputs": [
+            "N",
+            "Z"
+          ],
+          "visited_states": 1,
+          "all_successors_dead_before_read_on_final_survivors": true
+        },
+        {
+          "line": 2305,
+          "text": "ora #0",
+          "kind": "identity",
+          "outputs": [
+            "N",
+            "Z"
+          ],
+          "visited_states": 1,
+          "all_successors_dead_before_read_on_final_survivors": true
+        },
+        {
+          "line": 2310,
+          "text": "ora #0",
+          "kind": "identity",
+          "outputs": [
+            "N",
+            "Z"
+          ],
+          "visited_states": 1,
+          "all_successors_dead_before_read_on_final_survivors": true
+        }
+      ],
+      "ordinary_RAM_reads_removed": 10,
+      "root_dependencies": 4,
+      "all_final_roots_unchanged_LDA": true,
+      "all_memory_writes_and_label_order_unchanged": true
+    },
+    {
+      "name": "core_scalars",
+      "family": "core",
+      "legacy_and_prior_stage_buffers_exactly_unchanged": true,
+      "ordinary_proofs": [
+        {
+          "line": 1124,
+          "node": 1025,
+          "header_node": 1020,
+          "header_line": 1119,
+          "branch_line": 1121,
+          "aliases": [
+            "zeropage_cond_1_rhs"
+          ],
+          "cell": [
+            7,
+            9
+          ],
+          "frame": "function:winner",
+          "offset": 9,
+          "address": 4540,
+          "compare": "cmp #0",
+          "original": "lda winner_a_cell",
+          "replacement": "ora #0",
+          "legacy": false,
+          "root_node": 1020,
+          "root_line": 1119,
+          "root_unmodified_LDA": true,
+          "dependency_identity_line": null
+        },
+        {
+          "line": 1129,
+          "node": 1030,
+          "header_node": 1025,
+          "header_line": 1124,
+          "branch_line": 1126,
+          "aliases": [
+            "zeropage_cond_0_rhs"
+          ],
+          "cell": [
+            7,
+            9
+          ],
+          "frame": "function:winner",
+          "offset": 9,
+          "address": 4540,
+          "compare": "cmp winner_b_cell",
+          "original": "lda winner_a_cell",
+          "replacement": "ora #0",
+          "legacy": false,
+          "root_node": 1020,
+          "root_line": 1119,
+          "root_unmodified_LDA": true,
+          "dependency_identity_line": 1124
+        },
+        {
+          "line": 1134,
+          "node": 1035,
+          "header_node": 1030,
+          "header_line": 1129,
+          "branch_line": 1131,
+          "aliases": [
+            "if_1_then"
+          ],
+          "cell": [
+            7,
+            9
+          ],
+          "frame": "function:winner",
+          "offset": 9,
+          "address": 4540,
+          "compare": "cmp winner_c_cell",
+          "original": "lda winner_a_cell",
+          "replacement": "ora #0",
+          "legacy": false,
+          "root_node": 1020,
+          "root_line": 1119,
+          "root_unmodified_LDA": true,
+          "dependency_identity_line": 1129
+        },
+        {
+          "line": 1180,
+          "node": 1075,
+          "header_node": 1066,
+          "header_line": 1171,
+          "branch_line": 1173,
+          "aliases": [
+            "cmp_19_true",
+            "cmp_19_done",
+            "bool_and_18_rhs"
+          ],
+          "cell": [
+            8,
+            0
+          ],
+          "frame": "function:blocksLine",
+          "offset": 0,
+          "address": 4576,
+          "compare": "cmp #0",
+          "original": "lda blocksLine_cell",
+          "replacement": "ora #0",
+          "legacy": false,
+          "root_node": 1066,
+          "root_line": 1171,
+          "root_unmodified_LDA": true,
+          "dependency_identity_line": null
+        },
+        {
+          "line": 2226,
+          "node": 2017,
+          "header_node": 2012,
+          "header_line": 2221,
+          "branch_line": 2223,
+          "aliases": [
+            "if_22_then"
+          ],
+          "cell": [
+            20,
+            0
+          ],
+          "frame": "function:moveCursor",
+          "offset": 0,
+          "address": 6526,
+          "compare": "cmp #6",
+          "original": "lda moveCursor_cursor",
+          "replacement": "ora #0",
+          "legacy": false,
+          "root_node": 2012,
+          "root_line": 2221,
+          "root_unmodified_LDA": true,
+          "dependency_identity_line": null
+        },
+        {
+          "line": 2249,
+          "node": 2040,
+          "header_node": 2035,
+          "header_line": 2244,
+          "branch_line": 2246,
+          "aliases": [
+            "if_24_then"
+          ],
+          "cell": [
+            20,
+            0
+          ],
+          "frame": "function:moveCursor",
+          "offset": 0,
+          "address": 6526,
+          "compare": "cmp #3",
+          "original": "lda moveCursor_cursor",
+          "replacement": "ora #0",
+          "legacy": false,
+          "root_node": 2035,
+          "root_line": 2244,
+          "root_unmodified_LDA": true,
+          "dependency_identity_line": null
+        },
+        {
+          "line": 2272,
+          "node": 2063,
+          "header_node": 2058,
+          "header_line": 2267,
+          "branch_line": 2269,
+          "aliases": [
+            "zeropage_cond_5_rhs"
+          ],
+          "cell": [
+            20,
+            0
+          ],
+          "frame": "function:moveCursor",
+          "offset": 0,
+          "address": 6526,
+          "compare": "cmp #2",
+          "original": "lda moveCursor_cursor",
+          "replacement": "ora #0",
+          "legacy": false,
+          "root_node": 2058,
+          "root_line": 2267,
+          "root_unmodified_LDA": true,
+          "dependency_identity_line": null
+        },
+        {
+          "line": 2277,
+          "node": 2068,
+          "header_node": 2063,
+          "header_line": 2272,
+          "branch_line": 2274,
+          "aliases": [
+            "zeropage_cond_4_rhs"
+          ],
+          "cell": [
+            20,
+            0
+          ],
+          "frame": "function:moveCursor",
+          "offset": 0,
+          "address": 6526,
+          "compare": "cmp #5",
+          "original": "lda moveCursor_cursor",
+          "replacement": "ora #0",
+          "legacy": false,
+          "root_node": 2058,
+          "root_line": 2267,
+          "root_unmodified_LDA": true,
+          "dependency_identity_line": 2272
+        },
+        {
+          "line": 2305,
+          "node": 2096,
+          "header_node": 2091,
+          "header_line": 2300,
+          "branch_line": 2302,
+          "aliases": [
+            "zeropage_cond_7_rhs"
+          ],
+          "cell": [
+            20,
+            0
+          ],
+          "frame": "function:moveCursor",
+          "offset": 0,
+          "address": 6526,
+          "compare": "cmp #0",
+          "original": "lda moveCursor_cursor",
+          "replacement": "ora #0",
+          "legacy": false,
+          "root_node": 2091,
+          "root_line": 2300,
+          "root_unmodified_LDA": true,
+          "dependency_identity_line": null
+        },
+        {
+          "line": 2310,
+          "node": 2101,
+          "header_node": 2096,
+          "header_line": 2305,
+          "branch_line": 2307,
+          "aliases": [
+            "zeropage_cond_6_rhs"
+          ],
+          "cell": [
+            20,
+            0
+          ],
+          "frame": "function:moveCursor",
+          "offset": 0,
+          "address": 6526,
+          "compare": "cmp #3",
+          "original": "lda moveCursor_cursor",
+          "replacement": "ora #0",
+          "legacy": false,
+          "root_node": 2091,
+          "root_line": 2300,
+          "root_unmodified_LDA": true,
+          "dependency_identity_line": 2305
+        }
+      ],
+      "first_CFG_deletions": [
+        {
+          "line": 1032,
+          "text": "ora #0",
+          "kind": "identity",
+          "outputs": [
+            "N",
+            "Z"
+          ],
+          "visited_states": 2,
+          "all_successors_dead_before_read_on_final_survivors": true
+        },
+        {
+          "line": 1097,
+          "text": "ora #0",
+          "kind": "identity",
+          "outputs": [
+            "N",
+            "Z"
+          ],
+          "visited_states": 2,
+          "all_successors_dead_before_read_on_final_survivors": true
+        },
+        {
+          "line": 1177,
+          "text": "lda #0",
+          "kind": "literal",
+          "outputs": [
+            "A",
+            "N",
+            "Z"
+          ],
+          "visited_states": 4,
+          "all_successors_dead_before_read_on_final_survivors": true
+        },
+        {
+          "line": 1181,
+          "text": "lda #1",
+          "kind": "literal",
+          "outputs": [
+            "A",
+            "N",
+            "Z"
+          ],
+          "visited_states": 4,
+          "all_successors_dead_before_read_on_final_survivors": true
+        },
+        {
+          "line": 1183,
+          "text": "sec",
+          "kind": "carry",
+          "outputs": [
+            "C"
+          ],
+          "visited_states": 3,
+          "all_successors_dead_before_read_on_final_survivors": true
+        },
+        {
+          "line": 1189,
+          "text": "lda #0",
+          "kind": "literal",
+          "outputs": [
+            "A",
+            "N",
+            "Z"
+          ],
+          "visited_states": 4,
+          "all_successors_dead_before_read_on_final_survivors": true
+        },
+        {
+          "line": 1193,
+          "text": "lda #1",
+          "kind": "literal",
+          "outputs": [
+            "A",
+            "N",
+            "Z"
+          ],
+          "visited_states": 4,
+          "all_successors_dead_before_read_on_final_survivors": true
+        },
+        {
+          "line": 1233,
+          "text": "ora #0",
+          "kind": "identity",
+          "outputs": [
+            "N",
+            "Z"
+          ],
+          "visited_states": 2,
+          "all_successors_dead_before_read_on_final_survivors": true
+        },
+        {
+          "line": 1364,
+          "text": "ora #0",
+          "kind": "identity",
+          "outputs": [
+            "N",
+            "Z"
+          ],
+          "visited_states": 2,
+          "all_successors_dead_before_read_on_final_survivors": true
+        },
+        {
+          "line": 1837,
+          "text": "ora #0",
+          "kind": "identity",
+          "outputs": [
+            "N",
+            "Z"
+          ],
+          "visited_states": 2,
+          "all_successors_dead_before_read_on_final_survivors": true
+        },
+        {
+          "line": 1872,
+          "text": "ora #0",
+          "kind": "identity",
+          "outputs": [
+            "N",
+            "Z"
+          ],
+          "visited_states": 2,
+          "all_successors_dead_before_read_on_final_survivors": true
+        },
+        {
+          "line": 1969,
+          "text": "ora #0",
+          "kind": "identity",
+          "outputs": [
+            "N",
+            "Z"
+          ],
+          "visited_states": 2,
+          "all_successors_dead_before_read_on_final_survivors": true
+        }
+      ],
+      "second_CFG_deletions": [
+        {
+          "line": 1124,
+          "text": "ora #0",
+          "kind": "identity",
+          "outputs": [
+            "N",
+            "Z"
+          ],
+          "visited_states": 1,
+          "all_successors_dead_before_read_on_final_survivors": true
+        },
+        {
+          "line": 1129,
+          "text": "ora #0",
+          "kind": "identity",
+          "outputs": [
+            "N",
+            "Z"
+          ],
+          "visited_states": 1,
+          "all_successors_dead_before_read_on_final_survivors": true
+        },
+        {
+          "line": 1180,
+          "text": "ora #0",
+          "kind": "identity",
+          "outputs": [
+            "N",
+            "Z"
+          ],
+          "visited_states": 1,
+          "all_successors_dead_before_read_on_final_survivors": true
+        },
+        {
+          "line": 2226,
+          "text": "ora #0",
+          "kind": "identity",
+          "outputs": [
+            "N",
+            "Z"
+          ],
+          "visited_states": 2,
+          "all_successors_dead_before_read_on_final_survivors": true
+        },
+        {
+          "line": 2249,
+          "text": "ora #0",
+          "kind": "identity",
+          "outputs": [
+            "N",
+            "Z"
+          ],
+          "visited_states": 2,
+          "all_successors_dead_before_read_on_final_survivors": true
+        },
+        {
+          "line": 2272,
+          "text": "ora #0",
+          "kind": "identity",
+          "outputs": [
+            "N",
+            "Z"
+          ],
+          "visited_states": 1,
+          "all_successors_dead_before_read_on_final_survivors": true
+        },
+        {
+          "line": 2277,
+          "text": "ora #0",
+          "kind": "identity",
+          "outputs": [
+            "N",
+            "Z"
+          ],
+          "visited_states": 1,
+          "all_successors_dead_before_read_on_final_survivors": true
+        },
+        {
+          "line": 2305,
+          "text": "ora #0",
+          "kind": "identity",
+          "outputs": [
+            "N",
+            "Z"
+          ],
+          "visited_states": 1,
+          "all_successors_dead_before_read_on_final_survivors": true
+        },
+        {
+          "line": 2310,
+          "text": "ora #0",
+          "kind": "identity",
+          "outputs": [
+            "N",
+            "Z"
+          ],
+          "visited_states": 1,
+          "all_successors_dead_before_read_on_final_survivors": true
+        }
+      ],
+      "ordinary_RAM_reads_removed": 10,
+      "root_dependencies": 4,
+      "all_final_roots_unchanged_LDA": true,
+      "all_memory_writes_and_label_order_unchanged": true
+    },
+    {
+      "name": "core_scratch",
+      "family": "core",
+      "legacy_and_prior_stage_buffers_exactly_unchanged": true,
+      "ordinary_proofs": [
+        {
+          "line": 1124,
+          "node": 1025,
+          "header_node": 1020,
+          "header_line": 1119,
+          "branch_line": 1121,
+          "aliases": [
+            "zeropage_cond_1_rhs"
+          ],
+          "cell": [
+            7,
+            9
+          ],
+          "frame": "function:winner",
+          "offset": 9,
+          "address": 4540,
+          "compare": "cmp #0",
+          "original": "lda winner_a_cell",
+          "replacement": "ora #0",
+          "legacy": false,
+          "root_node": 1020,
+          "root_line": 1119,
+          "root_unmodified_LDA": true,
+          "dependency_identity_line": null
+        },
+        {
+          "line": 1129,
+          "node": 1030,
+          "header_node": 1025,
+          "header_line": 1124,
+          "branch_line": 1126,
+          "aliases": [
+            "zeropage_cond_0_rhs"
+          ],
+          "cell": [
+            7,
+            9
+          ],
+          "frame": "function:winner",
+          "offset": 9,
+          "address": 4540,
+          "compare": "cmp winner_b_cell",
+          "original": "lda winner_a_cell",
+          "replacement": "ora #0",
+          "legacy": false,
+          "root_node": 1020,
+          "root_line": 1119,
+          "root_unmodified_LDA": true,
+          "dependency_identity_line": 1124
+        },
+        {
+          "line": 1134,
+          "node": 1035,
+          "header_node": 1030,
+          "header_line": 1129,
+          "branch_line": 1131,
+          "aliases": [
+            "if_1_then"
+          ],
+          "cell": [
+            7,
+            9
+          ],
+          "frame": "function:winner",
+          "offset": 9,
+          "address": 4540,
+          "compare": "cmp winner_c_cell",
+          "original": "lda winner_a_cell",
+          "replacement": "ora #0",
+          "legacy": false,
+          "root_node": 1020,
+          "root_line": 1119,
+          "root_unmodified_LDA": true,
+          "dependency_identity_line": 1129
+        },
+        {
+          "line": 1180,
+          "node": 1075,
+          "header_node": 1066,
+          "header_line": 1171,
+          "branch_line": 1173,
+          "aliases": [
+            "cmp_19_true",
+            "cmp_19_done",
+            "bool_and_18_rhs"
+          ],
+          "cell": [
+            8,
+            0
+          ],
+          "frame": "function:blocksLine",
+          "offset": 0,
+          "address": 4576,
+          "compare": "cmp #0",
+          "original": "lda blocksLine_cell",
+          "replacement": "ora #0",
+          "legacy": false,
+          "root_node": 1066,
+          "root_line": 1171,
+          "root_unmodified_LDA": true,
+          "dependency_identity_line": null
+        },
+        {
+          "line": 2226,
+          "node": 2017,
+          "header_node": 2012,
+          "header_line": 2221,
+          "branch_line": 2223,
+          "aliases": [
+            "if_22_then"
+          ],
+          "cell": [
+            20,
+            0
+          ],
+          "frame": "function:moveCursor",
+          "offset": 0,
+          "address": 6526,
+          "compare": "cmp #6",
+          "original": "lda moveCursor_cursor",
+          "replacement": "ora #0",
+          "legacy": false,
+          "root_node": 2012,
+          "root_line": 2221,
+          "root_unmodified_LDA": true,
+          "dependency_identity_line": null
+        },
+        {
+          "line": 2249,
+          "node": 2040,
+          "header_node": 2035,
+          "header_line": 2244,
+          "branch_line": 2246,
+          "aliases": [
+            "if_24_then"
+          ],
+          "cell": [
+            20,
+            0
+          ],
+          "frame": "function:moveCursor",
+          "offset": 0,
+          "address": 6526,
+          "compare": "cmp #3",
+          "original": "lda moveCursor_cursor",
+          "replacement": "ora #0",
+          "legacy": false,
+          "root_node": 2035,
+          "root_line": 2244,
+          "root_unmodified_LDA": true,
+          "dependency_identity_line": null
+        },
+        {
+          "line": 2272,
+          "node": 2063,
+          "header_node": 2058,
+          "header_line": 2267,
+          "branch_line": 2269,
+          "aliases": [
+            "zeropage_cond_5_rhs"
+          ],
+          "cell": [
+            20,
+            0
+          ],
+          "frame": "function:moveCursor",
+          "offset": 0,
+          "address": 6526,
+          "compare": "cmp #2",
+          "original": "lda moveCursor_cursor",
+          "replacement": "ora #0",
+          "legacy": false,
+          "root_node": 2058,
+          "root_line": 2267,
+          "root_unmodified_LDA": true,
+          "dependency_identity_line": null
+        },
+        {
+          "line": 2277,
+          "node": 2068,
+          "header_node": 2063,
+          "header_line": 2272,
+          "branch_line": 2274,
+          "aliases": [
+            "zeropage_cond_4_rhs"
+          ],
+          "cell": [
+            20,
+            0
+          ],
+          "frame": "function:moveCursor",
+          "offset": 0,
+          "address": 6526,
+          "compare": "cmp #5",
+          "original": "lda moveCursor_cursor",
+          "replacement": "ora #0",
+          "legacy": false,
+          "root_node": 2058,
+          "root_line": 2267,
+          "root_unmodified_LDA": true,
+          "dependency_identity_line": 2272
+        },
+        {
+          "line": 2305,
+          "node": 2096,
+          "header_node": 2091,
+          "header_line": 2300,
+          "branch_line": 2302,
+          "aliases": [
+            "zeropage_cond_7_rhs"
+          ],
+          "cell": [
+            20,
+            0
+          ],
+          "frame": "function:moveCursor",
+          "offset": 0,
+          "address": 6526,
+          "compare": "cmp #0",
+          "original": "lda moveCursor_cursor",
+          "replacement": "ora #0",
+          "legacy": false,
+          "root_node": 2091,
+          "root_line": 2300,
+          "root_unmodified_LDA": true,
+          "dependency_identity_line": null
+        },
+        {
+          "line": 2310,
+          "node": 2101,
+          "header_node": 2096,
+          "header_line": 2305,
+          "branch_line": 2307,
+          "aliases": [
+            "zeropage_cond_6_rhs"
+          ],
+          "cell": [
+            20,
+            0
+          ],
+          "frame": "function:moveCursor",
+          "offset": 0,
+          "address": 6526,
+          "compare": "cmp #3",
+          "original": "lda moveCursor_cursor",
+          "replacement": "ora #0",
+          "legacy": false,
+          "root_node": 2091,
+          "root_line": 2300,
+          "root_unmodified_LDA": true,
+          "dependency_identity_line": 2305
+        }
+      ],
+      "first_CFG_deletions": [
+        {
+          "line": 1032,
+          "text": "ora #0",
+          "kind": "identity",
+          "outputs": [
+            "N",
+            "Z"
+          ],
+          "visited_states": 2,
+          "all_successors_dead_before_read_on_final_survivors": true
+        },
+        {
+          "line": 1097,
+          "text": "ora #0",
+          "kind": "identity",
+          "outputs": [
+            "N",
+            "Z"
+          ],
+          "visited_states": 2,
+          "all_successors_dead_before_read_on_final_survivors": true
+        },
+        {
+          "line": 1177,
+          "text": "lda #0",
+          "kind": "literal",
+          "outputs": [
+            "A",
+            "N",
+            "Z"
+          ],
+          "visited_states": 4,
+          "all_successors_dead_before_read_on_final_survivors": true
+        },
+        {
+          "line": 1181,
+          "text": "lda #1",
+          "kind": "literal",
+          "outputs": [
+            "A",
+            "N",
+            "Z"
+          ],
+          "visited_states": 4,
+          "all_successors_dead_before_read_on_final_survivors": true
+        },
+        {
+          "line": 1183,
+          "text": "sec",
+          "kind": "carry",
+          "outputs": [
+            "C"
+          ],
+          "visited_states": 3,
+          "all_successors_dead_before_read_on_final_survivors": true
+        },
+        {
+          "line": 1189,
+          "text": "lda #0",
+          "kind": "literal",
+          "outputs": [
+            "A",
+            "N",
+            "Z"
+          ],
+          "visited_states": 4,
+          "all_successors_dead_before_read_on_final_survivors": true
+        },
+        {
+          "line": 1193,
+          "text": "lda #1",
+          "kind": "literal",
+          "outputs": [
+            "A",
+            "N",
+            "Z"
+          ],
+          "visited_states": 4,
+          "all_successors_dead_before_read_on_final_survivors": true
+        },
+        {
+          "line": 1233,
+          "text": "ora #0",
+          "kind": "identity",
+          "outputs": [
+            "N",
+            "Z"
+          ],
+          "visited_states": 2,
+          "all_successors_dead_before_read_on_final_survivors": true
+        },
+        {
+          "line": 1364,
+          "text": "ora #0",
+          "kind": "identity",
+          "outputs": [
+            "N",
+            "Z"
+          ],
+          "visited_states": 2,
+          "all_successors_dead_before_read_on_final_survivors": true
+        },
+        {
+          "line": 1837,
+          "text": "ora #0",
+          "kind": "identity",
+          "outputs": [
+            "N",
+            "Z"
+          ],
+          "visited_states": 2,
+          "all_successors_dead_before_read_on_final_survivors": true
+        },
+        {
+          "line": 1872,
+          "text": "ora #0",
+          "kind": "identity",
+          "outputs": [
+            "N",
+            "Z"
+          ],
+          "visited_states": 2,
+          "all_successors_dead_before_read_on_final_survivors": true
+        },
+        {
+          "line": 1969,
+          "text": "ora #0",
+          "kind": "identity",
+          "outputs": [
+            "N",
+            "Z"
+          ],
+          "visited_states": 2,
+          "all_successors_dead_before_read_on_final_survivors": true
+        }
+      ],
+      "second_CFG_deletions": [
+        {
+          "line": 1124,
+          "text": "ora #0",
+          "kind": "identity",
+          "outputs": [
+            "N",
+            "Z"
+          ],
+          "visited_states": 1,
+          "all_successors_dead_before_read_on_final_survivors": true
+        },
+        {
+          "line": 1129,
+          "text": "ora #0",
+          "kind": "identity",
+          "outputs": [
+            "N",
+            "Z"
+          ],
+          "visited_states": 1,
+          "all_successors_dead_before_read_on_final_survivors": true
+        },
+        {
+          "line": 1180,
+          "text": "ora #0",
+          "kind": "identity",
+          "outputs": [
+            "N",
+            "Z"
+          ],
+          "visited_states": 1,
+          "all_successors_dead_before_read_on_final_survivors": true
+        },
+        {
+          "line": 2226,
+          "text": "ora #0",
+          "kind": "identity",
+          "outputs": [
+            "N",
+            "Z"
+          ],
+          "visited_states": 2,
+          "all_successors_dead_before_read_on_final_survivors": true
+        },
+        {
+          "line": 2249,
+          "text": "ora #0",
+          "kind": "identity",
+          "outputs": [
+            "N",
+            "Z"
+          ],
+          "visited_states": 2,
+          "all_successors_dead_before_read_on_final_survivors": true
+        },
+        {
+          "line": 2272,
+          "text": "ora #0",
+          "kind": "identity",
+          "outputs": [
+            "N",
+            "Z"
+          ],
+          "visited_states": 1,
+          "all_successors_dead_before_read_on_final_survivors": true
+        },
+        {
+          "line": 2277,
+          "text": "ora #0",
+          "kind": "identity",
+          "outputs": [
+            "N",
+            "Z"
+          ],
+          "visited_states": 1,
+          "all_successors_dead_before_read_on_final_survivors": true
+        },
+        {
+          "line": 2305,
+          "text": "ora #0",
+          "kind": "identity",
+          "outputs": [
+            "N",
+            "Z"
+          ],
+          "visited_states": 1,
+          "all_successors_dead_before_read_on_final_survivors": true
+        },
+        {
+          "line": 2310,
+          "text": "ora #0",
+          "kind": "identity",
+          "outputs": [
+            "N",
+            "Z"
+          ],
+          "visited_states": 1,
+          "all_successors_dead_before_read_on_final_survivors": true
+        }
+      ],
+      "ordinary_RAM_reads_removed": 10,
+      "root_dependencies": 4,
+      "all_final_roots_unchanged_LDA": true,
+      "all_memory_writes_and_label_order_unchanged": true
+    }
+  ],
+  "scope": "Triple complete PRG identity binds actual legacy, post-bool, firstCFG, pre/postordinary, secondCFG and preZP pipeline buffers. Legacy/preordinary inputs are byte-identical across pins. Every ordinary replacement alone is LDAcanonicalvisibleownRAM\u2192ORA0 on a unique internal conditional edge with complete alias/reference/global-control/no-fallthrough/no-bypass checks; direct CMP read retained and visible. Explicit final rooted DAG requires forward header dependencies, no legacy family/root changes, and actual unchanged LDA root. The existing frozen independent physical-effect all-successor verifier proves every first/secondCFG deletion on final survivors, including NZ-only identity masks. All writes/data/label order preserved. Subsequent unchanged word/DSE/ZP composition is covered by existing pass proofs plus integrated native source behavior, not a new static whole-composer proof."
+}

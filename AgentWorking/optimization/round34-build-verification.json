@@ -1,0 +1,87 @@
+{
+  "status": "accepted",
+  "compiler_sha256": "e9ead98687c635baa951341ba4e8344a2b7ac17e4c9b5b04738ada121aef22d3",
+  "prior_compiler_sha256": "b75db3fb15cdd854c2b0d22735edf01020656a1efd5a432113213a1e2c677a95",
+  "units": 661,
+  "targeted_peddle": 40,
+  "host": {
+    "language_pass": 173,
+    "compile_fail": 546,
+    "runtime_fail": 7,
+    "smoke": 109
+  },
+  "other": {
+    "sections": 74,
+    "demos": 96,
+    "report_tests": 8
+  },
+  "measurement": {
+    "sources": 288,
+    "smaller": 20,
+    "larger": 0,
+    "prg_delta": -716,
+    "faster": 20,
+    "slower": 0,
+    "forwarded_setups": 160,
+    "V_zero_page_setups": 42
+  },
+  "native_arithmetic": {
+    "pairs": 12730368,
+    "decimal_set_pairs": 6365184,
+    "checkpoints_per_pair": 2,
+    "memory_bytes_compared_at_each_checkpoint": 65536,
+    "masks": 0
+  },
+  "integrated_qa": {
+    "source_pairs": 15,
+    "stage_triple_identities": 30,
+    "setups": 105,
+    "changed_images": 11,
+    "paired_leaf_calls": 384,
+    "leaf_phase_calls": 768,
+    "normal_entry_pairs": 6,
+    "entry_runs": 12,
+    "map_audits": 30,
+    "map_lifecycle_components": 88,
+    "entry_lifecycle_components": 40,
+    "checker_mock_cases": 42
+  },
+  "corpus_invariants": {
+    "core_prg_identities": 3,
+    "module_placement_prg_identities": 103,
+    "parameter_policy_map_identities": 288,
+    "source_label_sequences": 288
+  },
+  "layout_profile_replays": 12,
+  "scope": "Accepted pointer-address reload forwarding retaining every physical V/P store. FullCPU/all64K proof at low/final checkpoints, actual stage binding and source/native ownership checks. Leaf fullpage1 equality rejects nestedJSR; full entries preserve live caller stack, not relinked dead internal return addresses. No new VICE; R30 latest realROM checkpoint.",
+  "sha256": {
+    "build/opt-after/round34/zp64c": "e9ead98687c635baa951341ba4e8344a2b7ac17e4c9b5b04738ada121aef22d3",
+    "build/opt-after/round34/unit.log": "d08de62c416b652e6d874bbb46cd17c81d460b8f0281378b3a089eaa4fd7a50b",
+    "build/opt-after/round34/build.log": "f4076d1e27de6f355ca776c474314d3b24194b45cda623fbdfa1ca03e0971227",
+    "build/opt-after/round34/targeted.log": "38f1e3f2d00ed83491d274611ca433f8b6f81d0399dd50a9958a9bfc8a6dc7e8",
+    "build/opt-after/round34/host.log": "4ede18411c58acebf4a57ae1ede9bc6564b8c029944948813b123652cf466bfa",
+    "build/opt-after/round34/sections-e2e-report.log": "146741637960b078227a9a2b895f29bc4d2424ad113b3d9213be33bb4efebb6d",
+    "AgentWorking/optimization/round34-pointer-cli-after-build.json": "48fe48551f920e6c282e3db7c49e7f027d6c6222d347720667a5be5d7ddd1278",
+    "AgentWorking/optimization/round34-pointer-cli-before-build.json": "c5b5716e9b86113cc5d9ee605081437bf692d7e9bc837164384bc13a255ccf57",
+    "AgentWorking/optimization/round34-pointer-cli-maps.json": "6f6c142cab4636aeb398489cd09bd5fa55eb9f40d8981803752ad1092bd06fa8",
+    "AgentWorking/optimization/round34-pointer-cli-mocks.json": "7b15b005a83f4785ed62dc71eb4e54ce467c953c96bb822deb73338bb23aa2e4",
+    "AgentWorking/optimization/round34-pointer-cli-native.json": "445278b7a2bbbfb25151bdad9537ef3f38a2f5fcdfe11869c9896b70cf6d4793",
+    "AgentWorking/optimization/round34-pointer-cli-provenance.json": "94ef55a698b9407408ce709f5202f5b8976b8840907bc465c31bcb64be22cf32",
+    "AgentWorking/optimization/round34-pointer-cli-stages.json": "b641137fb23d78bc58e23e2339ab5fecf082e0567cf0eaf7e484083a8bc40364",
+    "AgentWorking/optimization/round34-pointer-cli-trace-manifest.json": "31af7c281665a441e7f09e1cad8e7b5493be5dfc1db916d2f366c6969a013379",
+    "AgentWorking/optimization/round34-pointer-cli-SUMMARY.md": "d352b6f0707ee7c17744f76787c70a35fe5132e3b8d00e96f81e11b6369b788f",
+    "AgentWorking/optimization/round34-before.jsonl": "8e3d51bdb30c18d3ac1a1de50bdc6d36b5d54b0d002c941fb86d2943e8df9800",
+    "AgentWorking/optimization/round34-after.jsonl": "49a68a24eae2666fd19a66401c6d0b7d5ca92198a1cdf67676d81aac6f66f9a5",
+    "AgentWorking/optimization/round34-comparison.md": "c8e200f6cf39a382fb28073f18cf4ed5b3a88c7de4de656b209549682afb80f6",
+    "AgentWorking/optimization/round34-labels.json": "855a5bef98bc6352fa40afa59bf7466dd41522fe15f18874a20310e3a7abbae4",
+    "AgentWorking/optimization/round3-before-to-round34.md": "761934fcb1bbdbc62f1a6afc14562292d6a1b438bba1638359bafbe7bf7bf5c2",
+    "AgentWorking/optimization/round34-source-freeze.json": "ee0b1068398b848a920613e7502e6b05deba62bc73287b275722dff49ff1b96e",
+    "AgentWorking/optimization/round34-layout-profiles.json": "c286d93dc0728b2e94764862f12d4ea75ba15093d7db3f2343a5f69b91ef08e4",
+    "AgentWorking/optimization/round34-corpus-eligibility.json": "30d1add8d63771867e4ba41c2c59ca9a3a228efc81ce1932b145a91ea481d930",
+    "AgentWorking/optimization/round34-backend-tdd.json": "38063f69e498ca4f724d7742b8e85c6a56b2c64a7e06a5db23d670ecb628ced6",
+    "AgentWorking/optimization/round34-native-pointer-add.json": "b0955277dcf2c8c403b7c00e5b2bddbd527c9b62c3ca0182ff68952f7919ecb9",
+    "AgentWorking/optimization/round34-pointer-shape-proof.json": "b023fde2090093324c0096a102e3eced48a05e091ccd44ae1f76ffb9d31365b1",
+    "AgentWorking/optimization/round34-native-pointer-provenance.json": "b5728174850f78df4a58a71f8fdf183df598a28f7c7dfdc815ee14603d9d0ea4",
+    "AgentWorking/optimization/round34-size-decomposition.json": "ceb43e191b5ddfdcc9b7d45a713aeae2a76ca0a1abc71632b7c908eead1cacb4"
+  }
+}

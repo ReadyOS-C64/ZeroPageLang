@@ -1,0 +1,585 @@
+{
+  "cases": 1744992,
+  "rows": [
+    {
+      "mode": "known",
+      "function": "plus",
+      "cases": 131584,
+      "frame_bytes": [
+        5,
+        5
+      ],
+      "cycles": [
+        3421184,
+        3421184
+      ]
+    },
+    {
+      "mode": "known",
+      "function": "minus",
+      "cases": 131584,
+      "frame_bytes": [
+        5,
+        5
+      ],
+      "cycles": [
+        3421184,
+        3421184
+      ]
+    },
+    {
+      "mode": "known",
+      "function": "byte_plus",
+      "cases": 131072,
+      "frame_bytes": [
+        2,
+        2
+      ],
+      "cycles": [
+        1310720,
+        1310720
+      ]
+    },
+    {
+      "mode": "known",
+      "function": "byte_minus",
+      "cases": 131072,
+      "frame_bytes": [
+        2,
+        2
+      ],
+      "cycles": [
+        1310720,
+        1310720
+      ]
+    },
+    {
+      "mode": "known",
+      "function": "page",
+      "cases": 131072,
+      "frame_bytes": [
+        2,
+        2
+      ],
+      "cycles": [
+        1835008,
+        1835008
+      ]
+    },
+    {
+      "mode": "known",
+      "function": "page_sub",
+      "cases": 131072,
+      "frame_bytes": [
+        2,
+        2
+      ],
+      "cycles": [
+        1835008,
+        1835008
+      ]
+    },
+    {
+      "mode": "known",
+      "function": "widened",
+      "cases": 131072,
+      "frame_bytes": [
+        4,
+        4
+      ],
+      "cycles": [
+        4980736,
+        4980736
+      ]
+    },
+    {
+      "mode": "known",
+      "function": "same",
+      "cases": 131072,
+      "frame_bytes": [
+        3,
+        3
+      ],
+      "cycles": [
+        3407872,
+        3407872
+      ]
+    },
+    {
+      "mode": "known",
+      "function": "update",
+      "cases": 131584,
+      "frame_bytes": [
+        7,
+        7
+      ],
+      "cycles": [
+        13947904,
+        13947904
+      ]
+    },
+    {
+      "mode": "known",
+      "function": "nested",
+      "cases": 131584,
+      "frame_bytes": [
+        8,
+        8
+      ],
+      "cycles": [
+        12632064,
+        12632064
+      ]
+    },
+    {
+      "mode": "known",
+      "function": "short",
+      "cases": 512,
+      "frame_bytes": [
+        1,
+        1
+      ],
+      "cycles": [
+        6144,
+        6144
+      ]
+    },
+    {
+      "mode": "known",
+      "function": "add_literal",
+      "cases": 131072,
+      "frame_bytes": [
+        3,
+        2
+      ],
+      "cycles": [
+        2883584,
+        2883584
+      ]
+    },
+    {
+      "mode": "known",
+      "function": "sub_literal",
+      "cases": 131072,
+      "frame_bytes": [
+        3,
+        2
+      ],
+      "cycles": [
+        2883584,
+        2883584
+      ]
+    },
+    {
+      "mode": "known",
+      "function": "calls",
+      "cases": 65792,
+      "frame_bytes": [
+        6,
+        6
+      ],
+      "cycles": [
+        29474816,
+        29474816
+      ]
+    },
+    {
+      "mode": "conflicting",
+      "function": "plus",
+      "cases": 8224,
+      "frame_bytes": [
+        5,
+        5
+      ],
+      "cycles": [
+        427648,
+        427648
+      ]
+    },
+    {
+      "mode": "conflicting",
+      "function": "minus",
+      "cases": 8224,
+      "frame_bytes": [
+        5,
+        5
+      ],
+      "cycles": [
+        427648,
+        427648
+      ]
+    },
+    {
+      "mode": "conflicting",
+      "function": "byte_plus",
+      "cases": 4096,
+      "frame_bytes": [
+        2,
+        2
+      ],
+      "cycles": [
+        66560,
+        66560
+      ]
+    },
+    {
+      "mode": "conflicting",
+      "function": "byte_minus",
+      "cases": 4096,
+      "frame_bytes": [
+        2,
+        2
+      ],
+      "cycles": [
+        66560,
+        66560
+      ]
+    },
+    {
+      "mode": "conflicting",
+      "function": "page",
+      "cases": 7712,
+      "frame_bytes": [
+        2,
+        2
+      ],
+      "cycles": [
+        156168,
+        156168
+      ]
+    },
+    {
+      "mode": "conflicting",
+      "function": "page_sub",
+      "cases": 7712,
+      "frame_bytes": [
+        2,
+        2
+      ],
+      "cycles": [
+        156168,
+        156168
+      ]
+    },
+    {
+      "mode": "conflicting",
+      "function": "widened",
+      "cases": 4096,
+      "frame_bytes": [
+        4,
+        4
+      ],
+      "cycles": [
+        286720,
+        286720
+      ]
+    },
+    {
+      "mode": "conflicting",
+      "function": "same",
+      "cases": 7712,
+      "frame_bytes": [
+        3,
+        3
+      ],
+      "cycles": [
+        399096,
+        399096
+      ]
+    },
+    {
+      "mode": "conflicting",
+      "function": "update",
+      "cases": 8224,
+      "frame_bytes": [
+        7,
+        7
+      ],
+      "cycles": [
+        1687976,
+        1687976
+      ]
+    },
+    {
+      "mode": "conflicting",
+      "function": "nested",
+      "cases": 8224,
+      "frame_bytes": [
+        8,
+        8
+      ],
+      "cycles": [
+        1430976,
+        1430976
+      ]
+    },
+    {
+      "mode": "conflicting",
+      "function": "short",
+      "cases": 512,
+      "frame_bytes": [
+        1,
+        1
+      ],
+      "cycles": [
+        7680,
+        7680
+      ]
+    },
+    {
+      "mode": "conflicting",
+      "function": "add_literal",
+      "cases": 7712,
+      "frame_bytes": [
+        3,
+        2
+      ],
+      "cycles": [
+        233288,
+        233288
+      ]
+    },
+    {
+      "mode": "conflicting",
+      "function": "sub_literal",
+      "cases": 7712,
+      "frame_bytes": [
+        3,
+        2
+      ],
+      "cycles": [
+        233288,
+        233288
+      ]
+    },
+    {
+      "mode": "conflicting",
+      "function": "calls",
+      "cases": 4112,
+      "frame_bytes": [
+        6,
+        6
+      ],
+      "cycles": [
+        2082728,
+        2082728
+      ]
+    },
+    {
+      "mode": "observed",
+      "function": "plus",
+      "cases": 544,
+      "frame_bytes": [
+        6,
+        6
+      ],
+      "cycles": [
+        28288,
+        28288
+      ]
+    },
+    {
+      "mode": "observed",
+      "function": "minus",
+      "cases": 544,
+      "frame_bytes": [
+        6,
+        6
+      ],
+      "cycles": [
+        28288,
+        28288
+      ]
+    },
+    {
+      "mode": "observed",
+      "function": "byte_plus",
+      "cases": 4096,
+      "frame_bytes": [
+        4,
+        4
+      ],
+      "cycles": [
+        129024,
+        129024
+      ]
+    },
+    {
+      "mode": "observed",
+      "function": "byte_minus",
+      "cases": 4096,
+      "frame_bytes": [
+        4,
+        4
+      ],
+      "cycles": [
+        129024,
+        129024
+      ]
+    },
+    {
+      "mode": "observed",
+      "function": "page",
+      "cases": 32,
+      "frame_bytes": [
+        4,
+        4
+      ],
+      "cycles": [
+        1328,
+        1328
+      ]
+    },
+    {
+      "mode": "observed",
+      "function": "page_sub",
+      "cases": 32,
+      "frame_bytes": [
+        4,
+        4
+      ],
+      "cycles": [
+        1328,
+        1328
+      ]
+    },
+    {
+      "mode": "observed",
+      "function": "widened",
+      "cases": 4096,
+      "frame_bytes": [
+        4,
+        4
+      ],
+      "cycles": [
+        286720,
+        286720
+      ]
+    },
+    {
+      "mode": "observed",
+      "function": "same",
+      "cases": 32,
+      "frame_bytes": [
+        4,
+        4
+      ],
+      "cycles": [
+        1656,
+        1656
+      ]
+    },
+    {
+      "mode": "observed",
+      "function": "update",
+      "cases": 544,
+      "frame_bytes": [
+        8,
+        8
+      ],
+      "cycles": [
+        136544,
+        136544
+      ]
+    },
+    {
+      "mode": "observed",
+      "function": "nested",
+      "cases": 544,
+      "frame_bytes": [
+        8,
+        8
+      ],
+      "cycles": [
+        94656,
+        94656
+      ]
+    },
+    {
+      "mode": "observed",
+      "function": "short",
+      "cases": 512,
+      "frame_bytes": [
+        3,
+        3
+      ],
+      "cycles": [
+        15488,
+        15488
+      ]
+    },
+    {
+      "mode": "observed",
+      "function": "add_literal",
+      "cases": 32,
+      "frame_bytes": [
+        4,
+        4
+      ],
+      "cycles": [
+        1328,
+        1328
+      ]
+    },
+    {
+      "mode": "observed",
+      "function": "sub_literal",
+      "cases": 32,
+      "frame_bytes": [
+        4,
+        4
+      ],
+      "cycles": [
+        1328,
+        1328
+      ]
+    },
+    {
+      "mode": "observed",
+      "function": "calls",
+      "cases": 272,
+      "frame_bytes": [
+        6,
+        6
+      ],
+      "cycles": [
+        149736,
+        149736
+      ]
+    }
+  ],
+  "method": "Complete byte pairs and full word left inputs with mapped partners for known frames, sampled full address domain with conflicting FP, observed fallback and boundary pairs. Binary independent oracles; both decimal modes compared exactly in A, word X and full P. Balanced pointers/SP and active-prefix/canary checks.",
+  "sha256": {
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round150/native/alu.py": "96f1e38206c891e738324c6d390af23f47de0ed9846ba8028d9cd11b5b2eee68",
+    "tests/fixtures/emu/lang/pass/parity/abi/stack_absolute_alu.zp64": "885b0b9c44e02ceeec2deb8165c251daaad3816461795f2bac2e7dd2d47393b3",
+    "build/opt-after/round150/native/alu-known.zp64": "a6ce8931bcc3155fe4213df561990ce3bf3d6044f4df4ac465fb8c105c0ddca0",
+    "build/opt-after/round150/zp64c-before": "c6430f81c76c2e52dd99dc7d6e0dd668602a87d530b35a320cfc88b864f26ccb",
+    "build/opt-after/round150/native/alu-known-before.prg": "68614d00c19d6d06962c7ab9e7a73a7bc30e39d85e6eca1f4d6aae0b60950b9c",
+    "build/opt-after/round150/native/alu-known-before.prg.asm": "84401332987add2228f0e9fe933802345914a8ddd14a935ea6060136a86df9fe",
+    "build/opt-after/round150/native/alu-known-before.prg.labels": "03ecc579e6e900e117255f5dfff349d69701c0e4bac4d3d58068f56f4cbfeb9b",
+    "build/opt-after/round150/native/frames-known-before.tsv": "d5fa4b5ca812a68ccabe9d67aad31ecca281b048ce4141fa8aeed238f7981150",
+    "build/opt-after/round150/zp64c-after": "1ce72fc6a1af443dad4269e368ec7a58503fa8fdad009fba1c8b63cc2293db4e",
+    "build/opt-after/round150/native/alu-known-after.prg": "1857e9b3a94d5cc2992da5703571405640352e42a41fdaf1d72a345e023a00cd",
+    "build/opt-after/round150/native/alu-known-after.prg.asm": "5989d5c3cb46a884022a5681b417702c86ef6ccd59c3940a346c9a134936af3e",
+    "build/opt-after/round150/native/alu-known-after.prg.labels": "03ecc579e6e900e117255f5dfff349d69701c0e4bac4d3d58068f56f4cbfeb9b",
+    "build/opt-after/round150/native/frames-known-after.tsv": "a8b6d13421e2688848bdd9675fefcf9db4cec1e88a25a43eb44febfc31fd625c",
+    "build/opt-after/round150/native/alu-conflicting.zp64": "9d37a8b253ff086788ae05fa3eaa7f5447c344d6d9a472254fef321392e61acf",
+    "build/opt-after/round150/native/alu-conflicting-before.prg": "cb08dd13061e262c2030bd7a612eb5209fa7f519ec2f8700815887677d165794",
+    "build/opt-after/round150/native/alu-conflicting-before.prg.asm": "78110de837915ccd514f1d9471fbfa3216b64f08d6fd1d344d27253474f248d2",
+    "build/opt-after/round150/native/alu-conflicting-before.prg.labels": "4c043eb015e41e49dde86449fd916098af1466a8e7314503243feaba35bfa755",
+    "build/opt-after/round150/native/frames-conflicting-before.tsv": "0ccfd0a68f76bf4087b09a48b05ba7dd71f66859eb917641dafac6b25e1ca69a",
+    "build/opt-after/round150/native/alu-conflicting-after.prg": "c5906c02a52251db5af2a61f07aaf40128e55a2a509acba108874f6e600cc6fc",
+    "build/opt-after/round150/native/alu-conflicting-after.prg.asm": "09ca09e2bc4f0a21745faecce190d9590167d1398e7cc3b1eb9b8c2cd8ef4adb",
+    "build/opt-after/round150/native/alu-conflicting-after.prg.labels": "4c043eb015e41e49dde86449fd916098af1466a8e7314503243feaba35bfa755",
+    "build/opt-after/round150/native/frames-conflicting-after.tsv": "c36b398fdc7c5c217ed8bd50de11c90fca98008a56fcb0512f84662aa2d66bae",
+    "build/opt-after/round150/native/alu-observed.zp64": "01a3895cbce4da0af721e6dd615413a646b6d5d4e79c0044064401023938fcda",
+    "build/opt-after/round150/native/alu-observed-before.prg": "857b3b0b815fe7a3434eb6b11dc46f8d5e222f5129930a1cfa68a7c990e2c9fc",
+    "build/opt-after/round150/native/alu-observed-before.prg.asm": "19b2453667bdc9e082db1188a4afc9599914846854ba867408d949ac6d80c297",
+    "build/opt-after/round150/native/alu-observed-before.prg.labels": "ac79f28f12af6c38a40ca4dc4f89ce29751852f96bad60f26b05d24366e915f4",
+    "build/opt-after/round150/native/frames-observed-before.tsv": "130761c52a66cee0873c2855ba04c4d910fb3a1ce76ca47f0fbccf180d8aa498",
+    "build/opt-after/round150/native/alu-observed-after.prg": "857b3b0b815fe7a3434eb6b11dc46f8d5e222f5129930a1cfa68a7c990e2c9fc",
+    "build/opt-after/round150/native/alu-observed-after.prg.asm": "19b2453667bdc9e082db1188a4afc9599914846854ba867408d949ac6d80c297",
+    "build/opt-after/round150/native/alu-observed-after.prg.labels": "ac79f28f12af6c38a40ca4dc4f89ce29751852f96bad60f26b05d24366e915f4",
+    "build/opt-after/round150/native/frames-observed-after.tsv": "130761c52a66cee0873c2855ba04c4d910fb3a1ce76ca47f0fbccf180d8aa498"
+  }
+}

@@ -1,0 +1,100 @@
+{
+  "format": "zeropage-r30-targeted-real-rom-provenance-v1",
+  "status": "success",
+  "actual_app_roundtrips": 1,
+  "compiler": {
+    "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/zp64c-after",
+    "sha256": "209eb8883c852e44140c566b81a5d20d48383b13095f29c8f032d0270e7d52ed",
+    "final_pin": "build/opt-after/round30/zp64c",
+    "final_pin_sha256": "209eb8883c852e44140c566b81a5d20d48383b13095f29c8f032d0270e7d52ed"
+  },
+  "source": {
+    "path": "build/cfg-identity-qa-agent/sources/cfg_identity_rom_roundtrip.zp64",
+    "sha256": "9121a687a93b81e68c967cf2be9769013c0152159d296314879e58a680cb73c6",
+    "imports": [
+      {
+        "name": "c64",
+        "kind": "compilerbuiltin; frozencompilerhashidentifiesimplementation"
+      }
+    ]
+  },
+  "before_program": {
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/before/cfg_identity_rom_roundtrip.prg": "70f6bcd094f87baa08d393401bd8652a36776e6fcbf18bb77b32769d4e46185b",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/before/cfg_identity_rom_roundtrip.prg.asm": "0e6de78c3f718617161e84df2f1a720c6d09a0c29d40d6ad66246cfa212fee15",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/before/cfg_identity_rom_roundtrip.prg.labels": "49782655f1434d7081b3b969266c138e9a6b9f72030cda98d6cb1a677ab5c966",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/before/cfg_identity_rom_roundtrip.prg.zpmap.json": "852708a9c58db6bd168d7abb891a24e74788a1d0ba441c094fb2bd40861765dc"
+  },
+  "program": {
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/vice/cfg_identity_rom_roundtrip.prg": "a23ae46ba53c29325480023a7ad877ee0c2038b1dfb1d7b1fd72f45caef887a2",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/vice/cfg_identity_rom_roundtrip.prg.asm": "3662f8ddb050574aa9637927f6cfff0c90bb62b83ed5636b793a2245bc3061ad",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/vice/cfg_identity_rom_roundtrip.prg.labels": "9b359c22fe69df3f07f9b9a3092f94f70b50e8cd396f74bf547e4a937006f4b9",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/vice/cfg_identity_rom_roundtrip.prg.zpmap.json": "041ea2e88f2d2e280947188577ef9e39d03acae3019e496d04666494d0f497cb"
+  },
+  "proof": {
+    "path": "AgentWorking/optimization/round30-targeted-vice.json",
+    "sha256": "0737586834f63a64af5cf1fcc28dda328b0982f93e4c709dbccf7ce6e646d318"
+  },
+  "driver": {
+    "path": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/vice/rom_roundtrips.py",
+    "sha256": "537143070ca5f1359d775a70b5e81c5e498e068e39e8f72042c74f16fe897652",
+    "command": "/opt/homebrew/bin/python3 /Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/vice/rom_roundtrips.py"
+  },
+  "harness": {
+    "binary": "build/vice-harness/ViceTasks.Binary/bin/Debug/net8.0/ViceTasks.Binary.dll",
+    "sha256": "490f36a0740ec1739f4183146324b916021aa38745aeac47cd01a3d94c7cffe8",
+    "working_directory": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/vice",
+    "command": "DEVELOPER_DIR=/Library/Developer/CommandLineTools PATH=/opt/homebrew/Cellar/vice/3.10/bin:$PATH dotnet /Users/karlprosserpp/dev/c64projects/zig64/build/vice-harness/ViceTasks.Binary/bin/Debug/net8.0/ViceTasks.Binary.dll run-plan --plan /Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/vice/launch.yaml --no-tui",
+    "manifest": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/vice/logs/vice_auto_20261110_062610/manifest.json",
+    "manifest_sha256": "fae6657abe9e1b5fdc9dd6283d1e83ce76cffbc3f9ac5f429a97f08ac4d8ef80",
+    "compiled_runner": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/vice/logs/generated_runners/zeropage_cfg_identity_rom_roundtrip_launch/20261110_062610/runner.sh",
+    "compiled_runner_sha256": "9717423faa3c61759ae02a6fc4e02e32b1f4573d373b535cf0642921b1150ed6",
+    "compiled_plan": "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/vice/logs/generated_runners/zeropage_cfg_identity_rom_roundtrip_launch/20261110_062610/compiled_plan.json",
+    "compiled_plan_sha256": "b0cfa954fb6b5b90a9d7b68d0a052d4910aa0922c187b946b0abc26b5ea0ae05"
+  },
+  "vice": {
+    "path": "/opt/homebrew/Cellar/vice/3.10/bin/x64sc",
+    "sha256": "a183f1c9b09a2d3d617b71c298f564df7ee2c8e9c31e01949a2da4a60e45269f",
+    "launch": "-default stockC64boot; loadbasic onlyloadsprogram; keyboardSYS2061establishesactualROMcallerstack. No directPCentry. Binary7602/text7702.",
+    "binary_monitor_port": 7602,
+    "text_monitor_port": 7702
+  },
+  "actual_checks": [
+    "afterCHROUT/GETIN+stockIRQ51\u219252, liveAcrossRom_value81FF/maskDA5Fstillpresent",
+    "foldparameter5BA0; consumeparameter/result5BA8 andrawA=X=5B",
+    "all142BASIC02\u20138Fbytesand14claimedbytesacross7claimsrestored",
+    "actualRTStoE147,entrySPF7\u2192afterRTSSPF9expectedpop2;Iclear/port37",
+    "subsequentBASICPOKEmarkerA8, PRINT1000andREADY"
+  ],
+  "cpu_scope": "ActualROMobservations: rawBASICSYSentry, afterROM/IRQ, foldentry, consumeentry andnormalRTSreturn registers. SP F7\u2192F9isexpectedRTSpop2, IRQ Iclearandport01=37verified. No separatepre-leaveCPUcheckpoint; exactmainreturn\u2192cleanupAXYPpreservation isindependentlyassertedinnativeentry/modeledROMproofs. No claimallKERNALworkspaceunchanged.",
+  "optimization_scope": "One EOR#0 in fold removed, executednineiterations; R29branchproducerdeclinesnumericKERNALcontrolsinthisimage. R28forwardingalreadyinBEFORE. Correctnessgateforwholeupdatedbackend, notVICEbefore/aftertimingcomparison.",
+  "scope": "OneactualkeyboardSYS2061/normalRTSgate, stockROMCHROUT/GETINandIRQjiffytick. All142BASICbytesandall14claimedbytesacross7claimsrestored. SubsequentBASICPOKEmarkerA8andPRINT1000/READY. Normalreturnonly; noasyncSTOP/RESTORE/NMIguarantee.",
+  "shutdown": {
+    "status": "success",
+    "owned_pids": {
+      "40689": "absent",
+      "40694": "absent"
+    },
+    "harness_exit_code": 0,
+    "monitor_driver_exit_code": 0,
+    "actual_app_roundtrips": 1,
+    "initial_prep_failure": "One exec process could not start because targetworkingdirectorydidnotyetexist; no shell/harness/VICE/app execution occurred. Preparation then completed in workspace followed by one actual isolated launch.",
+    "observed_utc": "2026-11-10T14:36:03.389386+00:00"
+  },
+  "artifacts": {
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/vice/real-rom-proof.json": "02b310687970a1f57ca6ee43a94a82ef77bb6f683801171517aa16836e51a68d",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/vice/cfg_identity_rom_roundtrip.prg.labels": "9b359c22fe69df3f07f9b9a3092f94f70b50e8cd396f74bf547e4a937006f4b9",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/vice/shutdown-processes.json": "7004e6a674f2369f37e1b281cd7ba613792b8a063e77ee7e1c5d0b839441f7f8",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/vice/launch.log": "a6a244e519e75fb5d17bf4373df23c9176ae22c42d076b6188ff2be478c5e482",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/vice/real-rom-proof-final.json": "0737586834f63a64af5cf1fcc28dda328b0982f93e4c709dbccf7ce6e646d318",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/vice/rom_roundtrips.py": "537143070ca5f1359d775a70b5e81c5e498e068e39e8f72042c74f16fe897652",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/vice/cfg_identity_rom_roundtrip.prg": "a23ae46ba53c29325480023a7ad877ee0c2038b1dfb1d7b1fd72f45caef887a2",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/vice/1_kernal-zp-after.bin": "ba74fe3edcbf09096e123ce12aae04ff791642cb5347840582a7d326fb7b24d7",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/vice/cfg_identity_rom_roundtrip.prg.asm": "3662f8ddb050574aa9637927f6cfff0c90bb62b83ed5636b793a2245bc3061ad",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/vice/monitor-driver.log": "24b91a041d163daae56f3b2235253b7a6392c7f1dc7eba2da0fc1b54f9a6baf4",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/vice/monitor-transcript.txt": "3b261741efb80f0fbefc88f5119c74ebb19cccbcfb118c3a33e2ff1c35f39217",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/vice/cfg_identity_rom_roundtrip.prg.zpmap.json": "041ea2e88f2d2e280947188577ef9e39d03acae3019e496d04666494d0f497cb",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/vice/1_kernal-zp-before.bin": "3c73d9afe7eff759dfd4493d4ebea56f27f13742ef5ce68a8594d69c5fd94c4e",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/vice/launch.yaml": "226ee2acbb0bdf81651316609d7158e107cc32275f828a0e6c2c5d4a2a2f937d",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/cfg-identity-qa-agent/vice/1_kernal-screen.txt": "5500edc0ccb339343565afe6a216461f9d1a9d7c61ea44c9121aef2d891f274d"
+  }
+}

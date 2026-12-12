@@ -1,0 +1,218 @@
+{
+  "status": "green",
+  "mutation_cases": 31,
+  "prototype": false,
+  "rows": [
+    {
+      "profile": "primary",
+      "mutation": "public",
+      "detected": true,
+      "reason": ""
+    },
+    {
+      "profile": "primary",
+      "mutation": "explicit-ABI",
+      "detected": true,
+      "reason": ""
+    },
+    {
+      "profile": "primary",
+      "mutation": "mixed-stack",
+      "detected": true,
+      "reason": ""
+    },
+    {
+      "profile": "primary",
+      "mutation": "image-observer",
+      "detected": true,
+      "reason": ""
+    },
+    {
+      "profile": "primary",
+      "mutation": "stack-observer",
+      "detected": true,
+      "reason": ""
+    },
+    {
+      "profile": "primary",
+      "mutation": "wrong-caller-A",
+      "detected": true,
+      "reason": "('unproved incoming register', 'workload_charge', 103, 'a', ('literal', 9), ('opaque', 7))"
+    },
+    {
+      "profile": "primary",
+      "mutation": "interior-external-call",
+      "detected": true,
+      "reason": "('external entry/backedge', 'workload_charge', 23, 45)"
+    },
+    {
+      "profile": "primary",
+      "mutation": "unscoped-external-call",
+      "detected": true,
+      "reason": "('external entry/backedge', 'workload_charge', 222, 44)"
+    },
+    {
+      "profile": "primary",
+      "mutation": "backedge",
+      "detected": true,
+      "reason": "('external entry/backedge', 'workload_charge', 47, 45)"
+    },
+    {
+      "profile": "primary",
+      "mutation": "non-load-edit",
+      "detected": true,
+      "reason": "('unexpected non-load edit', 31, '    cmp #64')"
+    },
+    {
+      "profile": "primary",
+      "mutation": "unknown-effect",
+      "detected": true,
+      "reason": "('forward path value differs', 'workload_charge', 47, 'a', ('body-opaque', 1), None)"
+    },
+    {
+      "profile": "primary",
+      "mutation": "live-NZ",
+      "detected": true,
+      "reason": "('live removed NZ', {'owner': 'workload_charge', 'old_line': 34, 'entry_line': 30, 'op': 'ldx', 'operand': 'workload_charge_total+1', 'call_lines': [104]})"
+    },
+    {
+      "profile": "primary",
+      "mutation": "one-arm-X-clobber",
+      "detected": true,
+      "reason": "('forward path value differs', 'workload_charge', 35, 'x', ('body-opaque', 1), ('incoming', 'x'))"
+    },
+    {
+      "profile": "primary",
+      "mutation": "join-X-clobber",
+      "detected": true,
+      "reason": "('forward path value differs', 'workload_charge', 40, 'x', None, ('incoming', 'x'))"
+    },
+    {
+      "profile": "primary",
+      "mutation": "join-alias-write",
+      "detected": true,
+      "reason": "('forward path value differs', 'workload_charge', 40, 'x', ('incoming', 'x'), None)"
+    },
+    {
+      "profile": "primary",
+      "mutation": "memory-version",
+      "detected": true,
+      "reason": "('forward path value differs', 'workload_charge', 36, 'x', ('incoming', 'x'), ('body-opaque', 1))"
+    },
+    {
+      "profile": "primary",
+      "mutation": "wrong-caller-X",
+      "detected": true,
+      "reason": "('unproved incoming register', 'workload_charge', 102, 'x', ('opaque', 5), ('opaque', 7))"
+    },
+    {
+      "profile": "primary",
+      "mutation": "missing-entry-masked-by-reload",
+      "detected": true,
+      "reason": "('unproved incoming register', 'workload_charge', 104, 'x', ('literal', 17), ('opaque', 5))"
+    },
+    {
+      "profile": "primary",
+      "mutation": "nonowned-memory",
+      "detected": true,
+      "reason": ""
+    },
+    {
+      "profile": "default",
+      "mutation": "public",
+      "detected": true,
+      "reason": ""
+    },
+    {
+      "profile": "default",
+      "mutation": "explicit-ABI",
+      "detected": true,
+      "reason": ""
+    },
+    {
+      "profile": "default",
+      "mutation": "mixed-stack",
+      "detected": true,
+      "reason": ""
+    },
+    {
+      "profile": "default",
+      "mutation": "image-observer",
+      "detected": true,
+      "reason": ""
+    },
+    {
+      "profile": "default",
+      "mutation": "stack-observer",
+      "detected": true,
+      "reason": ""
+    },
+    {
+      "profile": "default",
+      "mutation": "wrong-caller-A",
+      "detected": true,
+      "reason": "('unproved incoming register', 'workload_charge', 100, 'a', ('literal', 9), ('opaque', 7))"
+    },
+    {
+      "profile": "default",
+      "mutation": "interior-external-call",
+      "detected": true,
+      "reason": "('external entry/backedge', 'workload_charge', 23, 44)"
+    },
+    {
+      "profile": "default",
+      "mutation": "unscoped-external-call",
+      "detected": true,
+      "reason": "('external entry/backedge', 'workload_charge', 190, 43)"
+    },
+    {
+      "profile": "default",
+      "mutation": "backedge",
+      "detected": true,
+      "reason": "('external entry/backedge', 'workload_charge', 46, 44)"
+    },
+    {
+      "profile": "default",
+      "mutation": "non-load-edit",
+      "detected": true,
+      "reason": "('unexpected non-load edit', 31, '    cmp #64')"
+    },
+    {
+      "profile": "default",
+      "mutation": "unknown-effect",
+      "detected": true,
+      "reason": "('forward path value differs', 'workload_charge', 46, 'a', ('body-opaque', 1), None)"
+    },
+    {
+      "profile": "default",
+      "mutation": "live-NZ",
+      "detected": true,
+      "reason": "('live removed NZ', {'owner': 'workload_charge', 'old_line': 45, 'entry_line': 30, 'op': 'lda', 'operand': 'workload_charge_sample', 'call_lines': [101]})"
+    }
+  ],
+  "method": "Actual primary/default branch edit certificates: alter both streams together for false path or caller facts, preserving the exact load-only edit shape. Independent forward predecessor meets must detect one-edge clobbers, joins, aliased/RMW memory versions, external interior entries and loops. Caller proofs, actual source roots, ownership and all-path live NZ remain mandatory. These falsifications do not change any production image or weaken runtime comparison.",
+  "sha256": {
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round181/native/path-mutations.py": "1560c4612b3a16f88d6cc93fe03d564aaac2ab09d4c84a76c088bac31a264fa9",
+    "build/opt-after/round181/native/entry_audit.py": "6a0da281c7c6660a54325cdcbd8dfc6c9f35f8fe3b7e943faa2bdf38f06dd32e",
+    "build/opt-after/round181/native/path_values.py": "321dc14a4684ec951ae668c8574282fd9444bc05a43145ecbe8bb28f7b75403d",
+    "build/opt-after/round181/native/legacy_shift_audit.py": "2c2ca4f9d7edb4b01db403e86eb529a6fcca6c9cfd91eabd03f2066289ec8af8",
+    "build/opt-after/round181/native/primary-zeropage-static-branch-parameters.json": "fb8b0798303bdafc1ff043e2265a666f2be9071a2dde58a737bac60cd6c605cf",
+    "build/opt-after/round180/calls/artifacts/zeropage-static/branch/workload.prg": "ef9d5485225a3c8dd633daa4756f57dbce3dfa1d4ff6183681caa86283b164c0",
+    "build/opt-after/round180/calls/artifacts/zeropage-static/branch/workload.prg.asm": "2e1998083e158a92de7fee3b59c58a5540e9010e014852613830f992726686cb",
+    "build/opt-after/round180/calls/artifacts/zeropage-static/branch/workload.prg.labels": "4574c7b5444877874289c4d23af56cf8eb0952234eae5e77d15d8dac5768b2a1",
+    "build/opt-after/round180/calls/artifacts/zeropage-static/branch/workload.prg.zpmap.json": "9606f87234ac5bcb8d81fae33d5e67beda31f1ad7d1583e2b9e6cd8e65f75324",
+    "build/opt-after/round181/calls/artifacts/zeropage-static/branch/workload.prg": "65021d8ad70617549da33fc92043f79c5a024f78dd76bdffef2103a47c6b4a1f",
+    "build/opt-after/round181/calls/artifacts/zeropage-static/branch/workload.prg.asm": "d8b37fbf3c5ce94346272cd722fb8f159b7177a438fd05891184b1157ee9162b",
+    "build/opt-after/round181/calls/artifacts/zeropage-static/branch/workload.prg.labels": "9bd83ee1ffc0415cf00cefc781468b33b19814513a1279154a9ad5a6cab99c50",
+    "build/opt-after/round181/calls/artifacts/zeropage-static/branch/workload.prg.zpmap.json": "ad941dd322171e1d3045f12552cb82b46089ee3d7b8a844ca8e59c64540f9f6c",
+    "build/opt-after/round181/native/default-zeropage-default-static-branch-parameters.json": "bfc9e20f5c241bdc0f020a3c7950e1ec49d91f7738e7d69858e975fd7513e6a9",
+    "build/opt-after/round180/controls-after/zeropage-default-static/branch.prg": "fb59ae64831d5503418b40289d5bce4236779c937dfed1f9ef27e2e4de1feb48",
+    "build/opt-after/round180/controls-after/zeropage-default-static/branch.prg.asm": "19ba9278a77bb4cf753fb4bb29d19cc54f9508ed6f5648e248468c9901020a0c",
+    "build/opt-after/round180/controls-after/zeropage-default-static/branch.prg.labels": "58cf6841666b19c9159859bbdb8dc7f1fd694332f3f935ca9ae861be533b8c6b",
+    "build/opt-after/round180/controls-after/zeropage-default-static/branch.prg.zpmap.json": "b0a8cf7721ca5107913837c81c36ae20729d131562cff58174dc8345892270a4",
+    "build/opt-after/round181/controls-after/zeropage-default-static/branch.prg": "222541e9a758d3e07ed07ec5bfc4a3626a378cf3b0648f1d18aa193e6abfeb97",
+    "build/opt-after/round181/controls-after/zeropage-default-static/branch.prg.asm": "f9b8eefae83fc3d8876baa83aa5c974790f76538c99bc048a07d136631997617",
+    "build/opt-after/round181/controls-after/zeropage-default-static/branch.prg.labels": "e8899b9c38b2e372623a0710580c3420b1cb64e6a28e3796caab6a1c84eff89f",
+    "build/opt-after/round181/controls-after/zeropage-default-static/branch.prg.zpmap.json": "b7c3e9d3a5509af8cfc557754a815bed28ec87551b12fb80fdd378030ce27dd1"
+  }
+}

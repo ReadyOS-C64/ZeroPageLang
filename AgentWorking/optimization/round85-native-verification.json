@@ -1,0 +1,94 @@
+{
+  "status": "green",
+  "compiler_sha256": "fccde971748f6aeac822084e8feb8a5d3c7fe7807c7f55dc56946d052949ab2f",
+  "baseline_sha256": "428a958d16b2bdac3c29f986fd69a1792e349c612dc3e6793272ece098419cb4",
+  "scope": "Exact emitted NMOS helper calls. All left operands, four byte-factor sweeps, both decimal modes, and all SP values. Compare A/X/Y/P/SP, all RAM outside loaded images, and all named non-code sections.",
+  "paired_calls": 1048576,
+  "evidence": {
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round85/verify_native.py": "038fc1415e992ff522a5f6ec4c6de2e38d8a5e120e9eaad094a458a7abdb607a",
+    "build/opt-after/round85/native-pairs/native": "e7ded95930d1a31c5906c03ee58e341b3a272f8f2234565af4105fed8f0c6e28",
+    "build/opt-after/round85/native-pairs/native.cpp": "9b100f3c88b9bea3ce3212079e05d986b4c1e2f2a7a842acea816c6650c54dd5"
+  },
+  "profiles": [
+    {
+      "name": "resident",
+      "prg_bytes": [
+        624,
+        627
+      ],
+      "observed": {
+        "pairs": 524288,
+        "decimal_pairs": 262144,
+        "cycles_saved_per_call": 294
+      },
+      "storage": [
+        [
+          2665,
+          2668,
+          2
+        ],
+        [
+          2667,
+          2670,
+          2
+        ],
+        [
+          2669,
+          2672,
+          2
+        ]
+      ],
+      "files": {
+        "build/opt-after/round85/native-pairs/resident.txt": "edae80bd35682b13b2905978c4a4ad6a56d7defb9cdbfaf7e1aecffea1cd0957",
+        "build/opt-after/round85/native-pairs/baseline.prg": "eff659b9c4a7bdd5f31b92aa44e141141a7936dfbecd148afb6010ea6c7e5391",
+        "build/opt-after/round85/native-pairs/baseline.prg.asm": "15d160d09a32d8aea865929fb0fe9e231baa274e605b9dea26e27fa17a7d1537",
+        "build/opt-after/round85/native-pairs/baseline.prg.labels": "5514216fdb62b3ee4392ccb585b65e7d6d6599384ca3b2338a41e79d8224573c",
+        "build/opt-after/round85/native-pairs/baseline.prg.zpmap.json": "3c1eee957d7201bc0f1c92b2c3815d3075d87b1d71a7276f9eb5ea6391daed6e",
+        "build/opt-after/round85/native-pairs/current.prg": "7dc3501e5d2fa014069ec0deb38d993689f177e0d7cee3454d1c44491980e782",
+        "build/opt-after/round85/native-pairs/current.prg.asm": "f0138497477cffde3d8590ace4bf264bce39ddd1fdfd9e686ee6da5274eb1de5",
+        "build/opt-after/round85/native-pairs/current.prg.labels": "753e0538bb7484f44507197b82f54e06c307464a9979570798feffe42ca0222a",
+        "build/opt-after/round85/native-pairs/current.prg.zpmap.json": "7fda88cd9070df93b0e6bc632ec84b43128627221ab9dee300c65dbff9cab8b0"
+      }
+    },
+    {
+      "name": "managed",
+      "prg_bytes": [
+        570,
+        572
+      ],
+      "observed": {
+        "pairs": 524288,
+        "decimal_pairs": 262144,
+        "cycles_saved_per_call": 256
+      },
+      "storage": [
+        [
+          48,
+          48,
+          2
+        ],
+        [
+          50,
+          50,
+          2
+        ],
+        [
+          44,
+          44,
+          2
+        ]
+      ],
+      "files": {
+        "build/opt-after/round85/native-pairs/managed.txt": "02fd383f5ee3f747e8043448d6c2d422573dc37fcfba1da0feb4bbc0e6eea45f",
+        "build/opt-after/round85/vice/baseline.prg": "64e91e55da5ce91ed82b67e4c01ab1a84c64589ebb5ba977c3dd348dd4d7d4d3",
+        "build/opt-after/round85/vice/baseline.prg.asm": "dd81d9ed41b4de90df6f667fbb87e85a5fa16b48c3111cf218317af083411f7f",
+        "build/opt-after/round85/vice/baseline.prg.labels": "2247e2b9b7d26377de36aa4c4ba1d0c0e2ed19e3b6883078abedc18f94a605a8",
+        "build/opt-after/round85/vice/baseline.prg.zpmap.json": "55abc49f4088bf16e4c3f8d3f9043a2031efff4952b3d5a5ce4070a822becf56",
+        "build/opt-after/round85/vice/byte_multiply.prg": "c01c5c5e1cd04a0f5c070f53269668f1fbbc6ee160aad83fd455abf20c3498ce",
+        "build/opt-after/round85/vice/byte_multiply.prg.asm": "3ccd9c5c4a6c62c2ecca0dabcd7727da4b4c767f909fe8fd2659ad0a18e0591a",
+        "build/opt-after/round85/vice/byte_multiply.prg.labels": "69431adff63eb6b4957e0520073c08fed5cf6465ee3026c0708c8620f3a6bc79",
+        "build/opt-after/round85/vice/byte_multiply.prg.zpmap.json": "56f73ae4901ad53d278e7ffc2d24494f5490d5c7182304e9995209945b7cad2d"
+      }
+    }
+  ]
+}

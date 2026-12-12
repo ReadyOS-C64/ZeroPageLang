@@ -1,0 +1,173 @@
+{
+  "status": "success",
+  "launch": "Existing isolated VICE bridge; stock C64 ROM boot. Loadbasic only loads memory/pointers; execution entered by keyboard SYS2061. No direct PC jump.",
+  "cases": [
+    {
+      "case": "1_kernal",
+      "profile": "kernal",
+      "status": "success",
+      "prg_sha256": "a23ae46ba53c29325480023a7ad877ee0c2038b1dfb1d7b1fd72f45caef887a2",
+      "before_regs": {
+        "pc": 2061,
+        "a": 0,
+        "x": 0,
+        "y": 0,
+        "sp": 247,
+        "port": 55,
+        "p": 32
+      },
+      "after_regs": {
+        "pc": 57671,
+        "a": 21,
+        "x": 193,
+        "y": 20,
+        "sp": 249,
+        "port": 55,
+        "p": 51
+      },
+      "basic_return_pc": 57671,
+      "parameter_claims": [
+        {
+          "label": "fold_value",
+          "addr": 40,
+          "size": 2,
+          "kind": "parameter",
+          "benefit": 18
+        },
+        {
+          "label": "consume_value",
+          "addr": 44,
+          "size": 2,
+          "kind": "parameter",
+          "benefit": 4
+        },
+        {
+          "label": "liveAcrossRom_mask",
+          "addr": 46,
+          "size": 2,
+          "kind": "parameter",
+          "benefit": 4
+        },
+        {
+          "label": "liveAcrossRom_value",
+          "addr": 48,
+          "size": 2,
+          "kind": "parameter",
+          "benefit": 4
+        }
+      ],
+      "consume_regs": {
+        "pc": 2193,
+        "a": 91,
+        "x": 91,
+        "y": 0,
+        "sp": 241,
+        "port": 55,
+        "p": 33
+      },
+      "consume_value": "a85b",
+      "live_values_after_rom_irq": {
+        "liveAcrossRom_mask": "5fda",
+        "liveAcrossRom_value": "ff81"
+      },
+      "fold_regs": {
+        "pc": 2199,
+        "a": 91,
+        "x": 91,
+        "y": 0,
+        "sp": 241,
+        "port": 55,
+        "p": 33
+      },
+      "fold_value": "a05b",
+      "live_checkpoint_regs": {
+        "pc": 2381,
+        "a": 52,
+        "x": 0,
+        "y": 0,
+        "sp": 243,
+        "port": 55,
+        "p": 33
+      },
+      "claimed_basic_bytes": 14,
+      "all_basic_bytes_unchanged": 142,
+      "irq_before": 51,
+      "irq_after": 52,
+      "getin": 0,
+      "source_result": 23464,
+      "basic_poke_marker": "a8",
+      "basic_print_result": 1000
+    }
+  ],
+  "scope": "OneactualkeyboardSYS2061/normalRTSgate, stockROMCHROUT/GETINandIRQjiffytick. All142BASICbytesandall14claimedbytesacross7claimsrestored. SubsequentBASICPOKEmarkerA8andPRINT1000/READY. Normalreturnonly; noasyncSTOP/RESTORE/NMIguarantee.",
+  "format": "zeropage-r30-targeted-real-rom-v1",
+  "actual_app_roundtrips": 1,
+  "claimed_bytes": 14,
+  "claim_records": 7,
+  "claims": [
+    {
+      "label": "zeropage_ptr_tmp",
+      "addr": 36,
+      "size": 2,
+      "kind": "pointer",
+      "benefit": 0
+    },
+    {
+      "label": "zeropage_string_ptr",
+      "addr": 38,
+      "size": 2,
+      "kind": "string_pointer",
+      "benefit": 0
+    },
+    {
+      "label": "fold_value",
+      "addr": 40,
+      "size": 2,
+      "kind": "parameter",
+      "benefit": 18
+    },
+    {
+      "label": "zeropage_ptr_value",
+      "addr": 42,
+      "size": 2,
+      "kind": "scratch",
+      "benefit": 14
+    },
+    {
+      "label": "consume_value",
+      "addr": 44,
+      "size": 2,
+      "kind": "parameter",
+      "benefit": 4
+    },
+    {
+      "label": "liveAcrossRom_mask",
+      "addr": 46,
+      "size": 2,
+      "kind": "parameter",
+      "benefit": 4
+    },
+    {
+      "label": "liveAcrossRom_value",
+      "addr": 48,
+      "size": 2,
+      "kind": "parameter",
+      "benefit": 4
+    }
+  ],
+  "compiler_pin": "209eb8883c852e44140c566b81a5d20d48383b13095f29c8f032d0270e7d52ed",
+  "optimization_scope": "One EOR#0 in fold removed, executednineiterations; R29branchproducerdeclinesnumericKERNALcontrolsinthisimage. R28forwardingalreadyinBEFORE. Correctnessgateforwholeupdatedbackend, notVICEbefore/aftertimingcomparison.",
+  "cpu_scope": "ActualROMobservations: rawBASICSYSentry, afterROM/IRQ, foldentry, consumeentry andnormalRTSreturn registers. SP F7\u2192F9isexpectedRTSpop2, IRQ Iclearandport01=37verified. No separatepre-leaveCPUcheckpoint; exactmainreturn\u2192cleanupAXYPpreservation isindependentlyassertedinnativeentry/modeledROMproofs. No claimallKERNALworkspaceunchanged.",
+  "shutdown": {
+    "status": "success",
+    "owned_pids": {
+      "40689": "absent",
+      "40694": "absent"
+    },
+    "harness_exit_code": 0,
+    "monitor_driver_exit_code": 0,
+    "actual_app_roundtrips": 1,
+    "initial_prep_failure": "One exec process could not start because targetworkingdirectorydidnotyetexist; no shell/harness/VICE/app execution occurred. Preparation then completed in workspace followed by one actual isolated launch.",
+    "observed_utc": "2026-11-10T14:36:03.389386+00:00"
+  }
+}

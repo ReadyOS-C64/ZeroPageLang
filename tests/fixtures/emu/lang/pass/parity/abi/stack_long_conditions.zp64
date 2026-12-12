@@ -1,0 +1,66 @@
+const test6502 = @import("test6502");
+
+memory {
+    region frames: c64 at 0xc8f9 size 256;
+    stack in frames zp sp 0xe0 fp 0xe2;
+    image prg { address_limit = 0xc000; }
+}
+
+fn run(count: u8, seed: u16) callconv(.stack) u16 {
+    var index: u16 = 0;
+    var total: u16 = seed;
+    while (index < count) {
+        total += 513;
+        total += 513;
+        total += 513;
+        total += 513;
+        total += 513;
+        total += 513;
+        total += 513;
+        total += 513;
+        total += 513;
+        total += 513;
+        total += 513;
+        total += 513;
+        index += 1;
+    }
+    if (total != 0) {
+        total += 513;
+        total += 513;
+        total += 513;
+        total += 513;
+        total += 513;
+        total += 513;
+        total += 513;
+        total += 513;
+        total += 513;
+        total += 513;
+        total += 513;
+        total += 513;
+    }
+    for (0..2) |_| {
+        total += 513;
+        total += 513;
+        total += 513;
+        total += 513;
+        total += 513;
+        total += 513;
+        total += 513;
+        total += 513;
+        total += 513;
+        total += 513;
+        total += 513;
+        total += 513;
+    }
+    return total;
+}
+
+export fn main() void {
+    test6502.expectEqualU16(1, 12312, run(0, 0));
+    test6502.expectEqualU16(2, 18467, run(0, 65535));
+    test6502.expectEqualU16(3, 57392, run(1, 32768));
+    test6502.expectEqualU16(4, 36935, run(3, 65535));
+    test6502.expectEqualU16(5, 46873, run(127, 33025));
+    test6502.expectEqualU16(6, 15383, run(255, 65535));
+    test6502.pass();
+}

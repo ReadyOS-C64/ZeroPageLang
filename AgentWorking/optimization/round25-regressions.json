@@ -1,0 +1,313 @@
+{
+  "format": "zeropage-round25-regressions-v1",
+  "status": "success",
+  "scope": "Three retained final accepted R25 regressions. Six frozen R24/R25 PRGs replayed read-only; no recompilation, compiler changes or shared artifact writes. All source equality hooks independently asserted and exact host cycle/instruction/intercept counts reproduced.",
+  "cases": [
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/oscar64_bounded_relations.zp64",
+      "artifacts": [
+        {
+          "phase": "before",
+          "path": "build/last-word-qa-agent/regression-artifacts/before-oscar64_bounded_relations.prg",
+          "original_path": "build/opt-after/round24/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_oscar64_bounded_relations_zp64.prg",
+          "sha256": "d666f8a3a0a244c967c2480f50ddf1f51aa9d324c3b455e0bc8d8d07fedb3eda",
+          "bytes": 1996,
+          "sidecar_hashes": {
+            ".asm": "66f146d027c15319e0543bb6ac2248011af9e049c776bdac26246ca785b3a678",
+            ".labels": "d685691f0ad89877c04d7619b69166cf8a4b7b57631abcf143e2f0e8ab2d9dc6",
+            ".zpmap.json": "bcedd344144738cc9d0c52bf7f4e7c2e570d372c01297ab56523c91a81261f0b"
+          }
+        },
+        {
+          "phase": "after",
+          "path": "build/last-word-qa-agent/regression-artifacts/after-oscar64_bounded_relations.prg",
+          "original_path": "build/opt-after/round25/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_oscar64_bounded_relations_zp64.prg",
+          "sha256": "f8af223c8a954e93d61e6ff7ffa0bc058793a0800f6222ea95e2132fdb43ea75",
+          "bytes": 1984,
+          "sidecar_hashes": {
+            ".asm": "a89e6e73c701e381479255910ba08e94b666d6149079b67f93c1dfef470e7d58",
+            ".labels": "8e286efa46ba47e57ff085c54377fa9438580b1011bffc95c5747332f041e7db",
+            ".zpmap.json": "f75dc0810f2e4b3bc234e39bf4bf0bfd52215c8cadb9d37b7bc6b1c766f7343b"
+          }
+        }
+      ],
+      "cycles_before": 25610,
+      "cycles_after": 25639,
+      "cycle_delta": 29,
+      "instructions_before": 8080,
+      "instructions_after": 8068,
+      "intercepted_hooks_each": 43,
+      "independent_equality_assertions_each": 42,
+      "owner_cycle_deltas": {
+        "function:main": -37,
+        "function:countRelations": 66
+      },
+      "exact_decomposition": {
+        "net_branch_page_penalty_delta": 77,
+        "instruction_cycles_saved": -48,
+        "net": 29
+      },
+      "changed_branch_page_evidence": [
+        {
+          "key": "function:countRelations:d0:zeropage_copy_29_loop",
+          "before": {
+            "pc": 3594,
+            "pc_next": 3596,
+            "target": 3585,
+            "target_labels": [
+              "zeropage_copy_29_loop"
+            ],
+            "opcode": "d0",
+            "executions": 72,
+            "taken": 66,
+            "page_crossings": 0,
+            "cycles": 210
+          },
+          "after": {
+            "pc": 3582,
+            "pc_next": 3584,
+            "target": 3573,
+            "target_labels": [
+              "zeropage_copy_29_loop"
+            ],
+            "opcode": "d0",
+            "executions": 72,
+            "taken": 66,
+            "page_crossings": 66,
+            "cycles": 276
+          },
+          "extra_taken_branch_page_cycles": 66
+        },
+        {
+          "key": "function:main:d0:zeropage_copy_14_loop",
+          "before": {
+            "pc": 3085,
+            "pc_next": 3087,
+            "target": 3076,
+            "target_labels": [
+              "zeropage_copy_14_loop"
+            ],
+            "opcode": "d0",
+            "executions": 12,
+            "taken": 11,
+            "page_crossings": 0,
+            "cycles": 35
+          },
+          "after": {
+            "pc": 3073,
+            "pc_next": 3075,
+            "target": 3064,
+            "target_labels": [
+              "zeropage_copy_14_loop"
+            ],
+            "opcode": "d0",
+            "executions": 12,
+            "taken": 11,
+            "page_crossings": 11,
+            "cycles": 46
+          },
+          "extra_taken_branch_page_cycles": 11
+        }
+      ],
+      "explanation": "Two backward copy-loop BNEs cross a page after12-byte code shrink: main zeropage_copy_14_loop adds11cycles; countRelations zeropage_copy_29_loop adds66. Six final-word calls save48cycles. +11+66\u221248=+29; branch execution/decision counts unchanged."
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/oscar64_page_cross_copy.zp64",
+      "artifacts": [
+        {
+          "phase": "before",
+          "path": "build/last-word-qa-agent/regression-artifacts/before-oscar64_page_cross_copy.prg",
+          "original_path": "build/opt-after/round24/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_oscar64_page_cross_copy_zp64.prg",
+          "sha256": "6aed73bf94b0e6462085a4a2692ecbb5a94c26f481988a10271e48b4d197ab3c",
+          "bytes": 883,
+          "sidecar_hashes": {
+            ".asm": "c5402e73ea81c0a7d42354f45d05c6f657f432760744ed8e32a85cf078394c66",
+            ".labels": "de13e5d27c12bfb82a4313a832f57d82a1850f39a7a7259049fd0e30170b2fa3",
+            ".zpmap.json": "c789bf34872698c7f06f16d1cd0aac526a47be6f87a97c6a95f8026355a0207e"
+          }
+        },
+        {
+          "phase": "after",
+          "path": "build/last-word-qa-agent/regression-artifacts/after-oscar64_page_cross_copy.prg",
+          "original_path": "build/opt-after/round25/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_oscar64_page_cross_copy_zp64.prg",
+          "sha256": "02eacd21e71668fd9ba8e3815496b1d1df55a6d3876bbc29e09552aa6323427e",
+          "bytes": 877,
+          "sidecar_hashes": {
+            ".asm": "842a8799eeba3e615119c70f4a0bfa5cc5ec8e5acb5a6fe6852b1e5b8a27d715",
+            ".labels": "688eabbaf45ab25eb1ad92bb4d02363fcf66de51c5a91cda6dd5df9a4a42158e",
+            ".zpmap.json": "83ed2301a34c41926c95bc0b205681001fe694d29ee0b754617f1e7d9612e883"
+          }
+        }
+      ],
+      "cycles_before": 707440,
+      "cycles_after": 707643,
+      "cycle_delta": 203,
+      "instructions_before": 212386,
+      "instructions_after": 212374,
+      "intercepted_hooks_each": 1561,
+      "independent_equality_assertions_each": 1560,
+      "owner_cycle_deltas": {
+        "function:main": 203
+      },
+      "exact_decomposition": {
+        "net_branch_page_penalty_delta": 251,
+        "instruction_cycles_saved": -48,
+        "net": 203
+      },
+      "changed_branch_page_evidence": [
+        {
+          "key": "function:main:90:cmp_7_true",
+          "before": {
+            "pc": 2561,
+            "pc_next": 2563,
+            "target": 2568,
+            "target_labels": [
+              "cmp_7_true"
+            ],
+            "opcode": "90",
+            "executions": 1548,
+            "taken": 771,
+            "page_crossings": 0,
+            "cycles": 3867
+          },
+          "after": {
+            "pc": 2555,
+            "pc_next": 2557,
+            "target": 2562,
+            "target_labels": [
+              "cmp_7_true"
+            ],
+            "opcode": "90",
+            "executions": 1548,
+            "taken": 771,
+            "page_crossings": 771,
+            "cycles": 4638
+          },
+          "extra_taken_branch_page_cycles": 771
+        },
+        {
+          "key": "function:main:d0:cmp_word_8_done",
+          "before": {
+            "pc": 2556,
+            "pc_next": 2558,
+            "target": 2561,
+            "target_labels": [
+              "cmp_word_8_done"
+            ],
+            "opcode": "d0",
+            "executions": 1548,
+            "taken": 520,
+            "page_crossings": 520,
+            "cycles": 4136
+          },
+          "after": {
+            "pc": 2550,
+            "pc_next": 2552,
+            "target": 2555,
+            "target_labels": [
+              "cmp_word_8_done"
+            ],
+            "opcode": "d0",
+            "executions": 1548,
+            "taken": 520,
+            "page_crossings": 0,
+            "cycles": 3616
+          },
+          "extra_taken_branch_page_cycles": -520
+        }
+      ],
+      "explanation": "Comparison BNE cmp_word_8_done moves onto one page and loses520 penalties; subsequent BCC cmp_7_true now crosses and adds771. Six final-word calls save48cycles. \u2212520+771\u221248=+203. All copyWindow kernel decisions/counts unchanged."
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/oscar64_wide_index_rebase.zp64",
+      "artifacts": [
+        {
+          "phase": "before",
+          "path": "build/last-word-qa-agent/regression-artifacts/before-oscar64_wide_index_rebase.prg",
+          "original_path": "build/opt-after/round24/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_oscar64_wide_index_rebase_zp64.prg",
+          "sha256": "69865e063bc1a7598f0d9d3d76c4d0c0f3e5512193dbe731716b4dcf594127f2",
+          "bytes": 1338,
+          "sidecar_hashes": {
+            ".asm": "3adf8b82ae1a915d9cb665df3a8e04302f6c1435ba472fae32ffffa198b5b72a",
+            ".labels": "4f4f522b5abcc54ac4390c4f45892d2c66c3900b3f6b4efe3d5038fceae0518c",
+            ".zpmap.json": "d55e6024eaff3edca964975721d5da05eb17bbf7b1c8fc8f45b68041e2a3aa67"
+          }
+        },
+        {
+          "phase": "after",
+          "path": "build/last-word-qa-agent/regression-artifacts/after-oscar64_wide_index_rebase.prg",
+          "original_path": "build/opt-after/round25/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_oscar64_wide_index_rebase_zp64.prg",
+          "sha256": "9f477e9eec9a3ba1c65141b0e4dc98bb8abe321e5aa0ef068f85d13105958439",
+          "bytes": 1320,
+          "sidecar_hashes": {
+            ".asm": "8ec7c1a70b1644e46fe80582ff23bfe6ce800c7f823225dff948f3d7ff506c97",
+            ".labels": "addd23b2c81877ff074df9e6bb4ef42f67e78a4b81b76eb762dd62253fbb16f6",
+            ".zpmap.json": "3e0f68f57ab16c7c0a14e8346ad9167209f36e420fbb367425f661ae195c05e1"
+          }
+        }
+      ],
+      "cycles_before": 730756,
+      "cycles_after": 730988,
+      "cycle_delta": 232,
+      "instructions_before": 224450,
+      "instructions_after": 224444,
+      "intercepted_hooks_each": 3078,
+      "independent_equality_assertions_each": 3077,
+      "owner_cycle_deltas": {
+        "function:main": 232
+      },
+      "exact_decomposition": {
+        "net_branch_page_penalty_delta": 256,
+        "instruction_cycles_saved": -24,
+        "net": 232
+      },
+      "changed_branch_page_evidence": [
+        {
+          "key": "function:main:d0:cmp_word_9_done",
+          "before": {
+            "pc": 2307,
+            "pc_next": 2309,
+            "target": 2311,
+            "target_labels": [
+              "cmp_word_9_done"
+            ],
+            "opcode": "d0",
+            "executions": 512,
+            "taken": 256,
+            "page_crossings": 0,
+            "cycles": 1280
+          },
+          "after": {
+            "pc": 2301,
+            "pc_next": 2303,
+            "target": 2305,
+            "target_labels": [
+              "cmp_word_9_done"
+            ],
+            "opcode": "d0",
+            "executions": 512,
+            "taken": 256,
+            "page_crossings": 256,
+            "cycles": 1536
+          },
+          "extra_taken_branch_page_cycles": 256
+        }
+      ],
+      "explanation": "Main BNE cmp_word_9_done moves$0903\u2192$08FD; target$0907\u2192$0901. Its256 taken branches newly cross nextPC$08FF\u2192$0901, adding256cycles. Three final-word calls save24cycles. +256\u221224=+232. Fill/retainLast/indexBytes kernel behavior and cycles unchanged."
+    }
+  ],
+  "raw_profile": {
+    "path": "build/last-word-qa-agent/regression-profiles.json",
+    "sha256": "a5c5ade04b9a09185f060f75329cb08a997b377c8b27cf68bab9e7dc674d31ca"
+  },
+  "driver": {
+    "path": "build/last-word-qa-agent/profile-regressions.py",
+    "sha256": "a1e864e3dab23a26a200d03c68e5bef949a6ff9089471b760cd7972a465b3f40"
+  },
+  "log": {
+    "path": "build/last-word-qa-agent/regression-profiles.log",
+    "sha256": "ffccc547e802088055a15c74cbe400f234fccac76ba0b8a1c1306568a1f476bb"
+  },
+  "conclusion": "Every increase is exactly explained by changed taken-branch page penalties outweighing fewer argument-copy instructions. No new slower kernel algorithm, helper selection or source semantic difference was observed.",
+  "followup": "Keep all three original rows; measured branch-layout/hot-loop placement is a future optimization target. Do not infer a padding strategy improves overall size/cycles without measuring it."
+}

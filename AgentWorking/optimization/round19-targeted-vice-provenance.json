@@ -1,0 +1,115 @@
+{
+  "format": "zeropage-real-rom-provenance-v1",
+  "status": "success",
+  "compiler": {
+    "path": "build/zero-page-vice-agent/zp64c",
+    "sha256": "2c620f4d4f7e7dc39d9ba16afcbd028e27d2e4c6edfc094f696a6e7a16a0305c"
+  },
+  "sources": [
+    {
+      "profile": "basic",
+      "source": "tests/fixtures/optimization/zero_page_basic_roundtrip.zp64",
+      "source_sha256": "b9d48f5c9d09a860468330a46e905fe6fae9f4852c2e3f9dd8bfff78adf32456",
+      "artifact": "build/zero-page-vice-agent/zero_page_basic_roundtrip.prg",
+      "prg_sha256": "8320a64b91895dc95eb37b7d172f5862ed68d7965c2b4e103341f7bcd973c464",
+      "bytes": 638,
+      "input_sha256": "b25edc4685d05a71fef39b3c6f0f57870d5ab5cb2bbb4bb0785d6cd83ac08c6c",
+      "artifacts": {
+        "": {
+          "path": "build/zero-page-vice-agent/zero_page_basic_roundtrip.prg",
+          "sha256": "8320a64b91895dc95eb37b7d172f5862ed68d7965c2b4e103341f7bcd973c464"
+        },
+        ".asm": {
+          "path": "build/zero-page-vice-agent/zero_page_basic_roundtrip.prg.asm",
+          "sha256": "e4493a831f6a8d47b28f5e3193602770188898750b98b63cfa520379fb42242d"
+        },
+        ".labels": {
+          "path": "build/zero-page-vice-agent/zero_page_basic_roundtrip.prg.labels",
+          "sha256": "4aa472842cdfcb1f5ff98156a78b2ee4a61a0f00c4b0daad2abc5e1b2631307b"
+        },
+        ".zpmap.json": {
+          "path": "build/zero-page-vice-agent/zero_page_basic_roundtrip.prg.zpmap.json",
+          "sha256": "9033319d42fe534ee801041bf888af059bde030202bc0aa7341f6b01623f486d"
+        }
+      }
+    },
+    {
+      "profile": "kernal",
+      "source": "tests/fixtures/optimization/zero_page_kernal_roundtrip.zp64",
+      "source_sha256": "b3c5c8cb8ec30179e2b5a7a6a052182ebfcb56df0da892db4e4d4896352ad400",
+      "artifact": "build/zero-page-vice-agent/zero_page_kernal_roundtrip.prg",
+      "prg_sha256": "614a3d25a2d7d1dd7e228178cfde85fb5398cdb84d752f028760bbfabede4da4",
+      "bytes": 680,
+      "input_sha256": "a58d5aed939fba654eba025401cb09c7555f01a9e977589e82bf85e012fb0353",
+      "artifacts": {
+        "": {
+          "path": "build/zero-page-vice-agent/zero_page_kernal_roundtrip.prg",
+          "sha256": "614a3d25a2d7d1dd7e228178cfde85fb5398cdb84d752f028760bbfabede4da4"
+        },
+        ".asm": {
+          "path": "build/zero-page-vice-agent/zero_page_kernal_roundtrip.prg.asm",
+          "sha256": "b2a16aa3c807c8779618433a7f8928a680c004f0fbb41779368de3adec86a22c"
+        },
+        ".labels": {
+          "path": "build/zero-page-vice-agent/zero_page_kernal_roundtrip.prg.labels",
+          "sha256": "9b9a70891b51355b3c87f2e4848173c7ea1ac676cee81005691b143bcd4f1f5c"
+        },
+        ".zpmap.json": {
+          "path": "build/zero-page-vice-agent/zero_page_kernal_roundtrip.prg.zpmap.json",
+          "sha256": "f7cfb9df92d8e7641b8a39f4a0804e0617a8269c79460889fbfe3420190da32a"
+        }
+      }
+    }
+  ],
+  "driver": {
+    "path": "build/zero-page-vice-agent/rom_roundtrips.py",
+    "sha256": "0ce5fd5a9fae5327aef572b6072b1e3a6d9338f5e1239587ae524ab3217536bc",
+    "command": "/opt/homebrew/bin/python3 build/zero-page-vice-agent/rom_roundtrips.py > build/zero-page-vice-agent/roundtrips-romfix.log 2>&1"
+  },
+  "harness": {
+    "binary": "build/vice-harness/ViceTasks.Binary/bin/Debug/net8.0/ViceTasks.Binary.dll",
+    "sha256": "490f36a0740ec1739f4183146324b916021aa38745aeac47cd01a3d94c7cffe8",
+    "bridge_sha256": "4196f9c64fd788289a619a03e5bfc753eb4812daa81021ce399e97995f6ec7ed",
+    "manifest": "/Users/karlprosserpp/dev/c64projects/zig64/build/zero-page-vice-agent/logs/vice_auto_20261110_012913/manifest.json",
+    "manifest_sha256": "6541a9c57765c8b2b875ba5ad685a1e2c5836cca2e1a93193c3d7b184af77257",
+    "run_dir": "/Users/karlprosserpp/dev/c64projects/zig64/build/zero-page-vice-agent/logs/vice_auto_20261110_012913",
+    "compiled_plan": "/Users/karlprosserpp/dev/c64projects/zig64/build/zero-page-vice-agent/logs/generated_runners/zeropage_real_rom_roundtrip_launch/20261110_012913/compiled_plan.json",
+    "compiled_runner": "/Users/karlprosserpp/dev/c64projects/zig64/build/zero-page-vice-agent/logs/generated_runners/zeropage_real_rom_roundtrip_launch/20261110_012913/runner.sh",
+    "command": "DEVELOPER_DIR=/Library/Developer/CommandLineTools PATH=/opt/homebrew/Cellar/vice/3.10/bin:$PATH dotnet /Users/karlprosserpp/dev/c64projects/zig64/build/vice-harness/ViceTasks.Binary/bin/Debug/net8.0/ViceTasks.Binary.dll run-plan --plan /Users/karlprosserpp/dev/c64projects/zig64/build/zero-page-vice-agent/launch.yaml --no-tui",
+    "working_directory": "/Users/karlprosserpp/dev/c64projects/zig64/build/zero-page-vice-agent"
+  },
+  "vice": {
+    "executable": "/opt/homebrew/Cellar/vice/3.10/bin/x64sc",
+    "sha256": "a183f1c9b09a2d3d617b71c298f564df7ee2c8e9c31e01949a2da4a60e45269f",
+    "launch": "-default stock C64 boot; autostart disabled; file loaded with monitor loadbasic, execution via real keyboard SYS2061",
+    "monitor_binary_port": 7202,
+    "monitor_text_port": 7302
+  },
+  "artifacts": {
+    "build/zero-page-vice-agent/1_basic-screen.txt": "9b03d8fa6f40c65fc24532789727ace33894148a11c720064e28d34560595b55",
+    "build/zero-page-vice-agent/1_basic-zp-after.bin": "6639e2dcdd641cdfcebbb93efe09734fe5f72a42807fc315b2af54d62e8d0af0",
+    "build/zero-page-vice-agent/1_basic-zp-before.bin": "63bf4cee2fecae31de9ca2ec7e1e1fc5cdd9113ef30805944035904c50b5b295",
+    "build/zero-page-vice-agent/2_kernal-screen.txt": "06ab7cde09a865a620ce7fa4d9e454ba3c1e6a42749fc5d3d2341e2e5f95cfe7",
+    "build/zero-page-vice-agent/2_kernal-zp-after.bin": "87f9675207b472daf342d98140315d9656567f720135d9f4c74c461de2e1509a",
+    "build/zero-page-vice-agent/2_kernal-zp-before.bin": "f47a334d4a8be0f40a0a28678c8551d80fcc146f360260a59c838af1276d79a4",
+    "build/zero-page-vice-agent/3_kernal-screen.txt": "2322e8fc2f8a35180092778ab3e9ceea01795e0038edfd79bfa7f6d0cf57b867",
+    "build/zero-page-vice-agent/3_kernal-zp-after.bin": "3cfb8898e9bb19ba28a4f588705e20d3f50ee5a865e5e291433ce77a874c7e22",
+    "build/zero-page-vice-agent/3_kernal-zp-before.bin": "ba30d1e8863054dbafce0f506162c27917cc971cc4a09f797deda807e4526c8c",
+    "build/zero-page-vice-agent/launch-gate.log": "06233b5d53980d08d9e9f9315d6fcc430c004b9a9256b705f05d1b6a3151a156",
+    "build/zero-page-vice-agent/launch.yaml": "7ee35575a4e9f5fbe2bd4834ffa5c106df04261bcb219284fc438a787e15009b",
+    "build/zero-page-vice-agent/monitor-transcript.txt": "2adacb951488952e8e54cdb8da58f642df5e89b9a26f361f61791abbbadbb2c8",
+    "build/zero-page-vice-agent/real-rom-proof.json": "f574676a867bf68a53dbea2dbd64ff4fad6e1fdc628c53224364dcc8d3dc6684",
+    "build/zero-page-vice-agent/rom_roundtrips.py": "0ce5fd5a9fae5327aef572b6072b1e3a6d9338f5e1239587ae524ab3217536bc",
+    "build/zero-page-vice-agent/roundtrips-romfix.log": "a328c026f2d0cc65586fd024f5214a77f9b548e98a55202f6bcc5e0aec1aebf6",
+    "build/zero-page-vice-agent/shutdown-processes.txt": "8c2695f9571582739b3a6a09a9bb57c81031fdf169fdca5d1463766a9ecad7b4"
+  },
+  "stack_semantics": "SYS entry SP=$F7 has the ROM caller return word at $01F8/$01F9. The real RTS pops two bytes and resumes at $E147 with SP=$F9, restoring caller depth. This is not a same-SP claim.",
+  "zero_page_scope": "All 142 BASIC bytes $02-$8F matched immediately before entry and after return; custom KERNAL actual borrowed claims total20. No claim that KERNAL workspace $90-$FA remained unchanged: real IRQ/CHROUT/GETIN legitimately mutate it.",
+  "shutdown": {
+    "observed": true,
+    "harness_exit_code": 0,
+    "process_inventory": "build/zero-page-vice-agent/shutdown-processes.txt",
+    "note": "Harness-owned VICE PID was not persisted by its launcher; zero matching emulator/runner processes observed after successful cleanup."
+  },
+  "gate_semantics": "One launcher plan provides stock C64/bridge and a monitor test window; the three actual roundtrip assertions run in the recorded private Python driver. Earlier monitor setup attempts are not counted as passing gates."
+}

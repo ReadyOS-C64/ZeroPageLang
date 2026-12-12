@@ -1,0 +1,666 @@
+{
+  "status": "green",
+  "compiler_sha256": "cb8b5522944465424c42f01b66061237d3802c97f46ea0eabc8bc5da6d800d3f",
+  "baseline_sha256": "4c13e098d5d779bae3e623e006b5aa3acb66a4175feef487a9a390eeade03100",
+  "summary": {
+    "sites": 26,
+    "pairs": 106496,
+    "decimal_pairs": 53248
+  },
+  "corpus": {
+    "tests/fixtures/emu/lang/pass/optimization_reference/masked_multiply_ranges.zp64": {
+      "sites": 6,
+      "pairs": 24576,
+      "decimal_pairs": 12288,
+      "cycles": [
+        2474,
+        2390
+      ],
+      "sites_details": [
+        {
+          "source": "masked_value",
+          "mask": 31,
+          "begin": "zp71_verify_begin_0",
+          "end": "zp71_verify_end_0",
+          "width": 3,
+          "addresses": [
+            2184,
+            2202,
+            2340,
+            2558,
+            2184,
+            2199,
+            2331,
+            2540
+          ]
+        },
+        {
+          "source": "masked_value",
+          "mask": 63,
+          "begin": "zp71_verify_begin_1",
+          "end": "zp71_verify_end_1",
+          "width": 3,
+          "addresses": [
+            2211,
+            2229,
+            2340,
+            2558,
+            2208,
+            2223,
+            2331,
+            2540
+          ]
+        },
+        {
+          "source": "masked_value",
+          "mask": 127,
+          "begin": "zp71_verify_begin_2",
+          "end": "zp71_verify_end_2",
+          "width": 3,
+          "addresses": [
+            2274,
+            2292,
+            2340,
+            2558,
+            2268,
+            2283,
+            2331,
+            2540
+          ]
+        },
+        {
+          "source": "boundaries_value",
+          "mask": 40,
+          "begin": "zp71_verify_begin_3",
+          "end": "zp71_verify_end_3",
+          "width": 3,
+          "addresses": [
+            2342,
+            2360,
+            2546,
+            2558,
+            2333,
+            2348,
+            2528,
+            2540
+          ]
+        },
+        {
+          "source": "boundaries_value",
+          "mask": 41,
+          "begin": "zp71_verify_begin_4",
+          "end": "zp71_verify_end_4",
+          "width": 3,
+          "addresses": [
+            2369,
+            2387,
+            2546,
+            2558,
+            2357,
+            2372,
+            2528,
+            2540
+          ]
+        },
+        {
+          "source": "boundaries_value",
+          "mask": 191,
+          "begin": "zp71_verify_begin_5",
+          "end": "zp71_verify_end_5",
+          "width": 3,
+          "addresses": [
+            2425,
+            2443,
+            2546,
+            2558,
+            2410,
+            2425,
+            2528,
+            2540
+          ]
+        }
+      ],
+      "sizes": [
+        513,
+        495
+      ],
+      "evidence": {
+        "build/opt-after/round70/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_masked_multiply_ranges_zp64.prg": "576abce6199145b7616ded051268f045fa55cdcae3a7a321327ff3bfc1f36390",
+        "build/opt-after/round70/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_masked_multiply_ranges_zp64.prg.asm": "a06c101b6439cfbcaa494d31befe7825e5f635dbe16e6b1f969c4a896845fe8e",
+        "build/opt-after/round70/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_masked_multiply_ranges_zp64.prg.labels": "4ad6f7ca6ae3cdfb521aa9de6f02c9f39c536c0ed587d55841f5ef406108e054",
+        "build/opt-after/round70/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_masked_multiply_ranges_zp64.prg.zpmap.json": "484aa4bc6a3215d7366533c7b643c6c54ac9ab8852ff9f00b0626d5a649640ac",
+        "build/opt-after/round71/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_masked_multiply_ranges_zp64.prg": "1432c2c70bf93f1c2bac07bdef349a3317420f5c2d4dce6b10b8d37c6b5d2104",
+        "build/opt-after/round71/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_masked_multiply_ranges_zp64.prg.asm": "d51e2b0e8309ab30478ada9107fc5975f440d953ee88a660dc54013bf07d2a68",
+        "build/opt-after/round71/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_masked_multiply_ranges_zp64.prg.labels": "3eda1f015b6ad44c3caa87bf0a41407f5be701a28b2f8796f7a0ed9c826149c9",
+        "build/opt-after/round71/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_masked_multiply_ranges_zp64.prg.zpmap.json": "bac3d4ea8a160cab4cdcb38e694a3aaccaeddd8e83398b7a2bd35834d7c88992",
+        "build/opt-after/round71/native-windows/masked_multiply_ranges/phase0.prg": "576abce6199145b7616ded051268f045fa55cdcae3a7a321327ff3bfc1f36390",
+        "build/opt-after/round71/native-windows/masked_multiply_ranges/phase1.prg": "1432c2c70bf93f1c2bac07bdef349a3317420f5c2d4dce6b10b8d37c6b5d2104",
+        "build/opt-after/round71/native-windows/masked_multiply_ranges/phase0.prg.labels": "c7af7b46845097ff3eba0ef3bd2c08b96abbef4170af816fbad4af6350c79f20",
+        "build/opt-after/round71/native-windows/masked_multiply_ranges/phase1.prg.labels": "364f1724d7db2de83c9ea1bd1b4034ef5a349a053c33cc05444ed4d8db1babe5",
+        "build/opt-after/round71/native-windows/masked_multiply_ranges/sites.txt": "29b458168eb394ebdd6dc40cedd6adce637791978e9bb14be1a081a3d0ae6962"
+      }
+    },
+    "tests/fixtures/emu/lang/pass/optimization_reference/oscar64_odd_constant_multiply.zp64": {
+      "sites": 3,
+      "pairs": 12288,
+      "decimal_pairs": 6144,
+      "cycles": [
+        8232,
+        8208
+      ],
+      "sites_details": [
+        {
+          "source": "masked_value",
+          "mask": 31,
+          "begin": "zp71_verify_begin_0",
+          "end": "zp71_verify_end_0",
+          "width": 3,
+          "addresses": [
+            3440,
+            3458,
+            3624,
+            3636,
+            3440,
+            3455,
+            3615,
+            3627
+          ]
+        },
+        {
+          "source": "masked_value",
+          "mask": 63,
+          "begin": "zp71_verify_begin_1",
+          "end": "zp71_verify_end_1",
+          "width": 3,
+          "addresses": [
+            3478,
+            3496,
+            3624,
+            3636,
+            3475,
+            3490,
+            3615,
+            3627
+          ]
+        },
+        {
+          "source": "masked_value",
+          "mask": 127,
+          "begin": "zp71_verify_begin_2",
+          "end": "zp71_verify_end_2",
+          "width": 3,
+          "addresses": [
+            3552,
+            3570,
+            3624,
+            3636,
+            3546,
+            3561,
+            3615,
+            3627
+          ]
+        }
+      ],
+      "sizes": [
+        1591,
+        1582
+      ],
+      "evidence": {
+        "build/opt-after/round70/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_oscar64_odd_constant_multiply_zp64.prg": "38f5a2b109d8d2a5309e9793caeb8c182f6d478299926e94a9a47f2a6a40b8ed",
+        "build/opt-after/round70/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_oscar64_odd_constant_multiply_zp64.prg.asm": "2f05341d2b45177b0f82c048ffedf70f20920b1a1f3f4cf415f157fd5c5f65db",
+        "build/opt-after/round70/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_oscar64_odd_constant_multiply_zp64.prg.labels": "a99bd9fd44df1b1769854d48a81466a9b41bbe0e7bdc07e7cc752d7ce5e22243",
+        "build/opt-after/round70/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_oscar64_odd_constant_multiply_zp64.prg.zpmap.json": "aea9ebee80dd551af0e2c181fda25f858d245b94fd8ead6d378c400f1de4c674",
+        "build/opt-after/round71/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_oscar64_odd_constant_multiply_zp64.prg": "4718da2f7320ac383bca6c313ecbdde107f66bbb882776d0af528be83bedd814",
+        "build/opt-after/round71/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_oscar64_odd_constant_multiply_zp64.prg.asm": "6e42713d3fea65bfa203e501feacb791bca0c68832b1f31ae9aa583abc914364",
+        "build/opt-after/round71/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_oscar64_odd_constant_multiply_zp64.prg.labels": "139b3993cbc122ef9d8055c1e06fcdc31fa4f2422ba71487e30290f9561cedb2",
+        "build/opt-after/round71/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_oscar64_odd_constant_multiply_zp64.prg.zpmap.json": "312ca8e63777b7f777e0b576a81c767bdb84130e6dc0ecea92f1de000f691f18",
+        "build/opt-after/round71/native-windows/oscar64_odd_constant_multiply/phase0.prg": "38f5a2b109d8d2a5309e9793caeb8c182f6d478299926e94a9a47f2a6a40b8ed",
+        "build/opt-after/round71/native-windows/oscar64_odd_constant_multiply/phase1.prg": "4718da2f7320ac383bca6c313ecbdde107f66bbb882776d0af528be83bedd814",
+        "build/opt-after/round71/native-windows/oscar64_odd_constant_multiply/phase0.prg.labels": "cbaf0fe308b1423b32e52ae2d0ae5e566c8efe7fe082fd8a4e390818732ba024",
+        "build/opt-after/round71/native-windows/oscar64_odd_constant_multiply/phase1.prg.labels": "2f03e3178e2b528354e06f9c3731d46db8cd23f1d06cf739d37232cc4abd4459",
+        "build/opt-after/round71/native-windows/oscar64_odd_constant_multiply/sites.txt": "2cb38a44156353ef68d6025b108b172ead004d43c3d83c688a3b8b59466a80fe"
+      }
+    },
+    "tests/fixtures/emu/lang/pass/optimization_reference/private_leaf_coalescing.zp64": {
+      "sites": 2,
+      "pairs": 8192,
+      "decimal_pairs": 4096,
+      "cycles": [
+        5186,
+        5178
+      ],
+      "sites_details": [
+        {
+          "source": "main_word",
+          "mask": 31,
+          "begin": "zp71_verify_begin_0",
+          "end": "zp71_verify_end_0",
+          "width": 3,
+          "addresses": [
+            2223,
+            2241,
+            2180,
+            2317,
+            2223,
+            2238,
+            2180,
+            2311
+          ]
+        },
+        {
+          "source": "main_word",
+          "mask": 63,
+          "begin": "zp71_verify_begin_1",
+          "end": "zp71_verify_end_1",
+          "width": 3,
+          "addresses": [
+            2250,
+            2268,
+            2180,
+            2317,
+            2247,
+            2262,
+            2180,
+            2311
+          ]
+        }
+      ],
+      "sizes": [
+        272,
+        266
+      ],
+      "evidence": {
+        "build/opt-after/round70/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_private_leaf_coalescing_zp64.prg": "5c104629f85f0d5adb2b35e500bc9eda7dc2c777d9c96555b44e74c021e44bf5",
+        "build/opt-after/round70/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_private_leaf_coalescing_zp64.prg.asm": "b8b093ff024d6dfe5be1b21f56972aed947662a27fb5b16d2306a6c90762272c",
+        "build/opt-after/round70/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_private_leaf_coalescing_zp64.prg.labels": "6dc71d946c684114af81a21b04b4cb2b641082d9b3ad7f5748b4af56674f59ea",
+        "build/opt-after/round70/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_private_leaf_coalescing_zp64.prg.zpmap.json": "3dd8c05f5c15761c59fa7b9851f57950f30026d5535ff61d534557b01c6752e7",
+        "build/opt-after/round71/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_private_leaf_coalescing_zp64.prg": "216edcdf2964dff134f5c11ac3687676949249cc21a24ecbe29e3313ae8e5ab9",
+        "build/opt-after/round71/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_private_leaf_coalescing_zp64.prg.asm": "1fbdbc72daaf0970761a84207f2a2f2207e8643e1aaef710a17c2cc1f928e77b",
+        "build/opt-after/round71/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_private_leaf_coalescing_zp64.prg.labels": "f19807b2481c489e65b62a3d7af71e1a2ac925226e660ca407c9b6bb71e786fe",
+        "build/opt-after/round71/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_private_leaf_coalescing_zp64.prg.zpmap.json": "0ee90b95b90edd647d6362efbace7163ee95ce2444a559dcaad558dc7b13f3b3",
+        "build/opt-after/round71/native-windows/private_leaf_coalescing/phase0.prg": "5c104629f85f0d5adb2b35e500bc9eda7dc2c777d9c96555b44e74c021e44bf5",
+        "build/opt-after/round71/native-windows/private_leaf_coalescing/phase1.prg": "216edcdf2964dff134f5c11ac3687676949249cc21a24ecbe29e3313ae8e5ab9",
+        "build/opt-after/round71/native-windows/private_leaf_coalescing/phase0.prg.labels": "47029d948664691312c7f07ee3bda04deb59e1fc731f1ada3bd568e87312fcae",
+        "build/opt-after/round71/native-windows/private_leaf_coalescing/phase1.prg.labels": "f9182ce11a752786c7e40d78ab686fb0108d92f47de656758d3c4df50587d027",
+        "build/opt-after/round71/native-windows/private_leaf_coalescing/sites.txt": "ba16b0a73616942b3c4c18b36a927c55f5793606dad811f41b3ec37d0ef9b784"
+      }
+    },
+    "tests/fixtures/emu/lang/pass/optimization_reference/scalars_oscar64_odd_constant_multiply.zp64": {
+      "sites": 3,
+      "pairs": 12288,
+      "decimal_pairs": 6144,
+      "cycles": [
+        8521,
+        8503
+      ],
+      "sites_details": [
+        {
+          "source": "masked_value",
+          "mask": 31,
+          "begin": "zp71_verify_begin_0",
+          "end": "zp71_verify_end_0",
+          "width": 2,
+          "addresses": [
+            3301,
+            3315,
+            16,
+            14,
+            3301,
+            3313,
+            16,
+            14
+          ]
+        },
+        {
+          "source": "masked_value",
+          "mask": 63,
+          "begin": "zp71_verify_begin_1",
+          "end": "zp71_verify_end_1",
+          "width": 2,
+          "addresses": [
+            3333,
+            3347,
+            16,
+            14,
+            3331,
+            3343,
+            16,
+            14
+          ]
+        },
+        {
+          "source": "masked_value",
+          "mask": 127,
+          "begin": "zp71_verify_begin_2",
+          "end": "zp71_verify_end_2",
+          "width": 2,
+          "addresses": [
+            3395,
+            3409,
+            16,
+            14,
+            3391,
+            3403,
+            16,
+            14
+          ]
+        }
+      ],
+      "sizes": [
+        1493,
+        1487
+      ],
+      "evidence": {
+        "build/opt-after/round70/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_scalars_oscar64_odd_constant_multiply_zp64.prg": "96ccb1ac1069b06b06ff76170412e4fd6d2c6c4b5c9c824f2bda9d3f91ebde7c",
+        "build/opt-after/round70/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_scalars_oscar64_odd_constant_multiply_zp64.prg.asm": "83288f4e248acfcf849f07ebe7903e1a8de0f64b8b2130e3ac256c5f5dea95dd",
+        "build/opt-after/round70/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_scalars_oscar64_odd_constant_multiply_zp64.prg.labels": "6e379142bbbcc2573ae4cab66d25cf4f8045198d70341e32e5cc8c86a5388723",
+        "build/opt-after/round70/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_scalars_oscar64_odd_constant_multiply_zp64.prg.zpmap.json": "c468b3df5104fa4f94f952c8f22be6e616bb011fdf064bdf2e00ff4dce766650",
+        "build/opt-after/round71/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_scalars_oscar64_odd_constant_multiply_zp64.prg": "d8f21d091a287174f6eb795f2e357221c11c4569527ff35ae1fe8e7d53fb785e",
+        "build/opt-after/round71/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_scalars_oscar64_odd_constant_multiply_zp64.prg.asm": "b00dd4a534a7b7a78897191008e82a78e33f63214f87c9adea276a24ef159412",
+        "build/opt-after/round71/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_scalars_oscar64_odd_constant_multiply_zp64.prg.labels": "98dde2e3bb8e56ce606a9c03a9b2c93099caec4020fde647d9b6e5e363ea7106",
+        "build/opt-after/round71/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_scalars_oscar64_odd_constant_multiply_zp64.prg.zpmap.json": "170c88045004c4d1c79e15528ce7c10b45f5a6fbb98c8ab8fd403d0c4fc05374",
+        "build/opt-after/round71/native-windows/scalars_oscar64_odd_constant_multiply/phase0.prg": "96ccb1ac1069b06b06ff76170412e4fd6d2c6c4b5c9c824f2bda9d3f91ebde7c",
+        "build/opt-after/round71/native-windows/scalars_oscar64_odd_constant_multiply/phase1.prg": "d8f21d091a287174f6eb795f2e357221c11c4569527ff35ae1fe8e7d53fb785e",
+        "build/opt-after/round71/native-windows/scalars_oscar64_odd_constant_multiply/phase0.prg.labels": "776436b563693b5ffd314d47b1aa805138e341d852b97bef53a24008fe30fd6b",
+        "build/opt-after/round71/native-windows/scalars_oscar64_odd_constant_multiply/phase1.prg.labels": "c0d58c10ab463f5dbe72c3981d91aa0fe098e578aeb5a13179a02fddf118031d",
+        "build/opt-after/round71/native-windows/scalars_oscar64_odd_constant_multiply/sites.txt": "2cf806fe8fadd78a7623f3fd6a5ff08a62fd82eac9f5efaf6e1ac7bb36b84687"
+      }
+    },
+    "tests/fixtures/emu/lang/pass/optimization_reference/zero_page_oscar64_odd_constant_multiply.zp64": {
+      "sites": 3,
+      "pairs": 12288,
+      "decimal_pairs": 6144,
+      "cycles": [
+        8199,
+        8175
+      ],
+      "sites_details": [
+        {
+          "source": "masked_value",
+          "mask": 31,
+          "begin": "zp71_verify_begin_0",
+          "end": "zp71_verify_end_0",
+          "width": 3,
+          "addresses": [
+            3345,
+            3361,
+            3505,
+            4,
+            3345,
+            3358,
+            3496,
+            4
+          ]
+        },
+        {
+          "source": "masked_value",
+          "mask": 63,
+          "begin": "zp71_verify_begin_1",
+          "end": "zp71_verify_end_1",
+          "width": 3,
+          "addresses": [
+            3379,
+            3395,
+            3505,
+            4,
+            3376,
+            3389,
+            3496,
+            4
+          ]
+        },
+        {
+          "source": "masked_value",
+          "mask": 127,
+          "begin": "zp71_verify_begin_2",
+          "end": "zp71_verify_end_2",
+          "width": 3,
+          "addresses": [
+            3443,
+            3459,
+            3505,
+            4,
+            3437,
+            3450,
+            3496,
+            4
+          ]
+        }
+      ],
+      "sizes": [
+        1532,
+        1523
+      ],
+      "evidence": {
+        "build/opt-after/round70/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_zero_page_oscar64_odd_constant_multiply_zp64.prg": "77617be1de26db598ebf9f1df15f32850b0d657625de75aa091a31d025b2e6ed",
+        "build/opt-after/round70/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_zero_page_oscar64_odd_constant_multiply_zp64.prg.asm": "e992935fa88f5dda4239bdf37a9713c8b1bc3e16f1fa044f56c5ebd9a5438bf6",
+        "build/opt-after/round70/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_zero_page_oscar64_odd_constant_multiply_zp64.prg.labels": "d8f41a30de1bd98b8941c782e830ae017abd4d7779c9c0d2bcb3e792934e342b",
+        "build/opt-after/round70/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_zero_page_oscar64_odd_constant_multiply_zp64.prg.zpmap.json": "7d9d90e257d0505089871e5b4d1913991bca15c17a780b8992b5e7cd395da739",
+        "build/opt-after/round71/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_zero_page_oscar64_odd_constant_multiply_zp64.prg": "19b1f4dee837df8ac8c8abc032c887b1fbb30e2b4b0945c6af9aa4546b052993",
+        "build/opt-after/round71/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_zero_page_oscar64_odd_constant_multiply_zp64.prg.asm": "b7d19290e0216a7468dd481b39e64d27c37f58156e6fb11b817cd479a7780d6b",
+        "build/opt-after/round71/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_zero_page_oscar64_odd_constant_multiply_zp64.prg.labels": "342f31a5fe4d5c584eb2618a301daa68a6791f74fb02f2f6e16ebb78ae936f97",
+        "build/opt-after/round71/artifacts/tests_fixtures_emu_lang_pass_optimization_reference_zero_page_oscar64_odd_constant_multiply_zp64.prg.zpmap.json": "459846457ab5a70816e15b0447c9d97b732a7c3d349609ef8a9f50f550795e56",
+        "build/opt-after/round71/native-windows/zero_page_oscar64_odd_constant_multiply/phase0.prg": "77617be1de26db598ebf9f1df15f32850b0d657625de75aa091a31d025b2e6ed",
+        "build/opt-after/round71/native-windows/zero_page_oscar64_odd_constant_multiply/phase1.prg": "19b1f4dee837df8ac8c8abc032c887b1fbb30e2b4b0945c6af9aa4546b052993",
+        "build/opt-after/round71/native-windows/zero_page_oscar64_odd_constant_multiply/phase0.prg.labels": "663d1770e773bb0691328103d6cd8bf41436bfbe4931c2d4ad504c3d538a6710",
+        "build/opt-after/round71/native-windows/zero_page_oscar64_odd_constant_multiply/phase1.prg.labels": "e297a48104a14dff90cb7eebdfc0cb6e24641178d4863003b4acb36792f23fed",
+        "build/opt-after/round71/native-windows/zero_page_oscar64_odd_constant_multiply/sites.txt": "3e0e880ca2e996b3739d13aa006529a87d7c3cffbd51fc0896b79e98571ffd38"
+      }
+    }
+  },
+  "calibration": {
+    "sites": 3,
+    "pairs": 12288,
+    "decimal_pairs": 6144,
+    "sites_details": [
+      {
+        "source": "benchmark_value",
+        "mask": 31,
+        "begin": "zp71_verify_begin_0",
+        "end": "zp71_verify_end_0",
+        "width": 3,
+        "addresses": [
+          2227,
+          2245,
+          2539,
+          2543,
+          2227,
+          2242,
+          2530,
+          2534
+        ]
+      },
+      {
+        "source": "benchmark_value",
+        "mask": 63,
+        "begin": "zp71_verify_begin_1",
+        "end": "zp71_verify_end_1",
+        "width": 3,
+        "addresses": [
+          2254,
+          2272,
+          2539,
+          2543,
+          2251,
+          2266,
+          2530,
+          2534
+        ]
+      },
+      {
+        "source": "benchmark_value",
+        "mask": 127,
+        "begin": "zp71_verify_begin_2",
+        "end": "zp71_verify_end_2",
+        "width": 3,
+        "addresses": [
+          2317,
+          2335,
+          2539,
+          2543,
+          2311,
+          2326,
+          2530,
+          2534
+        ]
+      }
+    ],
+    "sizes": [
+      500,
+      491
+    ],
+    "evidence": {
+      "build/opt-after/round70/calibration/artifacts/odd_constant_multiply/workload.prg": "8ac8e70695d21b02715f3f2689d27b11fc26da4b2ba88be32de998d1e83c6fdb",
+      "build/opt-after/round70/calibration/artifacts/odd_constant_multiply/workload.prg.asm": "ef6e9ca309a5e30e77b1ad347452702cd5620151698f624180ede92a36484c2a",
+      "build/opt-after/round70/calibration/artifacts/odd_constant_multiply/workload.prg.labels": "02314a8114448e72343969e2a6f7e743c1cfbe1c8cfee6270e4851ce5b14073d",
+      "build/opt-after/round70/calibration/artifacts/odd_constant_multiply/workload.prg.zpmap.json": "8d688c84fbcc5a6da8471f691443ae7789d0155e07511b5b1e3a377d065159c3",
+      "build/opt-after/round71/calibration/artifacts/odd_constant_multiply/workload.prg": "66923714184a01048072033460d9eb7176d41e9ba18d8970ea1b4e8911194bd3",
+      "build/opt-after/round71/calibration/artifacts/odd_constant_multiply/workload.prg.asm": "3dc683d4f8d69fb7323ee03adb6dbf39581928c5d4683fae722809846e53399a",
+      "build/opt-after/round71/calibration/artifacts/odd_constant_multiply/workload.prg.labels": "793a6cc8523ae66f6aec8f184d7dd5d7bd30ab9d6b8f9dcdf4f67b1be32c18ca",
+      "build/opt-after/round71/calibration/artifacts/odd_constant_multiply/workload.prg.zpmap.json": "f7d8b6cb49524c000304de180ea6381e0e838cbd5801d289e7da2c7ed7c22631",
+      "build/opt-after/round71/native-windows/odd_calibration/phase0.prg": "8ac8e70695d21b02715f3f2689d27b11fc26da4b2ba88be32de998d1e83c6fdb",
+      "build/opt-after/round71/native-windows/odd_calibration/phase1.prg": "66923714184a01048072033460d9eb7176d41e9ba18d8970ea1b4e8911194bd3",
+      "build/opt-after/round71/native-windows/odd_calibration/phase0.prg.labels": "f5b11b3fe46f82226992157a0b80f366587d3737556cabd820a487115f7c7e19",
+      "build/opt-after/round71/native-windows/odd_calibration/phase1.prg.labels": "82d155bcee916878d773952413ab5dd1ebd8e790dec0ce49e17fa57883aef0c4",
+      "build/opt-after/round71/native-windows/odd_calibration/sites.txt": "9d068144943dca39e3590571cff14d01d0c28fa824c80f7a943ecc3c85180ed6"
+    }
+  },
+  "vice": {
+    "sites": 6,
+    "pairs": 24576,
+    "decimal_pairs": 12288,
+    "sites_details": [
+      {
+        "source": "masked_value",
+        "mask": 31,
+        "begin": "zp71_verify_begin_0",
+        "end": "zp71_verify_end_0",
+        "width": 2,
+        "addresses": [
+          2208,
+          2222,
+          48,
+          42,
+          2208,
+          2220,
+          48,
+          42
+        ]
+      },
+      {
+        "source": "masked_value",
+        "mask": 63,
+        "begin": "zp71_verify_begin_1",
+        "end": "zp71_verify_end_1",
+        "width": 2,
+        "addresses": [
+          2230,
+          2244,
+          48,
+          42,
+          2228,
+          2240,
+          48,
+          42
+        ]
+      },
+      {
+        "source": "masked_value",
+        "mask": 127,
+        "begin": "zp71_verify_begin_2",
+        "end": "zp71_verify_end_2",
+        "width": 2,
+        "addresses": [
+          2282,
+          2296,
+          48,
+          42,
+          2278,
+          2290,
+          48,
+          42
+        ]
+      },
+      {
+        "source": "boundaries_value",
+        "mask": 40,
+        "begin": "zp71_verify_begin_3",
+        "end": "zp71_verify_end_3",
+        "width": 2,
+        "addresses": [
+          2337,
+          2351,
+          46,
+          42,
+          2331,
+          2343,
+          46,
+          42
+        ]
+      },
+      {
+        "source": "boundaries_value",
+        "mask": 41,
+        "begin": "zp71_verify_begin_4",
+        "end": "zp71_verify_end_4",
+        "width": 2,
+        "addresses": [
+          2359,
+          2373,
+          46,
+          42,
+          2351,
+          2363,
+          46,
+          42
+        ]
+      },
+      {
+        "source": "boundaries_value",
+        "mask": 191,
+        "begin": "zp71_verify_begin_5",
+        "end": "zp71_verify_end_5",
+        "width": 2,
+        "addresses": [
+          2404,
+          2418,
+          46,
+          42,
+          2394,
+          2406,
+          46,
+          42
+        ]
+      }
+    ],
+    "sizes": [
+      530,
+      518
+    ],
+    "evidence": {
+      "build/opt-after/round71/vice/baseline.prg": "3360f977172e02e9b5cebb86113d038ef051ce8c0a499ce76b8bc607775ac085",
+      "build/opt-after/round71/vice/baseline.prg.asm": "3ee6373d7903b163b896186d4c9ff975d940d1fd351ad6ac77cc406b173212c7",
+      "build/opt-after/round71/vice/baseline.prg.labels": "bd01bb2269e5482b376a05f2f998f7f667f06e737555c0976d18fe8e9fbe040a",
+      "build/opt-after/round71/vice/baseline.prg.zpmap.json": "5a35c09bded1e810383bc5bc87a7c6d921f61f939f9bcbaae9033167fe3d1e58",
+      "build/opt-after/round71/vice/masked_high.prg": "da1e0cf42884050b8cce355b44b273ecc7f94b9f585f23f26c79646db70ed7db",
+      "build/opt-after/round71/vice/masked_high.prg.asm": "6188cc44b54a7e55b261797a5963955ffea6f452b274ce36ee2a219b5234ca41",
+      "build/opt-after/round71/vice/masked_high.prg.labels": "95a564791b87cfb42db767ca7d90a2ac1523097b96fe07cfbec180a2bbc9e02f",
+      "build/opt-after/round71/vice/masked_high.prg.zpmap.json": "8fe50c8c1bdd05f54b9f04e6d757526e4e63732ee36717db51b19488c1eb2a77",
+      "build/opt-after/round71/native-windows/scalar_vice/phase0.prg": "3360f977172e02e9b5cebb86113d038ef051ce8c0a499ce76b8bc607775ac085",
+      "build/opt-after/round71/native-windows/scalar_vice/phase1.prg": "da1e0cf42884050b8cce355b44b273ecc7f94b9f585f23f26c79646db70ed7db",
+      "build/opt-after/round71/native-windows/scalar_vice/phase0.prg.labels": "8790414ddfda7c68190947fab98fc2c2a43e4b63f90f8879ea7cde1d9f69124e",
+      "build/opt-after/round71/native-windows/scalar_vice/phase1.prg.labels": "b7558f92083c997021b99f4430d7be2b76ea2bf554c5bf752387b42a4ab92e61",
+      "build/opt-after/round71/native-windows/scalar_vice/sites.txt": "8900f748911d670e18bd4609e1015d4a76f9cd069aebf0e57cf83483bb90b15e"
+    }
+  },
+  "evidence": {
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round71/verify_actual.py": "6710fd16da4904bfa8633c04fc77d491cf2a9422a4673af0c878c70f65450a2a",
+    "build/opt-after/round71/native.cpp": "96ece09056da72a984f14cff5d0fed98002fa9c96c155e4414bf5221caccd3ac",
+    "build/opt-after/round71/native": "8cb05e0e566abb4e685a20fbc2ff822f9fe94e76eab5a22fec01a94161d4cdd0",
+    "third_party/peddle/zeropage_peddle.cpp": "16b4a3ad99251311611c6dadfa4516efc73a0ab28b5c2ecb83f0ca0784bd60e2",
+    "build/r66-broad-profile-agent/counterfactual.py": "55a06db657519ae547e7dccddaba48095a9caf5cb12318f7ff0cc058b66c577b",
+    "build/cfg-identity-qa-agent/native_helpers.py": "498d99f9ce865b2c6f6de34dc40b91500944d6c14f1855108b45a1a1dc362619",
+    "build/cfg-identity-qa-agent/read-bulk.dylib": "c20d1845e4214575020dd9547440e469306b7dab18a774246a46b0bd0d05438c",
+    "build/opt-after/round13/peddle-profile.dylib": "a16fc2bf1029caf7c2e4e8c75902e930780d722ff30029a4c170a6e1960ffe49"
+  }
+}

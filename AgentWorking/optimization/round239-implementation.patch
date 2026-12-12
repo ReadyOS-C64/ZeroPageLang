@@ -1,0 +1,403 @@
+--- a/src/affine_reduction_tests.zig
++++ b/src/affine_reduction_tests.zig
+@@ -431,7 +431,9 @@
+     defer a.free(source);
+     const parsed = try parser.parseSource(a, source);
+     defer parsed.deinit(a);
+-    const actual = try pipeline.emitProgram(a, parsed.program);
++    // Isolate the stack-affine fallback; later transient-pointer DSE may
++    // independently shorten argument setup without changing the word count.
++    const actual = try pipeline.emitBeforeTransientStackForTest(a, parsed.program);
+     defer a.free(actual);
+     const retained = try pipeline.emitBeforeStackAffineForTest(a, parsed.program);
+     defer a.free(retained);
+@@ -451,8 +453,10 @@
+     defer a.free(kept);
+     const output = try pipeline.emitProgram(a, bounded.program);
+     defer a.free(output);
+-    // A growing aggregate must retain its actual original emission.
++    const scoped = try pipeline.emitBeforeTransientStackForTest(a, bounded.program);
++    defer a.free(scoped);
++    // The affine pass retains its fallback; final private stack DSE can shrink it.
+     if (std.mem.indexOf(u8, output, "; zeropage_stack_affine_closed_summary ") == null)
+-        try std.testing.expectEqualStrings(kept, output);
++        try std.testing.expectEqualStrings(kept, scoped);
+     try std.testing.expect(((try @import("codegen/tass64/unreachable_code.zig").residentLayoutUpperBound(a, output)).?) <= upper);
+ }
+--- a/src/codegen/tass64/backend_tests.zig
++++ b/src/codegen/tass64/backend_tests.zig
+@@ -680,7 +680,8 @@
+     try std.testing.expect(std.mem.indexOf(u8, asm_text, "zeropage_stack_ret_hi:") == null);
+     try std.testing.expect(std.mem.indexOf(u8, asm_text, "; zeropage_section_begin owner=function:add8 kind=code lifetime=static address=near") != null);
+     try std.testing.expect(std.mem.indexOf(u8, asm_text, "; zeropage_section_begin owner=function:add8 kind=static_frame") == null);
+-    // Private pointer high bytes stay initialized; cleanup retains its low write and Y setup.
++    // Private pointer high bytes stay initialized. An unread SP restoration
++    // between these real calls can disappear before the next complete frame.
+     try expectContainsInOrder(asm_text, &.{
+         "main:",
+         "sta zeropage_stack_fp",
+@@ -688,7 +689,6 @@
+         "sta $c800",
+         "sta $c801",
+         "jsr add8",
+-        "ldy #$00\n    sty zeropage_stack_sp",
+         "ldy #$c8",
+         "jsr add16",
+         "ldy #$00\n    sty zeropage_stack_sp",
+@@ -890,9 +890,11 @@
+         "jsr add16\n    pha",
+         "sta zeropage_stack_fp+1\n    pla",
+     });
++    // Unread transient SP/FP restorations between calls can disappear.
++    // Real calls and all direct parameter/link stores remain ordered.
+     try expectContainsInOrder(asm_text, &.{
+-        "main:",                 parameter_store,                       "sta zeropage_stack_fp", "jsr add8",
+-        "sty zeropage_stack_sp", "ldy #$00\n    sty zeropage_stack_fp", "sta $c800",             "jsr add16\n    pha",
++        "main:",     parameter_store,      "sta zeropage_stack_fp", "jsr add8",
++        "sta $c800", "jsr add16\n    pha",
+     });
+     try std.testing.expectEqual(@as(usize, 1), std.mem.count(u8, asm_text, "    sta zeropage_stack_sp+1\n"));
+     try std.testing.expectEqual(@as(usize, 1), std.mem.count(u8, asm_text, "    sta zeropage_stack_fp+1\n"));
+--- a/src/codegen/tass64/loop_stack_reservation.zig
++++ b/src/codegen/tass64/loop_stack_reservation.zig
+@@ -114,7 +114,7 @@
+ }
+ // No new branch is introduced. Retained branches either have a no-larger
+ // conservative span, or independently fit their signed displacement now.
+-fn branchesFit(old: layout.Analysis, new: layout.Analysis) bool {
++pub fn branchesFit(old: layout.Analysis, new: layout.Analysis) bool {
+     var next: usize = 0;
+     for (old.nodes.items, 0..) |node, i| {
+         const branch = machine.Instruction.parse(node.text) orelse continue;
+--- a/src/codegen/tass64/pipeline.zig
++++ b/src/codegen/tass64/pipeline.zig
+@@ -98,7 +98,11 @@
+ 
+ // The final-only bypass is an internal test view of earlier value passes.
+ // Ordinary CLI emission always uses .final and includes structural recurrence.
+-const Stop = enum { before_unreachable, before_single_call_leaf, without_closed_recurrence, without_closed_affine, before_stack_affine, before_regional_pointer, before_selector_word_add, before_loop_stack, before_regional_control, before_regional_ram, final };
++const Stop = enum { before_unreachable, before_single_call_leaf, without_closed_recurrence, without_closed_affine, before_stack_affine, before_regional_pointer, before_selector_word_add, before_loop_stack, before_regional_control, before_regional_ram, before_transient_stack, final };
++
++pub fn emitBeforeTransientStackForTest(allocator: std.mem.Allocator, program: ast.Program) ![]u8 {
++    return emitProgramInternal(allocator, program, .{}, null, .before_transient_stack);
++}
+ 
+ pub fn emitBeforeRegionalRamForTest(allocator: std.mem.Allocator, program: ast.Program) ![]u8 {
+     return emitProgramInternal(allocator, program, .{}, null, .before_regional_ram);
+@@ -1049,6 +1053,15 @@
+         return err;
+     };
+     if (regional_ram) |text| {
++        allocator.free(optimized);
++        optimized = text;
++    }
++    if (@import("builtin").is_test and stop == .before_transient_stack) return optimized;
++    const transient_stack = @import("transient_stack_stores.zig").rewrite(allocator, program, optimized) catch |err| {
++        allocator.free(optimized);
++        return err;
++    };
++    if (transient_stack) |text| {
+         allocator.free(optimized);
+         optimized = text;
+     }
+--- a/src/codegen/tass64/transient_stack_stores.zig
++++ b/src/codegen/tass64/transient_stack_stores.zig
+@@ -0,0 +1,160 @@
++const std = @import("std");
++const ast = @import("../../ast.zig");
++const machine = @import("instruction.zig");
++const layout = @import("branch_layout.zig");
++const storage = @import("storage_model.zig");
++const private = @import("private_stack_memory.zig");
++const pointers = @import("stack_pointer_proof.zig");
++const functions = @import("loop_invariants.zig");
++const image = @import("unreachable_code.zig");
++const cfg = @import("cfg_dead_values.zig");
++
++fn field(inst: machine.Instruction, sp: u8, fp: u8) ?u16 {
++    if (inst.operand != .direct or inst.operand.direct.offset < 0 or inst.operand.direct.offset > 1) return null;
++    const ref = inst.operand.direct;
++    const base: u16 = if (std.mem.eql(u8, ref.name, "zeropage_stack_sp")) sp else if (std.mem.eql(u8, ref.name, "zeropage_stack_fp")) fp else return null;
++    return base + @as(u16, @intCast(ref.offset));
++}
++fn store(inst: machine.Instruction) bool {
++    return inst.op == .sta or inst.op == .stx or inst.op == .sty;
++}
++// (pair),Y reads BOTH pointer bytes even when its final access is elsewhere.
++// A pointee enclosure alone cannot establish address independence.
++fn independentPair(inst: machine.Instruction, address: u16, lines: []const []const u8) bool {
++    if (inst.operand != .indirect) return true;
++    const text = inst.operand.indirect;
++    if (!std.mem.startsWith(u8, text, "(") or !std.mem.endsWith(u8, text, "),y")) return false;
++    const name = text[1 .. text.len - 3];
++    var result: ?u32 = null;
++    for (lines) |line| {
++        const equal = std.mem.indexOfScalar(u8, line, '=') orelse continue;
++        if (!std.mem.eql(u8, std.mem.trim(u8, line[0..equal], " \t"), name)) continue;
++        if (result != null) return false;
++        var value = std.mem.trim(u8, line[equal + 1 ..], " \t\r");
++        if (std.mem.startsWith(u8, value, "address(") and std.mem.endsWith(u8, value, ")")) value = value[8 .. value.len - 1];
++        result = machine.integer(value) orelse return false;
++    }
++    const pair = result orelse return false;
++    return pair >= 2 and pair < 255 and (address < pair or address > pair + 1);
++}
++fn disjoint(inst: machine.Instruction, raw: usize, address: u16, model: storage.Model, proof: pointers.Certificate, lines: []const []const u8) bool {
++    if (!independentPair(inst, address, lines)) return false;
++    const effect = inst.effects();
++    if (effect.memory == .none or effect.memory == .stack) return true;
++    if (inst.operand == .direct) {
++        if (model.resolve(inst.operand.direct, 1)) |loc| {
++            const frame = model.frames.items[loc.frame];
++            if (frame.valid and frame.ordinary_ram and frame.lower >= 0x200 and frame.upper <= 0xa000) return true;
++        }
++    }
++    const bound: pointers.PointerBounds = if (inst.operand == .address)
++        .{ .known = .{ .minimum = inst.operand.address, .maximum = inst.operand.address } }
++    else
++        proof.access_bounds[raw];
++    if (bound != .known) return false;
++    const lo = bound.known.minimum;
++    const hi = bound.known.maximum;
++    const ordinary = lo >= 2 and lo <= hi and (hi < 0x100 or (lo >= 0x200 and hi < 0xa000) or (lo >= 0xc000 and hi < 0xd000));
++    return ordinary and (address < lo or address > hi);
++}
++fn unread(a: std.mem.Allocator, graph: layout.Analysis, query: *cfg.OutputQuery, model: storage.Model, proof: pointers.Certificate, removed: []const bool, candidate: usize, address: u16, sp: u8, fp: u8) !bool {
++    const scope = graph.nodes.items[candidate].scope;
++    var pending: std.ArrayList(usize) = .empty;
++    const seen = try a.alloc(bool, graph.nodes.items.len);
++    @memset(seen, false);
++    try pending.append(a, candidate + 1);
++    while (pending.pop()) |i| {
++        if (i >= seen.len or graph.nodes.items[i].scope != scope or graph.nodes.items[i].zone != .code or graph.nodes.items[i].runtime) return false;
++        if (seen[i]) continue;
++        seen[i] = true;
++        const node = graph.nodes.items[i];
++        // Conservative physical interval includes byte-free notes even when
++        // a branch bypasses them. Never erase an unknown observer from proof.
++        for (query.analysis.nodes.items[graph.nodes.items[candidate].index + 1 .. node.index + 1]) |raw| if (raw.boundary) return false;
++        if (!removed[node.index] and layout.label(node.text) == null) {
++            const inst = machine.Instruction.parse(node.text) orelse return false;
++            if (inst.op == .jsr or inst.op == .rts or inst.op == .rti or inst.op == .brk) return false;
++            if (inst.op == .jmp or layout.conditional(inst.op)) {
++                if (inst.operand != .direct or inst.operand.direct.offset != 0) return false;
++                const target = graph.target(inst.operand.direct.name) orelse return false;
++                if (target <= i) return false;
++                try pending.append(a, target);
++                if (inst.op == .jmp) continue;
++            } else if (field(inst, sp, fp)) |access| {
++                if (access == address) {
++                    if (!store(inst)) return false;
++                    continue; // This path reaches an actual retained overwrite.
++                }
++            } else {
++                if (inst.effects().barrier or !disjoint(inst, node.index, address, model, proof, graph.raw.items)) return false;
++            }
++        }
++        try pending.append(a, i + 1);
++    }
++    return true;
++}
++
++/// Remove only an unread private transient software SP/FP byte write. Every
++/// real call/return still sees the original full pointers and formal objects.
++pub fn rewrite(allocator: std.mem.Allocator, program: ast.Program, assembly: []const u8) !?[]u8 {
++    const stack = program.zeropage_options.stack orelse return null;
++    var arena = std.heap.ArenaAllocator.init(allocator);
++    defer arena.deinit();
++    const a = arena.allocator();
++    var graph = try layout.parseForSize(a, assembly);
++    if (!graph.complete or !try image.permitsPrivateStackRewriteWithOverflowTrap(a, graph, program)) return null;
++    const domain = try private.prove(a, program, graph.raw.items) orelse return null;
++    var model = storage.Model.init(a);
++    try model.collectWithPromotedParameters(assembly, graph.raw.items);
++    const code = try functions.collectFunctions(a, graph.raw.items);
++    const proof = try pointers.prove(a, graph, &model, domain, code.items) orelse return null;
++    var query = try cfg.OutputQuery.initWithSourceConsumers(a, assembly);
++    const removed = try a.alloc(bool, graph.raw.items.len);
++    @memset(removed, false);
++    var count: usize = 0;
++    // Reverse order skips already removed stores as overwrite witnesses.
++    var cursor = graph.nodes.items.len;
++    while (cursor != 0) {
++        cursor -= 1;
++        const node = graph.nodes.items[cursor];
++        if (node.zone != .code or node.runtime or query.analysis.nodes.items[node.index].boundary) continue;
++        const inst = machine.Instruction.parse(node.text) orelse continue;
++        if (!store(inst)) continue;
++        const address = field(inst, stack.zp.sp, stack.zp.fp) orelse continue;
++        if (!try unread(a, graph, &query, model, proof, removed, cursor, address, stack.zp.sp, stack.zp.fp)) continue;
++        removed[node.index] = true;
++        count += 1;
++    }
++    if (count == 0) return null;
++    var output: std.Io.Writer.Allocating = .init(a);
++    for (graph.raw.items, removed) |line, drop| if (!drop) {
++        try output.writer.print("{s}\n", .{line});
++    };
++    const cleaned = try cfg.rewriteUnreadCycles(a, program, output.written());
++    const proposed = cleaned orelse output.written();
++    var final = try layout.parseForSize(a, proposed);
++    if (!final.complete or !@import("loop_stack_reservation.zig").branchesFit(graph, final) or !try image.permitsPrivateStackRewriteWithOverflowTrap(a, final, program)) return null;
++    const upper = try image.residentLayoutUpperBound(a, proposed) orelse return null;
++    if (upper > program.zeropage_options.image.address_limit or !(upper <= domain.start or program.zeropage_options.image.load_addr >= domain.end)) return null;
++    var final_model = storage.Model.init(a);
++    try final_model.collectWithPromotedParameters(proposed, final.raw.items);
++    const final_functions = try functions.collectFunctions(a, final.raw.items);
++    const verified = try pointers.prove(a, final, &final_model, domain, final_functions.items) orelse return null;
++    for (code.items) |f| {
++        const old_raw = graph.nodes.items[graph.target(f.name) orelse return null].index;
++        const new_raw = final.nodes.items[final.target(f.name) orelse return null].index;
++        if (!std.meta.eql(proof.stack_pointer_bounds[old_raw], verified.stack_pointer_bounds[new_raw]) or
++            !std.meta.eql(proof.frame_pointer_bounds[old_raw], verified.frame_pointer_bounds[new_raw])) return null;
++    }
++    var next: usize = 0;
++    for (graph.nodes.items) |node| {
++        if (!std.mem.eql(u8, node.text, "rts")) continue;
++        while (next < final.nodes.items.len and !std.mem.eql(u8, final.nodes.items[next].text, "rts")) : (next += 1) {}
++        if (next == final.nodes.items.len) return null;
++        const raw = final.nodes.items[next].index;
++        if (!std.meta.eql(proof.stack_pointer_bounds[node.index], verified.stack_pointer_bounds[raw]) or
++            !std.meta.eql(proof.frame_pointer_bounds[node.index], verified.frame_pointer_bounds[raw])) return null;
++        next += 1;
++    }
++    return try allocator.dupe(u8, proposed);
++}
+--- a/src/root.zig
++++ b/src/root.zig
+@@ -56,6 +56,7 @@
+     _ = @import("affine_reduction_tests.zig");
+     _ = @import("selector_word_add_tests.zig");
+     _ = @import("loop_stack_reservation_tests.zig");
++    _ = @import("transient_stack_store_tests.zig");
+     _ = @import("leaf_coalescing_tests.zig");
+     _ = @import("dead_store_scratch_tests.zig");
+     _ = @import("masked_multiply_tests.zig");
+--- a/src/transient_stack_store_tests.zig
++++ b/src/transient_stack_store_tests.zig
+@@ -0,0 +1,125 @@
++const std = @import("std");
++const parser = @import("parser.zig");
++const pipeline = @import("codegen/tass64/pipeline.zig");
++const pass = @import("codegen/tass64/transient_stack_stores.zig");
++const frame = @import("codegen/tass64/frame_layout.zig");
++const a = std.testing.allocator;
++fn read(path: []const u8) ![]u8 {
++    return std.Io.Dir.cwd().readFileAlloc(std.testing.io, path, a, .limited(65536));
++}
++test "transient stack writes preserve full source frames and all real nested calls" {
++    for ([_][]const u8{ "examples/benchmarks/calls/nested_stack.zp64", "examples/benchmarks/calls/byte_nested_stack.zp64", "examples/benchmarks/calls/real_calls/nested_stack.zp64" }) |path| {
++        const source = try read(path);
++        defer a.free(source);
++        const parsed = try parser.parseSource(a, source);
++        defer parsed.deinit(a);
++        const original = try std.json.Stringify.valueAlloc(a, parsed.program, .{});
++        defer a.free(original);
++        const before = try pipeline.emitBeforeTransientStackForTest(a, parsed.program);
++        defer a.free(before);
++        const after = try pipeline.emitProgram(a, parsed.program);
++        defer a.free(after);
++        try std.testing.expect(before.len > after.len);
++        try std.testing.expectEqual(std.mem.count(u8, before, "    sta zeropage_stack_sp\n") - 1, std.mem.count(u8, after, "    sta zeropage_stack_sp\n"));
++        for (parsed.program.functions) |f| {
++            const call = try std.fmt.allocPrint(a, "    jsr {s}\n", .{f.name});
++            defer a.free(call);
++            try std.testing.expectEqual(std.mem.count(u8, before, call), std.mem.count(u8, after, call));
++            if (frame.effectivePolicy(parsed.program, f.name) == .stack) {
++                var layout = try frame.planFunction(a, parsed.program, f, .stack);
++                defer layout.deinit(a);
++                var bytes: usize = 0;
++                for (f.params) |p| bytes += if (p.ty == .u16) @as(usize, 2) else 1;
++                try std.testing.expect(layout.byte_size >= bytes);
++            }
++        }
++        const final = try std.json.Stringify.valueAlloc(a, parsed.program, .{});
++        defer a.free(final);
++        try std.testing.expectEqualStrings(original, final);
++    }
++}
++test "transient stack writes retain direct alias dependent address call trap and unknown observers" {
++    const source = try read("examples/benchmarks/calls/nested_stack.zp64");
++    defer a.free(source);
++    const parsed = try parser.parseSource(a, source);
++    defer parsed.deinit(a);
++    const before = try pipeline.emitBeforeTransientStackForTest(a, parsed.program);
++    defer a.free(before);
++    const site = "    sta zeropage_stack_sp\n    lda $c806\n";
++    try std.testing.expect(std.mem.indexOf(u8, before, site) != null);
++    for ([_][]const u8{
++        "    lda zeropage_stack_sp\n",        "    lda $f7\n",                                      "    ldy #0\n    lda (zeropage_stack_sp),y\n",
++        "    jsr workload_mix\n",             "    rts\n",                                          "    lda $d020\n",
++        "; zeropage_future_stack_observer\n", "    bcc skip_overwrite\n    rts\nskip_overwrite:\n",
++    }) |observe| {
++        const replacement = try std.mem.concat(a, u8, &.{ "    sta zeropage_stack_sp\n", observe, "    lda $c806\n" });
++        defer a.free(replacement);
++        const changed = try std.mem.replaceOwned(u8, a, before, site, replacement);
++        defer a.free(changed);
++        const result = try pass.rewrite(a, parsed.program, changed);
++        defer if (result) |r| a.free(r);
++        try std.testing.expect(result == null);
++    }
++    const alias = try std.mem.replaceOwned(u8, a, before, "zeropage_stack_sp = $f7", "zeropage_stack_sp = $f7\nsp_alias = $f7");
++    defer a.free(alias);
++    const dependent = try std.mem.replaceOwned(u8, a, alias, site, "    sta zeropage_stack_sp\n    ldy #0\n    lda (sp_alias),y\n    lda $c806\n");
++    defer a.free(dependent);
++    const result = try pass.rewrite(a, parsed.program, dependent);
++    defer if (result) |r| a.free(r);
++    try std.testing.expect(result == null);
++}
++test "transient stack writes preserve public software arena and code observers" {
++    const source = try read("examples/benchmarks/calls/nested_stack.zp64");
++    defer a.free(source);
++    for ([_][2][]const u8{
++        .{ "export fn main() void {", "export fn observer() void {}\nexport fn main() void {" },
++        .{ "export fn main() void {", "export fn main() void {const watch:*volatile u8=@ptrFromInt(0x00f7);_=watch.*;" },
++        .{ "export fn main() void {", "export fn main() void {const watch:*volatile u8=@ptrFromInt(0x081c);_=watch.*;" },
++        .{ "export fn main() void {", "export fn main() void {asm {\n nop\n}\n" },
++    }) |pair| {
++        const changed = try std.mem.replaceOwned(u8, a, source, pair[0], pair[1]);
++        defer a.free(changed);
++        const parsed = try parser.parseSource(a, changed);
++        defer parsed.deinit(a);
++        const before = try pipeline.emitBeforeTransientStackForTest(a, parsed.program);
++        defer a.free(before);
++        const result = try pass.rewrite(a, parsed.program, before);
++        defer if (result) |r| a.free(r);
++        try std.testing.expect(result == null);
++    }
++}
++
++test "transient stack overwrite proof follows every forward arm and retained witness" {
++    const source = try read("examples/benchmarks/calls/nested_stack.zp64");
++    defer a.free(source);
++    const parsed = try parser.parseSource(a, source);
++    defer parsed.deinit(a);
++    const before = try pipeline.emitBeforeTransientStackForTest(a, parsed.program);
++    defer a.free(before);
++    const site = "    sta zeropage_stack_sp\n    lda $c806\n";
++    for ([_][]const u8{
++        "    lda #$0e\n    sta zeropage_stack_sp\n    lda #$0f\n    sta zeropage_stack_sp\n",
++        "    lda $c100\n    beq alternate\n    lda #$0e\n    sta zeropage_stack_sp\n    jmp joined\nalternate:\n    lda #$0f\n    sta zeropage_stack_sp\njoined:\n",
++    }) |extra| {
++        const replacement = try std.mem.concat(a, u8, &.{ "    sta zeropage_stack_sp\n", extra, "    lda $c806\n" });
++        defer a.free(replacement);
++        const changed = try std.mem.replaceOwned(u8, a, before, site, replacement);
++        defer a.free(changed);
++        const after = try pass.rewrite(a, parsed.program, changed);
++        defer if (after) |r| a.free(r);
++        try std.testing.expect(after != null);
++        try std.testing.expectEqual(std.mem.count(u8, before, "    sta zeropage_stack_sp\n") - 1, std.mem.count(u8, after.?, "    sta zeropage_stack_sp\n"));
++    }
++    for ([_][]const u8{
++        "    lda $c100\n    beq observe\n    jmp joined\nobserve:\n    lda zeropage_stack_sp\njoined:\n",
++        "cycle:\n    lda $c100\n    beq cycle\n",
++    }) |extra| {
++        const replacement = try std.mem.concat(a, u8, &.{ "    sta zeropage_stack_sp\n", extra, "    lda $c806\n" });
++        defer a.free(replacement);
++        const changed = try std.mem.replaceOwned(u8, a, before, site, replacement);
++        defer a.free(changed);
++        const after = try pass.rewrite(a, parsed.program, changed);
++        defer if (after) |r| a.free(r);
++        try std.testing.expect(after == null);
++    }
++}

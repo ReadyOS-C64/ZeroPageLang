@@ -1,0 +1,175 @@
+--- frozen-producer/codegen/tass64/static_local_facts.zig
++++ private-alias-prototype/codegen/tass64/static_local_facts.zig
+@@ -1,7 +1,7 @@
+ const std = @import("std");
+ const ast = @import("../../ast.zig");
+ 
+-pub const Origin = enum { parameter, return_buffer, local, hidden_counter, item_capture, index_capture, payload, string_buffer, constant_array, constant_string };
++pub const Origin = enum { parameter, return_buffer, local, hidden_counter, item_capture, index_capture, payload, string_buffer, constant_array, constant_string, field_layout };
+ pub const Section = enum { static_frame, rodata };
+ pub const Shape = enum { scalar, array, structure, tagged_union, optional, pointer, string_buffer, string_constant, other };
+ pub const Spec = struct {
+@@ -20,6 +20,8 @@
+     element_width: ?u16 = null,
+     child_kind: ?[]const u8 = null,
+     child_name: ?[]const u8 = null,
++    parent_root_index: ?usize = null,
++    byte_offset_from_root: ?u32 = null,
+ };
+ 
+ // All returned data is owned independently of emitter AND Program. Resolved
+@@ -41,6 +43,8 @@
+     element_width: ?u16,
+     child_kind: ?[]const u8,
+     child_name: ?[]const u8,
++    parent_root_index: ?usize,
++    byte_offset_from_root: ?u32,
+ 
+     fn init(a: std.mem.Allocator, s: Spec, id: usize) !Root {
+         const owner = try a.dupe(u8, s.owner);
+@@ -56,7 +60,7 @@
+         const child_kind = if (s.child_kind) |n| try a.dupe(u8, n) else null;
+         errdefer if (child_kind) |n| a.free(n);
+         const child_name = if (s.child_name) |n| try a.dupe(u8, n) else null;
+-        return .{ .owner = owner, .label = label, .binding = binding, .origin = s.origin, .width = s.width, .type_kind = if (s.ty) |ty| std.meta.activeTag(ty) else null, .enum_name = enum_name, .type_name = type_name, .metadata_id = id, .loop_id = s.loop_id, .section = s.section, .shape = s.shape, .array_length = s.array_length, .element_width = s.element_width, .child_kind = child_kind, .child_name = child_name };
++        return .{ .owner = owner, .label = label, .binding = binding, .origin = s.origin, .width = s.width, .type_kind = if (s.ty) |ty| std.meta.activeTag(ty) else null, .enum_name = enum_name, .type_name = type_name, .metadata_id = id, .loop_id = s.loop_id, .section = s.section, .shape = s.shape, .array_length = s.array_length, .element_width = s.element_width, .child_kind = child_kind, .child_name = child_name, .parent_root_index = s.parent_root_index, .byte_offset_from_root = s.byte_offset_from_root };
+     }
+     fn deinit(self: Root, a: std.mem.Allocator) void {
+         a.free(self.owner);
+@@ -85,12 +89,20 @@
+ pub const Inventory = struct {
+     roots: std.ArrayList(Root) = .empty,
+     cells: std.ArrayList(Cell) = .empty,
++    fields: std.ArrayList(Root) = .empty,
+ 
+     pub fn deinit(self: *Inventory, a: std.mem.Allocator) void {
+         for (self.roots.items) |r| r.deinit(a);
+         self.roots.deinit(a);
+         self.cells.deinit(a);
++        for (self.fields.items) |r| r.deinit(a);
++        self.fields.deinit(a);
+         self.* = .{};
++    }
++    pub fn appendField(self: *Inventory, a: std.mem.Allocator, s: Spec) !void {
++        try self.fields.ensureUnusedCapacity(a, 1);
++        const owned = try Root.init(a, s, self.fields.items.len);
++        self.fields.appendAssumeCapacity(owned);
+     }
+     // Capacity/string allocation completes before commit. On OOM lengths and
+     // existing cells are unchanged; no handoff or duplicate-string leak.
+@@ -123,6 +135,7 @@
+     defer inventory.deinit(a);
+     try inventory.append(a, .{ .owner = "worker", .label = "worker_value", .binding = "value", .origin = .local, .width = 1, .ty = .{ .custom = "Mode" }, .enum_name = "Mode", .type_name = "Mode" });
+     try inventory.append(a, .{ .owner = "worker", .label = "worker_board", .binding = "board", .origin = .local, .width = 9, .ty = .{ .custom = "Board" }, .type_name = "Board", .shape = .structure, .child_kind = "custom", .child_name = "Cell" });
++    try inventory.appendField(a, .{ .owner = "worker", .label = "worker_board_cells", .binding = "board_cells", .origin = .field_layout, .width = 9, .ty = .{ .array = .{ .len = 9, .elem = .{ .scalar = .u8 } } }, .shape = .array, .array_length = 9, .element_width = 1, .child_kind = "u8" });
+     try std.testing.expectEqual(@as(usize, 2), inventory.roots.items.len);
+     try std.testing.expectEqual(@as(usize, 1), inventory.cells.items.len);
+ }
+--- frozen-producer/codegen/tass64/storage.zig
++++ private-alias-prototype/codegen/tass64/storage.zig
+@@ -987,15 +987,31 @@
+ }
+ 
+ pub fn emitStructSlots(self: anytype, function_name: []const u8, prefix: []const u8, type_name: []const u8) !void {
++    var root_index: ?usize = null;
++    if (self.static_facts) |inventory| for (inventory.roots.items, 0..) |root, index| {
++        if (std.mem.eql(u8, root.owner, function_name) and std.mem.eql(u8, root.binding, prefix)) root_index = index;
++    };
++    return emitStructSlotsWithRoot(self, function_name, prefix, type_name, root_index, 0);
++}
++fn emitStructSlotsWithRoot(self: anytype, function_name: []const u8, prefix: []const u8, type_name: []const u8, root_index: ?usize, base_offset: u32) !void {
+     const decl = self.program.findStruct(type_name) orelse return error.UnsupportedStruct;
+     try self.out.writer.print("{s}_{s}:\n", .{ function_name, prefix });
++    var field_offset = base_offset;
+     for (decl.fields) |field| {
+         const name = try std.fmt.allocPrint(self.allocator, "{s}_{s}", .{ prefix, field.name });
+         defer self.allocator.free(name);
++        if (self.static_facts) |inventory| {
++            const label = try std.fmt.allocPrint(self.allocator, "{s}_{s}", .{ function_name, name });
++            defer self.allocator.free(label);
++            var spec = try typedSpec(self, function_name, name, label, field.ty, .field_layout, null);
++            spec.parent_root_index = root_index;
++            spec.byte_offset_from_root = field_offset;
++            try inventory.appendField(self.allocator, spec);
++        }
+         switch (field.ty) {
+             .custom => |custom| {
+                 if (self.program.findStruct(custom) != null) {
+-                    try emitStructSlots(self, function_name, name, custom);
++                    try emitStructSlotsWithRoot(self, function_name, name, custom, root_index, field_offset);
+                 } else if (self.program.findUnion(custom) != null) {
+                     return error.UnsupportedStruct;
+                 } else {
+@@ -1004,6 +1020,7 @@
+             },
+             else => try emitSlot(self, function_name, name, field.ty),
+         }
++        if (self.static_facts != null) field_offset += try typeStorageBytes(self, field.ty);
+     }
+ }
+ 
+--- frozen-producer/codegen/tass64/pipeline.zig
++++ private-alias-prototype/codegen/tass64/pipeline.zig
+@@ -112,6 +112,18 @@
+         allocator.free(optimized);
+         optimized = pruned.assembly;
+     }
++    try privateAliasWrite("actual-pre-zp.asm", optimized);
++    var private_model = @import("storage_model.zig").Model.init(allocator);
++    defer private_model.deinit();
++    try private_model.collect(optimized);
++    const PrivateBinding = struct { label: []const u8, frame: usize, offset: u32 };
++    var bindings: std.ArrayList(PrivateBinding) = .empty;
++    defer bindings.deinit(allocator);
++    var binding_it = private_model.labels.iterator();
++    while (binding_it.next()) |entry| try bindings.append(allocator, .{ .label = entry.key_ptr.*, .frame = entry.value_ptr.frame, .offset = entry.value_ptr.offset });
++    const model_json = try std.json.Stringify.valueAlloc(allocator, .{ .frames = private_model.frames.items, .bindings = bindings.items }, .{ .whitespace = .indent_2 });
++    defer allocator.free(model_json);
++    try privateAliasWrite("actual-canonical-model.json", model_json);
+     if (!program.zeropage_options.zero_page.declared) return optimized;
+     defer allocator.free(optimized);
+     return try zero_page_allocation.apply(allocator, program, optimized);
+@@ -125,14 +137,25 @@
+     var emission = try emitter.emitProgramWithFacts(allocator, program, options);
+     defer emission.inventory.deinit(allocator);
+     errdefer allocator.free(emission.assembly);
+-    const json = try std.json.Stringify.valueAlloc(allocator, .{ .roots = emission.inventory.roots.items, .cells = emission.inventory.cells.items }, .{ .whitespace = .indent_2 });
++    const json = try std.json.Stringify.valueAlloc(allocator, .{ .roots = emission.inventory.roots.items, .cells = emission.inventory.cells.items, .fields = emission.inventory.fields.items }, .{ .whitespace = .indent_2 });
+     defer allocator.free(json);
+     const file = try std.Io.Dir.cwd().createFile(std.Options.debug_io, "typed-static-facts.json", .{ .truncate = true });
+     defer file.close(std.Options.debug_io);
+     try file.writeStreamingAll(std.Options.debug_io, json);
++    const graph_probe = try @import("zero_page_scalars.zig").privateGraphProbe(allocator, program);
++    defer allocator.free(graph_probe.owners);
++    const ast_json = try std.json.Stringify.valueAlloc(allocator, .{ .functions = program.functions, .type_decls = program.type_decls, .array_constants = program.array_constants, .owners = graph_probe.owners, .layout_observer = graph_probe.layout_observer }, .{ .whitespace = .indent_2 });
++    defer allocator.free(ast_json);
++    try privateAliasWrite("retained-typed-program.json", ast_json);
+     return emission.assembly;
+ }
+ 
+ pub fn finalizeAssembly(allocator: std.mem.Allocator, assembly: []u8) ![]u8 {
+     return optimizer.finalizeAssembly(allocator, assembly);
+ }
++
++fn privateAliasWrite(path: []const u8, bytes: []const u8) !void {
++    const file = try std.Io.Dir.cwd().createFile(std.Options.debug_io, path, .{ .truncate = true });
++    defer file.close(std.Options.debug_io);
++    try file.writeStreamingAll(std.Options.debug_io, bytes);
++}
+--- frozen-producer/codegen/tass64/zero_page_scalars.zig
++++ private-alias-prototype/codegen/tass64/zero_page_scalars.zig
+@@ -778,3 +778,14 @@
+         \\}
+     , facts[0..1], "f_value", "opaque_assembly");
+ }
++
++// PRIVATE read-only adapter: source names borrow Program only until JSON write.
++pub const PrivateOwnerProbe = struct { owner: []const u8, reason: ?Reason };
++pub const PrivateGraphProbe = struct { owners: []PrivateOwnerProbe, layout_observer: bool };
++pub fn privateGraphProbe(a: std.mem.Allocator, program: ast.Program) !PrivateGraphProbe {
++    var g = try Graph.init(a, program);
++    defer g.deinit();
++    const owners = try a.alloc(PrivateOwnerProbe, program.functions.len);
++    for (program.functions, 0..) |f, i| owners[i] = .{ .owner = f.name, .reason = g.ownerReason(i) };
++    return .{ .owners = owners, .layout_observer = g.layout_observer };
++}

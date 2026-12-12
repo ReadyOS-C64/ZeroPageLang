@@ -1,0 +1,49 @@
+{
+  "status": "green",
+  "mutation_cases": 5,
+  "rows": [
+    {
+      "name": "wrong-register",
+      "detected": true,
+      "final_result_registers_calls_and_io_equal": true
+    },
+    {
+      "name": "missing-assignment",
+      "detected": true,
+      "final_result_registers_calls_and_io_equal": true
+    },
+    {
+      "name": "wrong-width",
+      "detected": true,
+      "independent_allocation_audit": true
+    },
+    {
+      "name": "missing-elision-record",
+      "detected": true,
+      "independent_allocation_audit": true
+    },
+    {
+      "name": "lost-live-storage",
+      "detected": true,
+      "independent_allocation_audit": true
+    }
+  ],
+  "method": "Two native plan corruptions must fail ordered source assignments while the unchanged images retain equal final result, AXYP, generic JSR/RTS state and I/O. Three independent structural corruptions must reject the width, missing allocation identity and deletion of a retained live word. These are negative evidence, not positive paired input counts.",
+  "sha256": {
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round173/native/storage-mutations.py": "e01a8ea40d145f6156a722f75ff011ef5c1c219db00f7993bd1577ee170f8992",
+    "build/opt-after/round173/native/allocation.py": "8f0f90680d427fc21fe5031934b2bd2f820a5b906b7f38fdea93783583a83eb3",
+    "build/opt-after/round173/native/compare.cpp": "1432a6a315a9c2a5bc436d95aa61cbb1460489c3347f0ddc51030371b275f397",
+    "build/opt-after/round173/native/compare": "48ee33c6cbab0c570a547a81dcce7648609e351c00d779d2c55102e9210bfe21",
+    "build/opt-after/round173/native/primary-zeropage-static-nested-assignments.json": "6c92d98306efd7fe18feb23e216a87a47ad8797a8f7ae00abeae7d3e841bf3bb",
+    "build/opt-after/round173/native/primary-zeropage-static-nested.txt": "7df30ae2a7f71ad7deaaf439776a969c2c3583d2821114f10e2476faa41830a5",
+    "build/opt-after/round172/calls/artifacts/zeropage-static/nested/workload.prg": "10de18d876b374242106c56d4067f56c4f70a25f479e91f4ebacc183eed40a31",
+    "build/opt-after/round173/calls/artifacts/zeropage-static/nested/workload.prg": "2386f069fe20f9a2d6b420cc58639a836c211123e56e4c28f6a7f6512d7cddc5",
+    "build/opt-after/round173/native/storage-mutations/wrong-register.txt": "64a8992040fbe6b7cf83f31ce1b8d79afab5336e767cc69d6fdb3ce9aed770ec",
+    "build/opt-after/round173/native/storage-mutations/wrong-register.log": "0462ca84f5fcb50495b3a0c637e57d6100b8ff71e2cc177446e049df2463542e",
+    "build/opt-after/round173/native/storage-mutations/missing-assignment.txt": "cb8d2235525c8db3c580be392036e30749d53627e5ea220d448fb9ea776e700a",
+    "build/opt-after/round173/native/storage-mutations/missing-assignment.log": "0462ca84f5fcb50495b3a0c637e57d6100b8ff71e2cc177446e049df2463542e",
+    "build/opt-after/round173/native/storage-mutations/wrong-width.asm": "6bee45b78f4d3e5e8646036a5cb0a0ac631a9dea7f18b570843a95ffbd88f356",
+    "build/opt-after/round173/native/storage-mutations/missing-elision-record.asm": "0cd03daf9d8ed53ad63d33ae05c6a523aaefb3034b6b5528a37773f648690f88",
+    "build/opt-after/round173/native/storage-mutations/lost-live-storage.asm": "f48c269584b5ffd5b93513d0385378509661a6079373b7d936e4ef78eebc56c2"
+  }
+}

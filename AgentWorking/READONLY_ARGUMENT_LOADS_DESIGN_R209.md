@@ -1,0 +1,12 @@
+# R209 candidate: source-complete readonly argument loads
+
+Installed R2088ad608ff… is the before compiler. Previous turn made verified progress (R207/R208 installed, measured, frozen); no blocked process or approval is pending. Main thread only. Preserve98 source/refactor inputs, all24 static/stack profiles and345 corpus baselines.
+
+Five measured packets contain two ordinary caller-word loads used only for complete formal source publications, followed immediately by LDX immediate/LDA ordinary that kill their CPU results and NZ. Add a dedicated final pass, requiring original complete u16 formal and actual local/parameter types, exact full-width readonly alias metadata, private pure closed inline owner/caller, complete canonical ordinary allocation, one logical site, no physical formal references and existing image/hardware guards. Do not broaden partial-byte aliases or stack/public/module interfaces.
+
+Replace the two register-only source publications with explicit `memory=actual` carriers under the same parameter source-event tag, preserving byte=0/1, caller/owner/formal identity and original u16 type. Each carrier observes actual mapped ordinary RAM at its source point. No shadow value supplies CPU input. Existing register-only source consumers must fail closed at these events until a real RAM liveness proof is implemented; add a CFG regression proving that barrier. No source-language feature/config flag is added. Run this pass last so existing optimizers cannot silently ignore its memory dependence.
+
+Remove only the LDX/LDA; retain exact two restoring kills. No instruction, label, source event, store or physical call lies inside the six-line packet except the two old reads, two complete publications and two kills. Old ordinary reads become independently checked ordered typed read witnesses against actual new mapped RAM; all other real data/HW journals remain unchanged. Prove exact raw CPU at packet entry/exit, every outside retained instruction and all physical/public/root boundaries. Full source oracles, all original complete word values and meaningful adverse equal-value identity/hardware controls remain necessary. All allocations/ZP/stack remain equal; nominal6B/eightcycles per hit is only a hypothesis until measured.
+
+
+Candidate now verified as R209. See [final results and exact proof scope](READONLY_ARGUMENT_LOADS_R209.md); the design wording above records the pre-acceptance requirements.

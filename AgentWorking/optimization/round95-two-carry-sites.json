@@ -1,0 +1,59 @@
+{
+  "status": "green",
+  "compiler_sha256": "bbb39cc5ba6fb92641799867e780386d9c5f7427ef301b6e867d0afbbf4a2d48",
+  "baseline_sha256": "d766acd46eb582501504868cfa00bb7a05b419201477384ec8581cd00cb0d067",
+  "corpus_changes": [],
+  "profiles": [
+    {
+      "profile": "default",
+      "prg_bytes": [
+        322,
+        321
+      ],
+      "files": {
+        "build/opt-after/round94/calibration/artifacts/odd_constant_multiply/workload.prg": "f3bc15a331f88f212fe47be28bd00e1c29e44336dc047e49dce9a8872d6cc831",
+        "build/opt-after/round94/calibration/artifacts/odd_constant_multiply/workload.prg.asm": "9b467c8d0fd5a010d4351190e22ebd124f4b408ad10db6b946875c72b1d09b99",
+        "build/opt-after/round94/calibration/artifacts/odd_constant_multiply/workload.prg.labels": "e8f64ceaa85794b338c893489466d24a2d8e0bab5d64b6f7456efcdf3425f962",
+        "build/opt-after/round94/calibration/artifacts/odd_constant_multiply/workload.prg.zpmap.json": "9f368ce74d4209797457930ef99ccdd44465f6f6805a1dbbe4c0dab78e9f959d",
+        "build/opt-after/round95/calibration/artifacts/odd_constant_multiply/workload.prg": "0eaf05941261b273de3d2ea10257529defc26822babc7c18fa0fc2bdee15b924",
+        "build/opt-after/round95/calibration/artifacts/odd_constant_multiply/workload.prg.asm": "dc239f20e6cfee30641b5e3be7c48fa701206eaf83b111c658b035f5a8218a45",
+        "build/opt-after/round95/calibration/artifacts/odd_constant_multiply/workload.prg.labels": "f74b74e878fa8ab33e0c44ab5c9b39198e5a1b80b44c4282336c991ff2d27ed6",
+        "build/opt-after/round95/calibration/artifacts/odd_constant_multiply/workload.prg.zpmap.json": "be49ac071720658f9846a261d9d321aa8aab26e9b5da68aebfc8ece513685628"
+      }
+    },
+    {
+      "profile": "managed",
+      "prg_bytes": [
+        358,
+        357
+      ],
+      "files": {
+        "build/opt-after/round95/managed-calibration/r94/workload.prg": "4d7dbb03b50f8670924d136d1340b9473276ae25a5258ac27e6088f36cbf7656",
+        "build/opt-after/round95/managed-calibration/r94/workload.prg.asm": "74c52985d0459f86449d59d19007fb9772ea6e47a26dcb730babf7008730cb20",
+        "build/opt-after/round95/managed-calibration/r94/workload.prg.labels": "ed601c4069892447c46657fceecbf632f4917ecb89e37777a0ece2b8d989c214",
+        "build/opt-after/round95/managed-calibration/r94/workload.prg.zpmap.json": "b8daa02195cfa3792747898a9080808633680bd42adb1614bf20f5ce00b9cc45",
+        "build/opt-after/round95/managed-calibration/r95/workload.prg": "3f5c6de7b7d3cca9b2a2797fed31b6b98b01fe3b696faed263cccc52027893d0",
+        "build/opt-after/round95/managed-calibration/r95/workload.prg.asm": "b82c6ae5059e4f765408545fdb138fb0029fd0f3e6760cf5f26d78e81a990686",
+        "build/opt-after/round95/managed-calibration/r95/workload.prg.labels": "59139a18c2046622ebcbaa63296b46a5c064c68fe483fea5120c191c6d22b992",
+        "build/opt-after/round95/managed-calibration/r95/workload.prg.zpmap.json": "73dc03772e163d1938a1fe5db3bff8d1d92781118b839bac1e10e3a7f7ac82d7"
+      }
+    },
+    {
+      "profile": "vice",
+      "prg_bytes": [
+        452,
+        451
+      ],
+      "files": {
+        "build/opt-after/round95/vice/baseline.prg": "66bc6f1b9af34ff0b04ab3333597cf1fa264ae8fe0717a42c822276b518397dc",
+        "build/opt-after/round95/vice/baseline.prg.asm": "1bb4397164921e45f9256dda46abb262aa74589feddd6ff4b9360f5cc73a5f89",
+        "build/opt-after/round95/vice/baseline.prg.labels": "01284fde85208050ea27e5686f758b0b704edd03e91d66472af02f077e99ffd8",
+        "build/opt-after/round95/vice/baseline.prg.zpmap.json": "30ee20ab771ca2ced41fe334b8ec2481994b778f8929bbbd18d69da8743e3196",
+        "build/opt-after/round95/vice/two_carry.prg": "7e6cf63f1dafe71dbfab14b25224319ab61369d4b65d511bfeb6f9a667c0198f",
+        "build/opt-after/round95/vice/two_carry.prg.asm": "fe3908b1db07363fa051fb2bbd08ddd81bc33abc5f73e4cd8c6ff0e473a29d69",
+        "build/opt-after/round95/vice/two_carry.prg.labels": "c3aeedeffd99d949c0b08cbfd9bfa8bce31094dc163775fc97f0131091657861",
+        "build/opt-after/round95/vice/two_carry.prg.zpmap.json": "956cc5469a4784b7af8a5003b8d1e7ff0921604fbb544cd8574914f649e46ff3"
+      }
+    }
+  ]
+}

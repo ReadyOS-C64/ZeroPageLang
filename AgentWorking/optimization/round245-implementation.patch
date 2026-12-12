@@ -1,0 +1,378 @@
+--- a/src/codegen/tass64/loop_capture_high.zig
++++ b/src/codegen/tass64/loop_capture_high.zig
+@@ -0,0 +1,175 @@
++const std = @import("std");
++const ast = @import("../../ast.zig");
++const machine = @import("instruction.zig");
++const layout = @import("branch_layout.zig");
++const storage = @import("storage_model.zig");
++const regions = @import("regional_control.zig");
++const loops = @import("loop_invariants.zig");
++const formals = @import("loop_formal_invariants.zig");
++fn same(a: []const u8, b: []const u8) bool {
++    return std.mem.eql(u8, a, b);
++}
++fn trim(s: []const u8) []const u8 {
++    return std.mem.trim(u8, s, " \t\r");
++}
++fn direct(node: layout.Line, op: machine.Op, name: []const u8, offset: i32) bool {
++    const inst = machine.Instruction.parse(node.text) orelse return false;
++    return inst.op == op and inst.operand == .direct and same(inst.operand.direct.name, name) and inst.operand.direct.offset == offset;
++}
++fn immediate(node: layout.Line, op: machine.Op, value: u32) bool {
++    const inst = machine.Instruction.parse(node.text) orelse return false;
++    return inst.op == op and inst.operand == .immediate and machine.integer(inst.operand.immediate) == value;
++}
++fn deadZero(graph: layout.Analysis, first: usize, end: usize) bool {
++    var code: [16]machine.Instruction = undefined;
++    var count: usize = 0;
++    for (graph.nodes.items[first..end]) |node| {
++        if (layout.label(node.text) != null) break;
++        const inst = machine.Instruction.parse(node.text) orelse break;
++        if (count == code.len) break;
++        code[count] = inst;
++        count += 1;
++        if (machine.outputsDeadBeforeRead(code[0..count], machine.a | machine.nz)) return true;
++        if (inst.op == .jsr or inst.op == .rts or inst.op == .jmp or layout.conditional(inst.op)) break;
++    }
++    return false;
++}
++fn rewriteOne(allocator: std.mem.Allocator, program: ast.Program, assembly: []const u8) !?[]u8 {
++    var arena = std.heap.ArenaAllocator.init(allocator);
++    defer arena.deinit();
++    const a = arena.allocator();
++    const context = try regions.prepare(a, program, assembly) orelse return null;
++    const functions = try loops.collectFunctions(a, context.lines);
++    var cursor: usize = 0;
++    while (cursor < context.lines.len) : (cursor += 1) {
++        const owner = storage.sectionOwner(trim(context.lines[cursor]), "code") orelse continue;
++        const f = program.findFunction(owner) orelse continue;
++        var end = cursor + 1;
++        while (end < context.lines.len and !std.mem.startsWith(u8, trim(context.lines[end]), "; zeropage_section_end ")) : (end += 1) {}
++        if (end == context.lines.len) return null;
++        const graph = try layout.parseForSize(a, try std.mem.join(a, "\n", context.lines[cursor .. end + 1]));
++        if (!context.admits(owner, cursor, end, graph)) continue;
++        const function = for (functions.items) |one| {
++            if (same(one.name, owner)) break one;
++        } else continue;
++        for (f.body) |stmt| {
++            if (stmt != .for_stmt) continue;
++            const loop = stmt.for_stmt;
++            if (loop.source != .range or loop.source.range != .int or loop.source.range.int < 2 or loop.source.range.int > 255 or loop.item_name == null) continue;
++            const capture = try std.fmt.allocPrint(a, "{s}_{s}", .{ owner, loop.item_name.? });
++            const capture_loc = context.model.resolveObject(.{ .name = capture }, 2) orelse continue;
++            const high = storage.Location{ .frame = capture_loc.frame, .offset = capture_loc.offset + 1 };
++            if (!same(context.model.frames.items[capture_loc.frame].owner, owner) or !formals.protectedOrigins(context, high)) continue;
++            const top_name = try std.fmt.allocPrint(a, "for_{d}_top", .{loop.id});
++            const body_name = try std.fmt.allocPrint(a, "for_{d}_body", .{loop.id});
++            const next_name = try std.fmt.allocPrint(a, "for_{d}_next", .{loop.id});
++            const done_name = try std.fmt.allocPrint(a, "for_{d}_done", .{loop.id});
++            const top = graph.target(top_name) orelse continue;
++            const body = graph.target(body_name) orelse continue;
++            const next = graph.target(next_name) orelse continue;
++            const done = graph.target(done_name) orelse continue;
++            const ns = graph.nodes.items;
++            if (top < 3 or body <= top or next <= body + 4 or done != next + 3 or !direct(ns[body + 1], .sta, capture, 0) or !immediate(ns[body + 2], .lda, 0) or !direct(ns[body + 3], .sta, capture, 1)) continue;
++            const marker = try std.fmt.allocPrint(a, "; zeropage_loop_capture source={s}", .{capture});
++            var marked = false;
++            for (graph.raw.items[ns[body].index + 1 .. ns[body + 1].index]) |raw| if (same(trim(raw), marker)) {
++                marked = true;
++            };
++            if (!marked) continue;
++            const index_inst = machine.Instruction.parse(ns[top + 1].text) orelse continue;
++            if (index_inst.op != .lda or index_inst.operand != .direct or index_inst.operand.direct.offset != 0) continue;
++            const index = index_inst.operand.direct.name;
++            const index_loc = context.model.resolveObject(.{ .name = index }, 2) orelse continue;
++            if (!same(context.model.frames.items[index_loc.frame].owner, owner) or !context.model.disjoint(index_loc, 2, capture_loc, 2) or !formals.protectedOrigins(context, index_loc)) continue;
++            if (!immediate(ns[top - 3], .lda, 0) or !direct(ns[top - 2], .sta, index, 0) or !direct(ns[top - 1], .sta, index, 1) or !immediate(ns[top + 2], .cmp, loop.source.range.int) or !direct(ns[next + 1], .inc, index, 0) or !direct(ns[next + 2], .jmp, top_name, 0)) continue;
++            if (!((body == top + 4 and direct(ns[top + 3], .bcs, done_name, 0)) or (body == top + 5 and direct(ns[top + 3], .bcc, body_name, 0) and direct(ns[top + 4], .jmp, done_name, 0)))) continue;
++            var safe = true;
++            for (ns, 0..) |node, at| {
++                const inst = machine.Instruction.parse(node.text) orelse continue;
++                if (inst.op != .jsr and inst.op != .jmp and !layout.conditional(inst.op)) continue;
++                if (inst.operand != .direct or inst.operand.direct.offset != 0) {
++                    safe = false;
++                    break;
++                }
++                if (graph.target(inst.operand.direct.name)) |to| {
++                    if (to >= top and to < done and (at < top or at >= done)) safe = false;
++                    if (to == top and at != next + 2) safe = false;
++                    if (to > body and to <= body + 3) safe = false; // no bypass of first capture publication.
++                }
++            }
++            if (!safe) continue;
++            // The crossed prefix is only the known counter header and low
++            // capture store, all disjoint from this complete word's high byte.
++            var protected: std.ArrayList(formals.Protected) = .empty;
++            try protected.appendSlice(a, &.{ .{ .location = high, .width = 1 }, .{ .location = index_loc, .width = 2 } });
++            for (f.params) |param| if (param.ty == .pointer) {
++                const pointer = try std.fmt.allocPrint(a, "{s}_{s}", .{ owner, param.name });
++                const loc = context.model.resolveObject(.{ .name = pointer }, 2) orelse {
++                    safe = false;
++                    break;
++                };
++                if (!formals.protectedOrigins(context, loc)) {
++                    safe = false;
++                    break;
++                }
++                try protected.append(a, .{ .location = loc, .width = 2 });
++            };
++            const indirect = try a.alloc(bool, ns.len);
++            @memset(indirect, false);
++            for (ns[body + 1 .. next], body + 1..) |node, at| {
++                const inst = machine.Instruction.parse(node.text) orelse continue;
++                if (inst.effects().memory == .write and inst.operand == .indirect) {
++                    if (loop.body.len == 0 or loop.body[0] != .var_decl or !try formals.sourceIndirect(a, context, graph, f, loop.body, loop.body[0].var_decl.name, at)) {
++                        safe = false;
++                        break;
++                    }
++                    indirect[at] = true;
++                }
++            }
++            if (!safe or !try formals.writesSafe(a, context, graph, functions.items, function, body + 1, next, &.{body + 3}, protected.items, indirect)) continue;
++            const drop_zero = deadZero(graph, body + 4, next);
++            const padding: usize = if (drop_zero) 2 else 0;
++            // Retained endpoints move by 0,+3 or -padding. Every branch span
++            // must be non-growing, with no entry into the removed packet.
++            for (ns, 0..) |node, from| {
++                const inst = machine.Instruction.parse(node.text) orelse continue;
++                if (!layout.conditional(inst.op)) continue;
++                const to = graph.target(inst.operand.direct.name) orelse {
++                    safe = false;
++                    break;
++                };
++                const fd: i8 = if (from < top) 0 else if (from < body + 4) 3 else -@as(i8, @intCast(padding));
++                const td: i8 = if (to < top) 0 else if (to < body + 4) 3 else -@as(i8, @intCast(padding));
++                if ((to > from and td > fd) or (to < from and fd > td)) safe = false;
++            }
++            if (!safe) continue;
++            var out: std.Io.Writer.Allocating = .init(a);
++            for (graph.raw.items, 0..) |raw, at| {
++                if (at == ns[body + 3].index or (drop_zero and at == ns[body + 2].index)) continue;
++                try out.writer.print("{s}\n", .{raw});
++                if (at == ns[top - 1].index) try out.writer.print("; invariant loop capture high owner={s} source={s} counter={s} count={d} width=2 high=1 dead_zero={d} padding={d}\n    sta {s}+1\n", .{ owner, capture, index, loop.source.range.int, @intFromBool(drop_zero), padding, capture });
++            }
++            if (!context.admits(owner, cursor, end, try layout.parseForSize(a, out.written()))) continue;
++            var full: std.Io.Writer.Allocating = .init(a);
++            for (context.lines[0..cursor]) |raw| try full.writer.print("{s}\n", .{raw});
++            try full.writer.writeAll(out.written());
++            if (padding != 0) try full.writer.print("; fixed-extent loop capture padding owner={s} bytes={d}\n    .fill {d},0\n", .{ owner, padding, padding });
++            for (context.lines[end + 1 ..]) |raw| try full.writer.print("{s}\n", .{raw});
++            return try allocator.dupe(u8, full.written());
++        }
++        cursor = end;
++    }
++    return null;
++}
++
++/// Each successful step removes an original body high-publication packet;
++/// rebuild the shared certificate and continue across all eligible loops.
++pub fn rewrite(allocator: std.mem.Allocator, program: ast.Program, assembly: []const u8) !?[]u8 {
++    var result: ?[]u8 = null;
++    errdefer if (result) |text| allocator.free(text);
++    while (try rewriteOne(allocator, program, result orelse assembly)) |next| {
++        if (result) |text| allocator.free(text);
++        result = next;
++    }
++    return result;
++}
+--- a/src/codegen/tass64/pipeline.zig
++++ b/src/codegen/tass64/pipeline.zig
+@@ -98,7 +98,11 @@
+ 
+ // The final-only bypass is an internal test view of earlier value passes.
+ // Ordinary CLI emission always uses .final and includes structural recurrence.
+-const Stop = enum { before_unreachable, before_single_call_leaf, without_closed_recurrence, without_closed_affine, before_stack_affine, before_regional_pointer, before_selector_word_add, before_loop_stack, before_regional_control, without_regional_boolean, before_regional_ram, before_transient_stack, before_stack_prefix, before_loop_formals, before_loop_bytes, before_membership, final };
++const Stop = enum { before_unreachable, before_single_call_leaf, without_closed_recurrence, without_closed_affine, before_stack_affine, before_regional_pointer, before_selector_word_add, before_loop_stack, before_regional_control, without_regional_boolean, before_regional_ram, before_transient_stack, before_stack_prefix, before_loop_formals, before_loop_bytes, before_membership, before_capture_high, final };
++
++pub fn emitBeforeCaptureHighForTest(allocator: std.mem.Allocator, program: ast.Program) ![]u8 {
++    return emitProgramInternal(allocator, program, .{}, null, .before_capture_high);
++}
+ 
+ pub fn emitBeforeMembershipForTest(allocator: std.mem.Allocator, program: ast.Program) ![]u8 {
+     return emitProgramInternal(allocator, program, .{}, null, .before_membership);
+@@ -1122,6 +1126,15 @@
+         return err;
+     };
+     if (membership) |text| {
++        allocator.free(optimized);
++        optimized = text;
++    }
++    if (@import("builtin").is_test and stop == .before_capture_high) return optimized;
++    const capture_high = @import("loop_capture_high.zig").rewrite(allocator, program, optimized) catch |err| {
++        allocator.free(optimized);
++        return err;
++    };
++    if (capture_high) |text| {
+         allocator.free(optimized);
+         optimized = text;
+     }
+--- a/src/loop_capture_high_tests.zig
++++ b/src/loop_capture_high_tests.zig
+@@ -0,0 +1,131 @@
++const std = @import("std");
++const parser = @import("parser.zig");
++const pipeline = @import("codegen/tass64/pipeline.zig");
++const pass = @import("codegen/tass64/loop_capture_high.zig");
++const a = std.testing.allocator;
++fn read(path: []const u8) ![]u8 {
++    return std.Io.Dir.cwd().readFileAlloc(std.testing.io, path, a, .limited(65536));
++}
++test "capture high hoist keeps original complete source calls and full words" {
++    for ([_][]const u8{ "sampleapps/tictactoe/tictactoe.zp64", "sampleapps/tictactoe/tictactoe_idiomatic.zp64" }) |path| {
++        const source = try read(path);
++        defer a.free(source);
++        const parsed = try parser.parseSource(a, source);
++        defer parsed.deinit(a);
++        const original = try std.json.Stringify.valueAlloc(a, parsed.program.functions, .{});
++        defer a.free(original);
++        const before = try pipeline.emitBeforeCaptureHighForTest(a, parsed.program);
++        defer a.free(before);
++        const after = try pipeline.emitProgram(a, parsed.program);
++        defer a.free(after);
++        try std.testing.expect(std.mem.indexOf(u8, after, "; invariant loop capture high owner=drawCell source=drawCell_pixel counter=drawCell_for_8_index count=9 width=2 high=1 dead_zero=1 padding=2") != null);
++        try std.testing.expectEqual(@as(usize, 1), std.mem.count(u8, after, "    sta drawCell_pixel+1\n"));
++        try std.testing.expect(std.mem.indexOf(u8, after, "drawCell_pixel:\n    .word 0") != null);
++        for (parsed.program.functions) |f| {
++            const call = try std.fmt.allocPrint(a, "    jsr {s}\n", .{f.name});
++            defer a.free(call);
++            try std.testing.expectEqual(std.mem.count(u8, before, call), std.mem.count(u8, after, call));
++        }
++        const final = try std.json.Stringify.valueAlloc(a, parsed.program.functions, .{});
++        defer a.free(final);
++        try std.testing.expectEqualStrings(original, final);
++        const again = try pass.rewrite(a, parsed.program, after);
++        defer if (again) |s| a.free(s);
++        try std.testing.expect(again == null);
++    }
++}
++test "capture high hoist rejects clobbers bad counter packet entries and origins" {
++    const source = try read("sampleapps/tictactoe/tictactoe.zp64");
++    defer a.free(source);
++    const parsed = try parser.parseSource(a, source);
++    defer parsed.deinit(a);
++    const before = try pipeline.emitBeforeCaptureHighForTest(a, parsed.program);
++    defer a.free(before);
++    for ([_][2][]const u8{
++        .{ "glyphFilled:\n", "glyphFilled:\n    sta drawCell_pixel+1\n" },
++        .{ "glyphFilled:\n", "glyphFilled:\n    sta drawCell_for_8_index\n" },
++        .{ "glyphFilled:\n", "glyphFilled:\n    sta drawCell_screen\n" },
++        .{ "glyphFilled:\n", "glyphFilled:\n    lda $df00\n" },
++        .{ "    sta drawCell_pixel+1\n", "    stx drawCell_pixel+1\n" },
++        .{ "    sta drawCell_pixel+1\n", "    sta drawCell_pixel+1\n    sta drawCell_pixel+1\n" },
++        .{ "    lda #0\n    sta drawCell_pixel+1", "    lda #1\n    sta drawCell_pixel+1" },
++        .{ "    sta drawCell_for_8_index+1\n", "    sta drawCell_pixel+1\n" },
++        .{ "    adc drawCell_screen+1\n", "    adc drawCell_pixel+1\n" },
++        .{ "    jsr drawCell\n", "    jsr for_8_top\n" },
++        .{ "drawCell:\n", "drawCell:\n    jmp for_8_top\n" },
++    }) |pair| {
++        try std.testing.expect(std.mem.indexOf(u8, before, pair[0]) != null);
++        const changed = try std.mem.replaceOwned(u8, a, before, pair[0], pair[1]);
++        defer a.free(changed);
++        const result = try pass.rewrite(a, parsed.program, changed);
++        defer if (result) |s| a.free(s);
++        try std.testing.expect(result == null);
++    }
++}
++test "capture high hoist retains zero producer when accumulator is observed" {
++    const source = try read("sampleapps/tictactoe/tictactoe.zp64");
++    defer a.free(source);
++    const parsed = try parser.parseSource(a, source);
++    defer parsed.deinit(a);
++    const before = try pipeline.emitBeforeCaptureHighForTest(a, parsed.program);
++    defer a.free(before);
++    const changed = try std.mem.replaceOwned(u8, a, before, "    sta drawCell_pixel+1\n", "    sta drawCell_pixel+1\n    sta drawCell_chosen_color\n");
++    defer a.free(changed);
++    const result = try pass.rewrite(a, parsed.program, changed) orelse return error.ExpectedHoist;
++    defer a.free(result);
++    try std.testing.expect(std.mem.indexOf(u8, result, "count=9 width=2 high=1 dead_zero=0 padding=0") != null);
++    try std.testing.expect(std.mem.indexOf(u8, result, "    sta drawCell_pixel\n    lda #0\n    sta drawCell_chosen_color\n") != null);
++}
++test "capture high hoist revalidates and transforms multiple private loops" {
++    const source = try read("sampleapps/tictactoe/tictactoe.zp64");
++    defer a.free(source);
++    const first = std.mem.indexOf(u8, source, "fn drawCell(").?;
++    const end = std.mem.indexOf(u8, source, "fn drawBoard(").?;
++    const clone = try std.mem.replaceOwned(u8, a, source[first..end], "fn drawCell(", "fn drawCellMirror(");
++    defer a.free(clone);
++    const combined = try std.mem.concat(a, u8, &.{ source[0..end], clone, source[end..] });
++    defer a.free(combined);
++    const original_call = "        drawCell(screen, color, board.cells[i], i, cursor);";
++    const changed = try std.mem.replaceOwned(u8, a, combined, original_call, original_call ++ "\n        drawCellMirror(screen, color, board.cells[i], i, cursor);");
++    defer a.free(changed);
++    const parsed = try parser.parseSource(a, changed);
++    defer parsed.deinit(a);
++    const before = try pipeline.emitBeforeCaptureHighForTest(a, parsed.program);
++    defer a.free(before);
++    const result = try pass.rewrite(a, parsed.program, before) orelse return error.ExpectedHoist;
++    defer a.free(result);
++    for ([_][]const u8{ "drawCell", "drawCellMirror" }) |name| {
++        const marker = try std.fmt.allocPrint(a, "; invariant loop capture high owner={s} source={s}_pixel", .{ name, name });
++        defer a.free(marker);
++        try std.testing.expect(std.mem.indexOf(u8, result, marker) != null);
++        const store = try std.fmt.allocPrint(a, "    sta {s}_pixel+1\n", .{name});
++        defer a.free(store);
++        try std.testing.expectEqual(@as(usize, 1), std.mem.count(u8, result, store));
++    }
++}
++test "capture high hoist retains public zero-trip wide-trip and observer source fallbacks" {
++    const source = try read("sampleapps/tictactoe/tictactoe_idiomatic.zp64");
++    defer a.free(source);
++    for ([_][2][]const u8{
++        .{ "fn drawCell(", "export fn drawCell(" },
++        .{ "for (0..9) |pixel|", "for (0..0) |pixel|" },
++        .{ "for (0..9) |pixel|", "for (0..256) |pixel|" },
++        .{ "    lda @color", "    lda $0100" },
++        .{ "export fn main() void {", "export fn main() void {const watch:*volatile u8=@ptrFromInt(0x081c);_=watch.*;" },
++    }) |pair| {
++        try std.testing.expect(std.mem.indexOf(u8, source, pair[0]) != null);
++        const changed = try std.mem.replaceOwned(u8, a, source, pair[0], pair[1]);
++        defer a.free(changed);
++        if (std.mem.indexOf(u8, pair[1], "0..256") != null) {
++            try std.testing.expectError(error.UnsupportedForRange, parser.parseSource(a, changed));
++            continue;
++        }
++        const parsed = try parser.parseSource(a, changed);
++        defer parsed.deinit(a);
++        const before = try pipeline.emitBeforeCaptureHighForTest(a, parsed.program);
++        defer a.free(before);
++        const result = try pass.rewrite(a, parsed.program, before);
++        defer if (result) |s| a.free(s);
++        try std.testing.expect(result == null);
++    }
++}
+--- a/src/parser.zig
++++ b/src/parser.zig
+@@ -3518,6 +3518,7 @@
+         else
+             return error.UnsupportedBuiltin;
+ 
++        errdefer ast.freeStmt(self.allocator, .{ .test6502 = call });
+         try self.expect(.r_paren);
+         try self.expect(.semicolon);
+         return .{ .test6502 = call };
+--- a/src/parser_error_cleanup_tests.zig
++++ b/src/parser_error_cleanup_tests.zig
+@@ -0,0 +1,11 @@
++const std = @import("std");
++const parser = @import("parser.zig");
++
++test "rejected test6502 postfix expression releases the already parsed assertion" {
++    const a = std.testing.allocator;
++    const source = try std.Io.Dir.cwd().readFileAlloc(std.testing.io, "tests/fixtures/emu/lang/fail_compile/array_address_of.zp64", a, .limited(65536));
++    defer a.free(source);
++    // Valid Zig syntax, unsupported ZeroPage postfix expression. The parsed
++    // dereference expression already owns a child before ')' is rejected.
++    try std.testing.expectError(error.UnexpectedToken, parser.parseSource(a, source));
++}
+--- a/src/root.zig
++++ b/src/root.zig
+@@ -18,6 +18,8 @@
+     _ = @import("loop_formal_invariant_tests.zig");
+     _ = @import("loop_formal_byte_tests.zig");
+     _ = @import("parity_membership_tests.zig");
++    _ = @import("loop_capture_high_tests.zig");
++    _ = @import("parser_error_cleanup_tests.zig");
+     _ = @import("regional_ram_availability_tests.zig");
+     _ = @import("codegen/tass64/leaf_region_layout.zig");
+     _ = @import("codegen/tass64/selected_byte_register.zig");

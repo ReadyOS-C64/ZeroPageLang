@@ -1,0 +1,63 @@
+{
+  "status": "accepted",
+  "compiler_sha256": "42ffbb55a8e36685e83bce18fe216244122c405567d555a251af9615e5c4996b",
+  "baseline_sha256": "43fb5000aefbb599cfc53be8cf6c38d989d888e5f5f007406834daeba3fd0036",
+  "units": 920,
+  "host": {
+    "language": 186,
+    "compile_fail": 546,
+    "runtime_fail": 7,
+    "smoke": 109
+  },
+  "section_fixtures": 74,
+  "demos": 96,
+  "sample_apps": 2,
+  "report_tests": 8,
+  "calibration_cases": 313,
+  "native": {
+    "sites": 36,
+    "cases": 4718592,
+    "decimal": 2359296
+  },
+  "vice": {
+    "fresh_and_refreshed_steps": 29,
+    "exact_standard_inputs": 97,
+    "exact_prior_focused_inputs": 19,
+    "refreshed_prior_focused_inputs": 3
+  },
+  "artifacts": {
+    "AgentWorking/optimization/round73-native-verification.json": "889c8dd9de24ecb2093a1550aa855adc0736ced7f8553af686dcc5a07b125d75",
+    "AgentWorking/optimization/round73-calibration.json": "81aa28d70159eebff781219c014ccc57fc983860149fbb90715d6e53c9eed6f0",
+    "build/opt-after/round73/next-word-add-load/replay.json": "dcac17a6de5d5727116fbd67fcd673201a68c1043522d11247993ae53a882a98",
+    "AgentWorking/WORD_SHIFT_LOAD.md": "ace24c13b318a6e99dec7ee0ffcda404b55eaed3790b57a06b1cfba8347a3dcb",
+    "build/opt-after/round73/accept.py": "1dcf45b3fa2eea488686803ca20bdb502a9d830d88fd3310aef00ce61564f9c5",
+    "build/opt-after/round73/tdd-before.log": "3128764f152388c5f95ee65ef6711e49cb7596ab3b19975bbfb5cc3f3c3934cb",
+    "build/opt-after/round73/corpus-freeze.log": "169509d56997cc57578a6986531b9e74cb59b2db0109044cc2fd3a1bb85fc53e",
+    "build/opt-after/round73/calibration/proof.json": "81aa28d70159eebff781219c014ccc57fc983860149fbb90715d6e53c9eed6f0",
+    "build/opt-after/round73/calibration/measurements.json": "79a785626605a8aff53901f29245ad68483d96da44ab98a5e2fc6c7db4d121ef",
+    "build/opt-after/round73/vice-verification.log": "78e83208ea5b8e35fada11da867500444aff4951ab8dd420594807e84173246d",
+    "build/opt-after/round73/verify_actual.py": "ef8d1fc30828a823f2683c242419fd20fd63dca35f16d16efd37330b86c1437b",
+    "build/opt-after/round73/profile_word_add_load.py": "aa7260e0c7c3c0da2809b823667403e84a097dafbb4cbbd09ee998bb2e12a300",
+    "build/opt-after/round73/diagnostic/declines.log": "f120763c66f521c44bcae1577d19655e655c91943b9857bfe67c9cbb81a4e86b",
+    "build/opt-after/round73/gates-before-expectation.err": "fef211af243ecbe73f19a6cf5590a45240701a8ef8f8fe5a1a4a34ff8a677283",
+    "build/opt-after/round73/host-before-expectation.log": "40c50078bded070c11844f1d8066b7bdfd1593c8a3a74e907f5c47074ef02b9c",
+    "build/opt-after/round73/native-verification.log": "4758f0e4f308cdaffe3893d9f3412c28595806c30b3f0763d6e155db9cc43d4b",
+    "build/opt-after/round73/gates.err": "dc4c03068abce76f6a34788c3fd3a8b1ca5d2156d0634bea78749134658ff538",
+    "build/opt-after/round73/gates.log": "e1a36903d572e851555388a814ec33f87c6348d738ba410c4f9a0ee63a5bf8c9",
+    "build/opt-after/round73/section-markers.log": "0f137bd440ad0efd19add80895a895510d0873dcd9bf6fa2c488fff38a4c749a",
+    "build/opt-after/round73/host.log": "40c50078bded070c11844f1d8066b7bdfd1593c8a3a74e907f5c47074ef02b9c",
+    "build/opt-after/round73/host.err": "492a1f3c125b83c8f96d9fab1b68ce873ae416e8664eacfcafc40574a16c02af",
+    "build/opt-after/round73/tdd.log": "b6aeb89ee2c945515f72c397406bdc4faecda5cdda0078cc33e870c0e131dfe5",
+    "build/opt-after/round73/sampleapps.log": "b20d26f493ccceb35594352464323b0ff564a874225a37814c43d7442ecb939b",
+    "AgentWorking/optimization/round73-before.jsonl": "c5c82e9a7749ec13d785730ed2675cbf32d00d903a4c16835d04c525d676d499",
+    "AgentWorking/optimization/round73-after.jsonl": "e01c22075ac6868c29565ccdc9b1763dcdc1cf1cdf060bcb6d154cfb93bb4714",
+    "AgentWorking/optimization/round3-before-to-round73.md": "441bb9dfc1c6935f32c8243dd8cea97f423225995204287926565be2ae8c2ab1",
+    "AgentWorking/optimization/round73-corpus-invariants.json": "169509d56997cc57578a6986531b9e74cb59b2db0109044cc2fd3a1bb85fc53e",
+    "AgentWorking/optimization/round73-cumulative-summary.json": "537c89378862b190923edb20316dad81c09e8b4e9c30268fb31a21e741e96767",
+    "AgentWorking/optimization/round73-source-freeze.json": "ff19bfc2dfa334f8d9cd4ae1dea3979608a4132e1e267299c708b94ae55f98ed",
+    "AgentWorking/optimization/round73-vice-verification.json": "f16317686366499aa1b3f5d9be6f2a95c0231dc353713ebbced538234b2dafbd",
+    "AgentWorking/optimization/round73-vice-word-shift.json": "06b5f144eb6391cf9739949d48c6e777665fbdccc8e7cd0438ed2267611d1ec4",
+    "AgentWorking/optimization/round73-comparison.md": "93b04beb60da7237ae7e3b80e21a08daf3d287af31ba0d735f8ba15291873807",
+    "AgentWorking/optimization/round74-before.jsonl": "dfd5ae219450d919e1351f40b404e111752741497343ce6dbaa78854d0a86263"
+  }
+}

@@ -1,0 +1,182 @@
+{
+  "cases": 786432,
+  "rows": [
+    {
+      "mode": "known",
+      "function": "eq",
+      "literal": 256,
+      "cases": 65536,
+      "frames": [
+        4,
+        2
+      ],
+      "cycles": [
+        2228990,
+        1049854
+      ]
+    },
+    {
+      "mode": "known",
+      "function": "ne",
+      "literal": 65535,
+      "cases": 65536,
+      "frames": [
+        4,
+        2
+      ],
+      "cycles": [
+        2163202,
+        918786
+      ]
+    },
+    {
+      "mode": "known",
+      "function": "lt",
+      "literal": 33024,
+      "cases": 65536,
+      "frames": [
+        4,
+        2
+      ],
+      "cycles": [
+        2162944,
+        1049088
+      ]
+    },
+    {
+      "mode": "known",
+      "function": "le",
+      "literal": 0,
+      "cases": 65536,
+      "frames": [
+        4,
+        2
+      ],
+      "cycles": [
+        2360060,
+        1180924
+      ]
+    },
+    {
+      "mode": "known",
+      "function": "gt",
+      "literal": 255,
+      "cases": 65536,
+      "frames": [
+        4,
+        2
+      ],
+      "cycles": [
+        2229503,
+        1050367
+      ]
+    },
+    {
+      "mode": "known",
+      "function": "ge",
+      "literal": 32768,
+      "cases": 65536,
+      "frames": [
+        4,
+        2
+      ],
+      "cycles": [
+        2163456,
+        984320
+      ]
+    },
+    {
+      "mode": "conflicting",
+      "function": "eq",
+      "literal": 256,
+      "cases": 65536,
+      "frames": [
+        4,
+        2
+      ],
+      "cycles": [
+        4359998,
+        1263614
+      ]
+    },
+    {
+      "mode": "conflicting",
+      "function": "ne",
+      "literal": 65535,
+      "cases": 65536,
+      "frames": [
+        4,
+        2
+      ],
+      "cycles": [
+        4228930,
+        1132546
+      ]
+    },
+    {
+      "mode": "conflicting",
+      "function": "lt",
+      "literal": 33024,
+      "cases": 65536,
+      "frames": [
+        4,
+        2
+      ],
+      "cycles": [
+        4293952,
+        1197568
+      ]
+    },
+    {
+      "mode": "conflicting",
+      "function": "le",
+      "literal": 0,
+      "cases": 65536,
+      "frames": [
+        4,
+        2
+      ],
+      "cycles": [
+        4491068,
+        1394684
+      ]
+    },
+    {
+      "mode": "conflicting",
+      "function": "gt",
+      "literal": 255,
+      "cases": 65536,
+      "frames": [
+        4,
+        2
+      ],
+      "cycles": [
+        4360511,
+        1264127
+      ]
+    },
+    {
+      "mode": "conflicting",
+      "function": "ge",
+      "literal": 32768,
+      "cases": 65536,
+      "frames": [
+        4,
+        2
+      ],
+      "cycles": [
+        4294464,
+        1198080
+      ]
+    }
+  ],
+  "sha256": {
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round147/native/literals.py": "2ce31e23038cf1982e46ae208a690b6223fdb2cc48a217f83dd71ee604057eb0",
+    "build/opt-after/round147/native/literals-known.zp64": "15e76ac6f8b5564ef324123642398c01d35e3f2cb9f0c0e43560c903634fd201",
+    "build/opt-after/round147/native/literals-known-before.prg": "a53f1bec4a529f6972f0e57e15afbe1d1f86a6dbf7df05bad720a5488d811c34",
+    "build/opt-after/round147/native/literals-known-after.prg": "2726795050480b029f0e1300dcffd2b25fa00f8034f2b76d05b33ef7af148f7e",
+    "build/opt-after/round147/native/literals-conflicting.zp64": "8b92fe214feb902003bd6ae80772fdad6d5a17d5f5048dbeb523875fbd0a5a8b",
+    "build/opt-after/round147/native/literals-conflicting-before.prg": "2abbabdacd27a2c8f909b7d42f7c1f05752c91c35f040e47cb13f8dbd79eb5a6",
+    "build/opt-after/round147/native/literals-conflicting-after.prg": "912270f2e409e5d8e957cd32c039e1eb695f6dba89a2c395ec262b3eebf5a8f6"
+  }
+}

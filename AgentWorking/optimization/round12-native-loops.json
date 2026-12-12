@@ -1,0 +1,114 @@
+{
+  "format": "zeropage-loop-equivalence-v1",
+  "status": "success",
+  "cases": 26624,
+  "decimal_cases": 13312,
+  "functions": {
+    "sumBytes": {
+      "cases": 2048,
+      "before_cycles": 845872,
+      "after_cycles": 759856,
+      "before_instructions": 239616,
+      "after_instructions": 215040,
+      "slower_cases": 0
+    },
+    "sumWords": {
+      "cases": 2048,
+      "before_cycles": 1010192,
+      "after_cycles": 924176,
+      "before_instructions": 296960,
+      "after_instructions": 272384,
+      "slower_cases": 0
+    },
+    "scalarCalls": {
+      "cases": 2048,
+      "before_cycles": 1493040,
+      "after_cycles": 1407024,
+      "before_instructions": 428032,
+      "after_instructions": 403456,
+      "slower_cases": 0
+    },
+    "nested": {
+      "cases": 2048,
+      "before_cycles": 2609296,
+      "after_cycles": 2351248,
+      "before_instructions": 739328,
+      "after_instructions": 665600,
+      "slower_cases": 0
+    },
+    "firstMatch": {
+      "cases": 4096,
+      "before_cycles": 931908,
+      "after_cycles": 802884,
+      "before_instructions": 271360,
+      "after_instructions": 234496,
+      "slower_cases": 0
+    },
+    "conditional": {
+      "cases": 4096,
+      "before_cycles": 1380400,
+      "after_cycles": 1380400,
+      "before_instructions": 405504,
+      "after_instructions": 405504,
+      "slower_cases": 0
+    },
+    "redirect": {
+      "cases": 2048,
+      "before_cycles": 1009664,
+      "after_cycles": 1009664,
+      "before_instructions": 280576,
+      "after_instructions": 280576,
+      "slower_cases": 0
+    },
+    "aliasWrite": {
+      "cases": 2048,
+      "before_cycles": 1108016,
+      "after_cycles": 1108016,
+      "before_instructions": 313344,
+      "after_instructions": 313344,
+      "slower_cases": 0
+    },
+    "clobberCall": {
+      "cases": 2048,
+      "before_cycles": 1443888,
+      "after_cycles": 1443888,
+      "before_instructions": 395264,
+      "after_instructions": 395264,
+      "slower_cases": 0
+    },
+    "volatileScan": {
+      "cases": 2048,
+      "before_cycles": 1771568,
+      "after_cycles": 1771568,
+      "before_instructions": 477184,
+      "after_instructions": 477184,
+      "slower_cases": 0
+    },
+    "emptyLoop": {
+      "cases": 2048,
+      "before_cycles": 63488,
+      "after_cycles": 63488,
+      "before_instructions": 20480,
+      "after_instructions": 20480,
+      "slower_cases": 0
+    }
+  },
+  "before_sha256": "9dda038b9594cd1ab5f2d35481d2a2ba55f326f86e56d3f8e4ec7e929df26771",
+  "after_sha256": "1b8db04e547b4937543086e50aecf3b39a56d32cf668d6f3d001361ad90d49f3",
+  "checks": [
+    "A/X/Y/P/SP",
+    "complete current function frame",
+    "input/output RAM",
+    "pointer scratch identity",
+    "host expected values in binary mode",
+    "all 256 pointer low bytes",
+    "nested loops",
+    "early returns",
+    "source reassignments",
+    "indirect alias writes",
+    "callee scratch clobbers",
+    "volatile callee",
+    "zero iterations"
+  ],
+  "cycle_scope": "Peddle CPU cycles excluding final top-level RTS"
+}

@@ -120,7 +120,9 @@ test "unreachable backend accounts for raw pointer conversions lowered to immedi
         if (index == 0) {
             try std.testing.expectEqualStrings(before, actual);
         } else {
-            try onlyRemovedInstructions(before, actual, 1);
+            // Unreachable pruning removes its instruction; late register
+            // forwarding also removes the repeated pointer-high initializer.
+            try onlyRemovedInstructions(before, actual, 2);
         }
     }
 }

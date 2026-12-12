@@ -1,0 +1,287 @@
+{
+  "rows": [
+    {
+      "source": "examples/small/22_pointer_indexing.zp64",
+      "family": "corpus",
+      "selected": 2,
+      "call_sites": 1,
+      "validated_copy_phases": 1
+    },
+    {
+      "source": "examples/small/33_reu_copy_smoke.zp64",
+      "family": "corpus",
+      "selected": 6,
+      "call_sites": 6,
+      "validated_copy_phases": 6
+    },
+    {
+      "source": "examples/small/36_far_reu_arena.zp64",
+      "family": "corpus",
+      "selected": 6,
+      "call_sites": 6,
+      "validated_copy_phases": 6
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/oscar64_active_index_chain.zp64",
+      "family": "corpus",
+      "selected": 7,
+      "call_sites": 5,
+      "validated_copy_phases": 5
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/oscar64_page_cross_copy.zp64",
+      "family": "corpus",
+      "selected": 3,
+      "call_sites": 1,
+      "validated_copy_phases": 1
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/oscar64_wide_index_rebase.zp64",
+      "family": "corpus",
+      "selected": 5,
+      "call_sites": 3,
+      "validated_copy_phases": 3
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/scalars_oscar64_active_index_chain.zp64",
+      "family": "corpus",
+      "selected": 7,
+      "call_sites": 5,
+      "validated_copy_phases": 5
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/scalars_oscar64_page_cross_copy.zp64",
+      "family": "corpus",
+      "selected": 3,
+      "call_sites": 1,
+      "validated_copy_phases": 1
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/scalars_oscar64_wide_index_rebase.zp64",
+      "family": "corpus",
+      "selected": 5,
+      "call_sites": 3,
+      "validated_copy_phases": 3
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/zero_page_oscar64_active_index_chain.zp64",
+      "family": "corpus",
+      "selected": 7,
+      "call_sites": 5,
+      "validated_copy_phases": 5
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/zero_page_oscar64_page_cross_copy.zp64",
+      "family": "corpus",
+      "selected": 3,
+      "call_sites": 1,
+      "validated_copy_phases": 1
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/optimization_reference/zero_page_oscar64_wide_index_rebase.zp64",
+      "family": "corpus",
+      "selected": 5,
+      "call_sites": 3,
+      "validated_copy_phases": 3
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/far_reu_arena.zp64",
+      "family": "corpus",
+      "selected": 10,
+      "call_sites": 10,
+      "validated_copy_phases": 10
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/abi/raw_reu_runtime.zp64",
+      "family": "corpus",
+      "selected": 9,
+      "call_sites": 9,
+      "validated_copy_phases": 9
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/pointers/many_item_pointers.zp64",
+      "family": "corpus",
+      "selected": 10,
+      "call_sites": 7,
+      "validated_copy_phases": 7
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/pointers/scalar_pointer_edges.zp64",
+      "family": "corpus",
+      "selected": 6,
+      "call_sites": 5,
+      "validated_copy_phases": 5
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/pointers/struct_pointers.zp64",
+      "family": "corpus",
+      "selected": 7,
+      "call_sites": 5,
+      "validated_copy_phases": 5
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/pointers/volatile_mmio.zp64",
+      "family": "corpus",
+      "selected": 2,
+      "call_sites": 2,
+      "validated_copy_phases": 2
+    },
+    {
+      "source": "tests/fixtures/emu/lang/pass/parity/scalars/as_casts.zp64",
+      "family": "corpus",
+      "selected": 1,
+      "call_sites": 4,
+      "validated_copy_phases": 4
+    },
+    {
+      "source": "/Users/karlprosserpp/dev/c64projects/zig64/build/zp-layout-qa-agent/sources/pure_off.zp64",
+      "family": "targeted:pure",
+      "selected": 0,
+      "call_sites": 2,
+      "validated_copy_phases": 2
+    },
+    {
+      "source": "/Users/karlprosserpp/dev/c64projects/zig64/build/zp-layout-qa-agent/sources/direct_parameter_off.zp64",
+      "family": "targeted:direct_parameter",
+      "selected": 0,
+      "call_sites": 2,
+      "validated_copy_phases": 2
+    },
+    {
+      "source": "/Users/karlprosserpp/dev/c64projects/zig64/build/zp-layout-qa-agent/sources/neighbor_off.zp64",
+      "family": "targeted:neighbor",
+      "selected": 0,
+      "call_sites": 2,
+      "validated_copy_phases": 2
+    },
+    {
+      "source": "/Users/karlprosserpp/dev/c64projects/zig64/build/zp-layout-qa-agent/sources/cross_function_off.zp64",
+      "family": "targeted:cross_function",
+      "selected": 2,
+      "call_sites": 4,
+      "validated_copy_phases": 4
+    },
+    {
+      "source": "/Users/karlprosserpp/dev/c64projects/zig64/build/zp-layout-qa-agent/sources/other_base_wrap_off.zp64",
+      "family": "targeted:other_base_wrap",
+      "selected": 0,
+      "call_sites": 2,
+      "validated_copy_phases": 2
+    },
+    {
+      "source": "/Users/karlprosserpp/dev/c64projects/zig64/build/zp-layout-qa-agent/sources/dynamic_pointer_off.zp64",
+      "family": "targeted:dynamic_pointer",
+      "selected": 1,
+      "call_sites": 2,
+      "validated_copy_phases": 2
+    },
+    {
+      "source": "/Users/karlprosserpp/dev/c64projects/zig64/build/zp-layout-qa-agent/sources/fixed_disjoint_off.zp64",
+      "family": "targeted:fixed_disjoint",
+      "selected": 0,
+      "call_sites": 2,
+      "validated_copy_phases": 2
+    },
+    {
+      "source": "/Users/karlprosserpp/dev/c64projects/zig64/build/zp-layout-qa-agent/sources/reserved_pool_off.zp64",
+      "family": "targeted:reserved_pool",
+      "selected": 0,
+      "call_sites": 2,
+      "validated_copy_phases": 2
+    },
+    {
+      "source": "/Users/karlprosserpp/dev/c64projects/zig64/build/zp-layout-qa-agent/sources/typed_pointer_value_off.zp64",
+      "family": "targeted:typed_pointer_value",
+      "selected": 1,
+      "call_sites": 3,
+      "validated_copy_phases": 3
+    },
+    {
+      "source": "/Users/karlprosserpp/dev/c64projects/zig64/build/zp-layout-qa-agent/sources/unreachable_observer_off.zp64",
+      "family": "targeted:unreachable_observer",
+      "selected": 0,
+      "call_sites": 2,
+      "validated_copy_phases": 2
+    },
+    {
+      "source": "/Users/karlprosserpp/dev/c64projects/zig64/build/zp-layout-qa-agent/sources/asm_guard_off.zp64",
+      "family": "targeted:asm_guard",
+      "selected": 0,
+      "call_sites": 2,
+      "validated_copy_phases": 2
+    },
+    {
+      "source": "/Users/karlprosserpp/dev/c64projects/zig64/build/zp-layout-qa-agent/sources/public_unknown_frontier_off.zp64",
+      "family": "targeted:public_unknown_frontier",
+      "selected": 2,
+      "call_sites": 3,
+      "validated_copy_phases": 3
+    },
+    {
+      "source": "/Users/karlprosserpp/dev/c64projects/zig64/build/zp-layout-qa-agent/sources/literal_wrap_frontier_off.zp64",
+      "family": "targeted:literal_wrap_frontier",
+      "selected": 2,
+      "call_sites": 2,
+      "validated_copy_phases": 2
+    },
+    {
+      "source": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-proof-agent/sources/separate_observer.zp64",
+      "family": "targeted-extra:separate_observer",
+      "selected": 1,
+      "call_sites": 1,
+      "validated_copy_phases": 1
+    },
+    {
+      "source": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-proof-agent/sources/computed_address_only.zp64",
+      "family": "targeted-extra:computed_address_only",
+      "selected": 2,
+      "call_sites": 1,
+      "validated_copy_phases": 1
+    },
+    {
+      "source": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-proof-agent/sources/later_pointer_read.zp64",
+      "family": "targeted-extra:later_pointer_read",
+      "selected": 0,
+      "call_sites": 1,
+      "validated_copy_phases": 1
+    },
+    {
+      "source": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-proof-agent/sources/first_volatile_read.zp64",
+      "family": "targeted-extra:first_volatile_read",
+      "selected": 1,
+      "call_sites": 1,
+      "validated_copy_phases": 1
+    },
+    {
+      "source": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-proof-agent/sources/later_volatile_read.zp64",
+      "family": "targeted-extra:later_volatile_read",
+      "selected": 0,
+      "call_sites": 1,
+      "validated_copy_phases": 1
+    },
+    {
+      "source": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-proof-agent/sources/later_call.zp64",
+      "family": "targeted-extra:later_call",
+      "selected": 0,
+      "call_sites": 1,
+      "validated_copy_phases": 1
+    },
+    {
+      "source": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-proof-agent/sources/direct_formal_escape.zp64",
+      "family": "targeted-extra:direct_formal_escape",
+      "selected": 0,
+      "call_sites": 1,
+      "validated_copy_phases": 1
+    },
+    {
+      "source": "/Users/karlprosserpp/dev/c64projects/zig64/build/argument-layout-proof-agent/sources/word_arithmetic_suffix.zp64",
+      "family": "targeted-extra:word_arithmetic_suffix",
+      "selected": 2,
+      "call_sites": 1,
+      "validated_copy_phases": 1
+    }
+  ],
+  "selected": 88,
+  "corpus_selected": 104,
+  "scope": "Actual emitted scalar call copy grammar/unique ids/indexes/exactchunks/end JSR; no production eligibility changed."
+}

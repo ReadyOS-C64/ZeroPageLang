@@ -1,0 +1,623 @@
+--- a/src/codegen/tass64/cfg_dead_values.zig
++++ b/src/codegen/tass64/cfg_dead_values.zig
+@@ -279,6 +279,42 @@
+             }
+         }
+         return if (seen == 15 and ((lhs == 1 and rhs == 2) or (lhs == 2 and rhs == 1))) 0 else null;
++    }
++    if (std.mem.eql(u8, tag, "zeropage_elided_static_allocation")) return if (fields.next() == null) 0 else null;
++    if (std.mem.eql(u8, tag, "zeropage_elided_static_local")) {
++        // Existing allocation-result description, never a source value
++        // publication or optimizer permission. Keep its exact scalar schema;
++        // actual instructions/ownership still supply every consumer fact.
++        var seen: u4 = 0;
++        var owner: []const u8 = "";
++        var binding: []const u8 = "";
++        var label: []const u8 = "";
++        while (fields.next()) |field| {
++            const eq = std.mem.indexOfScalar(u8, field, '=') orelse return null;
++            const key = field[0..eq];
++            const value = field[eq + 1 ..];
++            const bit: u4 = if (std.mem.eql(u8, key, "owner")) 1 else if (std.mem.eql(u8, key, "binding")) 2 else if (std.mem.eql(u8, key, "label")) 4 else if (std.mem.eql(u8, key, "width")) 8 else return null;
++            if (seen & bit != 0) return null;
++            seen |= bit;
++            switch (bit) {
++                1 => {
++                    if (!identifier(value)) return null;
++                    owner = value;
++                },
++                2 => {
++                    if (!identifier(value)) return null;
++                    binding = value;
++                },
++                4 => {
++                    if (!identifier(value)) return null;
++                    label = value;
++                },
++                8 => if (!std.mem.eql(u8, value, "1") and !std.mem.eql(u8, value, "2")) return null,
++                else => unreachable,
++            }
++        }
++        if (seen != 15 or label.len != owner.len + 1 + binding.len or !std.mem.startsWith(u8, label, owner) or label[owner.len] != '_' or !std.mem.eql(u8, label[owner.len + 1 ..], binding)) return null;
++        return 0;
+     }
+     const names: []const []const u8 = if (std.mem.eql(u8, tag, "zeropage_private_local_store"))
+         &.{ "owner", "binding", "label", "byte", "register" }
+@@ -1131,3 +1167,20 @@
+         try std.testing.expect(invalid.analysis.nodes.items[4].boundary);
+     }
+ }
++
++test "source-aware CFG accepts exact scalar elision allocation schema without granting value facts" {
++    try std.testing.expectEqual(@as(?u16, 0), sourceReads("; zeropage_elided_static_allocation"));
++    try std.testing.expect(!sourceNoteKnown("; zeropage_elided_static_allocation register=a"));
++    try std.testing.expectEqual(@as(?u16, 0), sourceReads("; zeropage_elided_static_local owner=main binding=aa label=main_aa width=2"));
++    try std.testing.expectEqual(@as(?u16, 0), sourceReads("; zeropage_elided_static_local width=1 label=mod_f_x binding=x owner=mod_f"));
++    for ([_][]const u8{
++        "; zeropage_elided_static_local owner=main binding=aa label=main_aa",
++        "; zeropage_elided_static_local owner=main binding=aa label=other_aa width=2",
++        "; zeropage_elided_static_local owner=main binding=aa label=main_aa width=3",
++        "; zeropage_elided_static_local owner=main binding=aa label=main_aa width=2 register=A",
++        "; zeropage_elided_static_local owner=main binding=aa label=main_aa width=2 width=2",
++        "; zeropage_elided_static_local owner=main binding=aa label=main_aa width=02",
++        "; zeropage_elided_static_local owner=main binding=aa label=main_aa+1 width=2",
++        "; zeropage_elided_static_parameter owner=main binding=aa label=main_aa width=2",
++    }) |note| try std.testing.expect(!sourceNoteKnown(note));
++}
+--- a/src/codegen/tass64/pipeline.zig
++++ b/src/codegen/tass64/pipeline.zig
+@@ -98,7 +98,7 @@
+ 
+ // The final-only bypass is an internal test view of earlier value passes.
+ // Ordinary CLI emission always uses .final and includes structural recurrence.
+-const Stop = enum { before_unreachable, before_single_call_leaf, without_closed_recurrence, without_closed_affine, before_stack_affine, before_regional_pointer, before_selector_word_add, before_loop_stack, before_regional_control, without_regional_boolean, before_regional_ram, before_transient_stack, before_stack_prefix, before_loop_formals, before_loop_bytes, before_membership, before_capture_high, before_private_high, before_static_prefix, before_dead_scratch, before_return_tails, before_regional_inline, before_native_spills, before_loop_mask, before_store_scheduling, before_scratch_sinking, before_literal_formals, before_word_recurrence, final };
++const Stop = enum { before_unreachable, before_single_call_leaf, without_closed_recurrence, without_closed_affine, before_stack_affine, before_regional_pointer, before_selector_word_add, before_loop_stack, before_regional_control, without_regional_boolean, before_regional_ram, before_transient_stack, before_stack_prefix, before_loop_formals, before_loop_bytes, before_membership, before_capture_high, before_private_high, before_static_prefix, before_dead_scratch, before_return_tails, before_regional_inline, before_native_spills, before_loop_mask, before_store_scheduling, before_scratch_sinking, before_literal_formals, before_word_recurrence, before_word_funnel, final };
+ 
+ pub fn emitBeforeScratchSinkingForTest(allocator: std.mem.Allocator, program: ast.Program) ![]u8 {
+     return emitProgramInternal(allocator, program, .{}, null, .before_scratch_sinking);
+@@ -110,6 +110,10 @@
+ 
+ pub fn emitBeforeLiteralFormalReadsForTest(allocator: std.mem.Allocator, program: ast.Program) ![]u8 {
+     return emitProgramInternal(allocator, program, .{}, null, .before_literal_formals);
++}
++
++pub fn emitBeforeWordFunnelForTest(allocator: std.mem.Allocator, program: ast.Program) ![]u8 {
++    return emitProgramInternal(allocator, program, .{}, null, .before_word_funnel);
+ }
+ 
+ pub fn emitBeforeWordRecurrenceForTest(allocator: std.mem.Allocator, program: ast.Program) ![]u8 {
+@@ -1288,6 +1292,15 @@
+         return err;
+     };
+     if (word_recurrence) |text| {
++        allocator.free(optimized);
++        optimized = text;
++    }
++    if (@import("builtin").is_test and stop == .before_word_funnel) return optimized;
++    const funnel = @import("word_funnel.zig").rewrite(allocator, program, optimized) catch |err| {
++        allocator.free(optimized);
++        return err;
++    };
++    if (funnel) |text| {
+         allocator.free(optimized);
+         optimized = text;
+     }
+--- a/src/codegen/tass64/regional_control.zig
++++ b/src/codegen/tass64/regional_control.zig
+@@ -75,9 +75,21 @@
+ /// programs too. Absence of assembly supplies no additional observer or entry;
+ /// every original ownership, control, interface and physical check still runs.
+ pub fn prepareSourceApplication(a: std.mem.Allocator, program: ast.Program, assembly: []const u8) !?Context {
++    return prepareInternal(a, program, assembly, false);
++}
++
++/// Fixed-extent, full-state consumers may inspect PRIVATE STATIC regions in a
++/// mixed stack application. The original Program/policies remain intact.
++/// This supplies no stack-access rewrite or guard-elision permission. Every
++/// original source/control/observer/layout test below still runs; an actual
++/// private arena and bindings must additionally be proved when stack is used.
++pub fn prepareStaticRegions(a: std.mem.Allocator, program: ast.Program, assembly: []const u8) !?Context {
++    return prepareInternal(a, program, assembly, true);
++}
++fn prepareInternal(a: std.mem.Allocator, program: ast.Program, assembly: []const u8, mixed: bool) !?Context {
+     const options = program.zeropage_options;
+-    if (program.zeropage_module != null or options.modules != null or options.stack != null or options.memory.placements.len != 0 or
+-        options.abi.functions.len != 0 or options.abi.default_frame != .static or options.zero_page.declared or options.image.load_addr < 0x0801) return null;
++    if (program.zeropage_module != null or options.modules != null or options.memory.placements.len != 0 or options.zero_page.declared or options.image.load_addr < 0x0801) return null;
++    if (!mixed and (options.stack != null or options.abi.functions.len != 0 or options.abi.default_frame != .static)) return null;
+     for (program.functions) |f| if (f.exported and !same(f.name, "main")) return null;
+     const index_bytes = try @import("placement_domains.zig").boundedLeafIndexBytes(a, program, .{ .start = options.image.load_addr, .end = 0x8000 }) orelse return null;
+     var lines: std.ArrayList([]const u8) = .empty;
+@@ -85,6 +97,13 @@
+     while (split.next()) |line| try lines.append(a, line);
+     var model = storage.Model.init(a);
+     try model.collect(assembly);
++    if (mixed) {
++        var stack_used = options.stack != null or options.abi.default_frame != .static;
++        for (program.functions) |f| if (@import("frame_layout.zig").effectivePolicy(program, f.name) != .static) {
++            stack_used = true;
++        };
++        if (stack_used and (try @import("private_stack_memory.zig").prove(a, program, lines.items)) == null) return null;
++    }
+     if (!try globalControls(a, lines.items, model)) return null;
+     const bounds = try regions.collect(a, lines.items, model) orelse return null;
+     const lookups = try selectors.guardedLookups(a, program, lines.items, model, bounds, index_bytes) orelse return null;
+--- /dev/null
++++ b/src/codegen/tass64/word_funnel.zig
+@@ -0,0 +1,361 @@
++const std = @import("std");
++const ast = @import("../../ast.zig");
++const machine = @import("instruction.zig");
++const layout = @import("branch_layout.zig");
++const storage = @import("storage_model.zig");
++const regions = @import("regional_control.zig");
++const finite = @import("finite_loop_control.zig");
++fn same(a: []const u8, b: []const u8) bool {
++    return std.mem.eql(u8, a, b);
++}
++fn trim(s: []const u8) []const u8 {
++    return std.mem.trim(u8, s, " \t\r");
++}
++const Pair = struct { left: []const u8, right: []const u8 };
++fn ident(e: ast.Expr) ?[]const u8 {
++    return if (e == .value and e.value == .ident) e.value.ident else null;
++}
++fn number(e: ast.Expr, n: u16) bool {
++    return e == .value and e.value == .int and e.value.int == n;
++}
++fn expression(e: ast.Expr) ?Pair {
++    if (e != .bit_or) return null;
++    const a = e.bit_or.lhs.*;
++    const b = e.bit_or.rhs.*;
++    if (a != .shl or b != .shr or !number(a.shl.rhs.*, 1) or !number(b.shr.rhs.*, 15)) return null;
++    return .{ .left = ident(a.shl.lhs.*) orelse return null, .right = ident(b.shr.lhs.*) orelse return null };
++}
++fn collect(a: std.mem.Allocator, body: []const ast.Stmt, pairs: *std.ArrayList(Pair)) !void {
++    for (body) |stmt| {
++        const e: ?ast.Expr = switch (stmt) {
++            .var_decl => |v| v.init,
++            .assign => |v| v.value,
++            .return_expr => |v| v,
++            else => null,
++        };
++        if (e) |value| if (expression(value)) |pair| try pairs.append(a, pair);
++        switch (stmt) {
++            .while_stmt => |v| try collect(a, v.body, pairs),
++            .for_stmt => |v| try collect(a, v.body, pairs),
++            .if_stmt => |v| {
++                try collect(a, v.then_body, pairs);
++                try collect(a, v.else_body, pairs);
++            },
++            else => {},
++        }
++    }
++}
++fn declarations(body: []const ast.Stmt, name: []const u8) usize {
++    var count: usize = 0;
++    for (body) |stmt| switch (stmt) {
++        .var_decl => |v| {
++            if (same(v.name, name)) count += 1;
++        },
++        .while_stmt => |v| count += declarations(v.body, name),
++        .for_stmt => |v| count += declarations(v.body, name),
++        .if_stmt => |v| {
++            count += declarations(v.then_body, name);
++            count += declarations(v.else_body, name);
++        },
++        else => {},
++    };
++    return count;
++}
++fn word(ty: ast.Type) bool {
++    return ty == .u16 or ty == .usize;
++}
++fn wordName(p: ast.Program, f: ast.Function, name: []const u8, limit: usize) bool {
++    if (limit == 0) return false;
++    var count: usize = declarations(f.body, name);
++    var found: ?ast.Type = null;
++    for (f.params) |param| if (same(param.name, name)) {
++        count += 1;
++        found = param.ty;
++    };
++    if (count != 1) return false;
++    if (found) |ty| return word(ty);
++    // Only top-level, uniquely named storage is admitted in this first
++    // source binding. Nested-only/shadowed/inferred arithmetic stays unknown.
++    for (f.body, 0..) |stmt, i| {
++        if (stmt != .var_decl or !same(stmt.var_decl.name, name)) continue;
++        const v = stmt.var_decl;
++        if (v.ty) |ty| return word(ty);
++        return switch (v.init) {
++            .value => |value| value == .ident and wordName(p, f, value.ident, @min(i + 1, limit - 1)),
++            .as_cast => |cast| word(cast.ty),
++            .call => |call| if (p.findFunction(call.target)) |callee| word(callee.return_type) else false,
++            else => false,
++        };
++    }
++    return false;
++}
++/// Original canonical emitter packet; matching this is not itself permission.
++pub fn original(a: std.mem.Allocator, left: []const u8, right: []const u8) ![]u8 {
++    return std.fmt.allocPrint(a,
++        \\    ldx {s}+1
++        \\    lda {s}
++        \\    asl
++        \\    pha
++        \\    txa
++        \\    rol
++        \\    tax
++        \\    pla
++        \\    stx zeropage_shift_value+1
++        \\    ldx zeropage_shift_value+1
++        \\    pha
++        \\    txa
++        \\    pha
++        \\    ldx {s}+1
++        \\    lda {s}
++        \\    txa
++        \\    lsr
++        \\    lsr
++        \\    lsr
++        \\    lsr
++        \\    lsr
++        \\    lsr
++        \\    lsr
++        \\    ldx #0
++        \\    sta zeropage_math_tmp
++        \\    stx zeropage_math_tmp+1
++        \\    pla
++        \\    tax
++        \\    pla
++        \\    ora zeropage_math_tmp
++        \\    pha
++        \\    txa
++        \\    ora zeropage_math_tmp+1
++        \\    tax
++        \\    pla
++        \\
++    , .{ left, left, right, right });
++}
++/// Full AXYP/SP/Y, scratch words and final hardware bytes are retained.
++/// Restore C from the same old RHS bit6, not from the new high-word ROL.
++/// Exact fixed extent keeps every old label, call PC and data address.
++pub fn selected(a: std.mem.Allocator, left: []const u8, right: []const u8, done: []const u8, padding: usize) ![]u8 {
++    return std.fmt.allocPrint(a,
++        \\    lda {s}+1
++        \\    asl
++        \\    lda {s}
++        \\    rol
++        \\    pha
++        \\    lda {s}+1
++        \\    rol
++        \\    tax
++        \\    stx zeropage_shift_value+1
++        \\    pla
++        \\    pha
++        \\    and #1
++        \\    sta zeropage_math_tmp
++        \\    lda #0
++        \\    sta zeropage_math_tmp+1
++        \\    txa
++        \\    pha
++        \\    pla
++        \\    lda {s}+1
++        \\    asl
++        \\    asl
++        \\    pla
++        \\    jmp {s}
++        \\    .fill {d},0
++        \\{s}:
++        \\
++    , .{ right, left, left, right, done, padding, done });
++}
++/// Normalized forms differ only in ordinary operand loads whose results are
++/// killed before observation. Every accepted form has the same full packet
++/// post-state; no scratch store, ALU, stack payload or source value is guessed.
++pub fn variant(a: std.mem.Allocator, left: []const u8, right: []const u8, id: usize) ![]u8 {
++    var text = try original(a, left, right);
++    if (id & 1 != 0) {
++        const from = try std.fmt.allocPrint(a, "    ldx {s}+1\n    lda {s}\n    asl\n    pha\n    txa\n", .{ left, left });
++        const to = try std.fmt.allocPrint(a, "    lda {s}\n    asl\n    pha\n    lda {s}+1\n", .{ left, left });
++        text = try std.mem.replaceOwned(u8, a, text, from, to);
++    }
++    if (id & 2 != 0) text = try std.mem.replaceOwned(u8, a, text, "    ldx zeropage_shift_value+1\n", "");
++    const right_mode = (id % 12) / 4;
++    if (right_mode != 0) {
++        const from = try std.fmt.allocPrint(a, "    ldx {s}+1\n    lda {s}\n    txa\n", .{ right, right });
++        const to = if (right_mode == 1) try std.fmt.allocPrint(a, "    ldx {s}+1\n    txa\n", .{right}) else try std.fmt.allocPrint(a, "    lda {s}+1\n", .{right});
++        text = try std.mem.replaceOwned(u8, a, text, from, to);
++    }
++    if (id >= 12) {
++        text = try std.mem.replaceOwned(u8, a, text, "    pha\n    txa\n    rol\n    tax\n    pla\n", "    tay\n    txa\n    rol\n    tax\n    tya\n");
++        // The forwarded LDA-high variant has the same live Y result.
++        const high = try std.fmt.allocPrint(a, "    pha\n    lda {s}+1\n    rol\n    tax\n    pla\n", .{left});
++        const yhigh = try std.fmt.allocPrint(a, "    tay\n    lda {s}+1\n    rol\n    tax\n    tya\n", .{left});
++        text = try std.mem.replaceOwned(u8, a, text, high, yhigh);
++        text = try std.mem.replaceOwned(u8, a, text, "    ora zeropage_math_tmp\n    pha\n    txa\n    ora zeropage_math_tmp+1\n    tax\n    pla\n", "    ora zeropage_math_tmp\n    tay\n    txa\n    ora zeropage_math_tmp+1\n    tax\n    tya\n");
++    }
++    return text;
++}
++/// Y-normalized packet: old Y ends as result-low, and the surviving hardware
++/// bytes contain shift-low and shift-high, rather than result-low/high.
++pub fn selectedY(a: std.mem.Allocator, left: []const u8, right: []const u8, done: []const u8, padding: usize) ![]u8 {
++    return std.fmt.allocPrint(a,
++        \\    lda {s}+1
++        \\    asl
++        \\    lda {s}
++        \\    rol
++        \\    tay
++        \\    lda {s}+1
++        \\    rol
++        \\    tax
++        \\    stx zeropage_shift_value+1
++        \\    tya
++        \\    and #1
++        \\    sta zeropage_math_tmp
++        \\    lda #0
++        \\    sta zeropage_math_tmp+1
++        \\    tya
++        \\    and #$fe
++        \\    pha
++        \\    txa
++        \\    pha
++        \\    pla
++        \\    pla
++        \\    lda {s}+1
++        \\    asl
++        \\    asl
++        \\    tya
++        \\    jmp {s}
++        \\    .fill {d},0
++        \\{s}:
++        \\
++    , .{ right, left, left, right, done, padding, done });
++}
++const Pattern = struct { left: []const u8, right: []const u8, source: Pair, text: []const u8, nodes: usize, bytes: usize, id: usize };
++
++/// The generic size graph intentionally does not assign a width across a
++/// data directive in code. Validate our ONE known literal fill separately,
++/// retaining its exact bytes; all selected instructions are ordinary absolute
++/// or fixed NMOS forms under the consumer's ownership proof.
++pub fn selectedExtent(a: std.mem.Allocator, text: []const u8, padding: usize) !?usize {
++    return selectedExtentFor(a, text, padding, 41);
++}
++pub fn selectedExtentFor(a: std.mem.Allocator, text: []const u8, padding: usize, instructions: usize) !?usize {
++    const fill = try std.fmt.allocPrint(a, ".fill {d},0", .{padding});
++    var code: std.Io.Writer.Allocating = .init(a);
++    var count: usize = 0;
++    var lines = std.mem.splitScalar(u8, text, '\n');
++    while (lines.next()) |line| {
++        if (same(trim(line), fill)) {
++            count += 1;
++            continue;
++        }
++        if (std.mem.startsWith(u8, trim(line), ".fill ")) return null;
++        try code.writer.print("{s}\n", .{line});
++    }
++    if (count != 1) return null;
++    const graph = try layout.parseForSize(a, code.written());
++    const bytes = graph.maxBytes(0, graph.nodes.items.len) orelse return null;
++    return if (graph.complete and bytes == instructions) bytes + padding else null;
++}
++
++fn owned(ctx: regions.Context, owner: []const u8, name: []const u8) !?storage.Location {
++    const loc = ctx.model.resolveObject(.{ .name = name }, 2) orelse return null;
++    const frame = ctx.model.frames.items[loc.frame];
++    const span = ctx.bounds.frames[loc.frame] orelse return null;
++    if (!same(frame.owner, owner) or !frame.valid or !frame.ordinary_ram or span.first < 0x200 or span.end >= 0x8000) return null;
++    return loc;
++}
++const Edit = struct { first: usize, end: usize, text: []const u8 };
++pub fn rewrite(allocator: std.mem.Allocator, program: ast.Program, assembly: []const u8) !?[]u8 {
++    if (std.mem.indexOf(u8, assembly, "; word funnel owner=") != null) return null;
++    var potential = false;
++    var arena = std.heap.ArenaAllocator.init(allocator);
++    defer arena.deinit();
++    const a = arena.allocator();
++    for (program.functions) |f| {
++        var pairs: std.ArrayList(Pair) = .empty;
++        try collect(a, f.body, &pairs);
++        if (pairs.items.len != 0) {
++            potential = true;
++            break;
++        }
++    }
++    if (!potential) return null;
++    const ctx = try regions.prepareStaticRegions(a, program, assembly) orelse return null;
++    const math = try owned(ctx, "compiler:scratch", "zeropage_math_tmp") orelse return null;
++    const shift = try owned(ctx, "compiler:scratch", "zeropage_shift_value") orelse return null;
++    if (!ctx.model.disjoint(math, 2, shift, 2)) return null;
++    var edits: std.ArrayList(Edit) = .empty;
++    var cursor: usize = 0;
++    while (cursor < ctx.lines.len) : (cursor += 1) {
++        const owner = storage.sectionOwner(trim(ctx.lines[cursor]), "code") orelse continue;
++        const f = program.findFunction(owner) orelse continue;
++        if (@import("frame_layout.zig").effectivePolicy(program, owner) != .static) continue;
++        var end = cursor + 1;
++        while (end < ctx.lines.len and !std.mem.startsWith(u8, trim(ctx.lines[end]), "; zeropage_section_end ")) : (end += 1) {}
++        if (end == ctx.lines.len) return null;
++        const graph = try layout.parseForSize(a, try std.mem.join(a, "\n", ctx.lines[cursor .. end + 1]));
++        if (!ctx.admits(owner, cursor, end, graph) or !finite.branchesFit(graph)) continue;
++        var pairs: std.ArrayList(Pair) = .empty;
++        try collect(a, f.body, &pairs);
++        var patterns: std.ArrayList(Pattern) = .empty;
++        for (pairs.items) |pair| {
++            if (!wordName(program, f, pair.left, 256) or !wordName(program, f, pair.right, 256)) continue;
++            const left = try std.fmt.allocPrint(a, "{s}_{s}", .{ owner, pair.left });
++            const right = try std.fmt.allocPrint(a, "{s}_{s}", .{ owner, pair.right });
++            const l = try owned(ctx, owner, left) orelse continue;
++            const r = try owned(ctx, owner, right) orelse continue;
++            if (!ctx.model.disjoint(l, 2, math, 2) or !ctx.model.disjoint(l, 2, shift, 2) or !ctx.model.disjoint(r, 2, math, 2) or !ctx.model.disjoint(r, 2, shift, 2)) continue;
++            for (0..24) |id| {
++                const text = try variant(a, left, right, id);
++                const parsed = try layout.parseForSize(a, text);
++                const bytes = parsed.maxBytes(0, parsed.nodes.items.len) orelse continue;
++                if (!parsed.complete or bytes < 41 or bytes > 56) continue;
++                try patterns.append(a, .{ .left = left, .right = right, .source = pair, .text = text, .nodes = parsed.nodes.items.len, .bytes = bytes, .id = id });
++            }
++        }
++        var at: usize = 0;
++        while (at < graph.nodes.items.len) : (at += 1) {
++            const lead = machine.Instruction.parse(graph.nodes.items[at].text) orelse continue;
++            if ((lead.op != .lda and lead.op != .ldx) or lead.operand != .direct) continue;
++            for (patterns.items) |pattern| {
++                if (at + pattern.nodes > graph.nodes.items.len) continue;
++                var lines = std.mem.splitScalar(u8, pattern.text, '\n');
++                var count: usize = 0;
++                var matched = true;
++                while (lines.next()) |line| {
++                    if (line.len == 0) continue;
++                    const node = graph.nodes.items[at + count];
++                    if (node.index != graph.nodes.items[at].index + count or !same(node.text, trim(line))) {
++                        matched = false;
++                        break;
++                    }
++                    count += 1;
++                }
++                if (!matched or count != pattern.nodes) continue;
++                const done = try std.fmt.allocPrint(a, "zeropage_word_funnel_{s}_{d}_done", .{ owner, edits.items.len });
++                if (std.mem.indexOf(u8, assembly, done) != null) return null;
++                const instructions: usize = if (pattern.id >= 12) 45 else 41;
++                if (pattern.bytes < instructions) continue;
++                const replacement = if (pattern.id >= 12) try selectedY(a, pattern.left, pattern.right, done, pattern.bytes - instructions) else try selected(a, pattern.left, pattern.right, done, pattern.bytes - instructions);
++                if (try selectedExtentFor(a, replacement, pattern.bytes - instructions, instructions) != pattern.bytes) return null;
++                const text = try std.fmt.allocPrint(a, "; word funnel owner={s} lhs={s} rhs={s} extent={d} variant={d}\n{s}", .{ owner, pattern.source.left, pattern.source.right, pattern.bytes, pattern.id, replacement });
++                try edits.append(a, .{ .first = cursor + graph.nodes.items[at].index, .end = cursor + graph.nodes.items[at + pattern.nodes - 1].index + 1, .text = text });
++                at += pattern.nodes - 1;
++                break;
++            }
++        }
++        cursor = end;
++    }
++    if (edits.items.len == 0) return null;
++    var out: std.Io.Writer.Allocating = .init(a);
++    var copied: usize = 0;
++    for (edits.items) |edit| {
++        for (ctx.lines[copied..edit.first]) |line| try out.writer.print("{s}\n", .{line});
++        try out.writer.writeAll(edit.text);
++        copied = edit.end;
++    }
++    for (ctx.lines[copied..]) |line| try out.writer.print("{s}\n", .{line});
++    const checked = try regions.prepareStaticRegions(a, program, out.written()) orelse return null;
++    // Recollect physical intervals: every original frame and source code
++    // enclosure must remain unchanged, rather than assuming fill is enough.
++    if (ctx.bounds.frames.len != checked.bounds.frames.len or ctx.bounds.code.items.len != checked.bounds.code.items.len) return null;
++    for (ctx.bounds.frames, checked.bounds.frames) |old, new| if (!std.meta.eql(old, new)) return null;
++    for (ctx.bounds.code.items, checked.bounds.code.items) |old, new| if (!same(old.owner, new.owner) or !std.meta.eql(old.span, new.span)) return null;
++    return try allocator.dupe(u8, out.written());
++}
+--- a/src/root.zig
++++ b/src/root.zig
+@@ -13,6 +13,7 @@
+ pub const vice_plan = @import("vice/plan.zig");
+ 
+ test {
++    _ = @import("word_funnel_tests.zig");
+     _ = @import("finite_predicate_tests.zig");
+     _ = @import("loop_word_recurrence_tests.zig");
+     _ = @import("store_value_scheduling_tests.zig");
+--- /dev/null
++++ b/src/word_funnel_tests.zig
+@@ -0,0 +1,102 @@
++const std = @import("std");
++const parser = @import("parser.zig");
++const pipeline = @import("codegen/tass64/pipeline.zig");
++const pass = @import("codegen/tass64/word_funnel.zig");
++const layout = @import("codegen/tass64/branch_layout.zig");
++const source = "fn mix(a:u16,b:u16)u16{var result:u16=0;result=(a<<1)|(b>>15);return result;}export fn main()void{var aa:u16=1;var bb:u16=32768;_=mix(aa,bb);_=mix(bb,aa);}";
++test "word funnel selects original source and final normalized native packet without changing ABI" {
++    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
++    defer arena.deinit();
++    const a = arena.allocator();
++    const p = try parser.parseSource(a, source);
++    const before = try pipeline.emitBeforeWordFunnelForTest(a, p.program);
++    const after = try pass.rewrite(a, p.program, before) orelse return error.ExpectedWordFunnel;
++    try std.testing.expect(std.mem.indexOf(u8, after, "; word funnel owner=mix lhs=a rhs=b extent=49 variant=7") != null);
++    try std.testing.expectEqual(std.mem.count(u8, before, "    jsr "), std.mem.count(u8, after, "    jsr "));
++    try std.testing.expectEqualStrings(after, try pipeline.emitProgram(a, p.program));
++    try std.testing.expect((try pass.rewrite(a, p.program, after)) == null);
++    const f = p.program.findFunction("mix").?;
++    try std.testing.expect(f.params[0].ty == .u16 and f.params[1].ty == .u16 and f.return_type == .u16);
++}
++test "word funnel pattern family preserves fixed extents including identical operands" {
++    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
++    defer arena.deinit();
++    const a = arena.allocator();
++    for ([_]bool{ false, true }) |same| for (0..24) |id| {
++        const old = try pass.variant(a, "f_left", if (same) "f_left" else "f_right", id);
++        const before = try layout.parseForSize(a, old);
++        try std.testing.expect(before.complete);
++        const bytes = before.maxBytes(0, before.nodes.items.len).?;
++        try std.testing.expect(bytes >= 48 and bytes <= 56);
++        const instructions: usize = if (id >= 12) 45 else 41;
++        const new = if (id >= 12) try pass.selectedY(a, "f_left", if (same) "f_left" else "f_right", "zeropage_word_funnel_test_done", bytes - instructions) else try pass.selected(a, "f_left", if (same) "f_left" else "f_right", "zeropage_word_funnel_test_done", bytes - instructions);
++        const after = try layout.parseForSize(a, new);
++        try std.testing.expect(after.complete);
++        try std.testing.expectEqual(@as(?usize, bytes), try pass.selectedExtentFor(a, new, bytes - instructions, instructions));
++    };
++}
++
++test "word funnel rejects changed native effects entries notes and modes" {
++    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
++    defer arena.deinit();
++    const a = arena.allocator();
++    const p = try parser.parseSource(a, source);
++    const before = try pipeline.emitBeforeWordFunnelForTest(a, p.program);
++    for ([_][2][]const u8{
++        .{ "    lsr\n", "    asl\n" },
++        .{ "    sta zeropage_math_tmp\n", "    sta zeropage_shift_value\n" },
++        .{ "    stx zeropage_shift_value+1\n", "    stx zeropage_shift_value+1\n    php\n    plp\n" },
++        .{ "    stx zeropage_shift_value+1\n", "    stx zeropage_shift_value+1\n; observer barrier\n" },
++        .{ "    stx zeropage_shift_value+1\n", "    stx zeropage_shift_value+1\nintrude:\n" },
++        .{ "    lda mix_a\n", "    lda @b mix_a\n" },
++    }) |change| {
++        try std.testing.expect(std.mem.indexOf(u8, before, change[0]) != null);
++        const changed = try std.mem.replaceOwned(u8, a, before, change[0], change[1]);
++        try std.testing.expect((try pass.rewrite(a, p.program, changed)) == null);
++    }
++}
++
++test "word funnel retains public configured and physical observer fallbacks" {
++    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
++    defer arena.deinit();
++    const a = arena.allocator();
++    const p = try parser.parseSource(a, source);
++    const before = try pipeline.emitBeforeWordFunnelForTest(a, p.program);
++    var configured = p.program;
++    configured.zeropage_options.zero_page.declared = true;
++    try std.testing.expect((try pass.rewrite(a, configured, before)) == null);
++    configured = p.program;
++    configured.zeropage_options.abi.default_frame = .stack;
++    try std.testing.expect((try pass.rewrite(a, configured, before)) == null); // No actual arena/bindings.
++    for ([_][]const u8{
++        "export fn", // Additional public entry cannot borrow private-region permissions.
++    }) |keyword| {
++        const public = try std.mem.replaceOwned(u8, a, source, "fn mix", try std.mem.concat(a, u8, &.{ keyword, " mix" }));
++        const parsed = try parser.parseSource(a, public);
++        try std.testing.expect((try pass.rewrite(a, parsed.program, before)) == null);
++    }
++    // Actual retained observer, not an unreachable extra source declaration.
++    const observer_source = try std.mem.replaceOwned(u8, a, try std.mem.concat(a, u8, &.{ source, "fn inspect()u8{const p:*volatile u8=@ptrFromInt(0x0801);return p.*;}" }), "_=mix(bb,aa);", "_=mix(bb,aa);_=inspect();");
++    const observer = try parser.parseSource(a, observer_source);
++    const native = try pipeline.emitBeforeWordFunnelForTest(a, observer.program);
++    try std.testing.expect((try pass.rewrite(a, observer.program, native)) == null);
++}
++
++test "word funnel keeps actual static engine inside static and stack parameter examples" {
++    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
++    defer arena.deinit();
++    const a = arena.allocator();
++    // Use an unmodified common source engine. Only the full-word caller's ABI
++    // and explicit private arena differ. This is not stack expression support.
++    const engine = try std.Io.Dir.cwd().readFileAlloc(std.testing.io, "sampleapps/spreadsheet/numbers.zp64", a, .limited(65536));
++    const prefix = try std.mem.replaceOwned(u8, a, engine, "const math = @import(\"numbers.zp64\");", "");
++    for ([_]bool{ false, true }) |stack| {
++        const wrapper = try std.fmt.allocPrint(a, "{s} fn bridge(a:u16,b:u16)callconv(.{s})u16{{const q=divide(a,b);return q+1;}}export fn main()void{{_=bridge(1,2);_=bridge(2,1);}}", .{ if (stack) "memory{region frames:c64 at 0xc8f9 size 256;stack in frames zp sp 0xe0 fp 0xe2;image prg{address_limit=0xc000;}}" else "", if (stack) "stack" else "static" });
++        const unqualified = try std.mem.replaceOwned(u8, a, prefix, "math.", "");
++        const parsed = try parser.parseSource(a, try std.mem.concat(a, u8, &.{ unqualified, wrapper }));
++        const before = try pipeline.emitBeforeWordFunnelForTest(a, parsed.program);
++        const after = try pass.rewrite(a, parsed.program, before) orelse return error.ExpectedMixedStaticRegion;
++        try std.testing.expect(std.mem.indexOf(u8, after, "; word funnel owner=divide") != null);
++        try std.testing.expectEqual(std.mem.count(u8, before, "    jsr "), std.mem.count(u8, after, "    jsr "));
++    }
++}

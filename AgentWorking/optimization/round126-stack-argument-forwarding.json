@@ -1,0 +1,34 @@
+{
+  "compiler_sha256": "07cdf9fc6ebb6b79367243e398954e0b15d34daca3d5a9083bc1041a627e4f4a",
+  "baseline_sha256": "80ee11bbe478599884a491614d6f350b6917fea5f48a41c3823050a8e7ce5504",
+  "common_artifacts": 310,
+  "changed": {
+    "tests/fixtures/emu/lang/pass/optimization_reference/abi_calls/nested_stack.zp64": {
+      "bytes": -34,
+      "cycles": -3216
+    },
+    "tests/fixtures/emu/lang/pass/parity/abi/stack_nested_exact_fit.zp64": {
+      "bytes": -17,
+      "cycles": -34
+    }
+  },
+  "total_size_delta": -51,
+  "total_cycles_delta": -3250,
+  "module_placement_prgs_equal": 103,
+  "zero_page_records_and_equates_equal": 310,
+  "focused_vice": [],
+  "prior_standard_inputs_retained": 97,
+  "native_verification_sha256": "c667ecf5f42fa6d2eeac092e9bb2e654c120ecf9e2fb8f0dec087be13a418c86",
+  "native_successful_pairs": 12,
+  "native_overflow_pairs": 6,
+  "forwarding_vice": {
+    "steps": 2,
+    "sha256": {
+      "build/opt-after/round126/vice/forwarding.vice.yaml": "a68db5d552d90e2b6da99ff32b92500a7d7b8b6cff6a814c78b57d2ef51d76af",
+      "build/opt-after/round126/vice/forwarding.prg": "1f47e5690065d4a84252d29051dbcf0013272d6452dcc44d208d862f794f7de0",
+      "build/opt-after/round126/vice/forwarding.zp64": "e5cf52570515956b98303a467bba06579437f8ef82a80665d0a50a21090ace78",
+      "build/opt-after/round126/vice/forwarding.vice.log": "169a4c79076f91b24765412ab9486d576bbe1bbfb8505c0141d009b39d1a3a99",
+      "/Users/karlprosserpp/dev/c64projects/zig64/logs/vice_auto_20261113_140558/manifest.json": "85674a927feefa47a9872f051ef2ebaeb61f665b4d7429919d6698199a8a2947"
+    }
+  }
+}

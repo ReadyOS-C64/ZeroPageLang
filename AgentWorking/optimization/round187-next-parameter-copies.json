@@ -1,0 +1,42 @@
+{
+  "status": "unimplemented_opportunity",
+  "compiler_sha256": "48f62451cfff88f6571212ade242e854beec2762d0731b030b4f610f3751a55a",
+  "source": "/Users/karlprosserpp/dev/c64projects/zig64/examples/benchmarks/calls/leaf_static.zp64",
+  "source_sha256": "1c9a593efcb315f45de5d44eb92367518597860608e31622cb3c61fad46d8946",
+  "profile": "seed_65535_count_255",
+  "sites": [
+    {
+      "pc": 2102,
+      "statement": "sta workload_step_state",
+      "owner": "function:workload_run",
+      "executions": 255,
+      "cycles": 1020
+    },
+    {
+      "pc": 2105,
+      "statement": "stx workload_step_state+1",
+      "owner": "function:workload_run",
+      "executions": 255,
+      "cycles": 1020
+    }
+  ],
+  "actual_absolute_stores_decoded": true,
+  "high_count_cycles": 2040,
+  "possible_instruction_cycles_if_both_stores_removed": 85760,
+  "possible_code_bytes_if_both_stores_removed": 6,
+  "possible_data_bytes_if_private_formal_reclaimed": 2,
+  "measured_current_working_ram": 21,
+  "actual_transformation_measured": false,
+  "requirements": "Prove this readonly private formal snapshots a stable caller word through argument preparation and every inlined body read; preserve actual caller loads/raw ABI and virtual parameter source events. Redirect reads only with byte identity/disjoint alias proof, and reclaim the formal only after all uses/escapes are accounted for. Existing leaf_coalescing only supports one-parameter one-return leaves and globally rejects configured ABI functions; this actual helper has two params plus a const. Do not remove guards wholesale. Page/layout and source/hardware equivalence remain unproved.",
+  "sha256": {
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round187/next-parameter-copies.py": "b2ebd9e739704cf3e1623a61887a31334b7bdf584525a77546f89f0d4b6fcee4",
+    "build/opt-after/round187/calls/zeropage-builds.json": "c0155f0e69556d3529b79b65a8b4cd3e4f7922a79c93506491f5e9f6436a8abf",
+    "build/opt-after/round187/calls/zeropage-measurements.json": "1404a89c67641207a9c1b40368040731dcf05eb252191a3630ae0b72521b70a6",
+    "build/opt-after/round187/hot/proof.json": "4cf6c67bc99d11384af2c2418b5a7458e48308f022d341c3d41054f88f00a040",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round187/calls/artifacts/zeropage-static/leaf/workload.prg": "c167f1745d65b13affe691371a5e91ad5c303a57fc17866eb9066634246329e8",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round187/calls/artifacts/zeropage-static/leaf/workload.prg.asm": "3dfe64a1459058540bb5fe350774187692b35f259892ee03156103702711efbc",
+    "/Users/karlprosserpp/dev/c64projects/zig64/build/opt-after/round187/calls/artifacts/zeropage-static/leaf/workload.prg.labels": "1d08e6be21c422e197a75d489ba2a682e10c5774032ba65ace663eaa20483474",
+    "/Users/karlprosserpp/dev/c64projects/zig64/examples/benchmarks/calls/leaf_static.zp64": "1c9a593efcb315f45de5d44eb92367518597860608e31622cb3c61fad46d8946",
+    "src/codegen/tass64/leaf_coalescing.zig": "77efc00926f8cebbdb4a36f1f1bc36d9c52e10894a2ea4cd3790752a784df343"
+  }
+}

@@ -1,0 +1,77 @@
+{
+  "compiler_sha256": "ba5b88f69db34042f717c9ef47a4c7177a605240a4ffcb2a38021f5875611415",
+  "proof_compiler_sha256": "2c620f4d4f7e7dc39d9ba16afcbd028e27d2e4c6edfc094f696a6e7a16a0305c",
+  "status": "success",
+  "fixtures": [
+    {
+      "source": "tests/fixtures/optimization/zero_page_lifecycle_bare.zp64",
+      "artifact": "build/opt-after/round19/lifecycle-final/zero_page_lifecycle_bare.prg",
+      "prg_sha256": "31e58b250893903868f51e78ab13da43af579a15aa1b55c2eab5e4743d774c47",
+      "proof_prg_sha256": "31e58b250893903868f51e78ab13da43af579a15aa1b55c2eab5e4743d774c47",
+      "result": "complete binary identical to native proof"
+    },
+    {
+      "source": "tests/fixtures/optimization/zero_page_lifecycle_basic.zp64",
+      "artifact": "build/opt-after/round19/lifecycle-final/zero_page_lifecycle_basic.prg",
+      "prg_sha256": "c9e03dbcbbce2845c70bad8fa27f9561980ce0550f6f6e5ae29550d1a4a5be70",
+      "proof_prg_sha256": "c9e03dbcbbce2845c70bad8fa27f9561980ce0550f6f6e5ae29550d1a4a5be70",
+      "result": "complete binary identical to native proof"
+    },
+    {
+      "source": "tests/fixtures/optimization/zero_page_lifecycle_compatibility.zp64",
+      "artifact": "build/opt-after/round19/lifecycle-final/zero_page_lifecycle_compatibility.prg",
+      "prg_sha256": "c9e03dbcbbce2845c70bad8fa27f9561980ce0550f6f6e5ae29550d1a4a5be70",
+      "proof_prg_sha256": "c9e03dbcbbce2845c70bad8fa27f9561980ce0550f6f6e5ae29550d1a4a5be70",
+      "result": "complete binary identical to native proof"
+    },
+    {
+      "source": "tests/fixtures/optimization/zero_page_lifecycle_custom.zp64",
+      "artifact": "build/opt-after/round19/lifecycle-final/zero_page_lifecycle_custom.prg",
+      "prg_sha256": "b3074d2ef7b36c8c1ef5b67c8698ef6f3c206a80629e6953639162ff6ca8ddf9",
+      "proof_prg_sha256": "b3074d2ef7b36c8c1ef5b67c8698ef6f3c206a80629e6953639162ff6ca8ddf9",
+      "result": "complete binary identical to native proof"
+    },
+    {
+      "source": "tests/fixtures/optimization/zero_page_lifecycle_fragmented.zp64",
+      "artifact": "build/opt-after/round19/lifecycle-final/zero_page_lifecycle_fragmented.prg",
+      "prg_sha256": "e281dbc49dc900a164f57aaa986d4e6af7615b551f640bf0bd55150d2d59327c",
+      "proof_prg_sha256": "e281dbc49dc900a164f57aaa986d4e6af7615b551f640bf0bd55150d2d59327c",
+      "result": "complete binary identical to native proof"
+    },
+    {
+      "source": "tests/fixtures/optimization/zero_page_lifecycle_kernal.zp64",
+      "artifact": "build/opt-after/round19/lifecycle-final/zero_page_lifecycle_kernal.prg",
+      "prg_sha256": "9356022626444f4a82b05830bc917c608f3b259bf734046dd441c210d9a31201",
+      "proof_prg_sha256": "9356022626444f4a82b05830bc917c608f3b259bf734046dd441c210d9a31201",
+      "result": "complete binary identical to native proof"
+    },
+    {
+      "source": "tests/fixtures/optimization/zero_page_lifecycle_no_restore.zp64",
+      "artifact": "build/opt-after/round19/lifecycle-final/zero_page_lifecycle_no_restore.prg",
+      "prg_sha256": "a641e564c3b7098724f643fdedc514deca370f7cf27974a6ee272074bdcef20c",
+      "proof_prg_sha256": "a641e564c3b7098724f643fdedc514deca370f7cf27974a6ee272074bdcef20c",
+      "result": "complete binary identical to native proof"
+    },
+    {
+      "source": "tests/fixtures/optimization/zero_page_lifecycle_omitted.zp64",
+      "artifact": "build/opt-after/round19/lifecycle-final/zero_page_lifecycle_omitted.prg",
+      "prg_sha256": "c9e03dbcbbce2845c70bad8fa27f9561980ce0550f6f6e5ae29550d1a4a5be70",
+      "proof_prg_sha256": "c9e03dbcbbce2845c70bad8fa27f9561980ce0550f6f6e5ae29550d1a4a5be70",
+      "result": "complete binary identical to native proof"
+    },
+    {
+      "source": "tests/fixtures/optimization/zero_page_lifecycle_stack.zp64",
+      "artifact": "build/opt-after/round19/lifecycle-final/zero_page_lifecycle_stack.prg",
+      "prg_sha256": "0b8eb1f54c46b40d686431a28b5cfb03aff233b5b9235ce2e2e09f8c73cd6815",
+      "proof_prg_sha256": "0b8eb1f54c46b40d686431a28b5cfb03aff233b5b9235ce2e2e09f8c73cd6815",
+      "result": "complete binary identical to native proof"
+    },
+    {
+      "source": "tests/fixtures/optimization/zero_page_lifecycle_startup_copy.zp64",
+      "artifact": "build/opt-after/round19/lifecycle-final/zero_page_lifecycle_startup_copy.prg",
+      "prg_sha256": "0e3073e50b92d3e5b9f318867e634a523d04383cb33406737089d7af7ccc1066",
+      "proof_prg_sha256": "0e3073e50b92d3e5b9f318867e634a523d04383cb33406737089d7af7ccc1066",
+      "result": "complete binary identical to native proof"
+    }
+  ]
+}

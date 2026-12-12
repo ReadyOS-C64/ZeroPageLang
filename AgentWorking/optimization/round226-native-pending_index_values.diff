@@ -1,0 +1,19 @@
+--- before/tests/fixtures/emu/lang/pass/parity/pointers/pending_index_values.zp64
++++ after/tests/fixtures/emu/lang/pass/parity/pointers/pending_index_values.zp64
+@@ -911,13 +911,11 @@
+     cmp (zeropage_stack_fp),y
+     beq stack_cmp_7_true
+ stack_cmp_7_false:
+-    lda #0
+-    jmp stack_cmp_7_done
++    jmp if_6_else
+ stack_cmp_7_true:
+-    lda #1
+ stack_cmp_7_done:
+-    cmp #0
+-    beq if_6_else
++    sec
++zeropage_stack_cond_0_body:
+     lda #$00
+     rts
+     jmp if_6_end
