@@ -77,7 +77,32 @@ pub const Certificate = struct {
     }
 };
 
+// One bit per physical byte. Track values written by nominated stores
+// until a retained write kills them, across calls and loop joins.
+pub const WriteWatch = struct {
+    cells: []const usize,
+    sites: []const ?u6,
+    static_mask: u64,
+    // Entry label -> physical argument bytes. The ABI publishes these
+    // even if the particular callee never executes a load from a formal.
+    parameters: []const ?u16,
+    observed: u64 = 0,
+    reached: u64 = 0,
+
+    fn bit(self: WriteWatch, cell: usize) u64 {
+        for (self.cells, 0..) |index, k| {
+            if (cell == index) return @as(u64, 1) << @intCast(k);
+        }
+        return 0;
+    }
+
+    fn read(self: *WriteWatch, pending: u64, cell: usize) void {
+        if (pending != 0) self.observed |= pending & self.bit(cell);
+    }
+};
+
 const State = struct {
+    pending: u64 = 0,
     registers: [3]?u8 = @splat(null),
     // C, Z, N, V. Unknown flags take both successors.
     flags: [4]?bool = @splat(null),
@@ -89,7 +114,8 @@ const State = struct {
     }
 
     fn meet(self: *State, other: State) bool {
-        var changed = false;
+        var changed = other.pending & ~self.pending != 0;
+        self.pending |= other.pending;
         for (&self.registers, other.registers) |*value, incoming| if (value.* != null and value.* != incoming) {
             value.* = null;
             changed = true;
@@ -127,6 +153,7 @@ const Engine = struct {
     // of source execution time. Exhaustion declines this optional proof.
     budget: usize = 8_000_000,
     unknown_decimal: bool,
+    watch: ?*WriteWatch = null,
 
     fn recordPointer(self: *Engine, raw: usize, state: State) void {
         if (self.sp_address) |address| self.recordBound(&self.stack_pointer_bounds[raw], address, state);
@@ -236,7 +263,23 @@ const Engine = struct {
             const value = machine.integer(operand.immediate) orelse return null;
             return if (value <= 255) @intCast(value) else error.Unproven;
         }
-        return if (try self.cell(state, operand, raw)) |index| state.cells[index] else null;
+        const index = try self.cell(state, operand, raw) orelse return null;
+        if (self.watch) |watch| watch.read(state.pending, index);
+        return state.cells[index];
+    }
+
+    fn observeEntry(self: *Engine, entry: usize, state: State) !void {
+        const watch = self.watch orelse return;
+        const size = watch.parameters[entry] orelse return;
+        const domain = self.domain orelse return error.Unproven;
+        const pointer = self.fp_address orelse return error.Unproven;
+        const low = state.cells[pointer] orelse return error.Unproven;
+        const high = state.cells[pointer + 1] orelse return error.Unproven;
+        const fp = @as(u32, low) + (@as(u32, high) << 8);
+        if (fp < domain.start or fp + size > domain.end) return error.Unproven;
+        // Include any saved link immediately below the frame.
+        const first = @max(domain.start, fp - 2);
+        for (first..fp + size) |address| watch.read(state.pending, 256 + address - domain.start);
     }
 
     fn step(self: *Engine, state: *State, inst: machine.Instruction, raw: usize) !void {
@@ -254,6 +297,14 @@ const Engine = struct {
                     // Use the same resolved physical cell for the proof and
                     // the update, including writes through a different alias.
                     if (self.stored_values) |values| values[raw].include(state.cells[cell_], state.registers[index]);
+                    if (self.watch) |watch| {
+                        if (watch.sites[raw]) |k| {
+                            if (watch.cells[k] != cell_) return error.Unproven;
+                            const mask = @as(u64, 1) << k;
+                            watch.reached |= mask;
+                            state.pending |= mask;
+                        } else state.pending &= ~watch.bit(cell_);
+                    }
                     state.cells[cell_] = state.registers[index];
                 }
             },
@@ -311,7 +362,10 @@ const Engine = struct {
             .inc, .dec, .asl, .lsr, .rol, .ror => {
                 if (inst.operand == .none) {
                     state.registers[0] = null;
-                } else if (try self.cell(state.*, inst.operand, raw)) |index| state.cells[index] = null;
+                } else if (try self.cell(state.*, inst.operand, raw)) |index| {
+                    if (self.watch) |watch| watch.read(state.pending, index);
+                    state.cells[index] = null;
+                }
                 state.nz(null);
                 if (inst.op != .inc and inst.op != .dec) state.flags[0] = null;
             },
@@ -377,6 +431,7 @@ const Engine = struct {
                 if (inst.operand != .direct or inst.operand.direct.offset != 0) return error.Unproven;
                 const target = self.graph.target(inst.operand.direct.name) orelse return error.Unproven;
                 if (inst.op == .jsr) {
+                    try self.observeEntry(target, state);
                     state = (try self.function(inst.operand.direct.name, state)) orelse continue;
                 } else {
                     const flag: usize = switch (inst.op) {
@@ -388,7 +443,9 @@ const Engine = struct {
                     const want = inst.op == .bcs or inst.op == .beq or inst.op == .bmi or inst.op == .bvs;
                     const decision: ?bool = if (inst.op == .jmp) true else if (state.flags[flag]) |value| value == want else null;
                     if (decision == null or decision.?) {
-                        if (!self.overflow(target)) try self.enqueue(states, &pending, entry, target, state);
+                        if (!self.overflow(target)) {
+                            try self.enqueue(states, &pending, entry, target, state);
+                        } else if (self.watch != null) return error.Unproven;
                     }
                     if (inst.op == .jmp or decision == true) continue;
                 }
@@ -432,7 +489,29 @@ pub fn proveAllDecimalModes(a: std.mem.Allocator, graph: layout.Analysis, model:
     return proveInternal(a, graph, model, domain, functions, false, false, true);
 }
 
+/// Static frames follow the arena in the abstract cell array. Use the
+/// same layout for nomination and execution, including empty frames.
+pub fn staticCell(model: *const storage.Model, domain: ?private.Domain, location: storage.Location) usize {
+    var index: usize = if (domain) |d| 256 + d.end - d.start else 256;
+    for (model.frames.items[0..location.frame]) |frame| index += frame.bytes;
+    return index + location.offset;
+}
+
+pub fn observeWrites(a: std.mem.Allocator, graph: layout.Analysis, model: *const storage.Model, domain: ?private.Domain, functions: []const loops.Function, watch: *WriteWatch) !bool {
+    if (watch.cells.len > 64 or watch.sites.len != graph.raw.items.len or watch.parameters.len != graph.nodes.items.len) return false;
+    for (watch.sites) |site| if (site) |k| {
+        if (k >= watch.cells.len) return false;
+    };
+    const proof = try analyze(a, graph, model, domain, functions, false, false, true, watch) orelse return false;
+    proof.deinit(a);
+    return true;
+}
+
 fn proveInternal(a: std.mem.Allocator, graph: layout.Analysis, model: *const storage.Model, domain: ?private.Domain, functions: []const loops.Function, capture_loads: bool, capture_stores: bool, unknown_decimal: bool) !?Certificate {
+    return analyze(a, graph, model, domain, functions, capture_loads, capture_stores, unknown_decimal, null);
+}
+
+fn analyze(a: std.mem.Allocator, graph: layout.Analysis, model: *const storage.Model, domain: ?private.Domain, functions: []const loops.Function, capture_loads: bool, capture_stores: bool, unknown_decimal: bool, watch: ?*WriteWatch) !?Certificate {
     var arena = std.heap.ArenaAllocator.init(a);
     defer arena.deinit();
     const scratch = arena.allocator();
@@ -484,13 +563,19 @@ fn proveInternal(a: std.mem.Allocator, graph: layout.Analysis, model: *const sto
     const fp_address = if (domain != null) bindings.get("zeropage_stack_fp") orelse return null else null;
     if (sp_address) |address| if (address < 2 or address >= 255) return null;
     if (fp_address) |address| if (address < 2 or address >= 255) return null;
-    var engine: Engine = .{ .unknown_decimal = unknown_decimal, .a = scratch, .graph = graph, .model = model, .domain = domain, .functions = functions, .starts = starts, .bindings = bindings, .accesses = accesses, .stack_pointer_bounds = bounds, .frame_pointer_bounds = fp_bounds, .access_bounds = access_bounds, .loaded_values = if (capture_loads) loaded_values else null, .stored_values = if (capture_stores) stored_values else null, .sp_address = sp_address, .fp_address = fp_address };
+    var engine: Engine = .{ .watch = watch, .unknown_decimal = unknown_decimal, .a = scratch, .graph = graph, .model = model, .domain = domain, .functions = functions, .starts = starts, .bindings = bindings, .accesses = accesses, .stack_pointer_bounds = bounds, .frame_pointer_bounds = fp_bounds, .access_bounds = access_bounds, .loaded_values = if (capture_loads) loaded_values else null, .stored_values = if (capture_stores) stored_values else null, .sp_address = sp_address, .fp_address = fp_address };
     const cells = try scratch.alloc(?u8, count);
     @memset(cells, null);
-    _ = engine.function("main", .{ .cells = cells }) catch |err| switch (err) {
+    const returned = engine.function("main", .{ .cells = cells }) catch |err| switch (err) {
         error.Unproven => return null,
         else => return err,
     };
+    if (watch) |w| {
+        const final = returned orelse return null;
+        // Preserve final resident state. Private software frames expire
+        // at main return, after proving all actual reuses along the way.
+        w.observed |= final.pending & w.static_mask;
+    }
     const trap = if (graph.target("zeropage_stack_overflow_trap")) |target| engine.overflow(target) else false;
     const owned_accesses = try a.dupe(bool, accesses);
     errdefer a.free(owned_accesses);

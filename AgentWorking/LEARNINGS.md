@@ -1,5 +1,16 @@
 # ZeroPage Design Learnings
 
+## Follow physical bytes across software frame reuse
+
+[R304](PRIVATE_WORD_WRITES_R304.md) follows each nominated byte until
+a retained write replaces it. A function return alone cannot establish
+that a stack local is dead. A later invocation can reuse its address
+for scratch, an argument or a link. Merge pending writes by union,
+check both bytes independently and protect resident values on exit.
+Bind skipped writes by instruction address and A/X payload. Check
+indexed store dummy reads separately from real loads. Report distinct
+bytes written separately from stack high water and reserved capacity.
+
 ## Keep an intermediate word on the hardware stack
 
 [R303](EXPRESSION_STACK_R303.md) removes TAX, PLA, PHA and TXA only

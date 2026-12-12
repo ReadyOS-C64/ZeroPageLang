@@ -158,7 +158,7 @@ def write_cases(path, rows):
     return len(rows)
 
 
-def adverse(oracle_path, folder, word_stack=False, word_returns=False, indexed=False):
+def adverse(oracle_path, folder, word_stack=False, word_returns=False, indexed=False, private_writes=False):
     # Mutate copies only. Target the emitted store, not an arbitrary matching
     # byte in data or another function. Return validation must catch a status
     # change even if the output word still agrees.
@@ -226,6 +226,8 @@ def adverse(oracle_path, folder, word_stack=False, word_returns=False, indexed=F
         options = ['--word-returns' if word_returns else '--word-stack'] if word_stack else []
         if indexed:
             options = ['--indexed-frames']
+        if private_writes:
+            options = ['--writes-static']
         images = [path, after] if old else [before, path]
         result = subprocess.run([oracle_path, *images, folder / 'bindings.txt',
                                  folder / 'original.txt', *options], capture_output=True, text=True)
@@ -244,6 +246,7 @@ def main():
     for key in ('before', 'after', 'oracle', 'output'):
         ap.add_argument('--' + key, type=Path, required=True)
     modes = ap.add_mutually_exclusive_group()
+    modes.add_argument('--private-writes', action='store_true', help='check intermediate word writes in both static profiles')
     modes.add_argument('--expression-static', action='store_true', help='bind temporary writes in the static expression helper')
     modes.add_argument('--indexed-frames', action='store_true', help='compare R300 and indexed stack frames')
     modes.add_argument('--word-returns', action='store_true', help='verify the R300 A/X stack return rewrite')
@@ -274,7 +277,11 @@ def main():
                            check=True, stdout=subprocess.DEVNULL)
         plan = folder / 'bindings.txt'
         profile_options = options
-        if args.expression_static and name == 'word_expression':
+        if args.private_writes and name.startswith('word_'):
+            from verify_private_writes import binding as write_binding
+            profile_options = ['--writes-static']
+            plan.write_text(''.join(write_binding(image, name, False, image == images[0]) for image in images))
+        elif args.expression_static and name == 'word_expression':
             from verify_expression_stack import binding
             profile_options = ['--expression-static']
             plan.write_text(''.join(binding(image, False, image == images[0]) for image in images))
@@ -297,7 +304,7 @@ def main():
     faults = []
     for workload in (('word_sum', 'word_expression') if args.indexed_frames else ('word_sum',)):
         for fault in adverse(args.oracle.resolve(), root / workload, args.word_stack, args.word_returns,
-                             args.indexed_frames):
+                             args.indexed_frames, args.private_writes):
             if args.indexed_frames:
                 fault['workload'] = workload
             faults.append(fault)

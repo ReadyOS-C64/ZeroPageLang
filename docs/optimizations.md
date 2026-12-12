@@ -1,5 +1,11 @@
 # Optimizations
 
+[R304](../AgentWorking/PRIVATE_WORD_WRITES_R304.md) tracks unused
+local word writes across private calls. On word sum and expression
+this saves six bytes and eight cycles per iteration with static calls,
+18 bytes and 24 cycles per iteration with stack calls. Frame capacity,
+hardware peak, zero-page usage and the ABI stay unchanged.
+
 [R303](../AgentWorking/EXPRESSION_STACK_R303.md) keeps an intermediate
 low byte on the hardware stack and stores each arithmetic result directly
 to private scratch. Word expression saves 11.27% of cycles and seven

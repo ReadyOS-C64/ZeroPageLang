@@ -1,28 +1,28 @@
-# Next optimizer work on writes across private calls
+# Next optimizer work on indexed display loops
 
-Use [R303](EXPRESSION_STACK_R303.md) as the baseline. Keep the eight
-static and stack pairs, XOR, decimal callers, application checks and
-module sidecars. Reproduce the [assembly trial](optimization/round303-word-writes-probe.py)
-before comparing compiler output.
+Use [R304](PRIVATE_WORD_WRITES_R304.md) as the baseline. Reproduce
+the [display trial](optimization/round304-display-probe.py) and keep
+the eight paired ABI controls, XOR and both application families.
 
-1. Track reads and writes across real private calls. The intermediate
-   state stored after the first mix call is overwritten by the adjust
-   result. Prove no intervening read, alias, recursion or exit can
-   expose those bytes. Keep the final stores and all physical arguments.
-   The trial saved 85,248 cycles and six bytes per word profile.
-2. Extend that proof to the stack locals holding the left and right
-   results. Account for physical slot reuse by other invocations,
-   scratch, saved links and indexed dummy reads. Compare every surviving
-   access and validate each omitted store by PC and value. The combined
-   trial saved 255,744 cycles and 18 bytes per stack profile.
-3. Broaden application coverage beyond the R291 counted record layout.
-   Reuse bounded read and write summaries with the games and spreadsheet,
-   rejecting unknown callees, external observers and escaping pointers.
+1. Prove a bounded seed and stride range for the closed binary loop.
+   Require every indexed store to have the same effective address
+   and dummy read. Preserve the decimal path, both incoming jumps,
+   original helper table, final private bytes, flags and page costs.
+2. Keep Y across both stores by compensating each stride for INY.
+   The trial saves 66 cycles per cell. Separately prove carry clear
+   after the screen high addition to save another 18 cycles.
+3. Replay both games at cell, board, render and keyboard boundaries.
+   Check ordered bus accesses, calls, all source bytes and return
+   registers. Include faults at page boundaries. Broaden the same
+   bounds analysis to other display loops and the spreadsheet.
 
-Keep the R137 baseline and previous round separate. R274 stays
-provisional. Use Peddle before settled VICE.
+Keep R137 and prior-round results separate. R274 remains provisional.
+Use Peddle first and run VICE after the candidate settles.
 
 ## Earlier milestones
+
+[R304](PRIVATE_WORD_WRITES_R304.md) removes private word stores across
+calls. Four profiles save 48 bytes and 681,984 cycles in total.
 
 [R303](EXPRESSION_STACK_R303.md) removes redundant hardware stack
 traffic and writes arithmetic results directly to private scratch.

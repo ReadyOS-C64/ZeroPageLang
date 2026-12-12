@@ -606,7 +606,7 @@ test "expression stack keeps the low byte pushed and publishes each private resu
         const after = try expression.rewrite(a, parsed.program, before) orelse return error.MissingExpression;
         try std.testing.expect(std.mem.indexOf(u8, after, "    tax\n    pla\n    pha\n    txa\n") == null);
         try std.testing.expect(std.mem.indexOf(u8, after, stores) != null);
-        try std.testing.expectEqualStrings(after, try pipeline.emitProgram(a, parsed.program));
+        try std.testing.expectEqualStrings(after, try pipeline.emitBeforePrivateWritesForTest(a, parsed.program));
         try std.testing.expect(try expression.rewrite(a, parsed.program, after) == null);
     }
 }
@@ -676,4 +676,92 @@ test "expression stack refuses unknown Y, FP changes, slot aliases and displaced
         const after = try expression.rewrite(a, parsed.program, text) orelse text;
         try std.testing.expect(std.mem.indexOf(u8, after, low) != null);
     }
+}
+
+const private_writes = @import("codegen/tass64/private_word_writes.zig");
+
+test "private word writes keep real parameters and final state across static and stack calls" {
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const a = arena.allocator();
+    for ([_][]const u8{ "word_sum", "word_expression" }) |name| {
+        for ([_][]const u8{ "static", "stack" }) |abi| {
+            const path = try std.fmt.allocPrint(a, "examples/benchmarks/calls/{s}_{s}.zp64", .{ name, abi });
+            const parsed = try parser.parseSource(a, try read(a, path));
+            const before = try pipeline.emitBeforePrivateWritesForTest(a, parsed.program);
+            const after = try private_writes.rewrite(a, parsed.program, before) orelse return error.MissingPrivateWrites;
+            const call = "    jsr workload_mix\n";
+            const state = "    sta workload_run_state\n    stx workload_run_state+1\n";
+            var expected = try std.mem.replaceOwned(u8, a, before, call ++ state, call);
+            if (std.mem.eql(u8, abi, "stack")) {
+                expected = try std.mem.replaceOwned(u8, a, expected, "    sta $c804\n    stx $c805\n", "");
+                expected = try std.mem.replaceOwned(u8, a, expected, "    sta $c806\n    stx $c807\n", "");
+            }
+            try std.testing.expectEqualStrings(expected, after);
+            try std.testing.expectEqualStrings(after, try pipeline.emitProgram(a, parsed.program));
+            try std.testing.expect(try private_writes.rewrite(a, parsed.program, after) == null);
+        }
+    }
+}
+
+test "private word writes require both bytes dead through branches and nested calls" {
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const a = arena.allocator();
+    const src = try read(a, "examples/benchmarks/calls/word_sum_static.zp64");
+    const parsed = try parser.parseSource(a, src);
+    const before = try pipeline.emitBeforePrivateWritesForTest(a, parsed.program);
+    const second = "    jsr workload_adjust\n";
+    const child = "workload_adjust:\n";
+    const state = "    sta workload_run_state\n    stx workload_run_state+1\n";
+    for ([_][2][]const u8{
+        .{ second, "    lda workload_run_state\n" ++ second },
+        .{ child, child ++ "    ldx workload_run_state+1\n" },
+        .{ child, child ++ "    inc workload_run_state\n" },
+        .{ child, child ++ "    jsr workload_adjust\n" },
+        .{ child, child ++ "    ; zeropage_future_consumer\n" },
+        .{ second, second ++ "    bcc while_0_done\n" },
+        .{ second, second ++ "    bcs while_0_top\n" },
+        .{ second, second ++ "    bne normal_return\n    rts\nnormal_return:\n" },
+        .{ second ++ state, second ++ "    sta workload_run_state\n" },
+        .{ second, "    lda $0820\n" ++ second },
+    }) |change| {
+        const text = try std.mem.replaceOwned(u8, a, before, change[0], change[1]);
+        try std.testing.expect(!std.mem.eql(u8, text, before));
+        try std.testing.expect(try private_writes.rewrite(a, parsed.program, text) == null);
+    }
+    const exported = try parser.parseSource(a, try std.mem.replaceOwned(u8, a, src, "fn workload_mix(", "export fn workload_mix("));
+    try std.testing.expect(try private_writes.rewrite(a, exported.program, before) == null);
+}
+
+test "private word writes track physical aliases after return and across stack frame reuse" {
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const a = arena.allocator();
+    const src = try read(a, "examples/benchmarks/calls/word_expression_stack.zp64");
+    const parsed = try parser.parseSource(a, src);
+    const before = try pipeline.emitBeforePrivateWritesForTest(a, parsed.program);
+    const left = "    sta $c804\n    stx $c805\n";
+    const right = "    sta $c806\n    stx $c807\n";
+    const call = "    jsr workload_adjust\n";
+    const scratch = "    sta $c804,y\n";
+    for ([_][2][]const u8{
+        .{ call, call ++ "    lda $c805\n" },
+        .{ call, call ++ "    ldy #4\n    lda (zeropage_stack_fp),y\n" },
+        .{ scratch, "    lda $c804,y\n" ++ scratch },
+        .{ call, call ++ "    ldy #5\n    lda $c800,y\n" },
+        .{ left, left ++ "    inc $c804\n" },
+    }) |change| {
+        const text = try std.mem.replaceOwned(u8, a, before, change[0], change[1]);
+        try std.testing.expect(!std.mem.eql(u8, before, text));
+        const after = try private_writes.rewrite(a, parsed.program, text) orelse return error.MissedIndependentWrite;
+        try std.testing.expect(std.mem.indexOf(u8, after, left) != null);
+        try std.testing.expect(std.mem.indexOf(u8, after, right) == null);
+    }
+    const reader = try std.mem.replaceOwned(u8, a, before, call, call ++ "    lda $c807\n");
+    const after = try private_writes.rewrite(a, parsed.program, reader) orelse return error.MissedIndependentWrite;
+    try std.testing.expect(std.mem.indexOf(u8, after, left) == null);
+    try std.testing.expect(std.mem.indexOf(u8, after, right) != null);
+    const external = try parser.parseSource(a, try std.mem.replaceOwned(u8, a, src, "benchmark();", "const ptr:*volatile u8=@ptrFromInt(0xc804);_=ptr.*;benchmark();"));
+    try std.testing.expect(try private_writes.rewrite(a, external.program, before) == null);
 }

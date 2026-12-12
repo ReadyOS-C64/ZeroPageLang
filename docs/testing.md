@@ -1,5 +1,28 @@
 # Testing
 
+## Replaying R304 private word writes
+
+Use the R303 compiler at `7c51730` for BEFORE and R304 for AFTER.
+
+```sh
+out=$(mktemp -d)
+lib=third_party/peddle
+"${CXX:-c++}" -std=c++20 -O2 -I"$lib" -I"$lib/Peddle" \
+  tests/perf/static_call_peddle.cpp "$lib"/Peddle/*.cpp -o "$out/check"
+python3 -B scripts/verify_private_writes.py --output "$out/words" \
+  --before "$BEFORE" --after "$AFTER" --oracle "$out/check"
+python3 -B scripts/verify_static_calls.py --private-writes --output "$out/static" \
+  --before "$BEFORE" --after "$AFTER" --oracle "$out/check"
+python3 -B AgentWorking/optimization/round304-display-probe.py "$out/game" --compiler "$AFTER"
+```
+
+Each of the four word profiles covers 224 original cases, 69,760
+supplemental cases and 1,152 decimal callers. The checker identifies
+each omitted pair by PC and payload, tracks later scratch reuse and
+checks the indexed store dummy read. It verifies retained calls,
+parameters, links, stack bounds and final state. The last command
+prices a separate assembly trial on both games.
+
 ## Replaying R303 expression stack
 
 Set BEFORE to the R302 compiler at `3f8ba97` and AFTER to R303.
