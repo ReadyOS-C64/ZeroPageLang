@@ -154,7 +154,7 @@ fn crosses(ctx: Context, i: usize, target: Text) ?bool {
     return (ctx.pcs[i] + 2) >> 8 != pc >> 8;
 }
 
-const Result = struct {
+pub const Result = struct {
     text: Text,
     end: u32,
     crossings: usize,
@@ -185,9 +185,16 @@ fn render(a: Allocator, p: ast.Program, ctx: Context, plan: Plan, order: ?Order)
             try out.writer.print("    sta{s}", .{ns[plan.init + 3].text[3..]});
         } else try out.writer.writeAll(lines[raw]);
     }
-    const text = out.written();
+    return verifyShortening(a, p, ctx, out.written(), original[0..count]);
+}
+
+// Map every retained line back to its original instruction, including
+// reordered stores. The caller proves the semantics of each changed window.
+pub fn verifyShortening(a: Allocator, p: ast.Program, ctx: Context, text: Text, original: []const usize) !?Result {
+    const ns = ctx.graph.nodes.items;
+    const lines = ctx.graph.raw.items;
     const final = try Context.buildForMode(a, p, text, true) orelse return null;
-    if (!sameStorage(ctx, final) or final.graph.raw.items.len != count) return null;
+    if (!sameStorage(ctx, final) or final.graph.raw.items.len != original.len) return null;
     const old_node = try a.alloc(?usize, lines.len);
     @memset(old_node, null);
     for (ns, 0..) |node, i| old_node[node.index] = i;
@@ -227,7 +234,7 @@ fn render(a: Allocator, p: ast.Program, ctx: Context, plan: Plan, order: ?Order)
 
 // No embedded movable addresses, data aliases, unmodelled pointer reads
 // or page-sensitive symbolic indexed operands in a relocatable program.
-fn movable(ctx: Context) bool {
+pub fn movable(ctx: Context) bool {
     const ns = ctx.graph.nodes.items;
     const main = ctx.graph.target("main") orelse return false;
     for (ns[main..]) |n| {
@@ -265,12 +272,17 @@ fn movable(ctx: Context) bool {
     return true;
 }
 
-pub fn rewrite(allocator: Allocator, p: ast.Program, text: Text) !?[]u8 {
+pub fn privateProgram(p: ast.Program) bool {
     const opt = p.zeropage_options;
     if (p.zeropage_module != null or p.module_bindings.len != 0 or opt.modules != null or opt.zero_page.declared or
-        opt.memory.placements.len != 0 or std.mem.indexOf(u8, text, "    inc ") == null or
+        opt.memory.placements.len != 0) return false;
+    for (p.functions) |f| if (f.exported and !same(f.name, "main")) return false;
+    return true;
+}
+
+pub fn rewrite(allocator: Allocator, p: ast.Program, text: Text) !?[]u8 {
+    if (!privateProgram(p) or std.mem.indexOf(u8, text, "    inc ") == null or
         std.mem.indexOf(u8, text, "    txa\n    sta ") == null or std.mem.indexOf(u8, text, "    jmp ") == null) return null;
-    for (p.functions) |f| if (f.exported and !same(f.name, "main")) return null;
     var arena = std.heap.ArenaAllocator.init(allocator);
     defer arena.deinit();
     const a = arena.allocator();

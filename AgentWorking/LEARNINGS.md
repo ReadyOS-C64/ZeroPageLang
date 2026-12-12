@@ -1,5 +1,16 @@
 # ZeroPage Design Learnings
 
+## Keep an intermediate word on the hardware stack
+
+[R303](EXPRESSION_STACK_R303.md) removes TAX, PLA, PHA and TXA only
+when a preceding PHA owns the top byte and LDX kills X and NZ after
+the high push. For direct scratch stores, prove the high operation
+cannot read the earlier low write. An old FP reload establishes the
+index after TAY. Removing both requires a separate proof that Y still
+holds FP low at the earlier store. Check indexed dummy reads, caller
+decimal mode and all final page crossings. Compare hardware stack
+journals at the specific old push sites, including wrapped SP.
+
 ## A loop can carry X while its counter stays in RAM
 
 [R302](WORD_LOOP_LAYOUT_R302.md) proves the high state byte separately

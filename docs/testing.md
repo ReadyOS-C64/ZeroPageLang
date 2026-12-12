@@ -1,5 +1,30 @@
 # Testing
 
+## Replaying R303 expression stack
+
+Set BEFORE to the R302 compiler at `3f8ba97` and AFTER to R303.
+
+```sh
+out=$(mktemp -d)
+lib=third_party/peddle
+"${CXX:-c++}" -std=c++20 -O2 -I"$lib" -I"$lib/Peddle" \
+  tests/perf/static_call_peddle.cpp "$lib"/Peddle/*.cpp -o "$out/check"
+python3 -B scripts/verify_expression_stack.py --output "$out/expressions" \
+  --before "$BEFORE" --after "$AFTER" --oracle "$out/check"
+python3 -B scripts/verify_static_calls.py --expression-static --output "$out/static" \
+  --before "$BEFORE" --after "$AFTER" --oracle "$out/check"
+python3 -B AgentWorking/optimization/round303-word-writes-probe.py "$out/probe" \
+  --compiler "$AFTER" --library "$CALIBRATION_LIBRARY"
+```
+
+The expression replay checks both ABIs, all 65,536 seeds at count one,
+the count sweep, status and SP combinations and 1,152 decimal callers
+per ABI. It checks the old temporary writes separately, compares CPU
+and live stack state at the first LDX and restoring TAX, and checks
+each scratch write against its actual frame. The expected cycle saving
+is 60 times count for static and 66 times count for stack. The last
+command prices a separate experimental change to private writes.
+
 ## Replaying R302 word loops
 
 Use the R301 compiler at `17bd816` for BEFORE and R302 for AFTER.

@@ -1,29 +1,32 @@
-# Next optimizer work on temporary values and private scratch
+# Next optimizer work on writes across private calls
 
-Use [R302](WORD_LOOP_LAYOUT_R302.md) as the baseline. Keep the eight
+Use [R303](EXPRESSION_STACK_R303.md) as the baseline. Keep the eight
 static and stack pairs, XOR, decimal callers, application checks and
-module sidecars. Repeat the [assembly trial](optimization/round302-expression-probe.py)
-before comparing compiler results.
+module sidecars. Reproduce the [assembly trial](optimization/round303-word-writes-probe.py)
+before comparing compiler output.
 
-1. Remove TAX, PLA, PHA, TXA before a high-byte push when A already
-   holds the high result, the low byte stays on the stack and a new
-   load kills X and NZ. Prove uninterrupted execution, stack ownership
-   and unchanged SP, live bytes and final state.
-2. Send subtraction results straight to private scratch. Show that
-   the earlier low-byte store cannot affect the second operation and
-   that the new high-byte store reaches the same slot. Prove Y for
-   indexed frames and check decimal flags, pointer bounds, stack
-   traffic and page costs. The combined trial reduced expression
-   cycles by 11.27% static and 10.63% stack.
-3. Broaden whole-program admission beyond R291's counted records.
-   Extract reusable bounded read and write effects and measure against
-   both games and the spreadsheet. Keep escaping pointers, unknown
-   calls and observers out.
+1. Track reads and writes across real private calls. The intermediate
+   state stored after the first mix call is overwritten by the adjust
+   result. Prove no intervening read, alias, recursion or exit can
+   expose those bytes. Keep the final stores and all physical arguments.
+   The trial saved 85,248 cycles and six bytes per word profile.
+2. Extend that proof to the stack locals holding the left and right
+   results. Account for physical slot reuse by other invocations,
+   scratch, saved links and indexed dummy reads. Compare every surviving
+   access and validate each omitted store by PC and value. The combined
+   trial saved 255,744 cycles and 18 bytes per stack profile.
+3. Broaden application coverage beyond the R291 counted record layout.
+   Reuse bounded read and write summaries with the games and spreadsheet,
+   rejecting unknown callees, external observers and escaping pointers.
 
-Compare R137 and prior-round results separately. Keep R274 provisional.
-Run Peddle before settled VICE.
+Keep the R137 baseline and previous round separate. R274 stays
+provisional. Use Peddle before settled VICE.
 
 ## Earlier milestones
+
+[R303](EXPRESSION_STACK_R303.md) removes redundant hardware stack
+traffic and writes arithmetic results directly to private scratch.
+Expression cycles fell 11.27% static and 10.63% stack.
 
 [R302](WORD_LOOP_LAYOUT_R302.md) keeps the high byte in X and reorders
 closed functions, saving 67 PRG bytes and 176,096 cycles across the

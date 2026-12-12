@@ -513,7 +513,7 @@ test "word loop carries X across RAM increment and places caller before helpers"
             try std.testing.expect(std.mem.indexOf(u8, after, "    ldx workload_run_state+1\n") == null);
             try std.testing.expect(std.mem.indexOf(u8, after, "    .fill ") == null);
             try std.testing.expect(std.mem.indexOf(u8, after, "workload_run:").? < std.mem.indexOf(u8, after, "workload_mix:").?);
-            try std.testing.expectEqualStrings(after, try pipeline.emitProgram(a, parsed.program));
+            try std.testing.expectEqualStrings(after, try pipeline.emitBeforeExpressionStackForTest(a, parsed.program));
             try std.testing.expect(try word_loop.rewrite(a, parsed.program, after) == null);
         }
     }
@@ -588,4 +588,92 @@ test "word loop preserves unknown padding and refuses to move an open function" 
     const unsafe = try std.mem.replaceOwned(u8, a, stack_before, "padding bytes=35", "padding bytes=34");
     try std.testing.expect(!std.mem.eql(u8, unsafe, stack_before));
     try std.testing.expect(try word_loop.rewrite(a, stack.program, unsafe) == null);
+}
+
+const expression = @import("codegen/tass64/expression_stack.zig");
+
+test "expression stack keeps the low byte pushed and publishes each private result directly" {
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const a = arena.allocator();
+    for ([_][]const u8{ "static", "stack" }, [_][]const u8{
+        "    sbc #1\n    sta zeropage_math_tmp\n    txa\n    sbc #1\n    sta zeropage_math_tmp+1\n",
+        "    sbc #$01\n    sta $c804,y\n    txa\n    sbc #$01\n    sta $c805,y\n",
+    }) |abi, stores| {
+        const path = try std.fmt.allocPrint(a, "examples/benchmarks/calls/word_expression_{s}.zp64", .{abi});
+        const parsed = try parser.parseSource(a, try read(a, path));
+        const before = try pipeline.emitBeforeExpressionStackForTest(a, parsed.program);
+        const after = try expression.rewrite(a, parsed.program, before) orelse return error.MissingExpression;
+        try std.testing.expect(std.mem.indexOf(u8, after, "    tax\n    pla\n    pha\n    txa\n") == null);
+        try std.testing.expect(std.mem.indexOf(u8, after, stores) != null);
+        try std.testing.expectEqualStrings(after, try pipeline.emitProgram(a, parsed.program));
+        try std.testing.expect(try expression.rewrite(a, parsed.program, after) == null);
+    }
+}
+
+test "expression stack skips alternate entries, live X, nonliteral high operands and stack observers" {
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const a = arena.allocator();
+    const source = try read(a, "examples/benchmarks/calls/word_expression_static.zp64");
+    const parsed = try parser.parseSource(a, source);
+    const before = try pipeline.emitBeforeExpressionStackForTest(a, parsed.program);
+    const save = "    tax\n    pla\n    pha\n    txa\n    pha\n";
+    const low = "    sbc #1\n    pha\n";
+    const high = "    txa\n    sbc #1\n";
+    for ([_][2][]const u8{
+        .{ save, "    tax\nentry:\n    pla\n    pha\n    txa\n    pha\n" },
+        .{ save, save ++ "    stx workload_mix_input\n" },
+        .{ save, "    tax\n    ; zeropage_future_consumer\n    pla\n    pha\n    txa\n    pha\n" },
+        .{ "    pha\n    txa\n    adc workload_mix_input+1\n", "    php\n    txa\n    adc workload_mix_input+1\n" },
+    }) |change| {
+        const text = try std.mem.replaceOwned(u8, a, before, change[0], change[1]);
+        try std.testing.expect(!std.mem.eql(u8, text, before));
+        const after = try expression.rewrite(a, parsed.program, text) orelse text;
+        try std.testing.expect(std.mem.indexOf(u8, after, change[1]) != null);
+    }
+    for ([_][2][]const u8{
+        .{ high, "    txa\n    sbc zeropage_math_tmp\n" },
+        .{ high, "    txa\n    adc #1\n" },
+        .{ high, "    txa\nentry:\n    sbc #1\n" },
+        .{ "    stx zeropage_math_tmp+1\n", "    stx zeropage_math_tmp\n" },
+        .{ "    pla\n    tax\n    pla\n", "    pla\n    sta workload_mix_input\n    tax\n    pla\n" },
+    }) |change| {
+        const text = try std.mem.replaceOwned(u8, a, before, change[0], change[1]);
+        try std.testing.expect(!std.mem.eql(u8, text, before));
+        const after = try expression.rewrite(a, parsed.program, text) orelse text;
+        try std.testing.expect(std.mem.indexOf(u8, after, low) != null);
+    }
+    for ([_][2][]const u8{
+        .{ "fn workload_mix(", "export fn workload_mix(" },
+        .{ "benchmark();", "const ptr:*volatile u8=@ptrFromInt(0x01fa);_=ptr.*;benchmark();" },
+        .{ "benchmark();", "const ptr:*volatile u8=@ptrFromInt(0x0810);_=ptr.*;benchmark();" },
+    }) |change| {
+        const text = try std.mem.replaceOwned(u8, a, source, change[0], change[1]);
+        const observer = try parser.parseSource(a, text);
+        try std.testing.expect(try expression.rewrite(a, observer.program, before) == null);
+    }
+}
+
+test "expression stack refuses unknown Y, FP changes, slot aliases and displaced high stores" {
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const a = arena.allocator();
+    const parsed = try parser.parseSource(a, try read(a, "examples/benchmarks/calls/word_expression_stack.zp64"));
+    const before = try pipeline.emitBeforeExpressionStackForTest(a, parsed.program);
+    const low = "    sbc #$01\n    tay\n";
+    for ([_][2][]const u8{
+        .{ low, "    iny\n" ++ low },
+        .{ low, "    sta zeropage_stack_fp\n" ++ low },
+        .{ low, "    ldy #0\n" ++ low },
+        .{ "    sta $c804,y\n", "    sta $c803,y\n" },
+        .{ "    sta $c805,y\n", "    sta $c806,y\n" },
+        .{ "    sta $c805,y\n", "    sta $c805,x\n" },
+        .{ "    sta $c805,y\n", "    sta $c905,y\n" },
+    }) |change| {
+        const text = try std.mem.replaceOwned(u8, a, before, change[0], change[1]);
+        try std.testing.expect(!std.mem.eql(u8, text, before));
+        const after = try expression.rewrite(a, parsed.program, text) orelse text;
+        try std.testing.expect(std.mem.indexOf(u8, after, low) != null);
+    }
 }

@@ -35,7 +35,9 @@ class Machine : public ZeroPagePeddleMachine {
     bool running = false;
     bool nested = false, forwarded = false;
     bool entryMode = false, branch = false, baseline = false;
-    bool wordLoop = false;
+    bool wordLoop = false, expression = false;
+    unsigned repeatPush = 0, scratchPush = 0, reloadX = 0, restoredX = 0, scratch = 0;
+    unsigned eliminated = 0, checkpoints = 0, scratchWrites = 0, savedLow = 0;
     unsigned bodyLow = 0, exitLow = 0, exits = 0;
     bool loop = false, wordReturns = false, indexedFrames = false;
     unsigned indexedAccesses = 0, fpReads = 0;
@@ -133,6 +135,7 @@ public:
         wordReturns = profile == "--word-returns";
         indexedFrames = profile == "--indexed-frames";
         wordLoop = profile == "--word-loop-stack" || profile == "--word-loop-static";
+        expression = profile == "--expression-static" || profile == "--expression-stack";
         std::ifstream file(path, std::ios::binary);
         std::vector<uint8_t> bytes((std::istreambuf_iterator<char>(file)), {});
         check(bytes.size() > 2 && bytes[0] == 1 && bytes[1] == 8, "load");
@@ -163,6 +166,20 @@ public:
             check(functions.size() == 5 && bool(plan >> mix_size) &&
                   (mix_size == 5 || mix_size == 6), "word frame sizes");
         }
+        if (expression) {
+            check(functions.size() == 5 && bool(plan >> reloadX >> restoredX >> scratch), "expression bindings");
+            const unsigned leaf = functions[3].entry;
+            check(reloadX > leaf + 4 && restoredX > reloadX && restoredX < functions[4].entry &&
+                  initial[reloadX] == (mix_size ? 0xbe : 0xae) && initial[restoredX] == 0xaa, "expression sites");
+            if (mix_size) check(mix_size == 6 && scratch == 4, "scratch offset");
+            else check(scratch == frame_cells.at(15) && scratch + 1 == frame_cells.at(16), "scratch word");
+            if (baseline) {
+                repeatPush = reloadX - 3;
+                scratchPush = reloadX + 9;
+                check(initial[repeatPush] == 0x48 && initial[repeatPush - 1] == 0x68 &&
+                      initial[scratchPush] == (mix_size ? 0xa8 : 0x48), "temporary save");
+            }
+        }
         if (wordLoop) {
             check(functions.size() == 5 && bool(plan >> bodyLow >> exitLow >> high >> counter), "word loop bindings");
             check(bodyLow >= functions[2].entry + 3 && bodyLow < exitLow && exitLow + 2 < limit, "word loop range");
@@ -188,6 +205,7 @@ public:
 
     unsigned run(const Bytes &inputs, const Bytes &outputs, unsigned status, unsigned base) {
         exits = indexedAccesses = fpReads = outerReads = childReads = comparisons = reloads = entries = localWrites = mixCalls = 0;
+        eliminated = checkpoints = scratchWrites = 0;
         running = false;
         std::copy(initial.begin(), initial.end(), memory);
         resetCpu();
@@ -221,10 +239,11 @@ public:
                 while (id < functions.size() && functions[id].entry != word(pc + 1)) ++id;
                 check(id < functions.size(), "unbound JSR");
                 const auto &fn = functions[id];
+                if (expression && id == 3) ++mixCalls;
                 trace.calls.push_back(id);
                 for (auto a : fn.params) trace.calls.push_back(memory[a]);
                 params += fn.params.size(); ++calls;
-                if (entryMode || loop || wordReturns || indexedFrames || wordLoop) trace.states.push_back(cpu());
+                if (entryMode || loop || wordReturns || indexedFrames || wordLoop || expression) trace.states.push_back(cpu());
                 if (nested) nestedFrame(id, true);
                 if (mix_size) wordFrame(id, true);
                 active.push_back({id, pc + 2, sp});
@@ -242,6 +261,13 @@ public:
             ++steps;
             // CMP overwrites the two flags which the removed LDA would set.
             if (loop && pc == compare) trace.states.push_back(cpu());
+            if (expression && (pc == reloadX || pc == restoredX)) {
+                check(!active.empty() && active.back().id == 3 && (pc == reloadX) == !(checkpoints & 1),
+                      "expression checkpoint");
+                ++checkpoints;
+                trace.states.push_back(cpu());
+                trace.stack_frames.push_back(memory[256 + ((reg.sp + 1) & 255)]);
+            }
             if (wordLoop && (pc == bodyLow || pc == exitLow)) trace.states.push_back(cpu());
             if (op == 0x20) {
                 check(pushed == 2 && reg.pc == functions[active.back().id].entry &&
@@ -262,11 +288,16 @@ public:
         }
         check(active.empty() && start && elapsed && reg.sp == ((base + 2) & 255), "exit");
         check(std::equal(hw.begin(), hw.end(), memory + 256), "hardware journal");
-        if (!(nested || loop || wordReturns || indexedFrames || wordLoop) || !(status & 8)) check(std::equal(outputs.begin(), outputs.end(), memory + 0xc110), "result");
+        if (!(nested || loop || wordReturns || indexedFrames || wordLoop || expression) || !(status & 8)) check(std::equal(outputs.begin(), outputs.end(), memory + 0xc110), "result");
         trace.states.push_back(cpu());
         trace.final_frames.clear();
         for (auto a : frame_cells) trace.final_frames.push_back(memory[a]);
-        if (wordLoop) {
+        if (expression) {
+            check(mixCalls == 3 * inputs[2] && checkpoints == 2 * mixCalls, "expression calls");
+            check(eliminated == (baseline ? (mix_size ? 1 : 2) * mixCalls : 0), "temporary push count");
+            check(scratchWrites == 2 * mixCalls && fpReads == (mix_size ? (baseline ? 2 : 1) * mixCalls : 0),
+                  "scratch and index count");
+        } else if (wordLoop) {
             check(exits == 1 && comparisons == inputs[2], "word loop edges");
             check(reloads == (baseline ? comparisons + exits : 0), "word loop reload count");
         } else if (indexedFrames) {
@@ -285,6 +316,10 @@ public:
 protected:
     peddle::u8 read(peddle::u16 addr) override {
         const auto value = ZeroPagePeddleMachine::read(addr);
+        if (running && expression && mix_size && !active.empty() && active.back().id == 3 && addr == 0xf9) {
+            check(op == 0xa4 && (pc == functions[3].entry || (baseline && pc == restoredX - 10)), "FP low load");
+            ++fpReads;
+        }
         if (running && indexedFrames && !active.empty() && active.back().id == 3) {
             if (addr == 0xf9 || addr == 0xfa) {
                 check(baseline ? addr == 0xf9 + (fpReads & 1) : addr == 0xf9 && op == 0xa4, "FP read");
@@ -295,7 +330,7 @@ protected:
         }
         // RTS fetches the following byte even if it is part of a frame
         // after relocation. Check the fetch independently of data traffic.
-        if (running && wordLoop && op == 0x60 && pc != 0x3003 && addr == pc + 1) {
+        if (running && (wordLoop || expression) && op == 0x60 && pc != 0x3003 && addr == pc + 1) {
             check(!active.empty() && pc >= functions[active.back().id].entry && addr <= limit, "RTS sequential fetch");
             return value;
         }
@@ -307,7 +342,7 @@ protected:
             ++reloads;
             return value;
         }
-        if (running && (wordReturns || indexedFrames || wordLoop)) {
+        if (running && (wordReturns || indexedFrames || wordLoop || expression)) {
             // Verify each eliminated load at its original PC against the
             // actual mix return, before excluding it from the read journal.
             if (wordReturns && baseline && pc == childPc && addr == 0xc804) {
@@ -356,13 +391,29 @@ protected:
         else check(reg.y == (fp & 255) && word(pc + 1) == 0xc800 + slot, "page index");
     }
     void write(peddle::u16 addr, peddle::u8 value) override {
+        if (running && expression && !active.empty() && active.back().id == 3 &&
+            pc > reloadX && pc < restoredX && addr >= 512) {
+            const auto target = mix_size ? word(0xf9) + scratch : scratch;
+            const bool highByte = scratchWrites & 1;
+            check(addr == target + highByte && (mix_size ? op == 0x99 && reg.y == (word(0xf9) & 255) :
+                  op == (baseline && highByte ? 0x8e : 0x8d)), "scratch store");
+            if (baseline && !mix_size && !highByte) check(value == savedLow, "saved scratch byte");
+            ++scratchWrites;
+        }
         if (running && addr >= 256 && addr < 512) {
             check(addr == 256 + ((sp - pushed) & 255), "push address");
             if (op == 0x20) {
                 check(pushed < 2 && value == uint8_t((pc + 2) >> (pushed ? 0 : 8)), "payload byte");
             } else {
                 check((op == 0x48 || op == 0x08) && !pushed, "unknown hardware write");
-                trace.pushes.push_back((unsigned(addr) << 8) | value);
+                // Only exclude the two specifically bound temporary sites.
+                // The individual hardware journal still records every write.
+                if (expression && baseline && (pc == repeatPush || (!mix_size && pc == scratchPush))) {
+                    check(active.back().id == 3 && op == 0x48 && value == reg.a, "temporary push");
+                    if (pc == repeatPush) check(memory[addr] == value, "re-pushed low byte");
+                    else savedLow = value;
+                    ++eliminated;
+                } else trace.pushes.push_back((unsigned(addr) << 8) | value);
             }
             ++pushed;
             hw[addr - 256] = value;
@@ -373,17 +424,17 @@ protected:
                       addr == 0xc806 + (localWrites & 1), "local store");
                 ++localWrites;
             } else trace.ports.push_back(0x1000000 | (unsigned(addr) << 8) | value);
-        } else if (running && (nested || wordReturns || indexedFrames || wordLoop) && addr >= 0xf7 && addr <= 0xfa) {
+        } else if (running && (nested || wordReturns || indexedFrames || wordLoop || expression) && addr >= 0xf7 && addr <= 0xfa) {
             trace.ports.push_back(0x1000000 | (unsigned(addr) << 8) | value);
         } else if (running && mix_size && addr >= 0xc800 && addr < 0xc900) {
             check(addr < 0xc810, "word arena high water");
             if (indexedFrames && !active.empty() && active.back().id == 3) verifySlot(addr);
-            if (wordReturns || indexedFrames || wordLoop) trace.ports.push_back(0x1000000 | (unsigned(addr) << 8) | value);
+            if (wordReturns || indexedFrames || wordLoop || expression) trace.ports.push_back(0x1000000 | (unsigned(addr) << 8) | value);
         } else if (running && addr >= 0xc100) {
             check(addr >= 0xc110 && addr < 0xc116, "external write");
             trace.ports.push_back(0x1000000 | (unsigned(addr) << 8) | value);
         } else if (running) {
-            if ((loop || wordReturns || indexedFrames || wordLoop) && addr >= 0x801 && addr < limit) {
+            if ((loop || wordReturns || indexedFrames || wordLoop || expression) && addr >= 0x801 && addr < limit) {
                 // Caller and helper may move by different distances.
                 auto it = std::find(frame_cells.begin(), frame_cells.end(), addr);
                 check(it != frame_cells.end(), "unbound static write");
@@ -399,12 +450,13 @@ int main(int argc, char **argv) {
     unsigned index = 0;
     try {
         const std::string profile = argc == 6 ? argv[5] : "";
+        const bool expression = profile == "--expression-stack" || profile == "--expression-static";
         const bool word_loop = profile == "--word-loop-static" || profile == "--word-loop-stack";
-        const bool word_stack = profile == "--word-loop-stack" || profile == "--word-stack" || profile == "--word-returns" || profile == "--indexed-frames";
+        const bool word_stack = profile == "--expression-stack" || profile == "--word-loop-stack" || profile == "--word-stack" || profile == "--word-returns" || profile == "--indexed-frames";
         const bool entry = profile == "--branch-entry" || profile == "--nested-entry";
         const bool loop = profile == "--loop-static" || profile == "--loop-stack";
-        check(argc == 5 || word_loop || word_stack || profile == "--nested-stack" || profile == "--nested-current" || entry || loop,
-              "expected old.prg new.prg bindings cases [--word-loop-static|--word-loop-stack|--word-stack|--word-returns|--indexed-frames|--nested-stack|--branch-entry|--nested-entry|--loop-static|--loop-stack|--nested-current]");
+        check(argc == 5 || expression || word_loop || word_stack || profile == "--nested-stack" || profile == "--nested-current" || entry || loop,
+              "expected old.prg new.prg bindings cases [--expression-static|--expression-stack|--word-loop-static|--word-loop-stack|--word-stack|--word-returns|--indexed-frames|--nested-stack|--branch-entry|--nested-entry|--loop-static|--loop-stack|--nested-current]");
         std::ifstream plan(argv[3]), cases(argv[4]);
         Machine old, next;
         old.load(argv[1], plan, word_stack, profile, false); next.load(argv[2], plan, word_stack, profile, true);
@@ -425,6 +477,10 @@ int main(int argc, char **argv) {
             check(old.trace.stack_frames == next.trace.stack_frames, "stack frame contents");
             check(old.trace == next.trace, "return order, pushes or ports");
             check(b <= a, "cycle regression");
+            if (expression) {
+                check(a - b == input[2] * (profile == "--expression-stack" ? 66 : 60), "expression cycle delta");
+                check(next.peak <= old.peak, "expression stack peak");
+            }
             if (word_loop) {
                 check(old.comparisons == next.comparisons && old.peak == next.peak, "loop count or stack peak");
                 check(a - b == old.loopSaving(input[2]), "word loop cycle delta");

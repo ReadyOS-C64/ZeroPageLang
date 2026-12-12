@@ -98,10 +98,14 @@ pub fn emitBeforeSingleCallLeaf(allocator: std.mem.Allocator, program: ast.Progr
 
 // The final-only bypass is an internal test view of earlier value passes.
 // Ordinary CLI emission always uses .final and includes structural recurrence.
-const Stop = enum { before_unreachable, before_single_call_leaf, without_closed_recurrence, without_closed_affine, before_stack_affine, before_regional_pointer, before_selector_word_add, before_loop_stack, before_regional_control, without_regional_boolean, before_regional_ram, before_transient_stack, before_stack_prefix, before_loop_formals, before_loop_bytes, before_membership, before_capture_high, before_private_high, before_static_prefix, before_dead_scratch, before_return_tails, before_regional_inline, before_native_spills, before_loop_mask, before_store_scheduling, before_scratch_sinking, before_literal_formals, before_word_recurrence, before_word_funnel, before_literal_guard, before_static_bridge, before_stack_packets, before_recurrence_inline, before_call_inputs, before_repeated_stack_setup, before_loop_calls, before_loop_carry, before_constant_placement, final };
+const Stop = enum { before_unreachable, before_single_call_leaf, without_closed_recurrence, without_closed_affine, before_stack_affine, before_regional_pointer, before_selector_word_add, before_loop_stack, before_regional_control, without_regional_boolean, before_regional_ram, before_transient_stack, before_stack_prefix, before_loop_formals, before_loop_bytes, before_membership, before_capture_high, before_private_high, before_static_prefix, before_dead_scratch, before_return_tails, before_regional_inline, before_native_spills, before_loop_mask, before_store_scheduling, before_scratch_sinking, before_literal_formals, before_word_recurrence, before_word_funnel, before_literal_guard, before_static_bridge, before_stack_packets, before_recurrence_inline, before_call_inputs, before_repeated_stack_setup, before_loop_calls, before_loop_carry, before_expression_stack, before_constant_placement, final };
 
 pub fn emitBeforeLoopCarryForTest(allocator: std.mem.Allocator, program: ast.Program) ![]u8 {
     return emitProgramInternal(allocator, program, .{}, null, .before_loop_carry);
+}
+
+pub fn emitBeforeExpressionStackForTest(allocator: std.mem.Allocator, program: ast.Program) ![]u8 {
+    return emitProgramInternal(allocator, program, .{}, null, .before_expression_stack);
 }
 
 pub fn emitBeforeConstantPlacementForTest(allocator: std.mem.Allocator, program: ast.Program) ![]u8 {
@@ -1456,6 +1460,15 @@ fn emitProgramInternal(allocator: std.mem.Allocator, program: ast.Program, optio
         return err;
     };
     if (word_loop) |text| {
+        allocator.free(optimized);
+        optimized = text;
+    }
+    if (@import("builtin").is_test and stop == .before_expression_stack) return optimized;
+    const expression_stack = @import("expression_stack.zig").rewrite(allocator, program, optimized) catch |err| {
+        allocator.free(optimized);
+        return err;
+    };
+    if (expression_stack) |text| {
         allocator.free(optimized);
         optimized = text;
     }

@@ -244,6 +244,7 @@ def main():
     for key in ('before', 'after', 'oracle', 'output'):
         ap.add_argument('--' + key, type=Path, required=True)
     modes = ap.add_mutually_exclusive_group()
+    modes.add_argument('--expression-static', action='store_true', help='bind temporary writes in the static expression helper')
     modes.add_argument('--indexed-frames', action='store_true', help='compare R300 and indexed stack frames')
     modes.add_argument('--word-returns', action='store_true', help='verify the R300 A/X stack return rewrite')
     modes.add_argument('--word-stack', action='store_true', help='exercise both word workloads with stack helpers')
@@ -272,14 +273,20 @@ def main():
             subprocess.run([compiler.resolve(), 'compile', source(name, abi), '-o', image], env=env,
                            check=True, stdout=subprocess.DEVNULL)
         plan = folder / 'bindings.txt'
-        plan.write_text(''.join(bind(image, params, name if args.word_stack else None,
-                                     image == images[0] if args.word_returns else None,
-                                     indexed=args.indexed_frames) for image in images))
+        profile_options = options
+        if args.expression_static and name == 'word_expression':
+            from verify_expression_stack import binding
+            profile_options = ['--expression-static']
+            plan.write_text(''.join(binding(image, False, image == images[0]) for image in images))
+        else:
+            plan.write_text(''.join(bind(image, params, name if args.word_stack else None,
+                                         image == images[0] if args.word_returns else None,
+                                         indexed=args.indexed_frames) for image in images))
         for domain, cases_fn in domains:
             path = folder / (domain + '.txt')
             count = write_cases(path, cases_fn(name))
             proc = subprocess.run([args.oracle.resolve(), *images, plan, path,
-                                   *options], text=True,
+                                   *profile_options], text=True,
                                   stdout=subprocess.PIPE, check=True)
             result = json.loads(proc.stdout)
             assert result['pairs'] == count and result['parameter_bytes_per_side'] > 0

@@ -1,5 +1,11 @@
 # Optimizations
 
+[R303](../AgentWorking/EXPRESSION_STACK_R303.md) keeps an intermediate
+low byte on the hardware stack and stores each arithmetic result directly
+to private scratch. Word expression saves 11.27% of cycles and seven
+bytes with static calls, 10.63% and ten bytes with stack calls. Static
+calls also use one fewer hardware stack byte at peak.
+
 [R302](../AgentWorking/WORD_LOOP_LAYOUT_R302.md) keeps the high state
 byte in X through an in-memory loop increment. Reordering the loop
 and private helpers also recovers up to 35 bytes of branch padding.
