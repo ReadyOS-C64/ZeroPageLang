@@ -33,6 +33,57 @@ const Bytes = struct {
     }
 };
 
+// Recover the source mask producer in the final image. The seed executes
+// the full shift. On every backedge the high byte is already zero, so
+// LSR low produces exactly the carry, N and Z of LSR high / ROR low.
+fn narrowMask(a: std.mem.Allocator, p: ast.Program, text: Text, plan: Plan, high: Text, low: Text, counter: Text, capture: Text, limit: u32) !bool {
+    if (limit > 9) return false;
+    const owner = p.findFunction(plan.owner) orelse return false;
+    const finite = @import("finite_predicate.zig");
+    for (owner.body) |stmt| {
+        if (stmt != .for_stmt) continue;
+        const loop = stmt.for_stmt;
+        if (loop.source != .range or loop.source.range != .int or loop.source.range.int != limit or
+            loop.body.len != 2 or loop.body[1] != .if_stmt or loop.body[1].if_stmt.condition != .call) continue;
+        const prefix = try fmt(a, "zeropage_loop_mask_{s}_{d}_", .{ plan.owner, loop.id });
+        if (!std.mem.eql(u8, high, try fmt(a, "{s}high", .{prefix})) or
+            !std.mem.eql(u8, low, try fmt(a, "{s}low", .{prefix}))) continue;
+        const helper = p.findFunction(loop.body[1].if_stmt.condition.call.target) orelse return false;
+        const predicate = try finite.plan(a, p, helper, @intCast(limit)) orelse return false;
+        var names: [3]Text = undefined;
+        for (helper.params, 0..) |param, i| names[i] = try fmt(a, "{s}_{s}", .{ helper.name, param.name });
+        const setup = try @import("loop_predicate_masks.zig").setupForProof(a, predicate, names[0..helper.params.len], prefix, .{ low, high });
+        // Verify the preceding zero in A, both counter bytes and the
+        // precise setup through the already validated loop entry.
+        const head = try fmt(a, "    lda #0\n    sta {0s}\n    sta {0s}+1\n; invariant loop capture high owner={1s} source={2s} counter={0s} count={3d} width=2 high=1 dead_zero=1 padding=2\n    sta {2s}+1\n; zeropage_loop_begin id={4d} count={3d}\n; loop predicate mask owner={1s} callee={5s} count={3d} words=1\n", .{ counter, plan.owner, capture, limit, loop.id, helper.name });
+        const region = try std.mem.concat(a, u8, &.{ head, setup, plan.replacement });
+        const start = std.mem.indexOf(u8, text, region) orelse return false;
+        // An external jump into the original header, including the seed
+        // path, could skip the mask initializer. The exit is shared.
+        const body = region[0 .. std.mem.lastIndexOfScalar(u8, region, '\n') orelse return false];
+        const layout = @import("branch_layout.zig");
+        for ([_]Text{ text[0..start], text[start + region.len ..] }) |outside| {
+            var it = std.mem.splitScalar(u8, outside, '\n');
+            while (it.next()) |line| {
+                const inst = machine.Instruction.parse(line) orelse continue;
+                if (inst.op != .jmp and inst.op != .jsr and !layout.conditional(inst.op)) continue;
+                if (inst.operand != .direct) continue;
+                const target = try fmt(a, "\n{s}:\n", .{inst.operand.direct.name});
+                if (std.mem.indexOf(u8, body, target) != null) return false;
+            }
+        }
+        // All references to the setup's labels and its private mask
+        // belong to the producer, its scratch declarations and two bodies.
+        const storage = try fmt(a, "{s}:\n    .byte 0\n{s}:\n    .byte 0\n", .{ low, high });
+        if (std.mem.count(u8, text, storage) != 1) return false;
+        const expected = std.mem.count(u8, region, prefix) + std.mem.count(u8, storage, prefix) + std.mem.count(u8, plan.code, prefix);
+        if (std.mem.count(u8, text, prefix) != expected) return false;
+        const join = try fmt(a, "{s}masked", .{plan.prefix});
+        return std.ascii.indexOfIgnoreCase(text, join) == null;
+    }
+    return false;
+}
+
 // Only after display_placement.indirect has proved the closed application's
 // address origins and occupancy. Plan.code comes from the inliner, before
 // placement. Never infer a loop from a user label or a partial suffix.
@@ -101,12 +152,23 @@ pub fn rewrite(a: std.mem.Allocator, p: ast.Program, text: Text, index: u32, pla
     try w.print("    stx {s}+1\n    stx {s}+1\n    lda zeropage_ptr_tmp\n    sta {s}\n    sta {s}\n    lda #{d}\n    ldy #0\n{s}\n", .{ state, output, state, output, count_limit, lines[49] });
     // CPY leaves carry clear on every taken backedge. The two arms
     // overwrite only the pointer high byte after caching the low byte.
-    try w.print("{s}\n{s}\n    adc zeropage_ptr_tmp\n{s}\n{s}\n{s}\n{s}\n", .{ lines[0], lines[4], lines[7], lines[8], lines[9], lines[11] });
-    for (lines[15..45]) |line| try w.print("{s}\n", .{line});
-    try w.print("    ldy {s}\n    iny\n    cpy #{d}\n{s}\n    sty {s}\n    jmp {s}exit\n    .fill 22,0\n", .{ pixel, count_limit, lines[48], counter, prefix });
+    try w.print("{s}\n{s}\n    adc zeropage_ptr_tmp\n{s}\n{s}\n{s}\n", .{ lines[0], lines[4], lines[7], lines[8], lines[9] });
+    const low = operand(lines[17], .ror).?;
+    const narrow = try narrowMask(a, p, text, plan, operand(lines[16], .lsr).?, low, counter, capture, count_limit);
+    if (narrow) {
+        try w.print("{s}\n    lsr {s}\n{s}masked:\n", .{ lines[15], low, prefix });
+    } else {
+        try w.print("{s}\n", .{lines[11]});
+        for (lines[15..18]) |line| try w.print("{s}\n", .{line});
+    }
+    for (lines[18..45]) |line| try w.print("{s}\n", .{line});
+    try w.print("    ldy {s}\n    iny\n    cpy #{d}\n{s}\n    sty {s}\n    jmp {s}exit\n", .{ pixel, count_limit, lines[48], counter, prefix });
+    if (narrow) {
+        try w.print("{s}\n{s}\n{s}\n{s}\n    jmp {s}masked\n    .fill 13,0\n", .{ lines[11], lines[15], lines[16], lines[17], prefix });
+    } else try w.writeAll("    .fill 22,0\n");
     const edited = try std.mem.replaceOwned(u8, a, text, before, buf.written());
     const final = try placement.Image.scan(a, p, edited, index) orelse return null;
-    if (final.labels.count() != image.labels.count() + 1 or final.pc[final.lines.len] != image.pc[image.lines.len] or final.labels.get(rotate) != pc) return null;
+    if (final.labels.count() != image.labels.count() + 1 + @as(usize, @intFromBool(narrow)) or final.pc[final.lines.len] != image.pc[image.lines.len] or final.labels.get(rotate) != pc) return null;
     var labels = image.labels.iterator();
     while (labels.next()) |item| {
         const addr = item.value_ptr.*;

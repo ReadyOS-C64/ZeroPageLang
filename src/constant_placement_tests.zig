@@ -28,6 +28,9 @@ test "constant placement recovers both groups in complete applications" {
         try std.testing.expect(std.mem.indexOf(u8, final, "    adc zeropage_ptr_tmp\n    bcc zeropage_loop_inline_") != null);
         try std.testing.expect(std.mem.indexOf(u8, final, "renderMode:\n    stx zeropage_literal_save\n    ldx #1\n") != null);
         try std.testing.expect(std.mem.indexOf(u8, final, "    lda renderMode_mode\n    cmp #1\n    bne ") != null);
+        const narrow = "    sty glyphFilled_pixel\n    lsr zeropage_loop_mask_drawCell_8_low\n";
+        try std.testing.expectEqual(@as(usize, 1), std.mem.count(u8, final, narrow));
+        try std.testing.expectEqual(@as(usize, 2), std.mem.count(u8, final, "    lsr zeropage_loop_mask_drawCell_8_high\n"));
         const message = std.mem.indexOf(u8, final, "\nrenderMessage:\n").?;
         const outcome = std.mem.indexOf(u8, final, "\nrenderOutcome:\n").?;
         try std.testing.expectEqual(std.mem.endsWith(u8, path, "_idiomatic.zp64"), message < outcome);
@@ -60,6 +63,17 @@ test "constant placement recovers both groups in complete applications" {
             const changed_text = try std.mem.replaceOwned(u8, a, packed_text, edit[0], edit[1]);
             try std.testing.expect(!std.mem.eql(u8, packed_text, changed_text));
             try std.testing.expect(try publication.rewrite(a, p, changed_text, 1248, rotation) == null);
+        }
+        for ([_][2][]const u8{
+            .{ "    lda #1\n    sta zeropage_loop_mask_drawCell_8_high", "    lda #3\n    sta zeropage_loop_mask_drawCell_8_high" },
+            .{ "    lda #0\n    sta drawCell_for_8_index", "    lda #2\n    sta drawCell_for_8_index" },
+            .{ "    jsr $ffe4", "    jmp zeropage_loop_mask_drawCell_8_ready" },
+            .{ "    jsr $ffe4", "    jmp for_8_top" },
+        }) |edit| {
+            const changed = try std.mem.replaceOwned(u8, a, packed_text, edit[0], edit[1]);
+            try std.testing.expect(!std.mem.eql(u8, changed, packed_text));
+            const wide = try publication.rewrite(a, p, changed, 1248, rotation) orelse return error.MissingWideFallback;
+            try std.testing.expect(std.mem.indexOf(u8, wide, narrow) == null);
         }
         const image = try placement.Image.scan(a, p, packed_text, 1248) orelse return error.NoImage;
         const seed = image.labels.get("zeropage_loop_inline_drawCell_pixelOffset_8_seed") orelse return error.NoSeed;

@@ -1,15 +1,17 @@
-# Next optimizer work on loop speed and private frames
+# Next optimizer work on call setup and private frames
 
-Use [R294](NESTED_FORWARD_R294.md) as the baseline in the canonical
+Use [R295](MASK_SHIFT_R295.md) as the baseline in the canonical
 GitHub checkout. Retain all eight static and stack pairs, the nested
 decimal grid, application domains and module sidecars.
 
-1. **Narrow a shrinking predicate mask.** Both games shift a two-byte
-   mask nine times per cell. Prove the high byte is zero or one at
-   entry. After the first shift it is zero, so later iterations can
-   shift only the low byte. Measure the extra entry cost and branch
-   pages. Preserve the inlined formal, both mask bytes, CPU state and
-   ordered display writes. Keep the decimal path intact.
+1. **Reduce repeated staging and move invariant arguments.** The
+   [call experiment](optimization/round295-call-probe.py) measured
+   268,686 cycles per game across 272 keyboard scenarios. Prove both
+   formal and scratch ownership through the entire callee tree. Keep
+   exact argument bytes, real hardware return addresses, flags, CPU
+   state and the decimal path. Treat pointer-based and by-value
+   boards separately. Run the full application and occupancy grids
+   before counting any gain.
 2. **Reduce repeated frame and parameter stores.** Use the 257 inner
    calls measured in the explicit nested stack pair. Check which
    setup bytes can be forwarded or hoisted without changing actual
@@ -25,6 +27,10 @@ Compare R137 and prior-round results separately. Keep R274 provisional.
 Run Peddle before settled VICE.
 
 ## Earlier milestones
+
+[R294](NESTED_FORWARD_R294.md) saves 14 bytes and 2,570 cycles across
+225 explicit nested stack inputs. [R293](DISPLAY_LAYOUT_R293.md)
+saves 46 and 74 PRG bytes in the games.
 
 [R292](ROTATE_PUBLICATION_R292.md) saves 252 cycles per binary cell
 and 2,268 per board. Both complete games use about 10.5% fewer keyboard

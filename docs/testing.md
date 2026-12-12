@@ -1,5 +1,22 @@
 # Testing
 
+## Replaying R295 mask narrowing
+
+Use the R294 compiler at `b1e7376` as BEFORE and R295 as AFTER.
+
+```sh
+out=$(mktemp -d)
+python3 -B scripts/verify_mask_shift.py --output "$out" \
+  --before "$BEFORE" --after "$AFTER"
+python3 -B scripts/verify_game_occupancy.py --output "$out"
+python3 -B AgentWorking/optimization/round295-call-probe.py \
+  "$out/probe" --compiler "$AFTER"
+```
+
+The first check covers 1,807,910 Peddle pairs including the prefix
+and render grids. Each binary cell must save exactly 45 cycles.
+The final command is a separate assembly experiment for later work.
+
 ## Replaying R294 nested stack forwarding
 
 Use the R293 compiler at `a38bba8` as BEFORE and R294 as AFTER.

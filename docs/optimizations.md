@@ -1,5 +1,10 @@
 # Optimizations
 
+[R295](../AgentWorking/MASK_SHIFT_R295.md) shifts a predicate mask
+at full width on the first iteration. When the remaining bits fit
+one byte, later iterations use a single shift. Both games save 405
+cycles per board with unchanged size and memory use.
+
 [R294](../AgentWorking/NESTED_FORWARD_R294.md) reuses the first
 word argument of a private stack call when it duplicates a local
 and survives the call unchanged. The explicit nested stack benchmark

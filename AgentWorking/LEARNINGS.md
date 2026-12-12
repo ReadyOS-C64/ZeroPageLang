@@ -1,5 +1,13 @@
 # ZeroPage Design Learnings
 
+## A loop can narrow its own state
+
+[R295](MASK_SHIFT_R295.md) exposes a smaller range after one
+iteration. Prove the bound for every possible input and verify the
+actual initialization through the loop entry. Reject external jumps
+past the initializer. Check the flags and removed high-byte writes
+at each shift, and charge for the extra seed jump once per loop.
+
 ## Forwarding across a private stack call
 
 [R294](NESTED_FORWARD_R294.md) checks the physical word over all
