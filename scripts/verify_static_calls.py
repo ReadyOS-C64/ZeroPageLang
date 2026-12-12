@@ -246,6 +246,7 @@ def main():
     for key in ('before', 'after', 'oracle', 'output'):
         ap.add_argument('--' + key, type=Path, required=True)
     modes = ap.add_mutually_exclusive_group()
+    modes.add_argument('--private-y', action='store_true', help='check temporary Y across both static word profiles')
     modes.add_argument('--private-writes', action='store_true', help='check intermediate word writes in both static profiles')
     modes.add_argument('--expression-static', action='store_true', help='bind temporary writes in the static expression helper')
     modes.add_argument('--indexed-frames', action='store_true', help='compare R300 and indexed stack frames')
@@ -277,7 +278,11 @@ def main():
                            check=True, stdout=subprocess.DEVNULL)
         plan = folder / 'bindings.txt'
         profile_options = options
-        if args.private_writes and name.startswith('word_'):
+        if args.private_y and name.startswith('word_'):
+            from verify_private_y import binding as y_binding
+            profile_options = ['--private-y-static']
+            plan.write_text(''.join(y_binding(image, name, False, image == images[0]) for image in images))
+        elif args.private_writes and name.startswith('word_'):
             from verify_private_writes import binding as write_binding
             profile_options = ['--writes-static']
             plan.write_text(''.join(write_binding(image, name, False, image == images[0]) for image in images))
@@ -303,6 +308,12 @@ def main():
                              cases_sha256=sha(path), **result))
     faults = []
     for workload in (('word_sum', 'word_expression') if args.indexed_frames else ('word_sum',)):
+        if args.private_y:
+            from verify_private_y import damage
+            folder = root / workload
+            faults.extend(damage(args.oracle.resolve(), folder, [folder / 'before.prg', folder / 'after.prg'],
+                                 abi, workload))
+            continue
         for fault in adverse(args.oracle.resolve(), root / workload, args.word_stack, args.word_returns,
                              args.indexed_frames, args.private_writes):
             if args.indexed_frames:

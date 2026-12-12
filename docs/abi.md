@@ -2,6 +2,13 @@
 
 ZeroPage uses a byte-aligned, little-endian ABI designed for predictable 6502 code. Static frames are the default. A separate software-stack ABI is available for supported scalar functions and module exports.
 
+A private word function may return with a different caller-clobbered
+Y when every emitted continuation discards it. A frame selection
+alone retains the routine and its parameter layout. The optimizer
+still checks all callers, including indexed reads. A/X results, stack
+balance and public entry contracts are unchanged. See
+[R307](../AgentWorking/PRIVATE_Y_R307.md).
+
 ## Value representation
 
 | Value | Representation |

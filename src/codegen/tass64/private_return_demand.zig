@@ -17,19 +17,30 @@ const Call = struct { line: usize, entry: usize, scope: usize };
 /// actual emitted body; each private RTS reaches every actual caller's next
 /// instruction. Unioning contexts admits extra paths, never loses a real one.
 /// Unknown effects, entries and source events expose all surviving state.
-/// Not used by production selection yet: callers must independently prove the
+/// Callers must independently prove the
 /// image/observer domain and the identity of any proposed replacement.
 pub const Demand = struct {
     allocator: std.mem.Allocator,
     query: cfg.OutputQuery,
     entries: []usize,
     protected: []bool,
+    frame_root: []bool,
     live: []u16,
     returns: []u16,
     calls: std.ArrayList(Call) = .empty,
     dirty: bool = true,
 
     pub fn init(a: std.mem.Allocator, program: ast.Program, assembly: []const u8) !Demand {
+        return initMode(a, program, assembly, false);
+    }
+
+    /// Frame selection retains a function, but Y is caller-clobbered.
+    /// Admit only that register at otherwise private, called frame roots.
+    pub fn initPrivateY(a: std.mem.Allocator, program: ast.Program, assembly: []const u8) !Demand {
+        return initMode(a, program, assembly, true);
+    }
+
+    fn initMode(a: std.mem.Allocator, program: ast.Program, assembly: []const u8, private_y: bool) !Demand {
         var query = try cfg.OutputQuery.initWithSourceConsumers(a, assembly);
         errdefer query.deinit();
         const count = query.analysis.nodes.items.len + 1;
@@ -39,12 +50,15 @@ pub const Demand = struct {
         const protected = try a.alloc(bool, count);
         errdefer a.free(protected);
         @memset(protected, true);
+        const frame_root = try a.alloc(bool, count);
+        errdefer a.free(frame_root);
+        @memset(frame_root, false);
         const live = try a.alloc(u16, count);
         errdefer a.free(live);
         const returns = try a.alloc(u16, count);
         errdefer a.free(returns);
         @memset(returns, 0);
-        var result: Demand = .{ .allocator = a, .query = query, .entries = entries, .protected = protected, .live = live, .returns = returns };
+        var result: Demand = .{ .allocator = a, .query = query, .entries = entries, .protected = protected, .frame_root = frame_root, .live = live, .returns = returns };
         errdefer result.calls.deinit(a);
         var graph = try layout.parseForSize(a, assembly);
         defer graph.deinit(a);
@@ -71,7 +85,9 @@ pub const Demand = struct {
                 const inst = machine.Instruction.parse(node.text) orelse break :blk false;
                 break :blk inst.op == .rts or inst.op == .jmp;
             } else false;
-            protected[target.scope] = reachability.rootReason(program, function) != null or !terminated;
+            const reason = reachability.rootReason(program, function);
+            frame_root[target.scope] = private_y and reason != null and std.mem.eql(u8, reason.?, "explicit_abi_policy");
+            protected[target.scope] = !terminated or (reason != null and !frame_root[target.scope]);
         }
         // Any non-call entry, unresolved control, or code-address observer
         // protects the affected return. Known internal branches stay local.
@@ -119,6 +135,7 @@ pub const Demand = struct {
         self.calls.deinit(self.allocator);
         self.allocator.free(self.entries);
         self.allocator.free(self.protected);
+        self.allocator.free(self.frame_root);
         self.allocator.free(self.live);
         self.allocator.free(self.returns);
         self.query.deinit();
@@ -143,7 +160,7 @@ pub const Demand = struct {
     }
     fn returned(self: *Demand, scope: usize) u16 {
         if (self.protected[scope]) return tracked;
-        var mask: u16 = tracked & ~eligible;
+        var mask: u16 = tracked & ~(if (self.frame_root[scope]) machine.y else eligible);
         for (self.calls.items) |call| if (call.scope == scope) {
             mask |= self.next(call.line);
         };
@@ -196,6 +213,17 @@ pub const Demand = struct {
         if (raw >= self.query.analysis.nodes.items.len) return 0;
         self.refresh();
         return self.returns[self.query.analysis.nodes.items[raw].scope];
+    }
+    /// For a non-control instruction, include both callee entries and
+    /// return continuations in the proof of its dead outputs.
+    pub fn deadAcrossCalls(self: *Demand, raw: usize, mask: u16) bool {
+        if (raw >= self.live.len or mask & ~eligible != 0) return false;
+        const node = self.query.analysis.nodes.items[raw];
+        if (node.scope == 0 or node.boundary or self.protected[node.scope]) return false;
+        const inst = node.instruction orelse return false;
+        if (inst.effects().barrier or layout.conditional(inst.op)) return false;
+        self.refresh();
+        return self.next(raw) & mask == 0;
     }
     /// The local CFG proof never crosses a call or scope. Apply only this
     /// anchor's computed return mask, then reset the legacy query's default.

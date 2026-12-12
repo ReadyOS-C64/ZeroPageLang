@@ -1,5 +1,27 @@
 # Testing
 
+## Replaying R307 private Y optimization
+
+Use the R306 compiler at `17f2d8c` for BEFORE and R307 for AFTER.
+
+```sh
+out=$(mktemp -d)
+lib=third_party/peddle
+"${CXX:-c++}" -std=c++20 -O2 -I"$lib" -I"$lib/Peddle" \
+  tests/perf/static_call_peddle.cpp "$lib"/Peddle/*.cpp -o "$out/check"
+python3 -B scripts/verify_private_y.py --output "$out/words" \
+  --before "$BEFORE" --after "$AFTER" --oracle "$out/check"
+python3 -B scripts/verify_static_calls.py --private-y --output "$out/static" \
+  --before "$BEFORE" --after "$AFTER" --oracle "$out/check"
+python3 -B AgentWorking/optimization/round307-scratch-probe.py "$out/game" --compiler "$AFTER"
+```
+
+The native replay checks the physical Y and the saved low byte at
+bound sites. A divergent Y is allowed only while the instruction
+sequence is known to ignore it, or when restoring that low byte.
+The game probe is a separate assembly experiment. Compare the
+scratch differences and cycles against [R307](../AgentWorking/PRIVATE_Y_R307.md).
+
 ## Replaying R306 private placement
 
 Set BEFORE to the R305 compiler at `c1d770b` and AFTER to R306.

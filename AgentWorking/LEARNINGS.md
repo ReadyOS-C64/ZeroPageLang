@@ -1,5 +1,21 @@
 # ZeroPage Design Learnings
 
+## Keep the frame root and prove the value at each caller
+
+[R307](PRIVATE_Y_R307.md) follows Y across emitted calls and private
+returns. A private frame setting requires the routine to remain.
+Its caller-clobbered Y may still be dead. Retain flags independently
+and recompute demand after deleting a definition. A single Y-indexed
+read or branch observing N/Z can defeat a rewrite. In a comparison,
+predict actual Y on each side and require the same logical input at
+each consumer. Bind any differences to instruction addresses.
+
+In complete applications, compare all argument slots by label at
+keyboard stops. Screen and game-state checks missed three changed
+scratch bytes in a deletion trial. Hoisting two invariant stores while
+retaining the index publication preserved the observed bytes and
+measured faster than deleting the three stores.
+
 ## Separate live frame bytes from dead entry points
 
 [R306](PRIVATE_PLACEMENT_R306.md) finds no remaining native users

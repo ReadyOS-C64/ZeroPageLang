@@ -1,20 +1,17 @@
-# Next optimizer work on Y liveness across private calls
+# Next optimizer work on call argument stores in the display loop
 
-Use [R306](PRIVATE_PLACEMENT_R306.md) as the baseline. Start with
-the [paired word trial](optimization/round306-word-probe.py). It cut
-0.65–3.93% of cycles across four profiles and saved four bytes on
-each stack image. Prove Y dead through every return and caller
-continuation. Reject a single live path, alternate entry, hardware
-stack observer or unknown call. Check flag consumers separately,
-including decimal and zero-trip cases. Keep intermediate and final
-register observations explicit in the native comparison.
+Use [R307](PRIVATE_Y_R307.md) as the baseline. Reproduce the
+[scratch comparison](optimization/round307-scratch-probe.py). The
+26-byte R306 deletion trial changed three compiler bytes at GETIN.
+Keep the index publication. The 22-byte R307 trial preserves all 12
+bytes there and saves 1.74–1.75% of keyboard cycles.
 
-For the complete games, reproduce
-the [argument staging experiment](optimization/round306-argument-probe.py)
-before changing the compiler. A leaf store and four overwritten
-argument stores alone save 15 bytes. Removing three more stores
-and a redundant X load saves 26 bytes and about 1.68% of keyboard
-cycles. Only the assembly experiment has shown these extra savings.
+Start with five overwritten stores and a redundant X load (17 bytes).
+Then prove the two invariant stores can move to the existing preheader
+in a nonempty loop. Test incoming A, X and N/Z uses in the split
+callee path before dropping any remaining loads. Compare every slot
+by label through all observed reads and at GETIN. Test page crossings
+and both screen and color RAM writes after each layout change.
 
 1. Implement byte liveness for compiler-owned call scratch across
    real native edges. Start with definite overwrites. Preserve final
@@ -37,6 +34,10 @@ cycles. Only the assembly experiment has shown these extra savings.
    Use Peddle first and settle the candidate in VICE.
 
 ## Earlier milestones
+
+[R307](PRIVATE_Y_R307.md) uses interprocedural Y demand for word
+returns. Eight of 26 profiles improve with no slower cases. Both
+word stack images shrink by six bytes.
 
 [R306](PRIVATE_PLACEMENT_R306.md) removes 201 bytes from each game
 with unchanged measured cycles and stack peaks.

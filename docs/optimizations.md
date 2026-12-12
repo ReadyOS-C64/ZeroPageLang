@@ -1,5 +1,12 @@
 # Optimizations
 
+[R307](../AgentWorking/PRIVATE_Y_R307.md) follows Y through private
+calls and returns. At eligible word returns it saves the low byte in
+Y while calculating the high byte. It drops a literal Y load only
+when all paths discard its Y, N and Z results. Both stack word
+benchmarks shrink by six bytes. The four paired word profiles save
+0.65–3.93% of their previous cycles.
+
 [R306](../AgentWorking/PRIVATE_PLACEMENT_R306.md) removes a private
 routine after all its native calls have been inlined. Its parameter
 frame is still used and stays in the image. A bounded search orders

@@ -14,7 +14,7 @@ struct Function {
 };
 
 struct Trace {
-    Bytes calls, returns, ports, pushes, final_frames;
+    Bytes calls, returns, ports, pushes, saved, final_frames;
     std::vector<uint64_t> states;
     std::vector<uint8_t> stack_frames;
     bool operator==(const Trace &) const = default;
@@ -36,6 +36,50 @@ class Machine : public ZeroPagePeddleMachine {
     bool nested = false, forwarded = false;
     bool entryMode = false, branch = false, baseline = false;
     bool wordLoop = false, expression = false, privateWrites = false;
+    bool privateY = false;
+    std::array<unsigned, 3> ySites{};
+    unsigned physicalY = 0, sharedY = 0, spillEnd = 0;
+    unsigned yEvents = 0;
+
+    // Independently predict physical Y on each side. Project out only
+    // the bound saves/restores when comparing the common call trace.
+    void predictY() {
+        check(reg.y == physicalY, "physical Y");
+        if (!mix_size && (pc == ySites[0] || pc == ySites[1])) {
+            check(!spillEnd && op == (baseline ? 0x48 : 0xa8), "word save");
+            trace.saved.push_back(reg.a);
+            spillEnd = pc + 6;
+            if (!baseline) physicalY = reg.a;
+            ++yEvents;
+        } else if (pc == spillEnd) {
+            check(op == (baseline ? 0x68 : 0x98), "word restore");
+            check((baseline ? memory[256 + ((sp + 1) & 255)] : reg.y) == trace.saved.back(), "saved low");
+        } else if (mix_size && baseline && std::find(ySites.begin(), ySites.end(), pc) != ySites.end()) {
+            check(op == 0xa0 && memory[pc + 1] == (pc == ySites[2] ? 4 : 0xc8), "removed LDY");
+            physicalY = memory[pc + 1];
+            ++yEvents;
+        } else {
+            switch (op) {
+                case 0xa0: physicalY = sharedY = memory[pc + 1]; break;
+                case 0xa4: physicalY = sharedY = memory[memory[pc + 1]]; break;
+                case 0xa8: physicalY = sharedY = reg.a; break;
+                case 0xc8:
+                    check(reg.y == sharedY, "INY input");
+                    physicalY = sharedY = (reg.y + 1) & 255;
+                    break;
+                // Only these opcodes may execute with divergent Y.
+                case 0x18: case 0x20: case 0x38: case 0x48: case 0x4c: case 0x60:
+                case 0x68: case 0x69: case 0x6d: case 0x85: case 0x86: case 0x8a: case 0x8d:
+                case 0x8e: case 0x90: case 0xa2: case 0xa9: case 0xaa: case 0xad:
+                case 0xae: case 0xb0: case 0xb8: case 0xcd: case 0xe8: case 0xee:
+                case 0x09: case 0xe9: case 0xed: break;
+                default:
+                    if (reg.y != sharedY) fprintf(stderr, "PC $%04x opcode $%02x ", pc, op);
+                    check(reg.y == sharedY, "live Y consumer");
+            }
+        }
+    }
+
     std::array<unsigned, 3> writeSites{};
     std::array<uint8_t, 4> liveLocals{};
     unsigned omitted = 0, dummyReads = 0;
@@ -104,7 +148,7 @@ class Machine : public ZeroPagePeddleMachine {
         return memory[256 + ((s + 1) & 255)] | unsigned(memory[256 + ((s + 2) & 255)]) << 8;
     }
     uint64_t cpu() const {
-        return reg.a | uint64_t(reg.x) << 8 | uint64_t(reg.y) << 16 |
+        return reg.a | uint64_t(reg.x) << 8 | uint64_t(privateY ? sharedY : reg.y) << 16 |
                uint64_t(getP()) << 24 | uint64_t(reg.sp) << 32;
     }
     unsigned word(unsigned a) const { return memory[a] | unsigned(memory[a + 1]) << 8; }
@@ -153,6 +197,7 @@ public:
         indexedFrames = profile == "--indexed-frames";
         wordLoop = profile == "--word-loop-stack" || profile == "--word-loop-static";
         expression = profile == "--expression-static" || profile == "--expression-stack";
+        privateY = profile == "--private-y-stack" || profile == "--private-y-static";
         privateWrites = profile == "--writes-static" || profile == "--writes-stack";
         std::ifstream file(path, std::ios::binary);
         std::vector<uint8_t> bytes((std::istreambuf_iterator<char>(file)), {});
@@ -183,6 +228,13 @@ public:
         if (word_stack) {
             check(functions.size() == 5 && bool(plan >> mix_size) &&
                   (mix_size == 5 || mix_size == 6), "word frame sizes");
+        }
+        if (privateY) {
+            check(functions.size() == 5 && bool(plan >> ySites[0] >> ySites[1] >> ySites[2]), "Y bindings");
+            for (auto site : ySites) check(!site || (site >= functions[2].entry && site + 6 < limit), "Y site");
+            if (mix_size) {
+                for (auto site : ySites) check(bool(site) == baseline, "stack Y sites");
+            } else check(ySites[1] && !ySites[2], "static Y sites");
         }
         if (privateWrites) {
             check(functions.size() == 5 && bool(plan >> state) && frame_cells.at(3) == state &&
@@ -252,6 +304,9 @@ public:
         trace.calls.clear(); trace.returns.clear(); trace.ports.clear();
         trace.pushes.clear(); trace.states.clear(); trace.stack_frames.clear(); active.clear();
         reg.a = status ^ 0x56; reg.x = 0x9b; reg.y = status ^ 0xa7;
+        physicalY = sharedY = reg.y;
+        yEvents = spillEnd = 0;
+        trace.saved.clear();
         reg.sp = base; setP(status); setPc(0x3000);
         unsigned start = 0, elapsed = 0;
         for (unsigned i = 0; reg.pc != 0xce00; ++i) {
@@ -274,11 +329,11 @@ public:
                 while (id < functions.size() && functions[id].entry != word(pc + 1)) ++id;
                 check(id < functions.size(), "unbound JSR");
                 const auto &fn = functions[id];
-                if ((expression || privateWrites) && id == 3) ++mixCalls;
+                if ((expression || privateWrites || privateY) && id == 3) ++mixCalls;
                 trace.calls.push_back(id);
                 for (auto a : fn.params) trace.calls.push_back(memory[a]);
                 params += fn.params.size(); ++calls;
-                if (entryMode || loop || wordReturns || indexedFrames || wordLoop || expression || privateWrites) trace.states.push_back(cpu());
+                if (entryMode || loop || wordReturns || indexedFrames || wordLoop || expression || privateWrites || privateY) trace.states.push_back(cpu());
                 if (nested) nestedFrame(id, true);
                 if (mix_size) wordFrame(id, true);
                 active.push_back({id, pc + 2, sp});
@@ -290,9 +345,17 @@ public:
                 if (mix_size) wordFrame(active.empty() ? 0 : active.back().id, false);
                 trace.states.push_back(cpu());
             }
+            if (privateY) predictY();
             running = true;
             stepInstruction();
             running = false;
+            if (privateY) {
+                check(physicalY == reg.y, "Y transition");
+                if (pc == spillEnd) {
+                    check(reg.a == trace.saved.back() && (getP() & 0x82) == ((reg.a & 128) | (reg.a ? 0 : 2)), "restored low and NZ");
+                    spillEnd = 0;
+                }
+            }
             ++steps;
             // CMP overwrites the two flags which the removed LDA would set.
             if (loop && pc == compare) trace.states.push_back(cpu());
@@ -321,9 +384,13 @@ public:
             }
             if (reg.pc != 0xce00) peak = std::max(peak, (base - reg.sp) & 255);
         }
+        if (privateY) {
+            check(!spillEnd && reg.y == sharedY && mixCalls == 3 * inputs[2], "final Y or mix count");
+            check(yEvents == inputs[2] * (mix_size ? (baseline ? 5 : 0) : ySites[0] ? 4 : 1), "Y events");
+        }
         check(active.empty() && start && elapsed && reg.sp == ((base + 2) & 255), "exit");
         check(std::equal(hw.begin(), hw.end(), memory + 256), "hardware journal");
-        if (!(nested || loop || wordReturns || indexedFrames || wordLoop || expression || privateWrites) || !(status & 8)) check(std::equal(outputs.begin(), outputs.end(), memory + 0xc110), "result");
+        if (!(nested || loop || wordReturns || indexedFrames || wordLoop || expression || privateWrites || privateY) || !(status & 8)) check(std::equal(outputs.begin(), outputs.end(), memory + 0xc110), "result");
         trace.states.push_back(cpu());
         trace.final_frames.clear();
         for (auto a : frame_cells) trace.final_frames.push_back(memory[a]);
@@ -382,7 +449,7 @@ protected:
         }
         // RTS fetches the following byte even if it is part of a frame
         // after relocation. Check the fetch independently of data traffic.
-        if (running && (wordLoop || expression || privateWrites) && op == 0x60 && pc != 0x3003 && addr == pc + 1) {
+        if (running && (wordLoop || expression || privateWrites || privateY) && op == 0x60 && pc != 0x3003 && addr == pc + 1) {
             check(!active.empty() && pc >= functions[active.back().id].entry && addr <= limit, "RTS sequential fetch");
             return value;
         }
@@ -394,7 +461,7 @@ protected:
             ++reloads;
             return value;
         }
-        if (running && (wordReturns || indexedFrames || wordLoop || expression || privateWrites)) {
+        if (running && (wordReturns || indexedFrames || wordLoop || expression || privateWrites || privateY)) {
             // Verify each eliminated load at its original PC against the
             // actual mix return, before excluding it from the read journal.
             if (wordReturns && baseline && pc == childPc && addr == 0xc804) {
@@ -482,6 +549,8 @@ protected:
                     if (pc == repeatPush) check(memory[addr] == value, "re-pushed low byte");
                     else savedLow = value;
                     ++eliminated;
+                } else if (privateY && baseline && !mix_size && pc + 6 == spillEnd) {
+                    check(op == 0x48 && value == trace.saved.back(), "word push");
                 } else trace.pushes.push_back((unsigned(addr) << 8) | value);
             }
             ++pushed;
@@ -493,17 +562,17 @@ protected:
                       addr == 0xc806 + (localWrites & 1), "local store");
                 ++localWrites;
             } else trace.ports.push_back(0x1000000 | (unsigned(addr) << 8) | value);
-        } else if (running && (nested || wordReturns || indexedFrames || wordLoop || expression || privateWrites) && addr >= 0xf7 && addr <= 0xfa) {
+        } else if (running && (nested || wordReturns || indexedFrames || wordLoop || expression || privateWrites || privateY) && addr >= 0xf7 && addr <= 0xfa) {
             trace.ports.push_back(0x1000000 | (unsigned(addr) << 8) | value);
         } else if (running && mix_size && addr >= 0xc800 && addr < 0xc900) {
             check(addr < 0xc810, "word arena high water");
             if (indexedFrames && !active.empty() && active.back().id == 3) verifySlot(addr);
-            if (wordReturns || indexedFrames || wordLoop || expression || privateWrites) trace.ports.push_back(0x1000000 | (unsigned(addr) << 8) | value);
+            if (wordReturns || indexedFrames || wordLoop || expression || privateWrites || privateY) trace.ports.push_back(0x1000000 | (unsigned(addr) << 8) | value);
         } else if (running && addr >= 0xc100) {
             check(addr >= 0xc110 && addr < 0xc116, "external write");
             trace.ports.push_back(0x1000000 | (unsigned(addr) << 8) | value);
         } else if (running) {
-            if ((loop || wordReturns || indexedFrames || wordLoop || expression || privateWrites) && addr >= 0x801 && addr < limit) {
+            if ((loop || wordReturns || indexedFrames || wordLoop || expression || privateWrites || privateY) && addr >= 0x801 && addr < limit) {
                 // Caller and helper may move by different distances.
                 auto it = std::find(frame_cells.begin(), frame_cells.end(), addr);
                 check(it != frame_cells.end(), "unbound static write");
@@ -522,11 +591,11 @@ int main(int argc, char **argv) {
         const bool writes = profile == "--writes-static" || profile == "--writes-stack";
         const bool expression = profile == "--expression-stack" || profile == "--expression-static";
         const bool word_loop = profile == "--word-loop-static" || profile == "--word-loop-stack";
-        const bool word_stack = profile == "--writes-stack" || profile == "--expression-stack" || profile == "--word-loop-stack" || profile == "--word-stack" || profile == "--word-returns" || profile == "--indexed-frames";
+        const bool word_stack = profile == "--private-y-stack" || profile == "--writes-stack" || profile == "--expression-stack" || profile == "--word-loop-stack" || profile == "--word-stack" || profile == "--word-returns" || profile == "--indexed-frames";
         const bool entry = profile == "--branch-entry" || profile == "--nested-entry";
         const bool loop = profile == "--loop-static" || profile == "--loop-stack";
-        check(argc == 5 || writes || expression || word_loop || word_stack || profile == "--nested-stack" || profile == "--nested-current" || entry || loop,
-              "expected old.prg new.prg bindings cases [--writes-static|--writes-stack|--expression-static|--expression-stack|--word-loop-static|--word-loop-stack|--word-stack|--word-returns|--indexed-frames|--nested-stack|--branch-entry|--nested-entry|--loop-static|--loop-stack|--nested-current]");
+        check(argc == 5 || profile == "--private-y-static" || writes || expression || word_loop || word_stack || profile == "--nested-stack" || profile == "--nested-current" || entry || loop,
+              "expected old.prg new.prg bindings cases [--private-y-static|--private-y-stack|--writes-static|--writes-stack|--expression-static|--expression-stack|--word-loop-static|--word-loop-stack|--word-stack|--word-returns|--indexed-frames|--nested-stack|--branch-entry|--nested-entry|--loop-static|--loop-stack|--nested-current]");
         std::ifstream plan(argv[3]), cases(argv[4]);
         Machine old, next;
         old.load(argv[1], plan, word_stack, profile, false); next.load(argv[2], plan, word_stack, profile, true);
@@ -547,6 +616,10 @@ int main(int argc, char **argv) {
             check(old.trace.stack_frames == next.trace.stack_frames, "stack frame contents");
             check(old.trace == next.trace, "return order, pushes or ports");
             check(b <= a, "cycle regression");
+            if (profile == "--private-y-stack" || profile == "--private-y-static") {
+                check(next.peak <= old.peak, "Y stack peak");
+                check(a - b == (word_stack ? 10 * input[2] : 3 * old.trace.saved.size()), "Y cycle delta");
+            }
             if (writes) {
                 check(a - b == input[2] * (word_stack ? 24 : 8), "private store cycle delta");
                 check(old.peak == next.peak, "hardware peak");

@@ -226,7 +226,13 @@ test "loop register carry meets counter and state on static and stack calls" {
         const original = try std.mem.concat(a, u8, &.{ label, load });
         const header = if (initial == 1) try std.mem.concat(a, u8, &.{ load, label }) else label;
         try std.testing.expectEqualStrings(try std.mem.replaceOwned(u8, a, high, original, header), after);
-        try std.testing.expectEqualStrings(after, try pipeline.emitProgram(a, parsed.program));
+        try std.testing.expectEqualStrings(after, try pipeline.emitBeforePrivateYForTest(a, parsed.program));
+        var final = after;
+        if (initial == 1) {
+            final = try std.mem.replaceOwned(u8, a, after, "    ldy #$02\n    cmp #$a0\n", "    cmp #$a0\n");
+            final = try std.mem.replaceOwned(u8, a, final, "    jsr workload_charge\n    ldy #$c8\n", "    jsr workload_charge\n");
+        }
+        try std.testing.expectEqualStrings(final, try pipeline.emitProgram(a, parsed.program));
         try std.testing.expect(try carry.rewrite(a, parsed.program, after) == null);
     }
 }
@@ -698,7 +704,7 @@ test "private word writes keep real parameters and final state across static and
                 expected = try std.mem.replaceOwned(u8, a, expected, "    sta $c806\n    stx $c807\n", "");
             }
             try std.testing.expectEqualStrings(expected, after);
-            try std.testing.expectEqualStrings(after, try pipeline.emitProgram(a, parsed.program));
+            try std.testing.expectEqualStrings(after, try pipeline.emitBeforePrivateYForTest(a, parsed.program));
             try std.testing.expect(try private_writes.rewrite(a, parsed.program, after) == null);
         }
     }
@@ -764,4 +770,69 @@ test "private word writes track physical aliases after return and across stack f
     try std.testing.expect(std.mem.indexOf(u8, after, right) != null);
     const external = try parser.parseSource(a, try std.mem.replaceOwned(u8, a, src, "benchmark();", "const ptr:*volatile u8=@ptrFromInt(0xc804);_=ptr.*;benchmark();"));
     try std.testing.expect(try private_writes.rewrite(a, external.program, before) == null);
+}
+
+const private_y = @import("codegen/tass64/private_y.zig");
+
+test "private Y optimizes all four word profiles and retains the frame ABI" {
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const a = arena.allocator();
+    for ([_][]const u8{ "word_sum", "word_expression" }) |name| {
+        for ([_][]const u8{ "static", "stack" }) |abi| {
+            const path = try std.fmt.allocPrint(a, "examples/benchmarks/calls/{s}_{s}.zp64", .{ name, abi });
+            const parsed = try parser.parseSource(a, try read(a, path));
+            const before = try pipeline.emitBeforePrivateYForTest(a, parsed.program);
+            const after = try private_y.rewrite(a, parsed.program, before) orelse return error.MissingPrivateY;
+            var expected = before;
+            if (std.mem.eql(u8, abi, "stack")) {
+                expected = try std.mem.replaceOwned(u8, a, expected, "    ldy #$c8\n", "");
+                expected = try std.mem.replaceOwned(u8, a, expected, "    ldy #$04\n", "");
+            } else {
+                inline for (.{ "mix", "adjust" }) |callee| {
+                    const core = "    txa\n    adc workload_" ++ callee ++ "_input+1\n    tax\n";
+                    expected = try std.mem.replaceOwned(u8, a, expected, "    pha\n" ++ core ++ "    pla\n    rts", "    tay\n" ++ core ++ "    tya\n    rts");
+                }
+            }
+            try std.testing.expectEqualStrings(expected, after);
+            try std.testing.expectEqualStrings(after, try pipeline.emitProgram(a, parsed.program));
+            try std.testing.expect(try private_y.rewrite(a, parsed.program, after) == null);
+        }
+    }
+}
+
+test "private Y retains spills for a single observing continuation and unknown entry" {
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const a = arena.allocator();
+    const source = try read(a, "examples/benchmarks/calls/word_sum_static.zp64");
+    const parsed = try parser.parseSource(a, source);
+    const before = try pipeline.emitBeforePrivateYForTest(a, parsed.program);
+    const call = "    jsr workload_mix\n    sta workload_adjust_state\n";
+    const core = "    pha\n    txa\n    adc workload_mix_input+1\n";
+    for ([_][]const u8{ "    tya\n", "    cpy #1\n", "    lda workload_run_state,y\n", "    beq keep\n    ldy #0\nkeep:\n    tya\n", "    lda $01ff\n", "; zeropage_unknown_observer\n" }) |observer| {
+        const changed = try std.mem.replaceOwned(u8, a, before, call, try std.mem.concat(a, u8, &.{ call, observer }));
+        try std.testing.expect(!std.mem.eql(u8, before, changed));
+        const result = try private_y.rewrite(a, parsed.program, changed) orelse changed;
+        try std.testing.expect(std.mem.indexOf(u8, result, core) != null);
+    }
+    const entry = try std.mem.replaceOwned(u8, a, before, core, "    pha\nother_entry:\n    txa\n    adc workload_mix_input+1\n");
+    const result = try private_y.rewrite(a, parsed.program, entry) orelse entry;
+    try std.testing.expect(std.mem.indexOf(u8, result, "    pha\nother_entry:") != null);
+    const public = try parser.parseSource(a, try std.mem.replaceOwned(u8, a, source, "fn workload_mix", "export fn workload_mix"));
+    try std.testing.expect(try private_y.rewrite(a, public.program, before) == null);
+}
+
+test "private Y retains stack restores when flags or Y survive on one edge" {
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const a = arena.allocator();
+    const parsed = try parser.parseSource(a, try read(a, "examples/benchmarks/calls/word_sum_stack.zp64"));
+    const before = try pipeline.emitBeforePrivateYForTest(a, parsed.program);
+    const restore = "    ldy #$04\n";
+    for ([_][]const u8{ "    bne keep\nkeep:\n", "    bmi keep\nkeep:\n", "    tya\n" }) |observer| {
+        const changed = try std.mem.replaceOwned(u8, a, before, restore, try std.mem.concat(a, u8, &.{ restore, observer }));
+        const result = try private_y.rewrite(a, parsed.program, changed) orelse changed;
+        try std.testing.expect(std.mem.indexOf(u8, result, restore) != null);
+    }
 }
