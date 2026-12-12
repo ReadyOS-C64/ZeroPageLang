@@ -111,10 +111,13 @@ def make_machine(library):
     return lib, lib.calibration_create()
 
 
+_INITIAL_RAM = bytes(((i * 29) ^ (i >> 8) ^ 0x73) & 255 for i in range(IMAGE_SIZE))
+
+
 def seed_memory(prg, origin, end, case):
     # Seed compiler scratch and working RAM so implicit host zeroing cannot
     # hide a missing initialization in the actual startup or source routine.
-    image = bytearray(((i * 29) ^ (i >> 8) ^ 0x73) & 255 for i in range(IMAGE_SIZE))
+    image = bytearray(_INITIAL_RAM)
     image[origin:end] = prg[2:]
     image[0], image[1] = 0x2F, 0x37
     image[INPUT:INPUT + len(case.inputs)] = case.inputs
@@ -124,6 +127,12 @@ def seed_memory(prg, origin, end, case):
         image[case.source:case.source + COPY_BYTES] = bytes(source_byte(i) for i in range(COPY_BYTES))
         image[case.target:case.target + COPY_BYTES] = bytes([0x73]) * COPY_BYTES
     return image
+
+
+def merge_access(previous, trace):
+    # OR all 65,536 activity bytes in native code. No carries cross byte
+    # boundaries. Restore the full length, including zero tails, after the grid.
+    return previous | int.from_bytes(trace, 'little')
 
 
 def run_workload(lib, machine, row, *, case_source=cases, required_inputs=required_input_offsets):
@@ -136,7 +145,7 @@ def run_workload(lib, machine, row, *, case_source=cases, required_inputs=requir
     entry = prg_sys(prg)
     benchmark, meta = link_metadata(row, origin, end)
     assert origin <= entry < end and origin <= benchmark < end
-    union_access = bytearray(IMAGE_SIZE)
+    union_access = 0
     accum = Counter()
     all_samples = []
     seen_buffers = set()
@@ -178,8 +187,7 @@ def run_workload(lib, machine, row, *, case_source=cases, required_inputs=requir
             assert not any(trace[case.source + i] & 0x2A for i in range(COPY_BYTES)), 'copy source is read-only'
             assert all(trace[case.target + i] & 0x08 for i in range(case.count)), 'copy prefix is written in the timed call'
             assert not any(trace[case.target + i] & 0x2A for i in range(case.count, COPY_BYTES)), 'copy suffix is untouched'
-        for index, activity in enumerate(trace):
-            union_access[index] |= activity
+        union_access = merge_access(union_access, trace)
         fields = ('startup_instructions', 'startup_cycles', 'instructions', 'cycles', 'teardown_instructions', 'teardown_cycles', 'lifecycle_rom_stub_calls')
         sample = dict(name=case.name, **{name: int(stats[i]) for i, name in enumerate(fields)})
         sample['timed_input_read_offsets'] = [i for i in range(len(case.inputs)) if trace[INPUT + i] & 0x04]
@@ -187,6 +195,7 @@ def run_workload(lib, machine, row, *, case_source=cases, required_inputs=requir
         accum.update({name: sample[name] for name in fields})
         accum['peak_hardware_stack_additional_bytes'] = max(accum['peak_hardware_stack_additional_bytes'], INITIAL_SP - stats[8])
         all_samples.append(sample)
+    union_access = union_access.to_bytes(IMAGE_SIZE, 'little')
     ports = set(range(INPUT - 1, INPUT + 7)) | set(range(OUTPUT - 1, OUTPUT + 13))
     loaded = set(range(origin, end))
     rom_stubs = {0xFF81, 0xFF84, 0xFF8A, 0xFF99, 0xFFCC}

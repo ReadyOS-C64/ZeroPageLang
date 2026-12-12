@@ -4284,3 +4284,9 @@ at two distinct frame addresses needs call-site context. For the next stack
 round, account for a branch crossing from the PC *after* the instruction,
 including zero-trip loops. Reassembled copies are useful for selecting work
 and cannot certify compiler changes.
+
+The shared call calibration runner can spend more host time building RAM
+seeds and combining access bytes than executing 6502 code. Preserve a fresh
+mutable copy per case and union all activity bits including high addresses.
+Changing any runner file changes the frozen input manifest. Use a new output
+directory and compare all per-case records. See the R277 timing follow-up.

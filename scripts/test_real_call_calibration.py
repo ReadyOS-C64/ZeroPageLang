@@ -5,11 +5,33 @@ from pathlib import Path
 import tempfile
 import unittest
 
+from call_calibration_measure import IMAGE_SIZE, seed_memory, merge_access
+from call_calibration_protocol import Case, INPUT, OUTPUT
 from run_real_call_calibration import (PARAMS, ROOT, compare_rows, expected_calls,
                                        freeze_inputs, source_event, validate_pair)
 
 
 class RealCallCalibrationTests(unittest.TestCase):
+    def test_memory_seed_is_fresh_and_full_width_for_every_case(self):
+        case = Case('seed', b'\x02', b'\xff')
+        args = (b'\x01\x08\x60', 0x801, 0x802, case)
+        first = seed_memory(*args)
+        first[:] = bytes(IMAGE_SIZE)
+        second = seed_memory(*args)
+        self.assertEqual(IMAGE_SIZE, len(second))
+        for addr in (2, 255, 256, 0xc800, 0xffff):
+            self.assertEqual(((addr * 29) ^ (addr >> 8) ^ 0x73) & 255, second[addr])
+        self.assertEqual((0x60, 2, 0), (second[0x801], second[INPUT], second[OUTPUT]))
+
+    def test_access_union_preserves_all_bits_and_zero_tail(self):
+        left = bytes(range(256)) * 256
+        right = bytes((n * 173) & 255 for n in range(IMAGE_SIZE))
+        actual = merge_access(merge_access(0, left), right)
+        self.assertEqual(bytes(a | b for a, b in zip(left, right, strict=True)),
+                         actual.to_bytes(IMAGE_SIZE, 'little'))
+        sparse = merge_access(0, b'\x3f' + bytes(IMAGE_SIZE - 1))
+        self.assertEqual(b'\x3f' + bytes(IMAGE_SIZE - 1), sparse.to_bytes(IMAGE_SIZE, 'little'))
+
     def test_retained_calls_match_ordered_full_source_parameters_with_explicit_elision_policy(self):
         events = expected_calls('leaf', 32767, 0, 17)
         final = events[-1]

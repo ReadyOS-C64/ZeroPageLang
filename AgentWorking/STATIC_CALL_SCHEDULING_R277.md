@@ -119,3 +119,24 @@ also has another valid frame location, so a single global callee address
 cannot establish this. See [exploratory measurements](optimization/round277-stack-probes.json)
 for the branch-page cost and the remaining proof work. These are experiments
 on reassembled copies and contribute zero to the accepted gains above.
+
+## Follow-up on measurement speed
+
+After freezing the R277 data at `758268c`, the Python calibration runner now
+copies an immutable 64 KiB RAM seed per case and combines activity bits with
+a full-width integer OR. A fixed-size conversion at the end preserves zero
+tails. All per-access, boundary, expected output and hardware checks remain.
+Replayed all 29,416 executions on the same binaries and Peddle libraries.
+All 4,620 real/word measurements and 2,048 loop measurements matched exactly.
+The 22,748 division executions yielded the byte-identical 12,734,185-byte
+resource report, SHA-256
+`e9c457fb67ccbeb12147b8a9fdc53399eb6b19132e25923b66371e3b2abba52d`.
+The 30 Python tests and five optimization report build steps passed.
+
+An old/new/new/old timing of the 896 word cases in one Python process took
+9.566, 0.344, 0.343 and 9.570 seconds. The measured calibration phase is
+about 27.9× faster here. This excludes compiler invocations and separate
+typed trace checks. All reported 6502 cycle counts are unchanged. The new
+runner SHA-256 is
+`fe953f7e3c71a59e5feffe985d1213afcea732d96b1667bd4f14754e99342e06`.
+Use fresh output directories because calibration inputs include runner hashes.
