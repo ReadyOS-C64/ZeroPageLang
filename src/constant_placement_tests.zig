@@ -24,10 +24,13 @@ test "constant placement recovers both groups in complete applications" {
         try std.testing.expect(std.mem.indexOf(u8, final, "    bne zeropage_clear_unrolled\n    rts\n    .fill 1,0\n") != null);
         try std.testing.expectEqual(17, std.mem.count(u8, final, "    stx zeropage_literal_save\n"));
         try std.testing.expectEqual(5, std.mem.count(u8, final, "    jmp zeropage_display_tail_"));
+        try std.testing.expect(std.mem.indexOf(u8, final, "    ldy glyphFilled_pixel\n    iny\n    cpy #9\n") != null);
+        try std.testing.expect(std.mem.indexOf(u8, final, "    adc zeropage_ptr_tmp\n    bcc zeropage_loop_inline_") != null);
         const placed = try rotation.apply(a, p, after, 1248) orelse return error.NoRotation;
         const display = @import("codegen/tass64/display_placement.zig");
         for ([_][2][]const u8{
             .{ "    lda #<main_game+0", "    lda #<main_game+1" },
+            .{ "    lda #<main_game+0", "    lda #<drawCell_offset" },
             .{ "    jsr $ffe4", "    jsr $ffcf" },
             .{ "    sta $d020", "    sta $01ff" },
             .{ "    lda zeropage_arr_win_a,y", "    sta zeropage_arr_win_a,y" },
@@ -39,6 +42,29 @@ test "constant placement recovers both groups in complete applications" {
             try std.testing.expect(!std.mem.eql(u8, bad, placed));
             try std.testing.expect(try display.indirect(a, p, bad, 1248) == null);
         }
+        const packed_text = try display.indirect(a, p, placed, 1248) orelse return error.NoDisplay;
+        const publication = @import("codegen/tass64/rotate_publication.zig");
+        try std.testing.expectEqualStrings(final, try publication.rewrite(a, p, packed_text, 1248, rotation) orelse return error.NoPublication);
+        try std.testing.expect(try publication.rewrite(a, p, final, 1248, rotation) == null);
+        for ([_][2][]const u8{
+            .{ "    .fill 32,0", "    .fill 31,0" },
+            .{ "    lda drawCell_chosen_color", "    lda drawCell_pixel" },
+            .{ "    jsr $ffe4", "    jmp zeropage_loop_inline_drawCell_pixelOffset_8_high" },
+            .{ "    sta $d020", "    sta $08e1" },
+        }) |edit| {
+            const changed_text = try std.mem.replaceOwned(u8, a, packed_text, edit[0], edit[1]);
+            try std.testing.expect(!std.mem.eql(u8, packed_text, changed_text));
+            try std.testing.expect(try publication.rewrite(a, p, changed_text, 1248, rotation) == null);
+        }
+        const image = try placement.Image.scan(a, p, packed_text, 1248) orelse return error.NoImage;
+        const seed = image.labels.get("zeropage_loop_inline_drawCell_pixelOffset_8_seed") orelse return error.NoSeed;
+        const observer = try std.fmt.allocPrint(a, "    sta ${x}", .{seed + 13});
+        const exposed = try std.mem.replaceOwned(u8, a, packed_text, "    sta $d020", observer);
+        try std.testing.expect(try publication.rewrite(a, p, exposed, 1248, rotation) == null);
+        var alias = rotation;
+        alias.code = try std.mem.replaceOwned(u8, a, rotation.code, "    lda drawCell_chosen_color", "    lda drawCell_pixel");
+        const aliased = try std.mem.replaceOwned(u8, a, packed_text, rotation.code, alias.code);
+        try std.testing.expect(try publication.rewrite(a, p, aliased, 1248, alias) == null);
         const damaged = try std.mem.replaceOwned(u8, a, before, "    lda drawCell_chosen_color\n", "    lda drawCell_cell\n");
         try std.testing.expect(!std.mem.eql(u8, damaged, before));
         const fallback = try placement.rewriteWithRotation(a, p, damaged, rotation) orelse return error.NoPlacement;

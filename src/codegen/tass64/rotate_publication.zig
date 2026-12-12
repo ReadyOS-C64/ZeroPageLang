@@ -1,0 +1,117 @@
+// A closed binary recurrence can carry its low byte in the display
+// pointer, its high byte in X and the index in the surviving leaf formal.
+// Publish the other private RAM results once on the only outgoing edge.
+const std = @import("std");
+const ast = @import("../../ast.zig");
+const machine = @import("instruction.zig");
+const placement = @import("constant_placement.zig");
+const Plan = @import("rotated_loop.zig").Plan;
+const Text = []const u8;
+const fmt = std.fmt.allocPrint;
+
+fn operand(line: Text, op: machine.Op) ?Text {
+    const ins = machine.Instruction.parse(std.mem.trim(u8, line, " ")) orelse return null;
+    if (ins.op != op or ins.operand != .direct or ins.operand.direct.offset != 0) return null;
+    return ins.operand.direct.name;
+}
+
+const Bytes = struct {
+    used: [32]u32 = undefined,
+    count: usize = 0,
+
+    fn claim(self: *Bytes, image: placement.Image, name: Text, width: u32) bool {
+        _ = image.model.resolveObject(.{ .name = name }, width) orelse return false;
+        const base = image.labels.get(name) orelse return false;
+        if (base < 0x801 or base + width > 0x8000 or self.count + width > self.used.len) return false;
+        for (0..width) |j| {
+            const addr = base + @as(u32, @intCast(j));
+            if (std.mem.indexOfScalar(u32, self.used[0..self.count], addr) != null) return false;
+            self.used[self.count] = addr;
+            self.count += 1;
+        }
+        return true;
+    }
+};
+
+// Only after display_placement.indirect has proved the closed application's
+// address origins and occupancy. Plan.code comes from the inliner, before
+// placement. Never infer a loop from a user label or a partial suffix.
+pub fn rewrite(a: std.mem.Allocator, p: ast.Program, text: Text, index: u32, plan: Plan) !?Text {
+    const prefix = plan.prefix;
+    const sections = try fmt(a, "; zeropage_section_end owner=function:main kind=code\n; zeropage_section_begin owner=compiler:rotate_{s} kind=code lifetime=static address=near\n", .{plan.owner});
+    const before = try std.mem.concat(a, u8, &.{ "    jmp zeropage_resume_init\n    .fill 32,0\n", sections, plan.code });
+    if (std.mem.count(u8, text, before) != 1 or std.mem.count(u8, text, plan.replacement) != 1) return null;
+    const image = try placement.Image.scan(a, p, text, index) orelse return null;
+    const rotate = try fmt(a, "{s}rotate", .{prefix});
+    const pc = image.labels.get(rotate) orelse return null;
+    if (pc & 255 != 0 or !placement.unobserved(image, pc - 32, pc + plan.width)) return null;
+    const label = try fmt(a, "{s}:", .{rotate});
+    const first = for (image.lines, 0..) |line, i| {
+        if (std.mem.eql(u8, line, label)) break i;
+    } else return null;
+    if (first + 50 >= image.lines.len or std.mem.count(u8, plan.code, "\n") != 50) return null;
+    // Fixed parts of the producer's layout. The body from the leaf
+    // parameter store through the arm join is copied verbatim.
+    const lines = image.lines[first..][0..50];
+    // The two seed jumps in the unchanged replacement are the only
+    // external entries. Reject extra references even to internal labels.
+    for ([_]Text{ "rotate", "high", "binary", "set", "next" }, [_]usize{ 2, 2, 3, 2, 2 }) |suffix, count| {
+        if (std.mem.count(u8, text, try fmt(a, "{s}{s}", .{ prefix, suffix })) != count) return null;
+    }
+    // Retargeting an absolute JMP also changes its encoded operand
+    // outside the gap. An indexed load could observe those bytes.
+    const entry = try fmt(a, "    jmp {s}binary", .{prefix});
+    var entries: usize = 0;
+    for (image.lines, 0..) |line, i| {
+        if (!std.mem.eql(u8, line, entry)) continue;
+        if (!placement.unobserved(image, image.pc[i] + 1, image.pc[i + 1])) return null;
+        entries += 1;
+    }
+    if (entries != 2) return null;
+    const capture = operand(lines[1], .sta) orelse return null;
+    const formal = operand(lines[2], .sta) orelse return null;
+    const state = operand(lines[5], .adc) orelse return null;
+    const output = operand(lines[12], .sta) orelse return null;
+    const scratch = operand(lines[14], .sty) orelse return null;
+    const pixel = operand(lines[15], .sty) orelse return null;
+    const counter = operand(lines[45], .inc) orelse return null;
+    const stride = machine.Instruction.parse(std.mem.trim(u8, lines[4], " ")) orelse return null;
+    if (stride.op != .lda or stride.operand != .indexed or stride.operand.indexed.base.offset != 0 or !std.mem.endsWith(u8, lines[4], ",y")) return null;
+    const compare = machine.Instruction.parse(std.mem.trim(u8, lines[47], " ")) orelse return null;
+    if (compare.op != .cmp or compare.operand != .immediate) return null;
+    const count_limit = machine.integer(compare.operand.immediate) orelse return null;
+    if (count_limit < 4 or count_limit > 32) return null;
+    if (!std.mem.eql(u8, lines[13], try fmt(a, "    stx {s}+1", .{output}))) return null;
+    var bytes: Bytes = .{};
+    for ([_]Text{ capture, formal, scratch, pixel, counter, operand(lines[16], .lsr) orelse return null, operand(lines[17], .ror) orelse return null }) |name| {
+        if (!bytes.claim(image, name, 1)) return null;
+    }
+    if (!bytes.claim(image, state, 2) or !bytes.claim(image, output, 2) or !bytes.claim(image, stride.operand.indexed.base.name, count_limit)) return null;
+    for ([_]usize{ 24, 30, 36, 42 }) |i| {
+        const load = machine.Instruction.parse(std.mem.trim(u8, lines[i], " ")) orelse return null;
+        if (load.operand != .immediate and !bytes.claim(image, operand(lines[i], .lda) orelse return null, 1)) return null;
+    }
+    var buf: std.Io.Writer.Allocating = .init(a);
+    const w = &buf.writer;
+    // Use 31 bytes immediately before the aligned loop. CPY sets C,
+    // LDY #0 restores Z/N, and no exit instruction changes V or X.
+    try w.writeAll("    jmp zeropage_resume_init\n    .fill 1,0\n");
+    try w.writeAll(sections);
+    try w.print("{s}exit:\n    dey\n    sty {s}\n    sty {s}\n    sty {s}\n", .{ prefix, capture, formal, scratch });
+    try w.print("    stx {s}+1\n    stx {s}+1\n    lda zeropage_ptr_tmp\n    sta {s}\n    sta {s}\n    lda #{d}\n    ldy #0\n{s}\n", .{ state, output, state, output, count_limit, lines[49] });
+    // CPY leaves carry clear on every taken backedge. The two arms
+    // overwrite only the pointer high byte after caching the low byte.
+    try w.print("{s}\n{s}\n    adc zeropage_ptr_tmp\n{s}\n{s}\n{s}\n{s}\n", .{ lines[0], lines[4], lines[7], lines[8], lines[9], lines[11] });
+    for (lines[15..45]) |line| try w.print("{s}\n", .{line});
+    try w.print("    ldy {s}\n    iny\n    cpy #{d}\n{s}\n    sty {s}\n    jmp {s}exit\n    .fill 22,0\n", .{ pixel, count_limit, lines[48], counter, prefix });
+    const edited = try std.mem.replaceOwned(u8, a, text, before, buf.written());
+    const final = try placement.Image.scan(a, p, edited, index) orelse return null;
+    if (final.labels.count() != image.labels.count() + 1 or final.pc[final.lines.len] != image.pc[image.lines.len] or final.labels.get(rotate) != pc) return null;
+    var labels = image.labels.iterator();
+    while (labels.next()) |item| {
+        const addr = item.value_ptr.*;
+        if (addr >= pc and addr < pc + plan.width) continue;
+        if (final.labels.get(item.key_ptr.*) != addr) return null;
+    }
+    return edited;
+}

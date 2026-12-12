@@ -1,5 +1,11 @@
 # Optimizations
 
+[R292](../AgentWorking/ROTATE_PUBLICATION_R292.md) keeps the high
+offset of a private display loop in X and reuses its pointer low
+byte. The compiler writes the remaining private results at the loop
+exit. Both games use 2,268 fewer cycles per board, about 17.5%,
+with no change in PRG size, RAM or stack use.
+
 [R291](../AgentWorking/INDIRECT_DISPLAY_R291.md) extends display store
 sharing to closed programs with a bounded, counted record. It checks
 the record's initialization, aliases, writes and subscripts before

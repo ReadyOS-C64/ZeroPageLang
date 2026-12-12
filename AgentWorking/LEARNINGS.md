@@ -1,5 +1,16 @@
 # ZeroPage Design Learnings
 
+## Moving private stores to a loop exit
+
+[R292](ROTATE_PUBLICATION_R292.md) uses the low pointer byte as a
+loop-carried value. Track writes to both pointer bytes independently
+and price a reload of the surviving index after Y addresses memory.
+Preserve the inlined formal at each call boundary. Verify all deferred
+bytes and CPU flags at the single exit. An entry branch outside the
+rewritten region can change its encoded target. Check that operand
+for observers too. Charge code inside alignment padding to instruction
+size even when loaded size stays constant.
+
 ## Relocating code near address-taken records
 
 [R291](INDIRECT_DISPLAY_R291.md) proves a counter bound from mutation

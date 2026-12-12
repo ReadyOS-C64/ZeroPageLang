@@ -1,21 +1,24 @@
 # Next optimizer work on application size and loop speed
 
-Use [R291](INDIRECT_DISPLAY_R291.md) as the baseline. Work exclusively
+Use [R292](ROTATE_PUBLICATION_R292.md) as the baseline. Work exclusively
 in the canonical GitHub checkout on the main thread. Retain all eight
 static and stack pairs, the five existing Peddle domains, the complete
 render grid and the separate occupancy checks.
 
-1. **Target the hot loop and call costs.** Profile the remaining
-   indexed stores and counter, mask and argument publications in the
-   binary renderer. Compare their dynamic cost with the nested stack
-   parameter and frame traffic. Prefer a reusable recurrence or call
-   optimization measured on multiple programs. Preserve the decimal
-   continuation, actual stack returns, ABI and module/DLL roots.
-2. **Recover further application bytes.** Check remaining repeated STA
-   sequences with an already live accumulator. Price actual loads,
-   X saves and both edges of each shared tail. Evaluate branch-specific
-   alignment against the 34 bytes of fill in the idiomatic game. Keep
-   the table ranges and full 256-byte windows checked after every move.
+1. **Make the measured display size opportunity safe.** Replay the
+   [layout probe](optimization/round292-layout-probe.py). Sharing five
+   common prefix pairs recovered 45 bytes in the original game. In the
+   idiomatic game a 79-byte saving made all 272 keyboard cases slower.
+   Reordering the two adjacent closed sections with five bytes of fill
+   saved 74 bytes and 44 cycles in the same replay. Require proof of
+   private entries, killed A and flags, complete sections ending in
+   returns, table windows, branch pages and relocated stack payloads.
+   Verify the full native grid, then VICE before counting savings.
+2. **Reduce repeated frame and parameter stores.** Use the 257 inner
+   calls measured in the explicit nested stack pair. Check which
+   setup bytes can be forwarded or hoisted without changing actual
+   parameter RAM, FP/SP or return registers. Keep all eight pairs,
+   retained decimal calls and public module/DLL roots.
 3. **Generalize admission by evidence.** R291 covers one counted
    record layout and a private startup gap with one remaining fill byte.
    Extract reusable bounded read and write effects for other closed
@@ -26,6 +29,10 @@ Compare R137 and prior-round results separately. Keep R274 provisional.
 Run Peddle before settled VICE.
 
 ## Earlier milestones
+
+[R292](ROTATE_PUBLICATION_R292.md) saves 252 cycles per binary cell
+and 2,268 per board. Both complete games use about 10.5% fewer keyboard
+cycles at the same size and memory footprint.
 
 [R291](INDIRECT_DISPLAY_R291.md) saves 693 and 659 bytes in the two
 games, with 92,531 and 91,481 fewer cycles across 272 keyboard scenarios

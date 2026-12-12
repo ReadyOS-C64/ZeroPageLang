@@ -1,5 +1,29 @@
 # Testing
 
+## Replaying R292 loop publication
+
+Build BEFORE at R291 (`25ca790`) and AFTER at R292. Use the pinned
+assembler and unchanged game sources. The two compact R291 layout
+files record contiguous instruction widths by function followed by
+RAM objects, function entries, formals and source checkpoints.
+
+```sh
+out=$(mktemp -d)
+python3 -B scripts/verify_rotate_publication.py --output "$out" \
+  --before "$BEFORE" --after "$AFTER"
+python3 -B scripts/verify_game_occupancy.py --output "$out"
+python3 -B AgentWorking/optimization/round292-stack-profile.py \
+  "$out/stack" --compiler "$AFTER"
+python3 -B AgentWorking/optimization/round292-layout-probe.py \
+  "$out/layout" --compiler "$AFTER"
+```
+
+The native proof must reproduce all R291 input counts and cycle
+baselines, 252 cycles saved per binary cell, zero regressions and
+16 rejected corruptions. Occupancy uses a separate executable.
+The final command is an assembly experiment. Its smaller PRGs
+are excluded from [R292 results](../AgentWorking/ROTATE_PUBLICATION_R292.md).
+
 ## Replaying R287 binary loop rotation
 
 Use the R286 compiler at 4bd8d79 for BEFORE and the R287 build for
