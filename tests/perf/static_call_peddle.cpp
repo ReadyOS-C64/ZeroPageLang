@@ -195,6 +195,8 @@ public:
     Trace trace;
     uint64_t cycles = 0, calls = 0, params = 0, steps = 0;
     unsigned peak = 0, entries = 0, comparisons = 0;
+    bool divisionX = false;
+    unsigned lowPush = 0, highPush = 0, remainder = 0;
 
     void load(const char *path, std::istream &plan, bool word_stack, const std::string &profile, bool candidate) {
         loop = profile == "--loop-static" || profile == "--loop-stack";
@@ -230,6 +232,15 @@ public:
         check(bool(plan >> n) && n && n < 512, "frame size");
         frame_cells.resize(n);
         for (auto &a : frame_cells) check(bool(plan >> a) && a >= 0x801 && a < limit, "frame address");
+        divisionX = profile == "--division-x";
+        if (divisionX && baseline) {
+            check(functions.size() == 4 && bool(plan >> lowPush >> highPush >> remainder), "division sites");
+            check(lowPush > functions[3].entry && highPush == lowPush+9 && highPush+2 < limit &&
+                  initial[lowPush] == 0x48 && initial[highPush] == 0x48 &&
+                  initial[highPush+1] == 0x68 && initial[highPush+2] == 0x68 &&
+                  std::count(frame_cells.begin(), frame_cells.end(), remainder) == 1 &&
+                  std::count(frame_cells.begin(), frame_cells.end(), remainder+1) == 1, "division packet");
+        }
         if (loop) {
             check(functions.size() == 4 && bool(plan >> compare >> counter >> high), "loop bindings");
             check(compare >= 0x80d && compare + 2 < limit && initial[compare] == 0xcd, "counter compare");
@@ -395,6 +406,7 @@ public:
             }
             if (reg.pc != 0xce00) peak = std::max(peak, (base - reg.sp) & 255);
         }
+        if (divisionX) check(eliminated == (baseline ? 64 : 0), "division pushes");
         if (privateY) {
             check(!spillEnd && reg.y == sharedY && mixCalls == 3 * inputs[2], "final Y or mix count");
             check(yEvents == inputs[2] * (mix_size ? (baseline ? 5 : 0) : ySites[0] ? 4 : 1), "Y events");
@@ -571,7 +583,14 @@ protected:
                 check((op == 0x48 || op == 0x08) && !pushed, "unknown hardware write");
                 // Only exclude the two specifically bound temporary sites.
                 // The individual hardware journal still records every write.
-                if (expression && baseline && (pc == repeatPush || (!mix_size && pc == scratchPush))) {
+                if (divisionX && baseline && (pc == lowPush || pc == highPush)) {
+                    const bool high = (eliminated & 1) != 0;
+                    check(!active.empty() && active.back().id == 3 && op == 0x48 &&
+                          pc == (high ? highPush : lowPush) && value == reg.a &&
+                          value == (high ? memory[remainder+1] : memory[remainder] & 254),
+                          "division push order or value");
+                    ++eliminated;
+                } else if (expression && baseline && (pc == repeatPush || (!mix_size && pc == scratchPush))) {
                     check(active.back().id == 3 && op == 0x48 && value == reg.a, "temporary push");
                     if (pc == repeatPush) check(memory[addr] == value, "re-pushed low byte");
                     else savedLow = value;
@@ -621,8 +640,8 @@ int main(int argc, char **argv) {
         const bool word_stack = profile == "--shared-links-stack" || profile == "--private-y-stack" || profile == "--writes-stack" || profile == "--expression-stack" || profile == "--word-loop-stack" || profile == "--word-stack" || profile == "--word-returns" || profile == "--indexed-frames";
         const bool entry = profile == "--branch-entry" || profile == "--nested-entry";
         const bool loop = profile == "--loop-static" || profile == "--loop-stack";
-        check(argc == 5 || profile == "--shared-links-static" || profile == "--private-y-static" || writes || expression || word_loop || word_stack || profile == "--nested-stack" || profile == "--nested-current" || entry || loop,
-              "expected old.prg new.prg bindings cases [--shared-links-stack|--shared-links-static|--private-y-static|--private-y-stack|--writes-static|--writes-stack|--expression-static|--expression-stack|--word-loop-static|--word-loop-stack|--word-stack|--word-returns|--indexed-frames|--nested-stack|--branch-entry|--nested-entry|--loop-static|--loop-stack|--nested-current]");
+        check(argc == 5 || profile == "--division-x" || profile == "--shared-links-static" || profile == "--private-y-static" || writes || expression || word_loop || word_stack || profile == "--nested-stack" || profile == "--nested-current" || entry || loop,
+              "expected old.prg new.prg bindings cases [--division-x|--shared-links-stack|--shared-links-static|--private-y-static|--private-y-stack|--writes-static|--writes-stack|--expression-static|--expression-stack|--word-loop-static|--word-loop-stack|--word-stack|--word-returns|--indexed-frames|--nested-stack|--branch-entry|--nested-entry|--loop-static|--loop-stack|--nested-current]");
         std::ifstream plan(argv[3]), cases(argv[4]);
         Machine old, next;
         old.load(argv[1], plan, word_stack, profile, false); next.load(argv[2], plan, word_stack, profile, true);
@@ -643,6 +662,10 @@ int main(int argc, char **argv) {
             check(old.trace.stack_frames == next.trace.stack_frames, "stack frame contents");
             check(old.trace == next.trace, "return order, pushes or ports");
             check(b <= a, "cycle regression");
+            if (profile == "--division-x") {
+                // Includes the two-byte JSR from the test harness into main.
+                check(old.peak == 10 && next.peak == 8 && b < a, "division depth or timing");
+            }
             if (profile == "--shared-links-stack" || profile == "--shared-links-static") {
                 check(a - b == (word_stack ? 12 * input[2] : 0), "link cycle delta");
                 check(old.peak == next.peak, "link peak");

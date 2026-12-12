@@ -251,6 +251,7 @@ def main():
     for key in ('before', 'after', 'oracle', 'output'):
         ap.add_argument('--' + key, type=Path, required=True)
     modes = ap.add_mutually_exclusive_group()
+    modes.add_argument('--division-x', action='store_true', help='audit R315 division pushes removed by R316')
     modes.add_argument('--private-y', action='store_true', help='check temporary Y across both static word profiles')
     modes.add_argument('--private-writes', action='store_true', help='check intermediate word writes in both static profiles')
     modes.add_argument('--expression-static', action='store_true', help='bind temporary writes in the static expression helper')
@@ -271,7 +272,7 @@ def main():
     root = args.output.resolve()
     root.mkdir(parents=True, exist_ok=True)
     env = dict(os.environ, ZEROPAGE_64TASS=str(command_tool('ZEROPAGE_64TASS', '64tass', '64tass')))
-    rows = []
+    rows, faults = [], []
     for name, params in PROFILES.items():
         if args.word_stack and not name.startswith('word_'):
             continue
@@ -283,7 +284,19 @@ def main():
                            check=True, stdout=subprocess.DEVNULL)
         plan = folder / 'bindings.txt'
         profile_options = options
-        if args.private_y and name.startswith('word_'):
+        if args.division_x and name == 'divide':
+            profile_options = ['--division-x']
+            syms = labels(Path(str(images[0])+'.labels'))
+            rem = syms['math_divide_remainder']
+            raw = images[0].read_bytes()
+            packet = (bytes.fromhex('29 fe 48 ad') + word(rem+1) + bytes.fromhex('2a 8d') +
+                      word(rem+1) + bytes.fromhex('aa 48 68 68'))
+            assert raw.count(packet) == 1
+            low = raw.index(packet) + 2 + 0x7ff
+            assert syms['while_0_top'] <= low < low+9 < syms['while_0_done']
+            old, new = [bind(image, params) for image in images]
+            plan.write_text(old + f'{low} {low+9} {rem}\n' + new)
+        elif args.private_y and name.startswith('word_'):
             from verify_private_y import binding as y_binding
             profile_options = ['--private-y-static']
             plan.write_text(''.join(y_binding(image, name, False, image == images[0]) for image in images))
@@ -311,7 +324,16 @@ def main():
             rows.append(dict(profile=name, domain=domain, source_sha256=sha(source(name, abi)),
                              image_sha256=list(map(sha, images)), bindings_sha256=sha(plan),
                              cases_sha256=sha(path), **result))
-    faults = []
+        if args.division_x and name == 'divide':
+            for i, field in enumerate(('low_push', 'high_push', 'remainder')):
+                damaged = [low, low+9, rem]
+                damaged[i] += 1
+                bad = folder / ('wrong_' + field + '.txt')
+                bad.write_text(old + ' '.join(map(str, damaged)) + '\n' + new)
+                proc = subprocess.run([args.oracle.resolve(), *images, bad, folder/'original.txt',
+                                       *profile_options], text=True, capture_output=True)
+                assert proc.returncode == 1 and 'failed: division' in proc.stderr
+                faults.append(dict(binding=field, rejected=True, diagnostic=proc.stderr.strip()))
     for workload in (('word_sum', 'word_expression') if args.indexed_frames else ('word_sum',)):
         if args.private_y:
             from verify_private_y import damage

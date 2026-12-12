@@ -1,6 +1,13 @@
 # Next optimizer work on private calls and full applications
 
-Start from [R315](EXIT_STORES_R315.md). Its separate
+Start from [R316](REGISTER_REMAINDER_R316.md). Promote the
+[countdown trial](optimization/round316-count-probe.py) after checking
+the preceding high store, branch layout, decimal trip count and
+overflow on both final subtraction paths. Test alternate loop entries,
+wrong initial registers and removal of CLV. Compare the two wrappers
+and repeat the same-algorithm Oscar64 and Prog8 series.
+
+The independent [R315](EXIT_STORES_R315.md)
 [word-call trial](optimization/round315-frame-probe.py) saves 14
 cycles per static iteration and 16 per stack iteration in two
 workloads.
@@ -15,12 +22,15 @@ workloads.
    relocated return bytes in the four real images. Include alternate
    entries, aliasing, callbacks, variable stack depth and exported
    routines as rejection cases. Rerun the paired calibration grid.
-3. Close the remaining division gap by measuring the cost of preserving
-   both PHA payloads and repeatedly loading the remainder. Continue the
+3. Continue the
    [Spreadsheet investigation](PRIVATE_SHIFTS_R313.md) with precise
    address bounds for indirect accesses and inline assembly.
 
 ## Earlier milestones
+
+[R316](REGISTER_REMAINDER_R316.md) carries the high remainder in X.
+Both division wrappers use two fewer hardware stack bytes at peak
+and save 13 PRG bytes.
 
 [R315](EXIT_STORES_R315.md) publishes four private bytes once at loop
 exit and uses Y for the counter. This saves three bytes and 17.89% to

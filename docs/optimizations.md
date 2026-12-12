@@ -1,5 +1,10 @@
 # Optimizations
 
+[R316](../AgentWorking/REGISTER_REMAINDER_R316.md) carries the
+high remainder in X. Removing two temporary pushes per iteration
+reduces peak hardware stack use by two bytes. Both division programs
+shrink by 13 bytes and use 22.85% to 23.80% fewer cycles than R315.
+
 [R315](../AgentWorking/EXIT_STORES_R315.md) keeps the count in Y
 and reconstructs four private bytes at the division loop exit.
 Both division images shrink by three bytes and take 17.89% to

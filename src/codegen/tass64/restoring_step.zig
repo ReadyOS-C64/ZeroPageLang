@@ -74,8 +74,11 @@ const Pattern = struct {
         return self;
     }
 
-    // ASL/ROL passes bit 15 straight into the remainder. AND leaves C
-    // intact, and the two pushes preserve the original hardware bytes.
+    // ASL/ROL passes bit 15 straight into the low remainder in RAM.
+    // TXA preserves the outgoing carry for the high remainder in X.
+    // No consumer needs the two old push payloads. The protected-stack
+    // check in shifts.admissible excludes physical observers. No active
+    // return address or saved register occupies either temporary byte.
     // The quotient is even, so INC cannot carry into the high byte.
     // Keep SEC/SBC for decimal mode and V. The only reads of count
     // and scratch in this closed loop consume its own stores. Carry the
@@ -176,6 +179,7 @@ const Pattern = struct {
             \\    rts
         , .{ c[0], c[1], c[2], c[3], c[4], l[0], l[1], l[2], l[3], l[4], l[5], l[6], l[7], self.owner, c[1][prefix..], c[0][prefix..] });
         return std.fmt.allocPrint(a,
+            \\    ldx {1s}+1
             \\    ldy #16
             \\{5s}:
             \\{6s}:
@@ -185,18 +189,10 @@ const Pattern = struct {
             \\    tay
             \\    asl {0s}
             \\    rol {0s}+1
-            \\    lda {1s}
+            \\    rol {1s}
+            \\    txa
             \\    rol
-            \\    sta {1s}
-            \\    and #$fe
-            \\    pha
-            \\    lda {1s}+1
-            \\    rol
-            \\    sta {1s}+1
             \\    tax
-            \\    pha
-            \\    pla
-            \\    pla
             \\{7s}:
             \\    asl {2s}
             \\    rol {2s}+1
@@ -209,14 +205,15 @@ const Pattern = struct {
             \\{9s}:
             \\    sbc {3s}
             \\    sta {1s}
-            \\    lda {1s}+1
+            \\    txa
             \\    sbc {3s}+1
-            \\    sta {1s}+1
+            \\    tax
             \\    inc {2s}
             \\{10s}:
             \\{11s}:
             \\    tya
             \\    bne {6s}
+            \\    stx {1s}+1
             \\    sty {4s}
             \\    lda {2s}
             \\    and #$fe
@@ -280,7 +277,7 @@ pub fn rewrite(allocator: Allocator, p: ast.Program, text: Text) !?[]u8 {
     const checked = try regions.prepareStaticRegions(a, p, result) orelse return null;
     for (edits.items) |pattern| if (!try pattern.owned(checked)) return null;
     const after = try shifts.admissible(a, p, result) orelse return null;
-    if (before.pcs[before.pcs.len - 1] != after.pcs[after.pcs.len - 1] + 57 * edits.items.len) return null;
+    if (before.pcs[before.pcs.len - 1] != after.pcs[after.pcs.len - 1] + 70 * edits.items.len) return null;
     // Check the latch and both new exit branches at their final PCs.
     for (after.graph.nodes.items, 0..) |node, j| {
         const inst = Inst.parse(node.text) orelse continue;

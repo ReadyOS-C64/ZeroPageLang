@@ -16,9 +16,11 @@ def plan(images, path):
     starts = [t[0].index('while_0_top:') for t in (a,b)]
     ends = [t[0].index('while_0_done:') for t in (a,b)]
     deferred = b[0][starts[1]-1] == 'ldy #16'
+    in_x = b[0][starts[1]-2:starts[1]] == ['ldx math_divide_remainder+1','ldy #16']
     if deferred:
-        starts[0] -= 2
-        starts[1] -= 1
+        assert (a[0][starts[0]-1] == 'ldy #16') == in_x
+        starts[0] -= 1 if in_x else 2
+        starts[1] -= 2 if in_x else 1
         ends = [t[0].index('rts', i) for t, i in zip((a,b),ends)]
     assert a[0][:starts[0]] == b[0][:starts[1]] and a[0][ends[0]:] == b[0][ends[1]:]
     offset = ends[0]-ends[1]
@@ -29,14 +31,14 @@ def plan(images, path):
     objects = []
     for x, y in zip(a[3], b[3], strict=True):
         added = []
-        if deferred and x['owner']=='function:math_divide' and x['kind']=='code':
+        if deferred and not in_x and x['owner']=='function:math_divide' and x['kind']=='code':
             added = ['zeropage_restore_while_0_done_'+k for k in ('even','publish')]
         assert (x['kind'], x['owner'], sorted(x['labels']+added)) == (y['kind'], y['owner'], sorted(y['labels']))
         if x['kind'] != 'code' and x['size']:
             assert x['size'] == y['size']
             objects.append((x['start'], y['start'], x['size']))
     with path.open('w') as f:
-        print(a[2]['benchmark'], int(deferred), file=f)
+        print(a[2]['benchmark'], int(deferred), int(in_x), file=f)
         for index, (_, pcs, syms, _) in enumerate((a,b)):
             print(pcs[starts[index]] if deferred else 0, syms['while_0_top'],
                   pcs[ends[index]] if deferred else syms['while_0_done'],
@@ -51,6 +53,9 @@ def plan(images, path):
                   ('inc math_divide_quotient',0,0xce), ('sty math_divide_count',1,0),
                   ('cmp math_divide_quotient',0,0xcd ^ 0x80), ('sta zeropage_math_tmp',1,0),
                   ('stx zeropage_shift_value+1',1,0), ('sec',0,0x18)]
+        if in_x:
+            faults += [('rol math_divide_remainder',0,0x0e), ('stx math_divide_remainder+1',1,0),
+                       ('txa',0,0x98), ('rol',0,0x0a)]
     else:
         faults = [('rol math_divide_bits+1',0,0x0e), ('and #$fe',1,0),
                   ('inc math_divide_quotient',0,0xce), ('cmp #0',0,0x49)]

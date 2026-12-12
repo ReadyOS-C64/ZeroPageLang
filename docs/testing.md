@@ -1,5 +1,25 @@
 # Testing
 
+## Replaying R316 high remainder and stack checks
+
+Use BEFORE at `2d5052b`, AFTER at R316, and LIBRARY and the
+comparison tools as in R314 below. Use the R316 revision for the
+separate countdown experiment, which reuses this revision's native
+checker. The static verifier's division mode binds the original two
+PHA sites and requires the depth decrease on every input.
+
+```sh
+out=$(mktemp -d)
+lib=third_party/peddle
+"${CXX:-c++}" -std=c++20 -O2 -I"$lib" -I"$lib/Peddle" \
+  tests/perf/static_call_peddle.cpp "$lib"/Peddle/*.cpp -o "$out/check"
+python3 -B scripts/verify_static_calls.py --division-x --oracle "$out/check" \
+  --before "$BEFORE" --after "$AFTER" --output "$out/static"
+python3 -B scripts/verify_restoring_step.py --before "$BEFORE" --after "$AFTER" --output "$out/native"
+python3 -B scripts/compare_division.py --compiler "$AFTER" --library "$LIBRARY" --output "$out/compare"
+python3 -B AgentWorking/optimization/round316-count-probe.py --compiler "$AFTER" --library "$LIBRARY" --output "$out/trial"
+```
+
 ## Replaying R315 division and the word-call trial
 
 Use BEFORE at `0ea15df` and AFTER at R315. The Peddle library and

@@ -1,5 +1,14 @@
 # ZeroPage Design Learnings
 
+## Verify dead hardware stack writes at the original sites
+
+[R316](REGISTER_REMAINDER_R316.md) removes a pair of temporary pushes
+after register allocation. Require a closed program with no physical
+stack observers. Bind the original push PCs, validate the order,
+values and number of removed pushes, and compare every retained push.
+Each image must still return through its own addresses. When reporting
+peak depth, distinguish harness JSR bytes from the program's own peak.
+
 ## Separate loop-carried values from return-only state
 
 [R315](EXIT_STORES_R315.md) recovers the final subtraction decision

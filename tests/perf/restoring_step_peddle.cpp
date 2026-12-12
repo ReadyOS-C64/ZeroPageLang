@@ -1,10 +1,12 @@
 // Shared Peddle instruction and stack auditor is supplied by the Python driver.
 // R314 pairs the rotated loop at its header and exit. R315 compares the
 // count in Y to the original counter and rejoins at the actual RTS.
+// R316 also carries the high remainder in X and drops both temporary pushes.
 struct Loop {
     unsigned entry, top, done, bits, rem, q, d, counter, tmp, shift;
-    bool run(Machine &m, bool compact, bool deferred) const {
+    bool run(Machine &m, bool compact, bool deferred, bool inX) const {
         unsigned sp = m.reg.sp, v = m.word(bits), r = m.word(rem), quotient = m.word(q);
+        if (inX) r = m.memory[rem] | (unsigned(m.reg.x)<<8);
         unsigned count = deferred ? m.reg.y : m.memory[counter], denominator = m.word(d);
         unsigned joined = ((r << 1) | (v >> 15)) & 65535;
         unsigned oldP = m.getP();
@@ -37,13 +39,14 @@ struct Loop {
         }
         bool exiting = m.reg.pc==done;
         unsigned left = deferred && !exiting ? m.reg.y : m.memory[counter];
-        if (hardware!=2 || m.reg.sp!=sp || m.word(bits)!=((v<<1)&65535) ||
+        unsigned current = inX && !exiting ? m.memory[rem] | (unsigned(m.reg.x)<<8) : m.word(rem);
+        if (hardware!=(inX ? 0 : 2) || m.reg.sp!=sp || m.word(bits)!=((v<<1)&65535) ||
             exiting!=(left==0)) return false;
         // Outside decimal mode also check the unsigned recurrence directly.
         if (!(oldP&8)) {
             bool take = joined>=denominator;
             if (left!=count-1 || m.word(q)!=(((quotient<<1)|take)&65535) ||
-                m.word(rem)!=(take ? joined-denominator : joined)) return false;
+                current!=(take ? joined-denominator : joined)) return false;
             if ((!deferred || exiting) && (m.word(tmp)!=(take ? denominator : joined&1) ||
                 m.memory[shift+1]!=((quotient>>7)&255) || m.reg.y!=((quotient<<1)&255))) return false;
         }
@@ -57,9 +60,9 @@ int main(int argc, char **argv) {
     for (auto &map : p.data) map.fill(-1);
     std::ifstream plan(argv[3]), cases(argv[4]);
     unsigned bench, n;
-    bool deferred;
+    bool deferred, inX;
     Loop s[2];
-    if (!(plan >> bench >> deferred)) return 4;
+    if (!(plan >> bench >> deferred >> inX)) return 4;
     for (auto &v : s) if (!(plan >> v.entry >> v.top >> v.done >> v.bits >> v.rem >> v.q >> v.d >> v.counter >> v.tmp >> v.shift)) return 4;
     if (!(plan >> n)) return 4;
     for (unsigned i = 0; i < n; ++i) {
@@ -96,23 +99,29 @@ int main(int argc, char **argv) {
             if (a.clock > 1000000) return 5;
             if (a.reg.pc == bench) start = a.clock;
             if (deferred && a.reg.pc == s[0].entry) {
-                if (b.reg.pc!=s[1].entry || a.cpu()!=b.cpu() || !a.step() || !a.step() ||
-                    !b.step() || a.memory[s[0].counter]!=16 || b.reg.y!=16 ||
+                if (b.reg.pc!=s[1].entry || a.cpu()!=b.cpu() || !a.step() || !b.step()) return 5;
+                if (inX) {
+                    if (!b.step() || b.reg.x!=a.memory[s[0].rem+1] || a.reg.y!=16) return 5;
+                } else if (!a.step() || a.memory[s[0].counter]!=16) return 5;
+                if (b.reg.y!=16 ||
                     a.reg.pc!=s[0].top || b.reg.pc!=s[1].top) return 5;
             }
             if (a.reg.pc == s[0].top) {
-                if (b.reg.pc != s[1].top || !s[0].run(a,deferred,false) || !s[1].run(b,true,deferred)) return 5;
+                if (b.reg.pc != s[1].top || !s[0].run(a,deferred,inX,false) || !s[1].run(b,true,deferred,inX)) return 5;
                 bool exit = a.reg.pc==s[0].done;
                 if (a.reg.sp!=b.reg.sp || ((a.getP()^b.getP())&0x4c) ||
                     exit!=(b.reg.pc==s[1].done)) return 5;
                 if (deferred && !exit) {
-                    if (a.memory[s[0].counter]!=b.reg.y || a.reg.a!=b.reg.y) return 5;
+                    if (inX) {
+                        if (a.reg.y!=b.reg.y || a.memory[s[0].rem+1]!=b.reg.x) return 5;
+                    } else if (a.memory[s[0].counter]!=b.reg.y || a.reg.a!=b.reg.y) return 5;
                 } else if (a.reg.y!=b.reg.y) return 5;
-                // Only four exact addresses may lag their R314 value
-                // between iterations. Require all four again at exit.
+                // Only the additional register-carried bytes may differ
+                // from the baseline. Rejoin with all bytes equal at RTS.
                 for (auto &d : p.objects) for (unsigned j=0; j<d.size; ++j) {
                     unsigned at=d.at[0]+j;
-                    if (deferred && !exit && (at==s[0].counter || at==s[0].tmp ||
+                    if (inX && !exit && at==s[0].rem+1) continue;
+                    if (deferred && !inX && !exit && (at==s[0].counter || at==s[0].tmp ||
                         at==s[0].tmp+1 || at==s[0].shift+1)) continue;
                     if (a.memory[at]!=b.memory[d.at[1]+j]) return 5;
                 }
@@ -137,7 +146,7 @@ int main(int argc, char **argv) {
             }
         }
         if (b.reg.pc != 0xce00 || !a.returns.empty() || !b.returns.empty() ||
-            !start || !visits || ca <= cb || a.peak != b.peak || a.realCalls != b.realCalls) return 5;
+            !start || !visits || ca <= cb || a.peak != b.peak+(inX ? 2 : 0) || a.realCalls != b.realCalls) return 5;
         for (unsigned i=0; i<width; ++i)
             if (a.memory[0xc110+i] != ((output >> (8*i)) & 255)) return 5;
         for (auto &d : p.objects)
