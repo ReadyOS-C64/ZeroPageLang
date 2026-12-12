@@ -26,6 +26,7 @@ const Pattern = struct {
     owner: Text,
     cells: [5]Text, // dividend bits, partial remainder, quotient, divisor, counter
     labels: [8]Text,
+    reuse_x: bool = false,
 
     fn owned(self: Pattern, ctx: regions.Context) !bool {
         var loc: [7]storage.Location = undefined;
@@ -71,6 +72,10 @@ const Pattern = struct {
         if (!try self.owned(ctx)) return null;
         const expected = try self.render(a, false);
         if (!same(expected, try std.mem.join(a, "\n", lines[0..84]))) return null;
+        // Nothing can enter between an adjacent STX and the LDA.
+        // Otherwise keep the explicit reload and the previous countdown.
+        const stored = try std.fmt.allocPrint(a, "    stx {s}+1", .{self.cells[1]});
+        self.reuse_x = start > 0 and same(ctx.lines[start - 1], stored);
         return self;
     }
 
@@ -178,15 +183,31 @@ const Pattern = struct {
             \\    lda {2s}
             \\    rts
         , .{ c[0], c[1], c[2], c[3], c[4], l[0], l[1], l[2], l[3], l[4], l[5], l[6], l[7], self.owner, c[1][prefix..], c[0][prefix..] });
-        return std.fmt.allocPrint(a,
-            \\    ldx {1s}+1
+        // The first SBC gives $0f in binary and $09 in decimal mode.
+        // INY converts that to 16 or 10 binary trips. Subsequent decrements
+        // from 15..1 or 9..1 cannot overflow. CLV supplies that flag on
+        // the no-subtract path. ASL overwrites carry before its next use.
+        const setup = if (self.reuse_x) try std.fmt.allocPrint(a,
+            \\    lda #16
+            \\    sec
+            \\    sbc #1
+            \\    tay
+            \\    iny
+            \\{0s}:
+            \\{1s}:
+            \\    clv
+        , .{ l[0], l[1] }) else try std.fmt.allocPrint(a,
+            \\    ldx {0s}+1
             \\    ldy #16
-            \\{5s}:
-            \\{6s}:
+            \\{1s}:
+            \\{2s}:
             \\    tya
             \\    sec
             \\    sbc #1
             \\    tay
+        , .{ c[1], l[0], l[1] });
+        return std.fmt.allocPrint(a,
+            \\{5s}
             \\    asl {0s}
             \\    rol {0s}+1
             \\    rol {1s}
@@ -211,7 +232,7 @@ const Pattern = struct {
             \\    inc {2s}
             \\{10s}:
             \\{11s}:
-            \\    tya
+            \\    {13s}
             \\    bne {6s}
             \\    stx {1s}+1
             \\    sty {4s}
@@ -236,7 +257,7 @@ const Pattern = struct {
             \\    stx zeropage_shift_value+1
             \\    lda {2s}
             \\    rts
-        , .{ c[0], c[1], c[2], c[3], c[4], l[0], l[1], l[2], l[3], l[4], l[5], l[6], l[7] });
+        , .{ c[0], c[1], c[2], c[3], c[4], setup, l[1], l[2], l[3], l[4], l[5], l[6], l[7], if (self.reuse_x) "dey" else "tya" });
     }
 };
 
@@ -275,9 +296,13 @@ pub fn rewrite(allocator: Allocator, p: ast.Program, text: Text) !?[]u8 {
     try out.writer.writeAll(try std.mem.join(a, "\n", lines[copied..]));
     const result = out.written();
     const checked = try regions.prepareStaticRegions(a, p, result) orelse return null;
-    for (edits.items) |pattern| if (!try pattern.owned(checked)) return null;
+    var saved: usize = 0;
+    for (edits.items) |pattern| {
+        if (!try pattern.owned(checked)) return null;
+        saved += if (pattern.reuse_x) @as(usize, 72) else 70;
+    }
     const after = try shifts.admissible(a, p, result) orelse return null;
-    if (before.pcs[before.pcs.len - 1] != after.pcs[after.pcs.len - 1] + 70 * edits.items.len) return null;
+    if (before.pcs[before.pcs.len - 1] != after.pcs[after.pcs.len - 1] + saved) return null;
     // Check the latch and both new exit branches at their final PCs.
     for (after.graph.nodes.items, 0..) |node, j| {
         const inst = Inst.parse(node.text) orelse continue;

@@ -1,5 +1,10 @@
 # Optimizations
 
+[R317](../AgentWorking/COUNTDOWN_R317.md) uses a single subtraction
+to preserve both binary and decimal trip counts before switching
+to DEY. The division programs each save two bytes and another 6.50%
+to 6.86% of benchmark cycles.
+
 [R316](../AgentWorking/REGISTER_REMAINDER_R316.md) carries the
 high remainder in X. Removing two temporary pushes per iteration
 reduces peak hardware stack use by two bytes. Both division programs

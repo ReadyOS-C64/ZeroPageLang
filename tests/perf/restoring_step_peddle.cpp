@@ -2,6 +2,7 @@
 // R314 pairs the rotated loop at its header and exit. R315 compares the
 // count in Y to the original counter and rejoins at the actual RTS.
 // R316 also carries the high remainder in X and drops both temporary pushes.
+// R317 normalizes the trip count once before the first shift.
 struct Loop {
     unsigned entry, top, done, bits, rem, q, d, counter, tmp, shift;
     bool run(Machine &m, bool compact, bool deferred, bool inX) const {
@@ -60,9 +61,9 @@ int main(int argc, char **argv) {
     for (auto &map : p.data) map.fill(-1);
     std::ifstream plan(argv[3]), cases(argv[4]);
     unsigned bench, n;
-    bool deferred, inX;
+    bool deferred, inX, countdown;
     Loop s[2];
-    if (!(plan >> bench >> deferred >> inX)) return 4;
+    if (!(plan >> bench >> deferred >> inX >> countdown)) return 4;
     for (auto &v : s) if (!(plan >> v.entry >> v.top >> v.done >> v.bits >> v.rem >> v.q >> v.d >> v.counter >> v.tmp >> v.shift)) return 4;
     if (!(plan >> n)) return 4;
     for (unsigned i = 0; i < n; ++i) {
@@ -100,27 +101,39 @@ int main(int argc, char **argv) {
             if (a.reg.pc == bench) start = a.clock;
             if (deferred && a.reg.pc == s[0].entry) {
                 if (b.reg.pc!=s[1].entry || a.cpu()!=b.cpu() || !a.step() || !b.step()) return 5;
-                if (inX) {
-                    if (!b.step() || b.reg.x!=a.memory[s[0].rem+1] || a.reg.y!=16) return 5;
-                } else if (!a.step() || a.memory[s[0].counter]!=16) return 5;
-                if (b.reg.y!=16 ||
-                    a.reg.pc!=s[0].top || b.reg.pc!=s[1].top) return 5;
+                if (countdown) {
+                    if (!a.step()) return 5;
+                    for (unsigned i=0;i<4;++i)
+                        if (!b.step() || !b.writes.empty() || !b.io.empty()) return 5;
+                    if (a.reg.y!=16 || b.reg.y!=((flags&8) ? 10 : 16) || a.reg.x!=b.reg.x ||
+                        a.reg.x!=a.memory[s[0].rem+1] || b.reg.sp!=a.reg.sp) return 5;
+                } else {
+                    if (inX) {
+                        if (!b.step() || b.reg.x!=a.memory[s[0].rem+1] || a.reg.y!=16) return 5;
+                    } else if (!a.step() || a.memory[s[0].counter]!=16) return 5;
+                    if (b.reg.y!=16) return 5;
+                }
+                if (a.reg.pc!=s[0].top || b.reg.pc!=s[1].top) return 5;
             }
             if (a.reg.pc == s[0].top) {
-                if (b.reg.pc != s[1].top || !s[0].run(a,deferred,inX,false) || !s[1].run(b,true,deferred,inX)) return 5;
+                // Require the V clear even if this particular input arrives
+                // with V already clear and would hide its removal.
+                if (countdown && b.memory[s[1].top]!=0xb8) return 5;
+                if (b.reg.pc != s[1].top || !s[0].run(a,deferred,inX,countdown) ||
+                    !s[1].run(b,true,deferred,inX)) return 5;
                 bool exit = a.reg.pc==s[0].done;
                 if (a.reg.sp!=b.reg.sp || ((a.getP()^b.getP())&0x4c) ||
                     exit!=(b.reg.pc==s[1].done)) return 5;
                 if (deferred && !exit) {
                     if (inX) {
-                        if (a.reg.y!=b.reg.y || a.memory[s[0].rem+1]!=b.reg.x) return 5;
+                        if (a.reg.y!=b.reg.y || (countdown ? a.reg.x : a.memory[s[0].rem+1])!=b.reg.x) return 5;
                     } else if (a.memory[s[0].counter]!=b.reg.y || a.reg.a!=b.reg.y) return 5;
                 } else if (a.reg.y!=b.reg.y) return 5;
                 // Only the additional register-carried bytes may differ
                 // from the baseline. Rejoin with all bytes equal at RTS.
                 for (auto &d : p.objects) for (unsigned j=0; j<d.size; ++j) {
                     unsigned at=d.at[0]+j;
-                    if (inX && !exit && at==s[0].rem+1) continue;
+                    if (inX && !countdown && !exit && at==s[0].rem+1) continue;
                     if (deferred && !inX && !exit && (at==s[0].counter || at==s[0].tmp ||
                         at==s[0].tmp+1 || at==s[0].shift+1)) continue;
                     if (a.memory[at]!=b.memory[d.at[1]+j]) return 5;
@@ -146,7 +159,7 @@ int main(int argc, char **argv) {
             }
         }
         if (b.reg.pc != 0xce00 || !a.returns.empty() || !b.returns.empty() ||
-            !start || !visits || ca <= cb || a.peak != b.peak+(inX ? 2 : 0) || a.realCalls != b.realCalls) return 5;
+            !start || !visits || ca <= cb || a.peak != b.peak+(inX && !countdown ? 2 : 0) || a.realCalls != b.realCalls) return 5;
         for (unsigned i=0; i<width; ++i)
             if (a.memory[0xc110+i] != ((output >> (8*i)) & 255)) return 5;
         for (auto &d : p.objects)

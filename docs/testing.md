@@ -1,5 +1,23 @@
 # Testing
 
+## Replaying R317 countdown and the private argument trial
+
+Use BEFORE at `dbc07ec`, AFTER at R317 and the tools described under
+R314. Build the same static call checker as R316 below. Both images
+use the high remainder in X so the ordinary static checker applies.
+
+```sh
+out=$(mktemp -d)
+lib=third_party/peddle
+"${CXX:-c++}" -std=c++20 -O2 -I"$lib" -I"$lib/Peddle" \
+  tests/perf/static_call_peddle.cpp "$lib"/Peddle/*.cpp -o "$out/check"
+python3 -B scripts/verify_static_calls.py --oracle "$out/check" \
+  --before "$BEFORE" --after "$AFTER" --output "$out/static"
+python3 -B scripts/verify_restoring_step.py --before "$BEFORE" --after "$AFTER" --output "$out/native"
+python3 -B scripts/compare_division.py --compiler "$AFTER" --library "$LIBRARY" --output "$out/compare"
+python3 -B AgentWorking/optimization/round317-argument-probe.py --compiler "$AFTER" --library "$LIBRARY" --output "$out/trial"
+```
+
 ## Replaying R316 high remainder and stack checks
 
 Use BEFORE at `2d5052b`, AFTER at R316, and LIBRARY and the

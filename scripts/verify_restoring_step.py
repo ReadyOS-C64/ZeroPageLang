@@ -15,12 +15,20 @@ def plan(images, path):
     a, b = map(bind, images)
     starts = [t[0].index('while_0_top:') for t in (a,b)]
     ends = [t[0].index('while_0_done:') for t in (a,b)]
-    deferred = b[0][starts[1]-1] == 'ldy #16'
+    countdown = b[0][starts[1]-5:starts[1]] == ['lda #16','sec','sbc #1','tay','iny']
+    deferred = countdown or b[0][starts[1]-1] == 'ldy #16'
     in_x = b[0][starts[1]-2:starts[1]] == ['ldx math_divide_remainder+1','ldy #16']
-    if deferred:
+    if countdown:
+        assert a[0][starts[0]-2:starts[0]] == ['ldx math_divide_remainder+1','ldy #16']
+        assert b[0][starts[1]-6] == 'stx math_divide_remainder+1'
+        in_x = True
+        starts[0] -= 2
+        starts[1] -= 5
+    elif deferred:
         assert (a[0][starts[0]-1] == 'ldy #16') == in_x
         starts[0] -= 1 if in_x else 2
         starts[1] -= 2 if in_x else 1
+    if deferred:
         ends = [t[0].index('rts', i) for t, i in zip((a,b),ends)]
     assert a[0][:starts[0]] == b[0][:starts[1]] and a[0][ends[0]:] == b[0][ends[1]:]
     offset = ends[0]-ends[1]
@@ -38,7 +46,7 @@ def plan(images, path):
             assert x['size'] == y['size']
             objects.append((x['start'], y['start'], x['size']))
     with path.open('w') as f:
-        print(a[2]['benchmark'], int(deferred), int(in_x), file=f)
+        print(a[2]['benchmark'], int(deferred), int(in_x), int(countdown), file=f)
         for index, (_, pcs, syms, _) in enumerate((a,b)):
             print(pcs[starts[index]] if deferred else 0, syms['while_0_top'],
                   pcs[ends[index]] if deferred else syms['while_0_done'],
@@ -49,13 +57,15 @@ def plan(images, path):
             for row in group:
                 print(*row, file=f)
     if deferred:
-        faults = [('ldy #16',1,0), ('rol math_divide_bits+1',0,0x0e),
+        faults = [('lda #16' if countdown else 'ldy #16',1,0), ('rol math_divide_bits+1',0,0x0e),
                   ('inc math_divide_quotient',0,0xce), ('sty math_divide_count',1,0),
                   ('cmp math_divide_quotient',0,0xcd ^ 0x80), ('sta zeropage_math_tmp',1,0),
                   ('stx zeropage_shift_value+1',1,0), ('sec',0,0x18)]
         if in_x:
             faults += [('rol math_divide_remainder',0,0x0e), ('stx math_divide_remainder+1',1,0),
                        ('txa',0,0x98), ('rol',0,0x0a)]
+        if countdown:
+            faults += [('iny',0,0xe8), ('clv',0,0xea), ('dey',0,0xca), ('sbc #1',1,0)]
     else:
         faults = [('rol math_divide_bits+1',0,0x0e), ('and #$fe',1,0),
                   ('inc math_divide_quotient',0,0xce), ('cmp #0',0,0x49)]
@@ -96,8 +106,7 @@ def main():
             stats = subprocess.check_output([engine, *images, binding, data], text=True)
             pairs, steps, cuts, old, new, calls, payload = map(int, stats.split())
             assert pairs == len(samples) and old>new and payload == 2*calls
-            if domain == 'original':
-                assert cuts == 32*pairs
+            assert cuts == sum(20 if status & 8 else 32 for _, _, status, _ in samples)
             print(abi, domain, pairs, cuts, old, new, flush=True)
             rows.append(dict(profile='divide', abi=abi, domain=domain, pairs=pairs, cycles=[old,new],
                              paired_steps=steps, iterations=cuts, jsr=calls, return_bytes=payload,
@@ -111,7 +120,7 @@ def main():
             raw[pos] = op if not offset else raw[pos]^1
             bad.write_bytes(raw)
             q = subprocess.run([engine, images[0], bad, binding, folder/'original'], capture_output=True)
-            assert q.returncode == 5
+            assert q.returncode == 5, (abi, at, offset, op, q.returncode)
             adverse[abi].append(dict(pc=at, offset=offset, changed_byte=raw[pos], rejected=True))
     proof = dict(status='green', rows=rows, adverse=adverse, before_sha256=sha(args.before),
                  after_sha256=sha(args.after), oracle_sha256=sha(out/'check.cpp'),

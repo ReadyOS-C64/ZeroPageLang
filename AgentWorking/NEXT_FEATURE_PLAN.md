@@ -1,32 +1,27 @@
-# Next optimizer work on private calls and full applications
+# Next optimizer work on private argument forwarding
 
-Start from [R316](REGISTER_REMAINDER_R316.md). Promote the
-[countdown trial](optimization/round316-count-probe.py) after checking
-the preceding high store, branch layout, decimal trip count and
-overflow on both final subtraction paths. Test alternate loop entries,
-wrong initial registers and removal of CLV. Compare the two wrappers
-and repeat the same-algorithm Oscar64 and Prog8 series.
+Start from [R317](COUNTDOWN_R317.md). Its [callee-side trial](optimization/round317-argument-probe.py)
+saves six cycles per iteration in both word workloads and both
+calling conventions. All parameter writes stay in their original
+routine. Preserve this advantage over the earlier R315 experiment.
 
-The independent [R315](EXIT_STORES_R315.md)
-[word-call trial](optimization/round315-frame-probe.py) saves 14
-cycles per static iteration and 16 per stack iteration in two
-workloads.
-
-1. Establish safe argument forwarding for a private, single-entry
-   wrapper. Prove both paths of the carry adjustment, identify every
-   observer of the destination and retain the original formal stores.
-   Start with static frames. For the stack variant prove bounds,
-   frame lifetimes and absence of observers above SP. If the earlier
-   store cannot be justified, keep the stores in the callee.
-2. Check physical register state, formal writes, stack links and
-   relocated return bytes in the four real images. Include alternate
-   entries, aliasing, callbacks, variable stack depth and exported
-   routines as rejection cases. Rerun the paired calibration grid.
-3. Continue the
-   [Spreadsheet investigation](PRIVATE_SHIFTS_R313.md) with precise
-   address bounds for indirect accesses and inline assembly.
+1. Establish the register values at each incoming JSR and prove the
+   absence of other entries. Bind both words to private frames and
+   preserve store order. Restore Y and N/Z before the nested call.
+   Check both paths of the carry adjustment and final branch layout.
+2. Verify the four images with Peddle at every call and return.
+   Compare typed arguments, hardware payloads, stack links and
+   registers. Include alternate entries, aliasing, variable stack
+   depth and exported routines as rejection cases. Rerun the paired
+   calibration grid.
+3. Continue the [Spreadsheet investigation](PRIVATE_SHIFTS_R313.md)
+   with precise address bounds for indirect accesses and inline
+   assembly.
 
 ## Earlier milestones
+
+[R317](COUNTDOWN_R317.md) normalizes the countdown once and reuses
+X. Both division programs save two bytes and 184 cycles per case.
 
 [R316](REGISTER_REMAINDER_R316.md) carries the high remainder in X.
 Both division wrappers use two fewer hardware stack bytes at peak

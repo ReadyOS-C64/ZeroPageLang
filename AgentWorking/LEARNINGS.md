@@ -1,5 +1,14 @@
 # ZeroPage Design Learnings
 
+## Convert a decimal-sensitive countdown before using DEY
+
+[R317](COUNTDOWN_R317.md) handles a count of $10 by subtracting one
+with the original decimal flag and adding one back in binary with
+INY. The two results correspond to 16 and 10 trips. This works
+because all remaining decimal decrements are single-digit. Check
+the original overflow result on every path that skips arithmetic.
+A larger count may cross another decimal boundary.
+
 ## Verify dead hardware stack writes at the original sites
 
 [R316](REGISTER_REMAINDER_R316.md) removes a pair of temporary pushes

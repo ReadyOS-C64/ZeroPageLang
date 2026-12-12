@@ -129,11 +129,22 @@ test "stack guard compact removes only certified fallthrough and preserves all c
             const fused = try step.rewrite(a, p, shortened) orelse return error.NoRestoringStep;
             try std.testing.expectEqualStrings(fused, final);
             try std.testing.expect(try step.rewrite(a, p, final) == null);
-            try std.testing.expect(std.mem.indexOf(u8, final, "    ldx divide_remainder+1\n    ldy #16\nwhile_0_top:") != null);
+            try std.testing.expect(std.mem.indexOf(u8, final, "    stx divide_remainder+1\n    lda #16\n    sec\n    sbc #1\n    tay\n    iny\nwhile_0_top:\nwhile_0_body:\n    clv") != null);
             try std.testing.expect(std.mem.indexOf(u8, final, "    stx divide_remainder+1\n    sty divide_count\n    lda divide_quotient\n    and #$fe\n    tay\n    cmp divide_quotient") != null);
             try std.testing.expect(std.mem.indexOf(u8, final, "    sta divide_count\n") == null);
             try std.testing.expect(std.mem.indexOf(u8, final, "    ldx divide_quotient+1\n    stx zeropage_shift_value+1\n    lda divide_quotient\n    rts") != null);
             const body = final[std.mem.indexOf(u8, final, "while_0_top:").?..std.mem.indexOf(u8, final, "while_0_done:").?];
+            try std.testing.expect(std.mem.indexOf(u8, body, "    dey\n    bne while_0_body") != null);
+            // Retain the old schedule when X isn't proved by an adjacent STX.
+            for ([_][]const u8{ "    sta divide_remainder+1", "    stx divide_remainder+1\n    inx", "    stx divide_remainder+1\nother_entry:" }) |prior| {
+                const with_setup = try std.fmt.allocPrint(a, "{s}\n    lda #16", .{prior});
+                const different = try std.mem.replaceOwned(u8, a, shortened, "    stx divide_remainder+1\n    lda #16", with_setup);
+                try std.testing.expect(!std.mem.eql(u8, different, shortened));
+                if (try step.rewrite(a, p, different)) |fallback| {
+                    try std.testing.expect(std.mem.indexOf(u8, fallback, "    ldx divide_remainder+1\n    ldy #16\nwhile_0_top:") != null);
+                    try std.testing.expect(std.mem.indexOf(u8, fallback, "    dey\n    bne while_0_body") == null);
+                }
+            }
             try std.testing.expect(std.mem.indexOf(u8, body, "    rol divide_remainder\n    txa\n    rol\n    tax") != null);
             for ([_][]const u8{ "    pha\n", "    pla\n", "    lda divide_remainder+1", "    sta divide_remainder+1" }) |dead|
                 try std.testing.expect(std.mem.indexOf(u8, body, dead) == null);
