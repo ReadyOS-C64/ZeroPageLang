@@ -1,5 +1,22 @@
 # Testing
 
+## Replaying the R283 carry guard
+
+Set `BEFORE` to the R282 compiler from `b08e991` and `AFTER` to the R283
+compiler. Use the pinned assembler and unchanged game sources.
+
+```sh
+out=$(mktemp -d)
+python3 -B scripts/verify_carry_guard.py --output "$out" \
+  --before "$BEFORE" --after "$AFTER"
+```
+
+Expect 73,728 carry-clear cases per application, 18 rejected corruptions
+and 1,656,358 full application pairs. Check `source-binding-proof.json`,
+`adverse/proof.json` and `native-proof.json` under the output directory.
+The [round notes](../AgentWorking/CARRY_GUARD_R283.md) explain the
+decimal fallback, seed carry lifetime and page checks.
+
 ## Replaying the R282 loop capture differential
 
 Set `BEFORE` to the R281 compiler from `5080a51` and `AFTER` to the R282

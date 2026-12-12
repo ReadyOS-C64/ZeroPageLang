@@ -143,3 +143,27 @@ test "recurrence forwards only the adjacent private capture and preserves its st
         }
     }
 }
+
+test "inline carry guard restores decimal entry and feeds binary ADC without CLC" {
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const a = arena.allocator();
+    const text = try source(a, "sampleapps/tictactoe/tictactoe.zp64");
+    const renamed = try std.mem.replaceOwned(u8, a, text, "pixelOffset", "pointAt");
+    const parsed = try parser.parseSource(a, renamed);
+    const before = try pipeline.emitBeforeRecurrenceInlineForTest(a, parsed.program);
+    const after = try pass.rewrite(a, parsed.program, before) orelse return error.NoInline;
+    const prefix = "zeropage_loop_inline_drawCell_pointAt_8_";
+    try std.testing.expect(std.mem.indexOf(u8, after, prefix ++ "entry:\n    lda #153\n    adc #1\n    bcs " ++ prefix ++ "decimal\n    ldx pointAt_pixel\n    beq " ++ prefix ++ "seed\n    lda @w zeropage_loop_step_drawCell_pointAt_8_steps,x\n    adc pointAt_offset\n") != null);
+    try std.testing.expect(std.mem.indexOf(u8, after, prefix ++ "decimal:\n    lda #16\n" ++ prefix ++ "slow:\n    jsr pointAt\n") != null);
+    try std.testing.expect(std.mem.indexOf(u8, after, "zeropage_loop_step_drawCell_pointAt_8_entry:\n    lda #9\n    clc\n    adc #1\n    cmp #10\n") != null);
+    for ([_][2][]const u8{
+        .{ "    lda #9\n    clc\n    adc #1", "    lda #9\n    sec\n    adc #1" },
+        .{ "    clc\n    adc pointAt_offset", "    sec\n    adc pointAt_offset" },
+        .{ "    jmp pointAt\n", "    jmp pointAt\n" ++ prefix ++ "decimal:\n" },
+    }) |edit| {
+        const changed = try std.mem.replaceOwned(u8, a, before, edit[0], edit[1]);
+        try std.testing.expect(!std.mem.eql(u8, before, changed));
+        try std.testing.expect(try pass.rewrite(a, parsed.program, changed) == null);
+    }
+}

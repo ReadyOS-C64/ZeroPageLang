@@ -26,7 +26,7 @@ fn fill(t: Text) ?u32 {
     return std.fmt.parseInt(u32, t[6 .. t.len - 2], 10) catch null;
 }
 
-const Image = struct {
+pub const Image = struct {
     lines: []const Text,
     model: storage.Model,
     bounds: physical.Bounds,
@@ -37,7 +37,7 @@ const Image = struct {
     // The general bounds deliberately overestimate absolute and zero-page
     // widths. Page cost needs the exact address. Accept only the compiler's
     // resident RAM subset, including its conditional clear-loop alignment.
-    fn scan(a: Allocator, p: ast.Program, assembly: Text, index_bytes: u32) !?Image {
+    pub fn scan(a: Allocator, p: ast.Program, assembly: Text, index_bytes: u32) !?Image {
         var lines: std.ArrayList(Text) = .empty;
         var it = std.mem.splitScalar(u8, assembly, '\n');
         while (it.next()) |line| try lines.append(a, line);

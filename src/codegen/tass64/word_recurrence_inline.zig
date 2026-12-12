@@ -286,5 +286,92 @@ fn rewriteInternal(allocator: std.mem.Allocator, program: ast.Program, assembly:
             if (raw + 1 != lines.items.len) try out.writer.writeByte('\n');
         }
     }
+    if (enable_flags and keep_low and publish != null and reload != null) {
+        if (try carryGuard(a, program, out.written(), inline_prefix, table_load, index_bytes)) |guarded| {
+            const result = try allocator.dupe(u8, guarded);
+            out.deinit();
+            return result;
+        }
+    }
     return try out.toOwnedSlice();
+}
+
+// The cloned, replayed recipe has no external entry. Only shorten it when
+// flag flow already proved C clear at the ADC and the continuation kills
+// the seed's changed carry. In binary, $99 + 1 leaves C clear through
+// LDX, BEQ and the table load. In decimal it sets C and clears V. LDA
+// #$10 restores A and N/Z to the original $09 + 1, CMP #10 fallback.
+fn carryGuard(a: std.mem.Allocator, program: ast.Program, assembly: []const u8, prefix: []const u8, table_load: []const u8, index_bytes: u32) !?[]const u8 {
+    const Image = @import("constant_placement.zig").Image;
+    const before = try Image.scan(a, program, assembly, index_bytes) orelse return null;
+    const entry = try std.fmt.allocPrint(a, "{s}entry", .{prefix});
+
+    const old = try std.fmt.allocPrint(a, "{s}:\n    lda #9\n    adc #1\n    cmp #10\n    bne {s}slow\n", .{ entry, prefix });
+    const new = try std.fmt.allocPrint(a, "{s}:\n    lda #153\n    adc #1\n    bcs {s}decimal\n", .{ entry, prefix });
+    const stride = try std.fmt.allocPrint(a, "    {s}\n", .{table_load});
+    const seed = try std.fmt.allocPrint(a, "{s}seed", .{prefix});
+    const slow = try std.fmt.allocPrint(a, "{s}slow", .{prefix});
+    const begin = std.mem.indexOf(u8, assembly, old) orelse return null;
+    const tail = assembly[begin + old.len ..];
+    const update = std.mem.indexOf(u8, tail, stride) orelse return null;
+    const step = tail[update + stride.len ..];
+    const clear = "    clc\n";
+    if (!std.mem.startsWith(u8, step, clear ++ "    adc ")) return null;
+    const init = std.mem.indexOf(u8, step, try std.fmt.allocPrint(a, "{s}:\n", .{seed})) orelse return null;
+    const fallback = std.mem.indexOfPos(u8, step, init, try std.fmt.allocPrint(a, "{s}:\n", .{slow})) orelse return null;
+    // Keep every real JSR and the continuation at its old address.
+    const result = try std.fmt.allocPrint(a, "{s}{s}{s}{s}    nop\n{s}{s}decimal:\n    lda #16\n{s}", .{
+        assembly[0..begin], new, tail[0 .. update + stride.len], step[clear.len..init], step[init..fallback], prefix, step[fallback..],
+    });
+    const after = try Image.scan(a, program, result, index_bytes) orelse return null;
+    if (before.pc[before.lines.len] != after.pc[after.lines.len] or after.labels.count() != before.labels.count() + 1) return null;
+    const publish = try std.fmt.allocPrint(a, "{s}publish", .{prefix});
+    const decimal = try std.fmt.allocPrint(a, "{s}decimal", .{prefix});
+    const start = before.labels.get(entry) orelse return null;
+    const call = before.labels.get(slow) orelse return null;
+    const restore = after.labels.get(decimal) orelse return null;
+    if (restore + 2 != call) return null;
+    var labels = before.labels.iterator();
+    while (labels.next()) |item| {
+        const name = item.key_ptr.*;
+        if (same(name, publish) or same(name, seed)) continue;
+        if (after.labels.get(name) != item.value_ptr.*) return null;
+    }
+    // Compare all three real taken edges. No other instruction in
+    // the cloned packet has a PC-dependent execution cost.
+    var edges: usize = 0;
+    for (before.lines, 0..) |line, i| {
+        if (before.pc[i] < start or before.pc[i] >= call) continue;
+        const inst = machine.Instruction.parse(trim(line)) orelse continue;
+        if (!layout.conditional(inst.op)) continue;
+        if (inst.operand != .direct) return null;
+        const target = inst.operand.direct.name;
+        const dest = if (same(target, slow)) decimal else target;
+        var checked = false;
+        for (after.lines, 0..) |candidate, j| {
+            if (after.pc[j] < start or after.pc[j] >= call) continue;
+            const op = machine.Instruction.parse(trim(candidate)) orelse continue;
+            if (op.op != (if (same(target, slow)) machine.Op.bcs else inst.op) or
+                op.operand != .direct or !same(op.operand.direct.name, dest)) continue;
+            if (checked or !pageSafe(before.pc[i], before.labels.get(target) orelse return null, after.pc[j], after.labels.get(dest) orelse return null)) return null;
+            checked = true;
+        }
+        if (!checked) return null;
+        edges += 1;
+    }
+    return if (edges == 3) result else null;
+}
+
+fn pageSafe(old_pc: u32, old_target: u32, new_pc: u32, new_target: u32) bool {
+    return (old_pc + 2) >> 8 != old_target >> 8 or (new_pc + 2) >> 8 == new_target >> 8;
+}
+
+test "inline carry guard checks the page from the branch fallthrough PC" {
+    for (0..256) |lo| {
+        const start: u32 = 0x1000 + @as(u32, @intCast(lo));
+        // The old fallthrough wraps at $f8 and the replacement at $fa.
+        try std.testing.expectEqual(lo != 0xf8 and lo != 0xf9, pageSafe(start + 6, start + 56, start + 4, start + 54));
+        try std.testing.expectEqual(lo != 0xf3 and lo != 0xf4, pageSafe(start + 11, start + 41, start + 9, start + 39));
+        try std.testing.expectEqual(lo != 0xe6, pageSafe(start + 26, start + 29, start + 23, start + 26));
+    }
 }

@@ -1,0 +1,661 @@
+{
+  "status": "assembly experiments only",
+  "keyboard": "R283 GETIN grid. Compare ordered screen and IO writes, 67 bytes from the unchanged record origin and final A/X/Y/P/SP at the GETIN cut. Each trial saved exactly 305 cycles. No raw observer, full direct-entry, hardware journal, map or VICE proof.",
+  "probes": [
+    {
+      "status": "experiment only",
+      "baseline": "R283",
+      "method": "Compact register definitions and redundant compiler scratch stores before first address. Jump over embedded runtime and scratch. Retain 190 bytes unused. Compare at first keyboard entry for each binary status. Trials give flags, old and new cycles, common digest of screen, color, record and SP/A/X/Y/P. Check record pointer independently. No relocated application label. ",
+      "rows": [
+        {
+          "name": "original",
+          "prg_bytes": [
+            7451,
+            7393
+          ],
+          "prg_sha256": [
+            "c92d41f8d99a9bbda61737e2dc83bde4ad806ec113e95b05f2689c55c296cc56",
+            "edee17718c4846373364d65d70359fd7f4b65fd2e2167779c1c325356585e1aa"
+          ],
+          "moved": {
+            "zeropage_call_arg_5": [
+              9496,
+              2178
+            ],
+            "zeropage_call_arg_4": [
+              9494,
+              2176
+            ],
+            "keyboardWaitPetscii": [
+              9460,
+              2142
+            ],
+            "zeropage_ptr_value": [
+              9484,
+              2166
+            ],
+            "clearScreenLoop": [
+              9444,
+              2126
+            ],
+            "zeropage_keyboard_key": [
+              9483,
+              2165
+            ],
+            "clearScreen": [
+              9440,
+              2122
+            ],
+            "zeropage_math_tmp": [
+              9481,
+              2163
+            ],
+            "zeropage_call_arg_1": [
+              9488,
+              2170
+            ],
+            "zeropage_call_arg_0": [
+              9486,
+              2168
+            ],
+            "zeropage_call_arg_2": [
+              9490,
+              2172
+            ],
+            "keyboardWaitPetsciiDown": [
+              9460,
+              2142
+            ],
+            "zeropage_call_arg_3": [
+              9492,
+              2174
+            ],
+            "keyboardWaitPetsciiUp": [
+              9470,
+              2152
+            ]
+          },
+          "keyboard_cycles": [
+            19133217,
+            19050257
+          ],
+          "keyboard_pairs": 272,
+          "startup_pairs": 32,
+          "startup_cycles": [
+            24195,
+            23890
+          ]
+        },
+        {
+          "name": "idiomatic",
+          "prg_bytes": [
+            7610,
+            7552
+          ],
+          "prg_sha256": [
+            "d60000d60e9c9db6bce785816e0545888bbd7b1ca3b2a4faa236ee7ed1043663",
+            "6273bb9344044feebb6ad7c2ab00475ccf997a0f8812075583864b6ab06230d6"
+          ],
+          "moved": {
+            "zeropage_call_arg_5": [
+              9655,
+              2178
+            ],
+            "zeropage_call_arg_4": [
+              9653,
+              2176
+            ],
+            "keyboardWaitPetscii": [
+              9619,
+              2142
+            ],
+            "clearScreenLoop": [
+              9603,
+              2126
+            ],
+            "zeropage_ptr_value": [
+              9643,
+              2166
+            ],
+            "zeropage_math_tmp": [
+              9640,
+              2163
+            ],
+            "zeropage_call_arg_1": [
+              9647,
+              2170
+            ],
+            "zeropage_call_arg_0": [
+              9645,
+              2168
+            ],
+            "zeropage_call_arg_2": [
+              9649,
+              2172
+            ],
+            "keyboardWaitPetsciiDown": [
+              9619,
+              2142
+            ],
+            "zeropage_keyboard_key": [
+              9642,
+              2165
+            ],
+            "zeropage_call_arg_3": [
+              9651,
+              2174
+            ],
+            "keyboardWaitPetsciiUp": [
+              9629,
+              2152
+            ],
+            "clearScreen": [
+              9599,
+              2122
+            ]
+          },
+          "keyboard_cycles": [
+            19060012,
+            18977052
+          ],
+          "keyboard_pairs": 272,
+          "startup_pairs": 32,
+          "startup_cycles": [
+            24100,
+            23795
+          ]
+        }
+      ]
+    },
+    {
+      "status": "experiment only",
+      "baseline": "R283",
+      "method": "Compact register definitions and redundant compiler scratch stores before first address. Jump over last closed keyboard block, its frame and runtime tail. Retain 91 bytes unused. Compare at first keyboard entry for each binary status. Trials give flags, old and new cycles, common digest of screen, color, record and SP/A/X/Y/P. Check record pointer independently. No change before the final keyboard block except startup and operands. ",
+      "rows": [
+        {
+          "name": "original",
+          "prg_bytes": [
+            7451,
+            7294
+          ],
+          "prg_sha256": [
+            "c92d41f8d99a9bbda61737e2dc83bde4ad806ec113e95b05f2689c55c296cc56",
+            "3b353b6538059a9008e0bbe8d672493a91ecdf474f8f59c836f96907521b2589"
+          ],
+          "moved": {
+            "zeropage_call_arg_5": [
+              9496,
+              2277
+            ],
+            "if_55_done": [
+              9436,
+              2217
+            ],
+            "zeropage_call_arg_4": [
+              9494,
+              2275
+            ],
+            "keyboardWaitPetscii": [
+              9460,
+              2241
+            ],
+            "zeropage_ptr_value": [
+              9484,
+              2265
+            ],
+            "if_55_else": [
+              9436,
+              2217
+            ],
+            "clearScreenLoop": [
+              9444,
+              2225
+            ],
+            "zeropage_cond_19_rhs": [
+              9351,
+              2132
+            ],
+            "if_54_done": [
+              9436,
+              2217
+            ],
+            "zeropage_keyboard_key": [
+              9483,
+              2264
+            ],
+            "handleKey_game": [
+              9437,
+              2218
+            ],
+            "clearScreen": [
+              9440,
+              2221
+            ],
+            "zeropage_math_tmp": [
+              9481,
+              2262
+            ],
+            "zeropage_call_arg_1": [
+              9488,
+              2269
+            ],
+            "zeropage_call_arg_0": [
+              9486,
+              2267
+            ],
+            "zeropage_call_arg_2": [
+              9490,
+              2271
+            ],
+            "if_52_done": [
+              9436,
+              2217
+            ],
+            "keyboardWaitPetsciiDown": [
+              9460,
+              2241
+            ],
+            "if_54_else": [
+              9341,
+              2122
+            ],
+            "zeropage_call_arg_3": [
+              9492,
+              2273
+            ],
+            "handleKey_key": [
+              9439,
+              2220
+            ],
+            "if_55_then": [
+              9361,
+              2142
+            ],
+            "if_53_done": [
+              9436,
+              2217
+            ],
+            "keyboardWaitPetsciiUp": [
+              9470,
+              2251
+            ]
+          },
+          "keyboard_cycles": [
+            19133217,
+            19050257
+          ],
+          "keyboard_pairs": 272,
+          "startup_pairs": 32,
+          "startup_cycles": [
+            24195,
+            23890
+          ]
+        },
+        {
+          "name": "idiomatic",
+          "prg_bytes": [
+            7610,
+            7453
+          ],
+          "prg_sha256": [
+            "d60000d60e9c9db6bce785816e0545888bbd7b1ca3b2a4faa236ee7ed1043663",
+            "2c4eaaca1df725ee70821d4d44c8323c348f4bbd0f474b6f57d2367b2183a01c"
+          ],
+          "moved": {
+            "zeropage_call_arg_5": [
+              9655,
+              2277
+            ],
+            "zeropage_call_arg_4": [
+              9653,
+              2275
+            ],
+            "keyboardWaitPetscii": [
+              9619,
+              2241
+            ],
+            "if_50_done": [
+              9595,
+              2217
+            ],
+            "if_51_done": [
+              9595,
+              2217
+            ],
+            "clearScreenLoop": [
+              9603,
+              2225
+            ],
+            "if_48_done": [
+              9595,
+              2217
+            ],
+            "zeropage_ptr_value": [
+              9643,
+              2265
+            ],
+            "handleKey_game": [
+              9596,
+              2218
+            ],
+            "handleKey_key": [
+              9598,
+              2220
+            ],
+            "if_49_done": [
+              9595,
+              2217
+            ],
+            "zeropage_math_tmp": [
+              9640,
+              2262
+            ],
+            "zeropage_call_arg_1": [
+              9647,
+              2269
+            ],
+            "zeropage_call_arg_0": [
+              9645,
+              2267
+            ],
+            "zeropage_call_arg_2": [
+              9649,
+              2271
+            ],
+            "keyboardWaitPetsciiDown": [
+              9619,
+              2241
+            ],
+            "zeropage_cond_15_rhs": [
+              9510,
+              2132
+            ],
+            "zeropage_keyboard_key": [
+              9642,
+              2264
+            ],
+            "if_51_else": [
+              9595,
+              2217
+            ],
+            "zeropage_call_arg_3": [
+              9651,
+              2273
+            ],
+            "if_51_then": [
+              9520,
+              2142
+            ],
+            "keyboardWaitPetsciiUp": [
+              9629,
+              2251
+            ],
+            "if_50_else": [
+              9500,
+              2122
+            ],
+            "clearScreen": [
+              9599,
+              2221
+            ]
+          },
+          "keyboard_cycles": [
+            19060012,
+            18977052
+          ],
+          "keyboard_pairs": 272,
+          "startup_pairs": 32,
+          "startup_cycles": [
+            24100,
+            23795
+          ]
+        }
+      ]
+    },
+    {
+      "status": "experiment only",
+      "baseline": "R283",
+      "method": "Compact register definitions and redundant compiler scratch stores before first address. Jump over two final keyboard blocks, the frame and runtime tail. Keep a 3-byte bridge from the original conditional target, offset 3 bridge cycles by replacing the sole cursor jump to RTS by RTS and two unreachable bytes. Retain 8 bytes unused. Compare at first keyboard entry for each binary status. Trials give flags, old and new cycles, common digest of screen, color, record and SP/A/X/Y/P. Check record pointer independently. No change before the last two keyboard blocks except startup and operands. ",
+      "rows": [
+        {
+          "name": "original",
+          "prg_bytes": [
+            7451,
+            7214
+          ],
+          "prg_sha256": [
+            "c92d41f8d99a9bbda61737e2dc83bde4ad806ec113e95b05f2689c55c296cc56",
+            "607a0d907b3a3ded5afa277cc3ddee49636ffea46e763809116df1d23fd86c51"
+          ],
+          "moved": {
+            "zeropage_call_arg_5": [
+              9496,
+              2360
+            ],
+            "if_55_done": [
+              9436,
+              2300
+            ],
+            "zeropage_call_arg_4": [
+              9494,
+              2358
+            ],
+            "keyboardWaitPetscii": [
+              9460,
+              2324
+            ],
+            "zeropage_ptr_value": [
+              9484,
+              2348
+            ],
+            "if_55_else": [
+              9436,
+              2300
+            ],
+            "clearScreenLoop": [
+              9444,
+              2308
+            ],
+            "zeropage_cond_19_rhs": [
+              9351,
+              2215
+            ],
+            "if_54_done": [
+              9436,
+              2300
+            ],
+            "zeropage_keyboard_key": [
+              9483,
+              2347
+            ],
+            "handleKey_game": [
+              9437,
+              2301
+            ],
+            "clearScreen": [
+              9440,
+              2304
+            ],
+            "zeropage_math_tmp": [
+              9481,
+              2345
+            ],
+            "zeropage_call_arg_1": [
+              9488,
+              2352
+            ],
+            "zeropage_call_arg_0": [
+              9486,
+              2350
+            ],
+            "zeropage_call_arg_2": [
+              9490,
+              2354
+            ],
+            "if_52_done": [
+              9436,
+              2300
+            ],
+            "keyboardWaitPetsciiDown": [
+              9460,
+              2324
+            ],
+            "if_54_else": [
+              9341,
+              2205
+            ],
+            "zeropage_call_arg_3": [
+              9492,
+              2356
+            ],
+            "handleKey_key": [
+              9439,
+              2303
+            ],
+            "if_55_then": [
+              9361,
+              2225
+            ],
+            "if_53_done": [
+              9436,
+              2300
+            ],
+            "keyboardWaitPetsciiUp": [
+              9470,
+              2334
+            ]
+          },
+          "keyboard_cycles": [
+            19133217,
+            19050257
+          ],
+          "keyboard_pairs": 272,
+          "startup_pairs": 32,
+          "startup_cycles": [
+            24195,
+            23890
+          ]
+        },
+        {
+          "name": "idiomatic",
+          "prg_bytes": [
+            7610,
+            7373
+          ],
+          "prg_sha256": [
+            "d60000d60e9c9db6bce785816e0545888bbd7b1ca3b2a4faa236ee7ed1043663",
+            "68394bde5e14d65a0c193495d150defb07b75afa4c8e225376396359a470c2f9"
+          ],
+          "moved": {
+            "zeropage_call_arg_5": [
+              9655,
+              2360
+            ],
+            "zeropage_call_arg_4": [
+              9653,
+              2358
+            ],
+            "keyboardWaitPetscii": [
+              9619,
+              2324
+            ],
+            "if_50_done": [
+              9595,
+              2300
+            ],
+            "if_51_done": [
+              9595,
+              2300
+            ],
+            "clearScreenLoop": [
+              9603,
+              2308
+            ],
+            "if_48_done": [
+              9595,
+              2300
+            ],
+            "zeropage_ptr_value": [
+              9643,
+              2348
+            ],
+            "handleKey_game": [
+              9596,
+              2301
+            ],
+            "handleKey_key": [
+              9598,
+              2303
+            ],
+            "if_49_done": [
+              9595,
+              2300
+            ],
+            "zeropage_math_tmp": [
+              9640,
+              2345
+            ],
+            "zeropage_call_arg_1": [
+              9647,
+              2352
+            ],
+            "zeropage_call_arg_0": [
+              9645,
+              2350
+            ],
+            "zeropage_call_arg_2": [
+              9649,
+              2354
+            ],
+            "keyboardWaitPetsciiDown": [
+              9619,
+              2324
+            ],
+            "zeropage_cond_15_rhs": [
+              9510,
+              2215
+            ],
+            "zeropage_keyboard_key": [
+              9642,
+              2347
+            ],
+            "if_51_else": [
+              9595,
+              2300
+            ],
+            "zeropage_call_arg_3": [
+              9651,
+              2356
+            ],
+            "if_51_then": [
+              9520,
+              2225
+            ],
+            "keyboardWaitPetsciiUp": [
+              9629,
+              2334
+            ],
+            "if_50_else": [
+              9500,
+              2205
+            ],
+            "clearScreen": [
+              9599,
+              2304
+            ]
+          },
+          "keyboard_cycles": [
+            19060012,
+            18977052
+          ],
+          "keyboard_pairs": 272,
+          "startup_pairs": 32,
+          "startup_cycles": [
+            24100,
+            23795
+          ]
+        }
+      ]
+    }
+  ]
+}

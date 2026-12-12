@@ -1,5 +1,15 @@
 # ZeroPage Design Learnings
 
+## Reusing a mode check's carry
+
+A test for binary arithmetic can double as a carry definition. For the
+[R283 guard](CARRY_GUARD_R283.md), $99 plus one needs proven clear carry.
+The binary result provides clear carry to the update. The decimal call
+needs the old A and status restored. Compare every exit separately.
+A different seed carry is safe only until a proven overwrite with no
+intervening reader. Check taken branch pages from the instruction after
+each branch and keep actual call PCs stable.
+
 ## Forwarding loop captures at an inlined call
 
 A store and reload of the same private byte may leave the same A but

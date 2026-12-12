@@ -95,9 +95,9 @@ test "flag flow consumer retains complete original applications and fixed reserv
         try std.testing.expectEqualStrings(after, try pipeline.emitBeforeLoopCallsForTest(a, parsed.program));
         try std.testing.expectEqualStrings(saved, try std.json.Stringify.valueAlloc(a, parsed.program, .{}));
         try std.testing.expect(std.mem.indexOf(u8, after, "; exact flag flow owner=drawCell definitions=2 tail_bytes=2\n    .fill 2,0\n") != null);
-        try std.testing.expectEqual(std.mem.count(u8, before, "    clc\n") - 2, std.mem.count(u8, after, "    clc\n"));
+        try std.testing.expectEqual(std.mem.count(u8, before, "    clc\n") - 3, std.mem.count(u8, after, "    clc\n"));
         try std.testing.expectEqual(std.mem.count(u8, before, "    jsr "), std.mem.count(u8, after, "    jsr "));
-        try std.testing.expect(std.mem.indexOf(u8, after, "    lda #9\n    adc #1\n    cmp #10\n    bne zeropage_loop_inline_drawCell_pixelOffset_8_slow") != null);
+        try std.testing.expect(std.mem.indexOf(u8, after, "    lda #153\n    adc #1\n    bcs zeropage_loop_inline_drawCell_pixelOffset_8_decimal") != null);
         try std.testing.expect(std.mem.indexOf(u8, after, "zeropage_loop_inline_drawCell_pixelOffset_8_slow:\n    jsr pixelOffset\n") != null);
         const old = try layout.parseForSize(a, before);
         const new = try layout.parseForSize(a, after);

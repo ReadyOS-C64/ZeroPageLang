@@ -1,34 +1,36 @@
-# Next optimizer work on loop speed and application size
+# Next optimizer work on application size and loop speed
 
-Use [R282](CAPTURE_FORWARDING_R282.md) as the baseline. Work exclusively
-in the canonical GitHub checkout on the main thread. Keep the eight paired
-static and stack workloads and the complete application differential.
+Use [R283](CARRY_GUARD_R283.md) as the baseline. Work exclusively in the
+canonical GitHub checkout on the main thread. Keep all eight static and
+stack pairs and the complete application differential.
 
-1. **Compact private initialization by a full page.** The
-   [R282 startup experiments](optimization/round282-initialization-probes.json)
-   saved 256 bytes in each game, with 318 fewer startup cycles using
-   register and field forwarding. Preserve all application stores in
-   order. Track constants, scratch and source aliasing. Prove the complete
-   relocation, including raw observers, pointer provenance, stack return
-   bytes, branch timing and fixed addresses. Keep public roots out.
-2. **Shorten the guarded binary update.** The
-   [R282 experiment](optimization/round282-guard-probe.json)
-   saved 306 cycles to first input per game. Use the carry from $99 + 1
-   to select decimal mode and enter the binary step with carry clear.
-   Verify the incoming carry, status differences until the first real
-   overwrite, all branch timings, decimal JSR state and every original
-   direct-entry domain. Keep the previous guard if any proof fails.
-3. **Broaden recurrence and loop transforms.** Revisit the inner renderer.
-   It repeats a decimal-mode check on every pixel and rebuilds the high
-   screen and color addresses after computing the low byte twice. Check
-   whether an invariant guard and a binary path can preserve the exact
-   fallback, register state, reachable labels and order of observable writes.
-   Keep direct decimal-mode cases in the Peddle comparison.
+1. **Prove the affected byte ranges for startup compaction.** The
+   [R283 prototypes](optimization/round283-startup-probes.json) save
+   58, 157 or 237 bytes in both games and 305 startup cycles while
+   retaining the original game and board addresses. Prefer the largest
+   proven layout. Trace unchecked writes through each record pointer,
+   particularly the move counter and history stores. Include changed
+   scratch operands in early code, indexed copy loops, all fixed origins
+   and return bytes. If an index can reach a changed byte, require a
+   proven bound or retain the existing layout. Keep public roots out.
+   Check split section ownership and all branch pages. The earlier
+   [256-byte shift](optimization/round282-initialization-probes.json)
+   also needs proof for relocated pointer values.
+2. **Reduce repeated screen and color address arithmetic.** Measure a
+   binary path that avoids recomputing the low byte. Preserve full-word
+   arithmetic and decimal behavior, direct helper domains, volatile
+   write order, pointer bytes, and register and flag consumers.
+3. **Revisit stack frames and calls.** Profile the paired nested
+   applications for repeated stack parameter and frame traffic. Preserve
+   real calls and the original ABI, module and DLL roots.
 
 Compare R137 and prior-round results separately. Keep R274 provisional.
 Run Peddle before settled VICE.
 
 ## Earlier milestones
+
+[R282](CAPTURE_FORWARDING_R282.md) forwarded a private loop capture and
+saved 324 cycles per redraw.
 
 [R281](BINARY_STRIDE_R281.md) kept the low byte in A during the binary
 stride and saved 357 cycles per redraw.

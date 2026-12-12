@@ -1,5 +1,11 @@
 # Optimizations
 
+In a private inlined word recurrence with proven clear carry, the compiler
+can test decimal mode by adding one to $99. The binary path reuses clear
+carry for the stride. The decimal path restores the original register and
+flag state before the helper call. [R283](../AgentWorking/CARRY_GUARD_R283.md)
+saves 306 cycles per board redraw without changing program size.
+
 In a private counted loop the compiler can store the captured index
 directly to the argument of an inlined word recurrence. It preserves
 both stores and proves the intervening reload's flags are unused.
