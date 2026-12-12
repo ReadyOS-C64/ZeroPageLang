@@ -1249,3 +1249,21 @@ The [R290 record](../AgentWorking/GAP_CLEAR_R290.md) distinguishes
 normal binary ABI runs from isolated decimal address probes. The
 helper tests accept only the reviewed image layouts. Their results
 cannot authorize transformations on other sources.
+
+### Replaying R291 indirect display placement
+
+Use the R290 compiler from `a69ec93` as the baseline. The installed
+candidate and both source programs should match the [R291 measurements](../AgentWorking/INDIRECT_DISPLAY_R291.md).
+
+```sh
+out=$(mktemp -d)
+python3 -B scripts/verify_indirect_display.py --output "$out" \
+  --before build/opt-after/round291/zp64c-before --after zig-out/bin/zp64c
+python3 -B scripts/verify_game_occupancy.py --output "$out"
+```
+
+The first command runs the five earlier Peddle domains plus a separate
+full-render grid. Expect 1,656,358 existing pairs and 20,480 additional
+pairs. The second command checks the resulting record helpers on all
+ternary boards and both turns. Keep the normal D-clear game contract
+separate from the isolated decimal probes.

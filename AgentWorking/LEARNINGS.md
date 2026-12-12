@@ -1,5 +1,16 @@
 # ZeroPage Design Learnings
 
+## Relocating code near address-taken records
+
+[R291](INDIRECT_DISPLAY_R291.md) proves a counter bound from mutation
+and alias rules. Include temporary writes and callbacks in the proof.
+A loop bound on one reader cannot protect the pointer stored next to
+the record. Check every writer, address escape and indirect reader.
+Recheck native read ranges and branch pages after choosing the layout.
+Exercise complete render calls as well as board drawing. The latter
+misses every shared display path. Charge a shared jump once in elapsed
+target cycles and validate each relocated JSR against its own PC.
+
 ## Using a proven gap for a second loop
 
 [R290](GAP_CLEAR_R290.md) reuses the unused end of an earlier placement.

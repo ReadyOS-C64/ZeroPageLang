@@ -1,5 +1,12 @@
 # Optimizations
 
+[R291](../AgentWorking/INDIRECT_DISPLAY_R291.md) extends display store
+sharing to closed programs with a bounded, counted record. It checks
+the record's initialization, aliases, writes and subscripts before
+moving code. The two Tic-Tac-Toe programs save 693 and 659 PRG bytes
+and about 0.56% of gameplay cycles compared with R290. Each uses one
+byte of existing padding as scratch.
+
 [R290](../AgentWorking/GAP_CLEAR_R290.md) reuses private startup padding
 after rotating a counted loop. If a separate runtime entry patch is
 also private, the screen clear can execute eight iterations per branch

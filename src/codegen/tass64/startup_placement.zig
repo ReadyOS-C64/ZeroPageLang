@@ -111,7 +111,7 @@ fn compact(a: Allocator, image: Image) !?Prefix {
 
 // The only incoming edge to this X-indexed copy body is its own BNE.
 // Reject even a second branch to a co-located label. CPX #0 means 256.
-fn copyWidth(image: Image, i: usize) ?u32 {
+pub fn copyWidth(image: Image, i: usize) ?u32 {
     const lines = image.lines;
     const op = machine.Instruction.parse(trim(lines[i])) orelse return null;
     if (i < 3) return null;

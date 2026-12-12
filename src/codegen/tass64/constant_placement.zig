@@ -160,7 +160,7 @@ const Reader = struct { first: usize, analysis: ranges.Analysis, graph: layout.A
 // Use the normal per-function dataflow solver. A callee summary can
 // preserve an index across calls, but an unknown write kills the fact.
 // Bind the proved range to one actual object, including a biased base.
-fn readers(a: Allocator, p: ast.Program, image: Image, fs: []const loops.Function, groups: []const Group) !?[]Access {
+fn readers(a: Allocator, p: ast.Program, image: Image, fs: []const loops.Function, groups: []const Group, copies: []const usize) !?[]Access {
     var graphs: std.ArrayList(ranges.Function) = .empty;
     for (fs) |f| {
         const graph = try layout.parseForSize(a, try std.mem.join(a, "\n", image.lines[f.first - 1 .. f.end + 1]));
@@ -172,6 +172,7 @@ fn readers(a: Allocator, p: ast.Program, image: Image, fs: []const loops.Functio
         const t = trim(raw);
         const op = machine.Instruction.parse(t) orelse continue;
         if (op.operand != .indexed) continue;
+        if (std.mem.indexOfScalar(usize, copies, i) != null) continue;
         const operand = op.operand.indexed;
         const base = image.model.labels.get(operand.base.name) orelse return null;
         const group = for (groups) |g| {
@@ -339,7 +340,7 @@ fn transform(a: Allocator, p: ast.Program, image: Image) !?Text {
     const fs = try loops.collectFunctions(a, image.lines);
     const available = try gaps(a, image, fs.items);
     if (available.len == 0) return null;
-    const accesses = try readers(a, p, image, fs.items, groups) orelse return null;
+    const accesses = try readers(a, p, image, fs.items, groups, &.{}) orelse return null;
     // Only assessed indexed loads may name a tail object. Even a negative
     // addend that points outside the old span will move with its symbol.
     for (image.lines, 0..) |raw, i| {
@@ -442,7 +443,10 @@ pub fn rewriteWithRotation(allocator: Allocator, p: ast.Program, assembly: Text,
     const startup = try @import("startup_placement.zig").rewrite(a, p, result, index_bytes);
     if (startup) |placed| {
         if (rotation) |r| {
-            if (try r.apply(a, p, placed, index_bytes)) |edited| return try allocator.dupe(u8, edited);
+            if (try r.apply(a, p, placed, index_bytes)) |edited| {
+                const packed_display = try @import("display_placement.zig").indirect(a, p, edited, index_bytes);
+                return try allocator.dupe(u8, packed_display orelse edited);
+            }
         }
     }
     return try allocator.dupe(u8, startup orelse result);
@@ -456,4 +460,34 @@ test "constant placement checks the biased base on both sides of a page" {
     try std.testing.expect(!pageSafe(0x1800, g, &uses));
     try std.testing.expect(pageSafe(0x1801, g, &uses));
     try std.testing.expect(!pageSafe(0x1801, g, &.{}));
+}
+
+// Reuse the source-independent native index proof for every relocated
+// table and for reads of caller-owned value copies. Exact X copy loops
+// are handled separately, since their destination is writable.
+pub fn checkedReads(a: Allocator, p: ast.Program, image: Image, fs: []const loops.Function) !?[]const usize {
+    var groups: std.ArrayList(Group) = .empty;
+    var checked: std.ArrayList(usize) = .empty;
+    for (image.lines, 0..) |line, i| {
+        const inst = machine.Instruction.parse(trim(line)) orelse continue;
+        if (inst.operand != .indexed) continue;
+        const ref = inst.operand.indexed.base;
+        if (@import("startup_placement.zig").copyWidth(image, i)) |width| {
+            _ = image.model.resolveObject(ref, width) orelse return null;
+            try checked.append(a, i);
+            continue;
+        }
+        if (inst.effects().memory != .read) return null;
+        const loc = image.model.labels.get(ref.name) orelse return null;
+        const f = image.model.frames.items[loc.frame];
+        // These compiler tables have nonlocal entries. Check the entire
+        // 256-byte reach independently of register values instead.
+        if (starts(f.owner, "compiler:selector_add_") or starts(f.owner, "compiler:loop_step_")) continue;
+        for (groups.items) |g| {
+            if (g.frame == loc.frame) break;
+        } else try groups.append(a, .{ .frame = loc.frame, .first = 0, .end = 0, .len = f.bytes });
+    }
+    const accesses = try readers(a, p, image, fs, groups.items, checked.items) orelse return null;
+    for (accesses) |access| try checked.append(a, access.raw);
+    return checked.items;
 }

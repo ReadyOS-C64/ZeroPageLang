@@ -1,47 +1,36 @@
 # Next optimizer work on application size and loop speed
 
-Use [R290](GAP_CLEAR_R290.md) as the baseline. Work exclusively in the
-canonical GitHub checkout on the main thread. Keep all eight static and
-stack pairs and the complete application differential.
+Use [R291](INDIRECT_DISPLAY_R291.md) as the baseline. Work exclusively
+in the canonical GitHub checkout on the main thread. Retain all eight
+static and stack pairs, the five existing Peddle domains, the complete
+render grid and the separate occupancy checks.
 
-1. **Extend display placement to indirect programs.** The R288
-   planner found all 17 store runs and five shared tails on both games
-   without fixed labels. Keep the original 693-byte target and the
-   idiomatic 659-byte alignment variant. Prove every changed operand,
-   caller pointer, branch page, relocated data range, indexed read and
-   return payload. Use the R287 game differential. Retain direct-image
-   fallbacks. Also extend matching to repeated STA without a new LDA
-   when the reaching accumulator is proved. Reprice from actual loads.
-2. **Prove the affected byte ranges for further compaction.** The
-   [R283 prototypes](optimization/round283-startup-probes.json) save
-   58, 157 or 237 bytes relative to R283. R285 already captures the
-   305 startup cycles and eight bytes. R287 uses 100 bytes at $0900.
-   R290 uses 107 bytes at $0964, leaving two bytes for scratch.
-   Recompute capacity before pursuing a tail move. Seek savings while
-   retaining the original game and board addresses. Prefer the largest
-   proven layout. The [index scan](optimization/round284-startup-observers.json)
-   identifies 16 reachable operand bytes for an unconstrained counter.
-   The R290 Peddle checks cover both turns on every ternary board,
-   including temporary AI writes. Build a compiler invariant over
-   reset, guarded empty-cell insertion, nonempty turn changes and
-   temporary mark restoration. Reject unknown writers and escaped
-   aliases. Keep the binary bound separate from decimal arithmetic
-   which already overwrites the count at seven. An O-history counter of 13 can already
-   hit the pointer. Check binary and decimal index arithmetic separately.
-   Include changed scratch operands in early code, indexed copy loops, all fixed origins
-   and return bytes. If an index can reach a changed byte, require a
-   proven bound or retain the existing layout. Keep public roots out.
-   Check split section ownership and all branch pages. The earlier
-   [256-byte shift](optimization/round282-initialization-probes.json)
-   also needs proof for relocated pointer values.
-3. **Revisit stack frames and calls.** Profile the paired nested
-   applications for repeated stack parameter and frame traffic. Preserve
-   real calls and the original ABI, module and DLL roots.
+1. **Target the hot loop and call costs.** Profile the remaining
+   indexed stores and counter, mask and argument publications in the
+   binary renderer. Compare their dynamic cost with the nested stack
+   parameter and frame traffic. Prefer a reusable recurrence or call
+   optimization measured on multiple programs. Preserve the decimal
+   continuation, actual stack returns, ABI and module/DLL roots.
+2. **Recover further application bytes.** Check remaining repeated STA
+   sequences with an already live accumulator. Price actual loads,
+   X saves and both edges of each shared tail. Evaluate branch-specific
+   alignment against the 34 bytes of fill in the idiomatic game. Keep
+   the table ranges and full 256-byte windows checked after every move.
+3. **Generalize admission by evidence.** R291 covers one counted
+   record layout and a private startup gap with one remaining fill byte.
+   Extract reusable bounded read and write effects for other closed
+   records. Keep unknown calls, escaping pointers and observers out.
+   Do not treat the current shape proof as general alias analysis.
 
 Compare R137 and prior-round results separately. Keep R274 provisional.
 Run Peddle before settled VICE.
 
 ## Earlier milestones
+
+[R291](INDIRECT_DISPLAY_R291.md) saves 693 and 659 bytes in the two
+games, with 92,531 and 91,481 fewer cycles across 272 keyboard scenarios
+each. Both programs keep their record addresses and use one additional
+scratch byte in existing padding.
 
 [R290](GAP_CLEAR_R290.md) saves 669 cycles on each complete screen
 clear with no size or memory growth. The game state probes provide

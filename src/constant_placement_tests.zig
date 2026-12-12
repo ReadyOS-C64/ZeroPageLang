@@ -21,7 +21,24 @@ test "constant placement recovers both groups in complete applications" {
         try std.testing.expectEqualStrings(final, try pipeline.emitProgram(a, p));
         try std.testing.expectEqual(8, std.mem.count(u8, final, "    sta $0400,x\n"));
         try std.testing.expect(std.mem.indexOf(u8, final, "clearScreenLoop:\n    jmp zeropage_clear_unrolled\n") != null);
-        try std.testing.expect(std.mem.indexOf(u8, final, "    bne zeropage_clear_unrolled\n    rts\n    .fill 2,0\n") != null);
+        try std.testing.expect(std.mem.indexOf(u8, final, "    bne zeropage_clear_unrolled\n    rts\n    .fill 1,0\n") != null);
+        try std.testing.expectEqual(17, std.mem.count(u8, final, "    stx zeropage_literal_save\n"));
+        try std.testing.expectEqual(5, std.mem.count(u8, final, "    jmp zeropage_display_tail_"));
+        const placed = try rotation.apply(a, p, after, 1248) orelse return error.NoRotation;
+        const display = @import("codegen/tass64/display_placement.zig");
+        for ([_][2][]const u8{
+            .{ "    lda #<main_game+0", "    lda #<main_game+1" },
+            .{ "    jsr $ffe4", "    jsr $ffcf" },
+            .{ "    sta $d020", "    sta $01ff" },
+            .{ "    lda zeropage_arr_win_a,y", "    sta zeropage_arr_win_a,y" },
+            .{ "    lda zeropage_arr_win_b,y", "    lda zeropage_arr_win_b+1,y" },
+            .{ "    lda zeropage_arr_ai_order,y", "    lda #<renderMode_mode" },
+            .{ "    .fill 2,0\n; zeropage_section_end owner=compiler:clear_unrolled", "    .fill 1,0\n; zeropage_section_end owner=compiler:clear_unrolled" },
+        }) |edit| {
+            const bad = try std.mem.replaceOwned(u8, a, placed, edit[0], edit[1]);
+            try std.testing.expect(!std.mem.eql(u8, bad, placed));
+            try std.testing.expect(try display.indirect(a, p, bad, 1248) == null);
+        }
         const damaged = try std.mem.replaceOwned(u8, a, before, "    lda drawCell_chosen_color\n", "    lda drawCell_cell\n");
         try std.testing.expect(!std.mem.eql(u8, damaged, before));
         const fallback = try placement.rewriteWithRotation(a, p, damaged, rotation) orelse return error.NoPlacement;
@@ -162,7 +179,7 @@ test "display store planning shares true return tails on both complete applicati
         const a = arena.allocator();
         const text = try std.Io.Dir.cwd().readFileAlloc(std.testing.io, path, a, .limited(65536));
         const p = (try parser.parseSource(a, try std.mem.replaceOwned(u8, a, text, "renderOutcome", "paintResult"))).program;
-        const asm_text = try pipeline.emitProgram(a, p);
+        const asm_text = try pipeline.emitBeforeConstantPlacementForTest(a, p);
         const first = std.mem.indexOf(u8, asm_text, "\npaintResult:\n").?;
         const last = std.mem.indexOfPos(u8, asm_text, first, "; zeropage_section_end owner=function:paintResult kind=code").?;
         var lines: std.ArrayList([]const u8) = .empty;
@@ -225,4 +242,67 @@ test "closed display paths share their prefix and pay for a repeated clear body"
     try std.testing.expectEqual(2, std.mem.count(u8, after, "    sta $0400,x\n"));
     try std.testing.expectEqual(2, std.mem.count(u8, after, "    jsr draw\n"));
     try std.testing.expectEqual(2, std.mem.count(u8, after, "    ldx zeropage_literal_save\n"));
+}
+
+const occupancy = @import("codegen/tass64/occupancy.zig");
+
+test "occupancy bounds follow record roles across different pointer and value callers" {
+    for ([_][]const u8{ "sampleapps/tictactoe/tictactoe.zp64", "sampleapps/tictactoe/tictactoe_idiomatic.zp64" }) |path| {
+        var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+        defer arena.deinit();
+        const a = arena.allocator();
+        var text = try std.Io.Dir.cwd().readFileAlloc(std.testing.io, path, a, .limited(65536));
+        for ([_][2][]const u8{ .{ "applyMove", "insert" }, .{ "move_count", "size" }, .{ "Game", "State" }, .{ "game", "state" }, .{ "cells", "entries" } }) |edit|
+            text = try std.mem.replaceOwned(u8, a, text, edit[0], edit[1]);
+        const p = (try parser.parseSource(a, text)).program;
+        const proof = try occupancy.prove(a, p) orelse return error.MissingBound;
+        try std.testing.expectEqual(64, proof.bytes);
+        try std.testing.expectEqual(9, proof.capacity);
+        try std.testing.expectEqualStrings("state", proof.root);
+    }
+}
+
+test "occupancy refuses unbalanced mutations, aliased owners and unchecked readers" {
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const a = arena.allocator();
+    const src = try std.Io.Dir.cwd().readFileAlloc(std.testing.io, "sampleapps/tictactoe/tictactoe.zp64", a, .limited(65536));
+    for ([_][2][]const u8{
+        .{ ".move_count = 0,", ".move_count = 1," },
+        .{ ".turn = .x,", ".turn = .empty," },
+        .{ ".empty, .empty,", ".x, .empty," },
+        .{ "game.move_count = 0;", "game.move_count = 1;" },
+        .{ "game.turn = Cell.x;", "game.turn = Cell.empty;" },
+        .{ "for (0..9) |i| {\n        game.", "for (0..8) |i| {\n        game." },
+        .{ "game.moves[i]", "game.moves[9]" },
+        .{ "game.x_history[j]", "game.x_history[10]" },
+        .{ "index >= 9", "index >= 10" },
+        .{ "game.board.cells[index] !=", "game.board.cells[index] ==" },
+        .{ "game.board.cells[index] !=", "game.board.cells[0] !=" },
+        .{ "board.cells[index] = turn;", "board.cells[0] = turn;" },
+        .{ "board.cells[index] = turn;", "board.cells[index] = Cell.empty;" },
+        .{ "game.moves[move_count]", "game.moves[index + 1]" },
+        .{ "move_count + 1;", "move_count + 2;" },
+        .{ "game.o_history[move_count]", "game.o_history[move_count + 1]" },
+        .{ "else => .x,", "else => .empty," },
+        .{ "board.cells[i] = Cell.empty;\n            if", "board.cells[i] = mark;\n            if" },
+        .{ "const won = winner(board);", "board.cells[0] = Cell.empty; const won = winner(board);" },
+        .{ "fn winner(board: *Board) Cell {", "fn winner(board: *Board) Cell { board.cells[0] = .empty;" },
+        .{ "game.cursor = moveCursor", "game.move_count = 13; game.cursor = moveCursor" },
+        .{ "game.cursor = moveCursor", "game_move_count = 13; game.cursor = moveCursor" },
+        .{ "const game_ptr: *Game", "const escape = &game.move_count; const game_ptr: *Game" },
+        .{ "handleKey(game_ptr, key);", "game.move_count = 13; handleKey(game_ptr, key);" },
+        .{ "fn applyMove(", "export fn applyMove(" },
+        .{ "0, 3, 6, 0,", "200, 3, 6, 0," },
+        .{ "board.cells[a]", "board.cells[200]" },
+        .{ "sta $d020", "sta $01fe" },
+    }) |edit| {
+        const text = try std.mem.replaceOwned(u8, a, src, edit[0], edit[1]);
+        try std.testing.expect(!std.mem.eql(u8, src, text));
+        const p = (try parser.parseSource(a, text)).program;
+        if (try occupancy.prove(a, p) != null) {
+            std.debug.print("unexpected proof for {s}\n", .{edit[1]});
+            return error.UnsafeBound;
+        }
+    }
 }
