@@ -1,6 +1,6 @@
 # Repository reconciliation, December 11, 2026
 
-The active development checkout is `/Users/karlprosserpp/dev/c64projects/ZeroPageLang`, branch `main`, with origin https://github.com/ReadyOS-C64/ZeroPageLang.git. The original `zig64` folder was a separate Git repository without a remote. Its compiler optimization work had not reached the public repository. Do all subsequent development in `ZeroPageLang`. The user subsequently requested removal of the obsolete checkout after all canonical checks pass; preserve its ignored build/evidence artifacts in the canonical checkout first.
+The active development checkout is `/Users/karlprosserpp/dev/c64projects/ZeroPageLang`, branch `main`, with origin https://github.com/ReadyOS-C64/ZeroPageLang.git. The original `zig64` folder was a separate Git repository without a remote. Its compiler optimization work had not reached the public repository. Do all subsequent development in `ZeroPageLang`. The obsolete checkout has been removed after all canonical checks passed and checkpoint `c29cd16` was pushed. Its ignored build/evidence artifacts are preserved in the canonical checkout.
 
 ## Preserved checkpoints
 
@@ -12,7 +12,7 @@ The active development checkout is `/Users/karlprosserpp/dev/c64projects/ZeroPag
 
 Keep the published tutorial/site, downloadable sample disks, source-preview/repository instructions, package paths, typed current-module payload scan fix, typed DLL examples and spreadsheet fixtures. Integrate the later optimizer modules, static/stack examples, regression fixtures, scripts and detailed optimization history. The emitter and build-step changes merge cleanly; documentation conflicts retain both sets of useful additions. Preserve publication metadata where the local copy would regress it.
 
-Before retirement, preserve ignored binaries, native proof tools, and logs under the canonical checkout. The old path will become a compatibility symlink to the canonical repository because the desktop chat still names the historical path; there will be one real checkout. Zig/Python generated caches can be discarded. Empty `a.out` and Python bytecode caches are excluded from Git checkpoints. Git checkpoints preserve the source and durable results; they do not claim to archive ignored build outputs.
+Ignored binaries, native proof tools and logs were moved into the canonical checkout. Optimization baselines/rounds are at `build/opt-after/`; old build artifacts whose names conflicted are at `build/reconciliation/legacy-build/`. Historical logs retain their paths under `logs/`, with an archived old latest pointer under `logs/legacy-pre-reconciliation/`. The complete original Git metadata and a verified portable bundle are under `build/reconciliation/`. Generated Zig/Python caches and duplicate tracked source were removed. The old `zig64` path is now a compatibility symlink to `ZeroPageLang` because the desktop chat still names that historical path: there is one real checkout. Empty `a.out` and Python bytecode caches are excluded from Git checkpoints. Git checkpoints preserve the source and durable results; they do not claim to archive ignored build outputs.
 
 ## Optimization status
 
@@ -35,3 +35,8 @@ Fresh checks from the canonical checkout:
 The independently audited import retains all published paths and 9,035 exact local copies. Production source differs from the preserved local checkpoint only by GitHub's typed-DLL payload scan fix. Publication-only improvements in package paths, release/readme instructions, tutorials, examples and assets remain. Historical patch files and generated ASM snapshots retain their original bytes, including inherited whitespace.
 
 See `reconciliation/2026-12-11-preservation.json` and ignored `build/reconciliation/` for source/image fingerprints and detailed test provenance.
+
+
+## Follow-on work
+
+Continue only in the canonical checkout. Research the full pinned Oscar64 codebase (`c7b83577c5e7c5e61208d18dd38d89d27886e46c`), then Prog8 and LLVM-MOS, before choosing a larger reusable optimizer refactor. Keep accepted R273 measurements separate from provisional R274 allocation work. Use fast Peddle/unit measurements across both calling conventions and complete applications; reserve VICE for settled batches.

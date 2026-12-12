@@ -852,5 +852,17 @@
     "path": "build/reconciliation/original-local-repository.bundle",
     "sha256": "a1978084f73a8ea28e82200b37429f76331e75adbda5c5b848db64bf529a734d",
     "verification": "complete history verified; all refs included"
+  },
+  "retirement": {
+    "status": "complete",
+    "old_path_is_symlink": true,
+    "old_path_resolves_to": "/Users/karlprosserpp/dev/c64projects/ZeroPageLang",
+    "original_git_metadata": "build/reconciliation/original-git-metadata",
+    "original_git_bundle": "build/reconciliation/original-local-repository.bundle",
+    "optimization_history": "build/opt-after",
+    "conflicting_old_build_artifacts": "build/reconciliation/legacy-build",
+    "logs": "logs/; conflicting latest pointer under logs/legacy-pre-reconciliation/",
+    "discarded": "duplicate tracked source and generated Zig/Python caches; all actual source and durable evidence preserved",
+    "checkpoint": "c29cd16e516fe9625dbab093fe1212fce8038ede"
   }
 }
