@@ -10,11 +10,11 @@ from run_call_calibration import ROOT, command_tool, sha
 from verify_static_calls import labels, records, source, write_cases
 
 
-def binding(prg):
+def binding(prg, *, branch=False):
     syms = labels(Path(str(prg) + '.labels'))
     sections = {(s['owner'], s['kind']): s for s in
                 json.loads(Path(str(prg) + '.zpmap.json').read_text())['sections']}
-    names = ('main', 'benchmark', 'workload_run', 'workload_update', 'workload_mix')
+    names = ('main', 'benchmark', 'workload_run') + (('workload_charge',) if branch else ('workload_update', 'workload_mix'))
     lines = [str(len(names))]
     assert set(names) == {key[0][9:] for key in sections if key[1]=='code' and key[0].startswith('function:')}
     for name in names:
@@ -22,11 +22,15 @@ def binding(prg):
         args = []
         if name == 'workload_run':
             seed = syms['workload_run_seed']
-            args = [seed, seed + 1, syms['workload_run_count']]
+            args = [seed, seed + 1]
+            if branch:
+                args.append(syms['workload_run_first'])
+            args.append(syms['workload_run_count'])
         lines.append(' '.join(map(str, [syms[name], len(args), *args])))
     frame = sections['function:workload_run', 'static_frame']
-    assert frame['start'] == seed and frame['size'] == 7
-    lines.append(' '.join(map(str, [7, *range(seed, seed + 7)])))
+    size = 8 if branch else 7
+    assert frame['start'] == seed and frame['size'] == size
+    lines.append(' '.join(map(str, [size, *range(seed, seed + size)])))
     return '\n'.join(lines) + '\n'
 
 

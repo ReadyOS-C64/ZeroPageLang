@@ -34,6 +34,8 @@ class Machine : public ZeroPagePeddleMachine {
     unsigned mix_size = 0;
     bool running = false;
     bool nested = false, forwarded = false;
+    bool entryMode = false, branch = false, baseline = false;
+    unsigned reloads = 0;
     unsigned localWrites = 0, mixCalls = 0;
     // Only the dead local may differ. Check both representations before
     // excluding those two physical cells from the shared RAM snapshot.
@@ -56,10 +58,16 @@ class Machine : public ZeroPagePeddleMachine {
                     check(localWrites == (forwarded ? 0 : 2 * mixCalls), "local count");
                 }
                 check(fp < 0xc900, "frame range");
-                for (unsigned i = 0; i < 4; ++i) trace.calls.push_back(memory[fp + i]);
-                params += 4;
+                const unsigned size = branch ? 3 : 4;
+                for (unsigned i = 0; i < size; ++i) trace.calls.push_back(memory[fp + i]);
+                params += size;
+                if (entryMode && id == update) {
+                    ++entries;
+                    check(reg.a == memory[base + 2] && (branch || reg.x == 0), "entry register");
+                    check((getP() & 0x82) == ((reg.a & 0x80) | (reg.a ? 0 : 2)), "entry NZ");
+                }
             }
-            check(fp == base + (id == mix ? 12 : 0) && top == fp + (id == mix ? 6 : 10), "nested pointers");
+            check(fp == base + (id == mix ? 12 : 0) && top == fp + (id == mix ? 6 : branch ? 3 : 10), "nested pointers");
         } else if (!entering || id != 0) {
             check(fp == base && top == base, "nested restoration");
         }
@@ -102,10 +110,14 @@ class Machine : public ZeroPagePeddleMachine {
 public:
     Trace trace;
     uint64_t cycles = 0, calls = 0, params = 0, steps = 0;
-    unsigned peak = 0;
+    unsigned peak = 0, entries = 0;
 
-    void load(const char *path, std::istream &plan, bool word_stack, bool nested_profile, bool candidate) {
-        nested = nested_profile; forwarded = candidate;
+    void load(const char *path, std::istream &plan, bool word_stack, const std::string &profile, bool candidate) {
+        branch = profile == "--branch-entry";
+        entryMode = branch || profile == "--nested-entry";
+        nested = entryMode || profile == "--nested-stack";
+        forwarded = entryMode || candidate;
+        baseline = !candidate;
         std::ifstream file(path, std::ios::binary);
         std::vector<uint8_t> bytes((std::istreambuf_iterator<char>(file)), {});
         check(bytes.size() > 2 && bytes[0] == 1 && bytes[1] == 8, "load");
@@ -137,7 +149,7 @@ public:
     }
 
     unsigned run(const Bytes &inputs, const Bytes &outputs, unsigned status, unsigned base) {
-        localWrites = mixCalls = 0;
+        reloads = entries = localWrites = mixCalls = 0;
         running = false;
         std::copy(initial.begin(), initial.end(), memory);
         resetCpu();
@@ -164,6 +176,7 @@ public:
                 trace.calls.push_back(id);
                 for (auto a : fn.params) trace.calls.push_back(memory[a]);
                 params += fn.params.size(); ++calls;
+                if (entryMode) trace.states.push_back(cpu());
                 if (nested) nestedFrame(id, true);
                 if (mix_size) wordFrame(id, true);
                 active.push_back({id, pc + 2, sp});
@@ -201,6 +214,7 @@ public:
         trace.states.push_back(cpu());
         trace.final_frames.clear();
         for (auto a : frame_cells) trace.final_frames.push_back(memory[a]);
+        check(reloads == (baseline ? entries : 0), "entry read count");
         if (nested) nestedSnapshot(0xc900);
         if (mix_size) trace.stack_frames.insert(trace.stack_frames.end(), memory + 0xc800, memory + 0xc900);
         cycles += elapsed;
@@ -211,6 +225,12 @@ protected:
     peddle::u8 read(peddle::u16 addr) override {
         const auto value = ZeroPagePeddleMachine::read(addr);
         if (running && addr >= 0xc100) {
+            // Exclude just the proved redundant formal read from the old trace.
+            if (entryMode && baseline && addr == 0xc802 && pc == functions[3].entry + (branch ? 0 : 2)) {
+                check(op == 0xad && value == reg.a && !active.empty() && active.back().id == 3, "entry read");
+                ++reloads;
+                return value;
+            }
             unsigned actual = addr;
             if (nested && (addr == 0xc806 || addr == 0xc807)) {
                 check(!forwarded && op == 0x6d && !active.empty() && active.back().id == 3, "local read");
@@ -232,7 +252,7 @@ protected:
             ++pushed;
             hw[addr - 256] = value;
         } else if (running && nested && addr >= 0xc800 && addr < 0xc900) {
-            check(addr < 0xc812, "nested arena high water");
+            check(addr < (branch ? 0xc803 : 0xc812), "nested arena high water");
             if (addr == 0xc806 || addr == 0xc807) {
                 check(!forwarded && !active.empty() && active.back().id == 3 &&
                       addr == 0xc806 + (localWrites & 1), "local store");
@@ -255,12 +275,14 @@ protected:
 int main(int argc, char **argv) {
     unsigned index = 0;
     try {
-        bool word_stack = argc == 6 && std::string(argv[5]) == "--word-stack";
-        bool nested = argc == 6 && std::string(argv[5]) == "--nested-stack";
-        check(argc == 5 || word_stack || nested, "expected old.prg new.prg bindings cases [--word-stack|--nested-stack]");
+        const std::string profile = argc == 6 ? argv[5] : "";
+        const bool word_stack = profile == "--word-stack";
+        const bool entry = profile == "--branch-entry" || profile == "--nested-entry";
+        check(argc == 5 || word_stack || profile == "--nested-stack" || entry,
+              "expected old.prg new.prg bindings cases [--word-stack|--nested-stack|--branch-entry|--nested-entry]");
         std::ifstream plan(argv[3]), cases(argv[4]);
         Machine old, next;
-        old.load(argv[1], plan, word_stack, nested, false); next.load(argv[2], plan, word_stack, nested, true);
+        old.load(argv[1], plan, word_stack, profile, false); next.load(argv[2], plan, word_stack, profile, true);
         unsigned count, width;
         check(bool(cases >> count >> width) && count && width <= 6 && width, "cases");
         Bytes input(4), output(width);
@@ -278,6 +300,10 @@ int main(int argc, char **argv) {
             check(old.trace.stack_frames == next.trace.stack_frames, "stack frame contents");
             check(old.trace == next.trace, "return order, pushes or ports");
             check(b <= a, "cycle regression");
+            if (entry) {
+                check(old.entries == next.entries, "entry count");
+                check(a - b == old.entries * (profile == "--branch-entry" ? 4 : 6), "entry cycle delta");
+            }
             faster += b < a;
         }
         std::string extra;

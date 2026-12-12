@@ -1,5 +1,11 @@
 # Optimizations
 
+[R298](../AgentWorking/STACK_ENTRY_R298.md) skips private software-stack
+parameter reloads when every caller already supplies the required register
+and flag values. The branch benchmark saves 3 bytes and 3.40% of cycles.
+The nested benchmark saves 5 bytes and 1.06% of cycles. Both keep the
+same parameter writes and stack reservations.
+
 [R297](../AgentWorking/DISPLAY_SLOTS_R297.md) carries a captured
 index in Y and places runtime data and routines in unused call padding.
 Both games save 50 PRG bytes and 36 cycles per board with unchanged

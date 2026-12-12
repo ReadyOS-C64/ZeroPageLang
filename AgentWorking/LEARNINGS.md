@@ -1,5 +1,22 @@
 # ZeroPage Design Learnings
 
+## Reuse argument registers only after meeting every call edge
+
+[R298](STACK_ENTRY_R298.md) uses the typed frame to locate a formal and
+the native packet to establish the incoming CPU state. A private stack
+helper can retain its explicit convention and physical parameter bytes
+while consuming a register. A source convention alone proves nothing
+about which register survives the call setup. Require a real caller and
+exclude escaped labels, alternate entries, external roots and memory
+observers. An intervening compare can invalidate N/Z without changing A.
+Check SP and FP at both ends and replay placement after shortening.
+
+Search beyond overflow guard labels. Earlier stack reservation can erase
+all of them. The branch case had no guard left and accounted for 48,400
+of the 49,942 cycles saved in the paired domain. Separate a register
+known on the first loop entry from one known only on the backedge. The
+stack reservation itself clobbers A in the branch loop.
+
 ## Runtime code can occupy unreachable call padding
 
 [R297](DISPLAY_SLOTS_R297.md) uses one gap for data and another for

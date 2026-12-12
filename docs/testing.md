@@ -1,5 +1,33 @@
 # Testing
 
+## Replaying R298 stack entries
+
+Use R297 at `a92593f` as BEFORE and R298 as AFTER. The final command
+uses the real-call calibration Peddle library for a separate experiment.
+
+```sh
+out=$(mktemp -d)
+lib=third_party/peddle
+"${CXX:-c++}" -std=c++20 -O2 -I"$lib" -I"$lib/Peddle" \
+  tests/perf/static_call_peddle.cpp "$lib"/Peddle/*.cpp -o "$out/check"
+python3 -B scripts/verify_stack_entries.py --output "$out/entries" \
+  --before "$BEFORE" --after "$AFTER" --oracle "$out/check"
+python3 -B scripts/verify_static_calls.py --output "$out/static" \
+  --before "$BEFORE" --after "$AFTER" --oracle "$out/check"
+python3 -B scripts/verify_static_calls.py --output "$out/word" --word-stack \
+  --before "$BEFORE" --after "$AFTER" --oracle "$out/check"
+python3 -B AgentWorking/optimization/round298-loop-probe.py "$out/loop" \
+  --compiler "$AFTER" --library "$CALIBRATION_LIBRARY"
+```
+
+The entry checker compares 142,050 Peddle executions per compiler.
+It checks every physical argument, pointer and return, incoming A and
+NZ, high X for the widened input, and the exact reduction in cycles
+per dynamic call. It excludes just the matching old entry read from
+the bus comparison. Binary results use an independent formula. D-set
+cases compare against the older CPU trace and use counts through
+`$99` for the decimal byte counter. This leaves the language ABI unchanged.
+
 ## Replaying R297 runtime placement
 
 Use R296 at `f410fad` as BEFORE and R297 as AFTER.

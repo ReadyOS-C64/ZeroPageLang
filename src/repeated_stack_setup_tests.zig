@@ -96,7 +96,8 @@ test "nested argument forwarding keeps real calls and reads the unchanged child 
     const parsed = try parser.parseSource(a, source);
     const before = try pipeline.emitBeforeRepeatedStackSetupForTest(a, parsed.program);
     const after = try pass.rewrite(a, parsed.program, before) orelse return error.NoForward;
-    try std.testing.expectEqualStrings(after, try pipeline.emitProgram(a, parsed.program));
+    const entry = try pass.forwardEntries(a, parsed.program, after) orelse return error.NoEntry;
+    try std.testing.expectEqualStrings(entry, try pipeline.emitProgram(a, parsed.program));
     for ([_][]const u8{ "$c806", "$c807", "    .fill 7,0" }) |s| try std.testing.expect(std.mem.indexOf(u8, after, s) == null);
     for ([_][]const u8{ "adc $c80c", "adc $c80d" }) |s| try std.testing.expectEqual(@as(usize, 2), std.mem.count(u8, after, s));
     try std.testing.expect(std.mem.indexOf(u8, after, "sta $c80c\n    stx $c80d\n") != null);
@@ -134,4 +135,77 @@ test "nested argument forwarding rejects clobbers observers aliases and alternat
     }
     const public = try parser.parseSource(a, try std.mem.replaceOwned(u8, a, source, "fn workload_mix(", "export fn workload_mix("));
     try std.testing.expect(try pass.rewrite(a, public.program, before) == null);
+}
+
+test "stack entry carries the last byte or widened word across a real JSR" {
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const a = arena.allocator();
+    for ([_][]const u8{ "branch", "nested" }, [_][]const u8{ "workload_charge:", "workload_update:" }, [_][]const u8{ "", "    ldx #$00\n" }) |case, label, high| {
+        const path = try std.fmt.allocPrint(a, "examples/benchmarks/calls/real_calls/{s}_stack.zp64", .{case});
+        const parsed = try parser.parseSource(a, try read(a, path));
+        const initial = try pipeline.emitBeforeRepeatedStackSetupForTest(a, parsed.program);
+        const before = try pass.rewrite(a, parsed.program, initial) orelse initial;
+        const after = try pass.forwardEntries(a, parsed.program, before) orelse return error.NoEntry;
+        const kept = try std.mem.concat(a, u8, &.{ label, "\n" });
+        const old = try std.mem.concat(a, u8, &.{ kept, high, "    lda $c802\n" });
+        try std.testing.expect(std.mem.indexOf(u8, before, old) != null);
+        try std.testing.expectEqualStrings(try std.mem.replaceOwned(u8, a, before, old, kept), after);
+        try std.testing.expectEqualStrings(after, try pipeline.emitProgram(a, parsed.program));
+        try std.testing.expect(try pass.forwardEntries(a, parsed.program, after) == null);
+    }
+}
+
+test "stack entry requires unanimous private callers including flags and high byte" {
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const a = arena.allocator();
+    const source = try read(a, "examples/benchmarks/calls/real_calls/branch_stack.zp64");
+    const parsed = try parser.parseSource(a, source);
+    const before = try pipeline.emitBeforeRepeatedStackSetupForTest(a, parsed.program);
+    const call = "    jsr workload_charge\n";
+    const label = "workload_charge:\n";
+    const packet = "    lda workload_run_sample\n    sta $c802\n" ++ call;
+    const twice = try std.mem.replaceOwned(u8, a, before, packet, packet ++ packet);
+    try std.testing.expect(try pass.forwardEntries(a, parsed.program, twice) != null);
+    for ([_][2][]const u8{
+        .{ call, "    cmp #0\n" ++ call },
+        .{ call, "    tax\n" ++ call },
+        .{ call, "    inc $c802\n" ++ call },
+        .{ call, "    sta $c801\n" ++ call },
+        .{ call, "    ; zeropage_future_observer register=a\n" ++ call },
+        .{ call, call ++ call },
+        .{ call, call ++ "    jmp workload_charge\n" },
+        .{ call, call ++ "    lda #<workload_charge\n" },
+        .{ call, call ++ "    .word workload_charge\n" },
+        .{ call, call ++ "    lda $0101\n" },
+        .{ label, "alternate:\n" ++ label },
+        .{ label, label ++ "    nop\n" },
+        .{ "    lda $c802\n", "    lda $c801\n" },
+    }) |mutation| {
+        const changed = try std.mem.replaceOwned(u8, a, before, mutation[0], mutation[1]);
+        try std.testing.expect(!std.mem.eql(u8, before, changed));
+        try std.testing.expect(try pass.forwardEntries(a, parsed.program, changed) == null);
+    }
+    for ([_][2][]const u8{
+        .{ "fn workload_charge(", "export fn workload_charge(" },
+        .{ "benchmark();", "const ptr:*volatile u8=@ptrFromInt(0xc802);_=ptr.*;benchmark();" },
+        .{ "benchmark();", "const ptr:*volatile u8=@ptrFromInt(0x0101);_=ptr.*;benchmark();" },
+    }) |mutation| {
+        const observer = try parser.parseSource(a, try std.mem.replaceOwned(u8, a, source, mutation[0], mutation[1]));
+        try std.testing.expect(try pass.forwardEntries(a, observer.program, before) == null);
+    }
+    const nested = try parser.parseSource(a, try read(a, "examples/benchmarks/calls/real_calls/nested_stack.zp64"));
+    const initial = try pipeline.emitBeforeRepeatedStackSetupForTest(a, nested.program);
+    const word = try pass.rewrite(a, nested.program, initial) orelse return error.NoForward;
+    for ([_][2][]const u8{
+        .{ "    ldx #0\n", "    ldx #1\n" },
+        .{ "    stx $c803\n", "    stx $c804\n" },
+        .{ "    stx $c803\n", "    stx $c803\n    inx\n" },
+        .{ "workload_update:\n    ldx #$00", "workload_update:\n    ldx #$01" },
+    }) |mutation| {
+        const changed = try std.mem.replaceOwned(u8, a, word, mutation[0], mutation[1]);
+        try std.testing.expect(!std.mem.eql(u8, word, changed));
+        try std.testing.expect(try pass.forwardEntries(a, nested.program, changed) == null);
+    }
 }

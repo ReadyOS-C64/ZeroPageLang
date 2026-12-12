@@ -1,21 +1,20 @@
-# Next optimizer work on private stack parameters
+# Next optimizer work on loop-carried registers
 
-Use [R297](DISPLAY_SLOTS_R297.md) at the head of the canonical GitHub
-checkout as the baseline. Retain all eight static and stack pairs,
-the nested decimal grid, application domains and module sidecars.
+Use [R298](STACK_ENTRY_R298.md) as the baseline. Retain all eight paired
+static and stack domains, both decimal grids, applications and module
+sidecars. Keep the real JSRs and parameter RAM observable.
 
-1. **Forward actual incoming stack argument registers.** The
-   [entry probe](optimization/round297-entry-probe.py) saved 48,400
-   cycles and three bytes in the branch workload, 1,542 cycles and five
-   bytes in the nested workload. Keep all writes to parameter RAM.
-   Combine the existing private stack proof with the actual caller
-   packet. Require every incoming edge to be a known JSR with the same
-   byte in A, and X zero where the callee loads zero. Prove that N/Z
-   are identical or dead. Recheck branch reach, page costs, exact
-   FP/SP, all entries and returns. Branch has no surviving guard
-   labels, so a guard-only entry filter misses the largest win.
-   Test unknown entries, decimal callers, alternate register values,
-   exported and address-taken callees, stack aliases and observers.
+1. **Carry registers through counted loops.** The
+   [assembly experiment](optimization/round298-loop-probe.py) saved
+   98,856 static cycles and 97,828 stack cycles across 257 branch cases.
+   Prove X equals the high state byte at both entry and backedge, then
+   remove both the body and exit reloads. Prove A equals the counter
+   on the backedge. Static initialization already establishes A. Stack
+   reservation needs one initial load before the header. Preserve
+   decimal arithmetic, zero trips, incoming CPU state, all stores,
+   branch pages and return flags. Check aliases, alternate predecessors,
+   different call effects and changed flag consumers. Reuse existing
+   register facts and storage identities across both conventions.
 2. **Reduce repeated frame and parameter stores.** Use the 257 inner
    calls measured in the explicit nested stack pair. Check which
    setup bytes can be forwarded or hoisted without changing actual
@@ -31,6 +30,10 @@ Compare R137 and prior-round results separately. Keep R274 provisional.
 Run Peddle before settled VICE.
 
 ## Earlier milestones
+
+[R298](STACK_ENTRY_R298.md) removes private entry reloads and saves
+49,942 cycles across branch and nested stack cases, with 8 fewer bytes
+across the two PRGs.
 
 [R297](DISPLAY_SLOTS_R297.md) carries the board index in Y and places
 the runtime in existing gaps, saving 50 bytes and 36 cycles per board.

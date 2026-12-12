@@ -175,6 +175,29 @@ pub fn rewrite(allocator: std.mem.Allocator, program: ast.Program, assembly: []c
     // No simultaneous deletion can hide a live argument or callee input.
     for (plans.items) |plan| if (!try plan.valid(&query)) return null;
 
+    return apply(allocator, a, program, ctx, &query, forward);
+}
+
+pub fn forwardEntries(allocator: std.mem.Allocator, program: ast.Program, assembly: []const u8) !?[]u8 {
+    if (program.zeropage_options.stack == null or program.zeropage_options.zero_page.declared or
+        std.mem.indexOf(u8, assembly, "    lda $") == null) return null;
+    var arena = std.heap.ArenaAllocator.init(allocator);
+    defer arena.deinit();
+    const a = arena.allocator();
+    if (!try frames.canElideLiteralMathScratch(a, program)) return null;
+    const ctx = try Context.build(a, program, assembly) orelse return null;
+    var query = try cfg.OutputQuery.initWithSourceConsumers(a, assembly);
+    var changed = false;
+    for (ctx.code) |f| {
+        if (try @import("stack_entry.zig").mark(a, program, ctx, &query, f)) changed = true;
+    }
+    if (!changed) return null;
+    return apply(allocator, a, program, ctx, &query, null);
+}
+
+fn apply(allocator: std.mem.Allocator, a: std.mem.Allocator, program: ast.Program, ctx: Context, query: *cfg.OutputQuery, forward: ?forwarding.Forward) !?[]u8 {
+    const graph = ctx.graph;
+    const ns = graph.nodes.items;
     const pcs = try image.instructionPCs(a, graph) orelse return null;
     const shift = try a.alloc(u32, ns.len);
     var saved: u32 = 0;
