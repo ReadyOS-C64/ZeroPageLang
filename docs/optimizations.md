@@ -1,5 +1,11 @@
 # Optimizations
 
+[R299](../AgentWorking/LOOP_CARRY_R299.md) reuses the loop counter in A
+and the high byte of a running total in X. The branch workload uses
+6.54% fewer cycles and 9 fewer PRG bytes with static calls, and 7.11%
+fewer cycles and 6 fewer bytes with stack calls. Working storage,
+formal writes and hardware stack peaks are unchanged.
+
 [R298](../AgentWorking/STACK_ENTRY_R298.md) skips private software-stack
 parameter reloads when every caller already supplies the required register
 and flag values. The branch benchmark saves 3 bytes and 3.40% of cycles.

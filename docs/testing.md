@@ -1,5 +1,34 @@
 # Testing
 
+## Replaying R299 loop-carried registers
+
+Use R298 at `3b73682` as BEFORE and R299 as AFTER. The last command
+uses the calibration library for a separate word-call experiment.
+
+```sh
+out=$(mktemp -d)
+lib=third_party/peddle
+"${CXX:-c++}" -std=c++20 -O2 -I"$lib" -I"$lib/Peddle" \
+  tests/perf/static_call_peddle.cpp "$lib"/Peddle/*.cpp -o "$out/check"
+python3 -B scripts/verify_loop_carry.py --output "$out/carry" \
+  --before "$BEFORE" --after "$AFTER" --oracle "$out/check"
+python3 -B scripts/verify_static_calls.py --output "$out/static" \
+  --before "$BEFORE" --after "$AFTER" --oracle "$out/check"
+python3 -B scripts/verify_static_calls.py --output "$out/word" --word-stack \
+  --before "$BEFORE" --after "$AFTER" --oracle "$out/check"
+python3 -B AgentWorking/optimization/round299-word-probe.py "$out/probe" \
+  --compiler "$AFTER" --library "$CALIBRATION_LIBRARY"
+```
+
+The first script checks 355,173 paired Peddle runs across four branch
+variants and nested stack. It compares A and X with the backing bytes
+at every loop test, checks full CPU state after CMP and at calls and
+returns, and compares ordered frame writes by logical byte. Static
+and stack branch variants must save exactly eight cycles per test,
+less four for the stack path's initial load. Decimal cases use the old
+trace and terminating input counts. The other two checkers cover
+the eight static profiles and both word stack profiles.
+
 ## Replaying R298 stack entries
 
 Use R297 at `a92593f` as BEFORE and R298 as AFTER. The final command

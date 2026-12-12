@@ -26,7 +26,7 @@ pub const Context = struct {
     proof: pointers.Certificate,
     code: []const functions.Function,
 
-    fn build(a: std.mem.Allocator, program: ast.Program, text: []const u8) !?Context {
+    pub fn build(a: std.mem.Allocator, program: ast.Program, text: []const u8) !?Context {
         const graph = try layout.parseForSize(a, text);
         if (!graph.complete or !try image.permitsPrivateStackRewriteWithOverflowTrap(a, graph, program)) return null;
         const domain = try private.prove(a, program, graph.raw.items) orelse return null;

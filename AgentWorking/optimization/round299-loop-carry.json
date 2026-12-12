@@ -1,0 +1,4515 @@
+{
+  "status": "green",
+  "baseline": "3b7368201636abedc7cb73caa43868e78456d1a5",
+  "before_sha256": "a77403f468ae93152f62c7b14b7e60de47868f718ad1e6c0b07f9ddb8f666e19",
+  "after_sha256": "fc7ce3a2b7b55ac2a6015cc3b2430ee7315231c75d3a726b3fe2ef93e17d96ec",
+  "native": {
+    "static": {
+      "source": "examples/benchmarks/calls/real_calls/branch_static.zp64",
+      "source_sha256": "a9c2fce7686b9db84c5e0ed1f94fb5b32e2523b4cac11173c4b3cfdcc3fca150",
+      "image_sha256": [
+        "45d479e8aa8d7b11548faf09575fd55b0ef33ee876b9c2eb1f45a4f6aa2768ed",
+        "d323fad204a37eecf445f0f0968a969feea0bddfce38f2bcf9e5b45b0fb5d65e"
+      ],
+      "bindings_sha256": "7a9edb3e4225c0d8fc4c7e7dcb8a6ce1416822c42c7a9b0d0c97024e2b440ef7",
+      "rows": [
+        {
+          "domain": "original",
+          "cases_sha256": "7f20cbbd684b4ac82586f2aa10e8f5a0b5c3475911842dddeaa988b62eaab3b9",
+          "pairs": 257,
+          "improved": 257,
+          "cycles": [1512045, 1413189],
+          "instructions": [448969, 424255],
+          "calls_per_side": 12871,
+          "parameter_bytes_per_side": 37328,
+          "peak_including_caller": [9, 9]
+        },
+        {
+          "domain": "binary",
+          "cases_sha256": "a746d5d314f63d6829494256354e434e1d428aba217853196dfc8800a7820ad3",
+          "pairs": 69632,
+          "improved": 69632,
+          "cycles": [85175040, 79915776],
+          "instructions": [25469440, 24154624],
+          "calls_per_side": 796672,
+          "parameter_bytes_per_side": 2041856,
+          "peak_including_caller": [9, 9]
+        },
+        {
+          "domain": "decimal",
+          "cases_sha256": "e0b19917a3faefe0f07a0a2601b7d3dc41688cef6702882ecbff9f4b517717cd",
+          "pairs": 1152,
+          "improved": 1152,
+          "cycles": [3441372, 3218140],
+          "instructions": [1026100, 970292],
+          "calls_per_side": 30208,
+          "parameter_bytes_per_side": 84864,
+          "peak_including_caller": [9, 9]
+        }
+      ],
+      "faults": [
+        {
+          "address": 2132,
+          "old": 142,
+          "new": 141,
+          "reason": "case 16 failed: loop register"
+        },
+        {
+          "address": 2175,
+          "old": 142,
+          "new": 141,
+          "reason": "case 1 failed: loop register"
+        },
+        {
+          "address": 2143,
+          "old": 141,
+          "new": 142,
+          "reason": "case 112 failed: loop register"
+        },
+        {
+          "address": 2193,
+          "old": 141,
+          "new": 142,
+          "reason": "case 1 failed: loop register"
+        },
+        {
+          "address": 2146,
+          "old": 205,
+          "new": 236,
+          "reason": "case 0 failed: counter compare"
+        }
+      ]
+    },
+    "stack": {
+      "source": "examples/benchmarks/calls/real_calls/branch_stack.zp64",
+      "source_sha256": "e077d7a3016888f2ef32a0ce5a86306da15db64be1b2808bf8fec7d60bd92058",
+      "image_sha256": [
+        "4bcdca29e7c9b66e61c060c809fb6af9d311b9b88ad1fa24342efbc8c4977af5",
+        "520683eecb384b3292e033231ca2cf5fcf0d6c8040f6a495a532c1f0cd8d959f"
+      ],
+      "bindings_sha256": "92de9d10fef34a385cf33ae2ecc15475a2d9561204684a3737a69e107488d3eb",
+      "rows": [
+        {
+          "domain": "original",
+          "cases_sha256": "7f20cbbd684b4ac82586f2aa10e8f5a0b5c3475911842dddeaa988b62eaab3b9",
+          "pairs": 257,
+          "improved": 257,
+          "cycles": [1376570, 1278742],
+          "instructions": [423196, 398739],
+          "calls_per_side": 12871,
+          "parameter_bytes_per_side": 37328,
+          "peak_including_caller": [8, 8]
+        },
+        {
+          "domain": "binary",
+          "cases_sha256": "a746d5d314f63d6829494256354e434e1d428aba217853196dfc8800a7820ad3",
+          "pairs": 69632,
+          "improved": 69632,
+          "cycles": [80698112, 75717376],
+          "instructions": [25183744, 23938560],
+          "calls_per_side": 796672,
+          "parameter_bytes_per_side": 2041856,
+          "peak_including_caller": [8, 8]
+        },
+        {
+          "domain": "decimal",
+          "cases_sha256": "e0b19917a3faefe0f07a0a2601b7d3dc41688cef6702882ecbff9f4b517717cd",
+          "pairs": 1152,
+          "improved": 1152,
+          "cycles": [3179020, 2960396],
+          "instructions": [986828, 932172],
+          "calls_per_side": 30208,
+          "parameter_bytes_per_side": 84864,
+          "peak_including_caller": [8, 8]
+        }
+      ],
+      "faults": [
+        {
+          "address": 2134,
+          "old": 142,
+          "new": 141,
+          "reason": "case 16 failed: loop register"
+        },
+        {
+          "address": 2183,
+          "old": 142,
+          "new": 141,
+          "reason": "case 1 failed: loop register"
+        },
+        {
+          "address": 2145,
+          "old": 141,
+          "new": 142,
+          "reason": "case 112 failed: result"
+        },
+        {
+          "address": 2201,
+          "old": 141,
+          "new": 142,
+          "reason": "case 1 failed: loop register"
+        },
+        {
+          "address": 2155,
+          "old": 205,
+          "new": 236,
+          "reason": "case 0 failed: counter compare"
+        },
+        {
+          "address": 2153,
+          "old": 174,
+          "new": 170,
+          "reason": "case 1 failed: loop register"
+        }
+      ]
+    },
+    "nested": {
+      "source": "examples/benchmarks/calls/real_calls/nested_stack.zp64",
+      "source_sha256": "4d8bd2d432447804160599827d26dea07384fa226e122dc6398093518cf8c17e",
+      "image_sha256": [
+        "10383e24084c71520efe458a6daf4e838448584a6e42fbdea86a5954580f8882",
+        "10383e24084c71520efe458a6daf4e838448584a6e42fbdea86a5954580f8882"
+      ],
+      "bindings_sha256": "8919603afde968e3f955001492a0d6bc396a5f65e3807e401008b82f86f77eee",
+      "rows": [
+        {
+          "domain": "original",
+          "cases_sha256": "d61f9681efda7eb3ea0fea8db48e35ef8ae2301bf3b15ac33e0c0a432f6325ea",
+          "pairs": 225,
+          "improved": 0,
+          "cycles": [143260, 143260],
+          "instructions": [47458, 47458],
+          "calls_per_side": 1189,
+          "parameter_bytes_per_side": 2731,
+          "peak_including_caller": [10, 10]
+        },
+        {
+          "domain": "binary",
+          "cases_sha256": "89f756542e389938adbfdd0bbea7fcffdfc7fd67742ef9fe193c496857a89640",
+          "pairs": 69632,
+          "improved": 0,
+          "cycles": [30683904, 30683904],
+          "instructions": [10241440, 10241440],
+          "calls_per_side": 348224,
+          "parameter_bytes_per_side": 766208,
+          "peak_including_caller": [10, 10]
+        },
+        {
+          "domain": "decimal",
+          "cases_sha256": "f1f239674123c75eaaa55c29dd0f52abab45d76cfbee6213ac1cecbf760220da",
+          "pairs": 1152,
+          "improved": 0,
+          "cycles": [11717632, 11717632],
+          "instructions": [3855104, 3855104],
+          "calls_per_side": 111744,
+          "parameter_bytes_per_side": 436608,
+          "peak_including_caller": [10, 10]
+        }
+      ],
+      "faults": []
+    },
+    "private": {
+      "source": "examples/benchmarks/calls/branch_static.zp64",
+      "source_sha256": "c0c5541ff9e675a861d0358c9d675e9d2042895bedd0ecd264e60462f2064753",
+      "image_sha256": [
+        "ed23bc05a6fac7e97c2428499aa53c818720446f6c5628cecbc9fd007568c0db",
+        "13fa5d2d1eeeab348bbfdbd615d26e053f13791f5afea90585904f37d9a5859b"
+      ],
+      "bindings_sha256": "63d9365b1ad33330f4e2734908230d935ea094e55fd5c6fb08a1e465c0670042",
+      "rows": [
+        {
+          "domain": "original",
+          "cases_sha256": "7f20cbbd684b4ac82586f2aa10e8f5a0b5c3475911842dddeaa988b62eaab3b9",
+          "pairs": 257,
+          "improved": 257,
+          "cycles": [1330545, 1231689],
+          "instructions": [412669, 387955],
+          "calls_per_side": 12871,
+          "parameter_bytes_per_side": 25228,
+          "peak_including_caller": [8, 8]
+        },
+        {
+          "domain": "binary",
+          "cases_sha256": "a746d5d314f63d6829494256354e434e1d428aba217853196dfc8800a7820ad3",
+          "pairs": 69632,
+          "improved": 69632,
+          "cycles": [76358400, 71099136],
+          "instructions": [23706112, 22391296],
+          "calls_per_side": 796672,
+          "parameter_bytes_per_side": 1454080,
+          "peak_including_caller": [8, 8]
+        },
+        {
+          "domain": "decimal",
+          "cases_sha256": "e0b19917a3faefe0f07a0a2601b7d3dc41688cef6702882ecbff9f4b517717cd",
+          "pairs": 1152,
+          "improved": 1152,
+          "cycles": [3040092, 2816860],
+          "instructions": [945844, 890036],
+          "calls_per_side": 30208,
+          "parameter_bytes_per_side": 58112,
+          "peak_including_caller": [8, 8]
+        }
+      ],
+      "faults": [
+        {
+          "address": 2119,
+          "old": 142,
+          "new": 141,
+          "reason": "case 16 failed: loop register"
+        },
+        {
+          "address": 2159,
+          "old": 142,
+          "new": 141,
+          "reason": "case 1 failed: loop register"
+        },
+        {
+          "address": 2130,
+          "old": 141,
+          "new": 142,
+          "reason": "case 112 failed: loop register"
+        },
+        {
+          "address": 2177,
+          "old": 141,
+          "new": 142,
+          "reason": "case 1 failed: loop register"
+        },
+        {
+          "address": 2133,
+          "old": 205,
+          "new": 236,
+          "reason": "case 0 failed: counter compare"
+        }
+      ]
+    },
+    "default": {
+      "source": "derived-default",
+      "source_sha256": "026d944b0683eb2f033e0f870f5c84122ba62246b253a4cb2ac8c6ff23d5b8cb",
+      "image_sha256": [
+        "a76a69ce3b3b43f72a2cada426194d1ebfe416b09c33e3e41a04445437651825",
+        "c9aad39c7d27883dc0a3b20e6b5a0edcad789d8b53adf9a8fe9080bfd72e8da4"
+      ],
+      "bindings_sha256": "b9bec5aa26ca6bfc853a2fc325bd1aceb31c24936f9854cb1e09654ff0cc7468",
+      "rows": [
+        {
+          "domain": "original",
+          "cases_sha256": "7f20cbbd684b4ac82586f2aa10e8f5a0b5c3475911842dddeaa988b62eaab3b9",
+          "pairs": 257,
+          "improved": 257,
+          "cycles": [1322835, 1223979],
+          "instructions": [409328, 384614],
+          "calls_per_side": 12871,
+          "parameter_bytes_per_side": 25228,
+          "peak_including_caller": [8, 8]
+        },
+        {
+          "domain": "binary",
+          "cases_sha256": "a746d5d314f63d6829494256354e434e1d428aba217853196dfc8800a7820ad3",
+          "pairs": 69632,
+          "improved": 69632,
+          "cycles": [74269440, 69010176],
+          "instructions": [22800896, 21486080],
+          "calls_per_side": 796672,
+          "parameter_bytes_per_side": 1454080,
+          "peak_including_caller": [8, 8]
+        },
+        {
+          "domain": "decimal",
+          "cases_sha256": "e0b19917a3faefe0f07a0a2601b7d3dc41688cef6702882ecbff9f4b517717cd",
+          "pairs": 1152,
+          "improved": 1152,
+          "cycles": [3005532, 2782300],
+          "instructions": [930868, 875060],
+          "calls_per_side": 30208,
+          "parameter_bytes_per_side": 58112,
+          "peak_including_caller": [8, 8]
+        }
+      ],
+      "faults": [
+        {
+          "address": 2119,
+          "old": 142,
+          "new": 141,
+          "reason": "case 16 failed: loop register"
+        },
+        {
+          "address": 2159,
+          "old": 142,
+          "new": 141,
+          "reason": "case 1 failed: loop register"
+        },
+        {
+          "address": 2130,
+          "old": 141,
+          "new": 142,
+          "reason": "case 112 failed: loop register"
+        },
+        {
+          "address": 2177,
+          "old": 141,
+          "new": 142,
+          "reason": "case 1 failed: loop register"
+        },
+        {
+          "address": 2133,
+          "old": 205,
+          "new": 236,
+          "reason": "case 0 failed: counter compare"
+        }
+      ]
+    },
+    "status": "green",
+    "sources": {
+      "scripts/verify_loop_carry.py": "64346201435b424df2f4f25317a7b05894e3e4448ae69b485dffc8ad213c4097",
+      "scripts/verify_stack_entries.py": "7b957203a8ee653492cb6844e2393b1e66f50715cae305b5cb274a519f0f7f55",
+      "scripts/verify_nested_forward.py": "5ebd9578733e88d45b86af63de06dc17aebb089c4c1d984c6c8e72bbf13a9d49",
+      "scripts/verify_static_calls.py": "8b9662645315401e7915aa25cce651d34568deb312a4e746a2b1eac507fa0dff",
+      "tests/perf/static_call_peddle.cpp": "f12836e4f62f1329d8a2132b2bb1c77d370b0a025bdcb9c33def3075c6c5220d"
+    }
+  },
+  "experimental_word_forwarding": [
+    {
+      "workload": "word_sum",
+      "variant": "child",
+      "prg_bytes": [404, 400],
+      "images": [
+        "b4c1d0d9688c99302c5da52766ce2e155347c05c847d595a881b07e046cee84b",
+        "55a2d5c044b8e9abed460a8e349518dc617b9b27aecff2f963674f9bb549d9dc"
+      ],
+      "cycles": [4733440, 4669504],
+      "faster": 208,
+      "slower": 0
+    },
+    {
+      "workload": "word_sum",
+      "variant": "caller",
+      "prg_bytes": [404, 398],
+      "images": [
+        "b4c1d0d9688c99302c5da52766ce2e155347c05c847d595a881b07e046cee84b",
+        "107262c7c4a19f4cf7047c3391dbbde96451c99d6a883e492d27cadcf1f05f32"
+      ],
+      "cycles": [4733440, 4648192],
+      "faster": 208,
+      "slower": 0
+    },
+    {
+      "workload": "word_sum",
+      "variant": "both",
+      "prg_bytes": [404, 394],
+      "images": [
+        "b4c1d0d9688c99302c5da52766ce2e155347c05c847d595a881b07e046cee84b",
+        "0893295f06ca50703f2cb05eecb990880ddbf1be2ac0b46e0ecae596214e5756"
+      ],
+      "cycles": [4733440, 4584256],
+      "faster": 208,
+      "slower": 0
+    },
+    {
+      "workload": "word_expression",
+      "variant": "child",
+      "prg_bytes": [473, 473],
+      "images": [
+        "324825ccc97b4db54f8781022276cffd1480ec7ea79fe141e38e0fb25abb8acc",
+        "af53cfc572445af5e71219e4a58cbc99730847ae38eb631390e42a768b79a661"
+      ],
+      "cycles": [7706240, 7642304],
+      "faster": 208,
+      "slower": 0
+    },
+    {
+      "workload": "word_expression",
+      "variant": "caller",
+      "prg_bytes": [473, 467],
+      "images": [
+        "324825ccc97b4db54f8781022276cffd1480ec7ea79fe141e38e0fb25abb8acc",
+        "16455d5312fd4c037d94ff78f3e200876a4dd267f541961bdad98562a3bddecf"
+      ],
+      "cycles": [7706240, 7620992],
+      "faster": 208,
+      "slower": 0
+    },
+    {
+      "workload": "word_expression",
+      "variant": "both",
+      "prg_bytes": [473, 467],
+      "images": [
+        "324825ccc97b4db54f8781022276cffd1480ec7ea79fe141e38e0fb25abb8acc",
+        "07f6484c0137739c1bc3e46778ba588831aa1f81e25bf0bc1be4152daa80b1f2"
+      ],
+      "cycles": [7706240, 7557056],
+      "faster": 208,
+      "slower": 0
+    }
+  ],
+  "controls": [
+    {
+      "profile": "static-replay",
+      "pairs": 147834,
+      "faults": 5
+    },
+    {
+      "profile": "word-replay",
+      "pairs": 139968,
+      "faults": 5
+    }
+  ],
+  "fixture": {
+    "tests/fixtures/emu/lang/pass/optimization_reference/abi_calls/branch_stack.zp64": {
+      "before": {
+        "source": "tests/fixtures/emu/lang/pass/optimization_reference/abi_calls/branch_stack.zp64",
+        "artifact": "build/opt-after/round299/before-host-corpus/tests_fixtures_emu_lang_pass_optimization_reference_abi_calls_branch_stack_zp64.prg",
+        "source_sha256": "5c62cf4146f06213a25e50db0fc0a73d7f720868d8b979a3f8964f297219ca73",
+        "prg_sha256": "406d64a589c5e7d12421d02965dbb29fb1390e280d9d4bc14a9d4e64c12dfa6d",
+        "input_sha256": "0cc5de67de7452579f9cc2e2e948c1c6fdc4a79af65796f6dc98c1cd2150d2c2",
+        "prg_bytes": 176,
+        "static_frame_bytes": 4,
+        "cycles": 8608,
+        "instructions": 2686,
+        "intercepted_calls": 1,
+        "hardware_stack_peak": 4,
+        "software_stack_written": 3,
+        "software_stack_capacity": 256
+      },
+      "after": {
+        "source": "tests/fixtures/emu/lang/pass/optimization_reference/abi_calls/branch_stack.zp64",
+        "artifact": "build/opt-after/round299/after-host-corpus/tests_fixtures_emu_lang_pass_optimization_reference_abi_calls_branch_stack_zp64.prg",
+        "source_sha256": "5c62cf4146f06213a25e50db0fc0a73d7f720868d8b979a3f8964f297219ca73",
+        "prg_sha256": "71d1e84d20c723c8b0c81cc9fea775e686039cc83246a6d56b3bf3dba014cf92",
+        "input_sha256": "0cc5de67de7452579f9cc2e2e948c1c6fdc4a79af65796f6dc98c1cd2150d2c2",
+        "prg_bytes": 170,
+        "static_frame_bytes": 4,
+        "cycles": 7964,
+        "instructions": 2525,
+        "intercepted_calls": 1,
+        "hardware_stack_peak": 4,
+        "software_stack_written": 3,
+        "software_stack_capacity": 256
+      }
+    },
+    "tests/fixtures/emu/lang/pass/optimization_reference/abi_calls/branch_static.zp64": {
+      "before": {
+        "source": "tests/fixtures/emu/lang/pass/optimization_reference/abi_calls/branch_static.zp64",
+        "artifact": "build/opt-after/round299/before-host-corpus/tests_fixtures_emu_lang_pass_optimization_reference_abi_calls_branch_static_zp64.prg",
+        "source_sha256": "b292de664c637ceaad09627158a99a7d62038c45921c905e0fef80ac2c65b346",
+        "prg_sha256": "37370316309766948686787607b50d365365245800ad7f1f939b6a1cb212e29e",
+        "input_sha256": "d4cca8f45722e94941177ca5c5f3dd5fdd4519784280eee9aed3eeabd9be12f9",
+        "prg_bytes": 154,
+        "static_frame_bytes": 6,
+        "cycles": 8418,
+        "instructions": 2554,
+        "intercepted_calls": 1,
+        "hardware_stack_peak": 5,
+        "software_stack_written": 0,
+        "software_stack_capacity": 0
+      },
+      "after": {
+        "source": "tests/fixtures/emu/lang/pass/optimization_reference/abi_calls/branch_static.zp64",
+        "artifact": "build/opt-after/round299/after-host-corpus/tests_fixtures_emu_lang_pass_optimization_reference_abi_calls_branch_static_zp64.prg",
+        "source_sha256": "b292de664c637ceaad09627158a99a7d62038c45921c905e0fef80ac2c65b346",
+        "prg_sha256": "42fd255de2a95993a77d11059ab49f8da5c17402dd8f23be7d9b871b4241194b",
+        "input_sha256": "d4cca8f45722e94941177ca5c5f3dd5fdd4519784280eee9aed3eeabd9be12f9",
+        "prg_bytes": 145,
+        "static_frame_bytes": 6,
+        "cycles": 7770,
+        "instructions": 2392,
+        "intercepted_calls": 1,
+        "hardware_stack_peak": 5,
+        "software_stack_written": 0,
+        "software_stack_capacity": 0
+      }
+    },
+    "tests/fixtures/emu/lang/pass/optimization_reference/private_leaf_coalescing.zp64": {
+      "before": {
+        "source": "tests/fixtures/emu/lang/pass/optimization_reference/private_leaf_coalescing.zp64",
+        "artifact": "build/opt-after/round299/before-host-corpus/tests_fixtures_emu_lang_pass_optimization_reference_private_leaf_coalescing_zp64.prg",
+        "source_sha256": "e311bd9f29df102878dfa6199278e2b285cbd15d603fddcab517a3559151737f",
+        "prg_sha256": "f464f1015bbf85c8ccb2c2fc40c54e9b73887d6f55907097806fae9e3211b01a",
+        "input_sha256": "6d8f8cbf7c4dfa443a8963430f5856f039a078b8d237e14c4465c3f9171cddb8",
+        "prg_bytes": 242,
+        "cycles": 4216,
+        "instructions": 1274,
+        "intercepted_calls": 4
+      },
+      "after": {
+        "source": "tests/fixtures/emu/lang/pass/optimization_reference/private_leaf_coalescing.zp64",
+        "artifact": "build/opt-after/round299/after-host-corpus/tests_fixtures_emu_lang_pass_optimization_reference_private_leaf_coalescing_zp64.prg",
+        "source_sha256": "e311bd9f29df102878dfa6199278e2b285cbd15d603fddcab517a3559151737f",
+        "prg_sha256": "269c2be793143883ba9291ea99f7908a29976899b2ec02a6a63f75a8d6d2a55d",
+        "input_sha256": "6d8f8cbf7c4dfa443a8963430f5856f039a078b8d237e14c4465c3f9171cddb8",
+        "prg_bytes": 239,
+        "cycles": 4084,
+        "instructions": 1241,
+        "intercepted_calls": 4
+      }
+    },
+    "tests/fixtures/emu/lang/pass/parity/control/control_flow.zp64": {
+      "before": {
+        "source": "tests/fixtures/emu/lang/pass/parity/control/control_flow.zp64",
+        "artifact": "build/opt-after/round299/before-host-corpus/tests_fixtures_emu_lang_pass_parity_control_control_flow_zp64.prg",
+        "source_sha256": "8c6bc99f603d78db46ecc8b31a5adf99cfb2c251118a2ea44b1022c042994d86",
+        "prg_sha256": "5f8b6359186aa49becc3152edc2ff8571a843941f5af73d5d02a124d810d1072",
+        "input_sha256": "bc7102abeca7ee03f7ccefe6572bd68d42df8fedf97f0a79fb724fc5be4ffbf0",
+        "prg_bytes": 270,
+        "cycles": 673,
+        "instructions": 230,
+        "intercepted_calls": 18
+      },
+      "after": {
+        "source": "tests/fixtures/emu/lang/pass/parity/control/control_flow.zp64",
+        "artifact": "build/opt-after/round299/after-host-corpus/tests_fixtures_emu_lang_pass_parity_control_control_flow_zp64.prg",
+        "source_sha256": "8c6bc99f603d78db46ecc8b31a5adf99cfb2c251118a2ea44b1022c042994d86",
+        "prg_sha256": "aaf77c69f3006c125d07fc8c6f835d92412b7977c8bde3d99dc357e9a81a30e3",
+        "input_sha256": "bc7102abeca7ee03f7ccefe6572bd68d42df8fedf97f0a79fb724fc5be4ffbf0",
+        "prg_bytes": 264,
+        "cycles": 621,
+        "instructions": 217,
+        "intercepted_calls": 18
+      }
+    },
+    "tests/fixtures/emu/lang/pass/parity/control/control_flow_returns.zp64": {
+      "before": {
+        "source": "tests/fixtures/emu/lang/pass/parity/control/control_flow_returns.zp64",
+        "artifact": "build/opt-after/round299/before-host-corpus/tests_fixtures_emu_lang_pass_parity_control_control_flow_returns_zp64.prg",
+        "source_sha256": "773b51c41a508619b27e5fc62bec505d257dd3dc9107689c8f0a206d8fb7af01",
+        "prg_sha256": "3f56781a613e24752d3db743b636a4402cdcdb91e39e78bc2223ea6ad290f02c",
+        "input_sha256": "2eab1e65122a600387a670a4fd6139b7ff0463e2e7377ec9db3c161fe397d476",
+        "prg_bytes": 300,
+        "cycles": 771,
+        "instructions": 245,
+        "intercepted_calls": 11
+      },
+      "after": {
+        "source": "tests/fixtures/emu/lang/pass/parity/control/control_flow_returns.zp64",
+        "artifact": "build/opt-after/round299/after-host-corpus/tests_fixtures_emu_lang_pass_parity_control_control_flow_returns_zp64.prg",
+        "source_sha256": "773b51c41a508619b27e5fc62bec505d257dd3dc9107689c8f0a206d8fb7af01",
+        "prg_sha256": "6a762302ca310301076883aa9d65a3bd917252f36500ebe4b6415252d1cb1921",
+        "input_sha256": "2eab1e65122a600387a670a4fd6139b7ff0463e2e7377ec9db3c161fe397d476",
+        "prg_bytes": 297,
+        "cycles": 747,
+        "instructions": 239,
+        "intercepted_calls": 11
+      }
+    },
+    "tests/fixtures/emu/lang/pass/parity/control/discard_statements.zp64": {
+      "before": {
+        "source": "tests/fixtures/emu/lang/pass/parity/control/discard_statements.zp64",
+        "artifact": "build/opt-after/round299/before-host-corpus/tests_fixtures_emu_lang_pass_parity_control_discard_statements_zp64.prg",
+        "source_sha256": "dd0bee93da0b80a30cd603667027622fd19ea2837602e7c94e4520dbde39d51d",
+        "prg_sha256": "2db0f19d12a363c963dd30e0f20ecadba6028a2b02252f6f53d3163c8692ab41",
+        "input_sha256": "f5dbcc7b6b9a8094fb0240669665ad191fccd3e1a458f794b8a22b01ada9b424",
+        "prg_bytes": 132,
+        "cycles": 173,
+        "instructions": 56,
+        "intercepted_calls": 10
+      },
+      "after": {
+        "source": "tests/fixtures/emu/lang/pass/parity/control/discard_statements.zp64",
+        "artifact": "build/opt-after/round299/after-host-corpus/tests_fixtures_emu_lang_pass_parity_control_discard_statements_zp64.prg",
+        "source_sha256": "dd0bee93da0b80a30cd603667027622fd19ea2837602e7c94e4520dbde39d51d",
+        "prg_sha256": "5c3ecec45b833141b3e070f418c42ce38723972739da7d8c2228d70df4bf4307",
+        "input_sha256": "f5dbcc7b6b9a8094fb0240669665ad191fccd3e1a458f794b8a22b01ada9b424",
+        "prg_bytes": 129,
+        "cycles": 157,
+        "instructions": 52,
+        "intercepted_calls": 10
+      }
+    },
+    "tests/fixtures/emu/lang/pass/parity/control/else_if_short_circuit_extra.zp64": {
+      "before": {
+        "source": "tests/fixtures/emu/lang/pass/parity/control/else_if_short_circuit_extra.zp64",
+        "artifact": "build/opt-after/round299/before-host-corpus/tests_fixtures_emu_lang_pass_parity_control_else_if_short_circuit_extra_zp64.prg",
+        "source_sha256": "320a5c83981688ac833d2d83696b72ef27d30e6b071cd5d331c1fc9ab97d8018",
+        "prg_sha256": "9b2a325ce699015869b2dee75260cf8504d2b7d0c8300d4405196c0a8ac19e9d",
+        "input_sha256": "49c5d31f94b0d671149837c5f8a465d0d0e343d0e6a2dc101e9b4456aa300018",
+        "prg_bytes": 619,
+        "cycles": 822,
+        "instructions": 282,
+        "intercepted_calls": 29
+      },
+      "after": {
+        "source": "tests/fixtures/emu/lang/pass/parity/control/else_if_short_circuit_extra.zp64",
+        "artifact": "build/opt-after/round299/after-host-corpus/tests_fixtures_emu_lang_pass_parity_control_else_if_short_circuit_extra_zp64.prg",
+        "source_sha256": "320a5c83981688ac833d2d83696b72ef27d30e6b071cd5d331c1fc9ab97d8018",
+        "prg_sha256": "77e6659c2ee071e7f39f5a25079785feb98b489fc8dedae6f54a8eabe76cedde",
+        "input_sha256": "49c5d31f94b0d671149837c5f8a465d0d0e343d0e6a2dc101e9b4456aa300018",
+        "prg_bytes": 616,
+        "cycles": 806,
+        "instructions": 278,
+        "intercepted_calls": 29
+      }
+    }
+  },
+  "vice": {
+    "status": "green",
+    "compiler_sha256": "fc7ce3a2b7b55ac2a6015cc3b2430ee7315231c75d3a726b3fe2ef93e17d96ec",
+    "tasks": [
+      {
+        "name": "branch_static",
+        "plan": "build/opt-after/round299/vice/branch_static.vice.yaml",
+        "prg": "build/opt-after/round299/after-emissions/24/workload.prg",
+        "sha256": "d323fad204a37eecf445f0f0968a969feea0bddfce38f2bcf9e5b45b0fb5d65e",
+        "launcher_sha256": "d94da9e6252b309d1a35d578182e170f938fdd64862da3b526eb68095158a5c2",
+        "cases": [
+          {
+            "name": "seed_0_sample_0_count_0",
+            "inputs": "00000000",
+            "outputs": "0000"
+          },
+          {
+            "name": "seed_0_sample_1_count_1",
+            "inputs": "00000101",
+            "outputs": "0300"
+          },
+          {
+            "name": "seed_0_sample_2_count_2",
+            "inputs": "00000202",
+            "outputs": "0600"
+          },
+          {
+            "name": "seed_0_sample_127_count_17",
+            "inputs": "00007f11",
+            "outputs": "061a"
+          },
+          {
+            "name": "seed_0_sample_192_count_255",
+            "inputs": "0000c0ff",
+            "outputs": "c01e"
+          },
+          {
+            "name": "seed_257_sample_0_count_127",
+            "inputs": "0101007f",
+            "outputs": "6d86"
+          },
+          {
+            "name": "seed_65535_sample_1_count_16",
+            "inputs": "ffff0110",
+            "outputs": "1409"
+          },
+          {
+            "name": "seed_65535_sample_255_count_16",
+            "inputs": "ffffff10",
+            "outputs": "140a"
+          },
+          {
+            "name": "canonical_seed_0_sample_17_count_80",
+            "inputs": "00001150",
+            "outputs": "3f57"
+          }
+        ],
+        "manifest": "logs/vice_auto_20261212_053719/manifest.json",
+        "manifest_sha256": "3efb647024ad8a4323a615f3e9c69f438084c32691e10e285ee1c7e239762aaf",
+        "steps": 2
+      },
+      {
+        "name": "branch_stack",
+        "plan": "build/opt-after/round299/vice/branch_stack.vice.yaml",
+        "prg": "build/opt-after/round299/after-emissions/25/workload.prg",
+        "sha256": "520683eecb384b3292e033231ca2cf5fcf0d6c8040f6a495a532c1f0cd8d959f",
+        "launcher_sha256": "4d9eb3a785aa883956e2b47f3e918605c8391665785c8d47bec731651761e4b3",
+        "cases": [
+          {
+            "name": "seed_0_sample_0_count_0",
+            "inputs": "00000000",
+            "outputs": "0000"
+          },
+          {
+            "name": "seed_0_sample_1_count_1",
+            "inputs": "00000101",
+            "outputs": "0300"
+          },
+          {
+            "name": "seed_0_sample_2_count_2",
+            "inputs": "00000202",
+            "outputs": "0600"
+          },
+          {
+            "name": "seed_0_sample_127_count_17",
+            "inputs": "00007f11",
+            "outputs": "061a"
+          },
+          {
+            "name": "seed_0_sample_192_count_255",
+            "inputs": "0000c0ff",
+            "outputs": "c01e"
+          },
+          {
+            "name": "seed_257_sample_0_count_127",
+            "inputs": "0101007f",
+            "outputs": "6d86"
+          },
+          {
+            "name": "seed_65535_sample_1_count_16",
+            "inputs": "ffff0110",
+            "outputs": "1409"
+          },
+          {
+            "name": "seed_65535_sample_255_count_16",
+            "inputs": "ffffff10",
+            "outputs": "140a"
+          },
+          {
+            "name": "canonical_seed_0_sample_17_count_80",
+            "inputs": "00001150",
+            "outputs": "3f57"
+          }
+        ],
+        "manifest": "logs/vice_auto_20261212_053721/manifest.json",
+        "manifest_sha256": "32f1623c9135d506a0276584c1cb4d150a1333132084a33c1c7e7732f4888580",
+        "steps": 2
+      },
+      {
+        "name": "branch_private",
+        "plan": "build/opt-after/round299/vice/branch_private.vice.yaml",
+        "prg": "build/opt-after/round299/after-emissions/0/workload.prg",
+        "sha256": "13fa5d2d1eeeab348bbfdbd615d26e053f13791f5afea90585904f37d9a5859b",
+        "launcher_sha256": "adfc04a74ecba53f411269f9e86cba29cb5bc9a0f883736fcfd0ddb2c9d2213a",
+        "cases": [
+          {
+            "name": "seed_0_sample_0_count_0",
+            "inputs": "00000000",
+            "outputs": "0000"
+          },
+          {
+            "name": "seed_0_sample_1_count_1",
+            "inputs": "00000101",
+            "outputs": "0300"
+          },
+          {
+            "name": "seed_0_sample_2_count_2",
+            "inputs": "00000202",
+            "outputs": "0600"
+          },
+          {
+            "name": "seed_0_sample_127_count_17",
+            "inputs": "00007f11",
+            "outputs": "061a"
+          },
+          {
+            "name": "seed_0_sample_192_count_255",
+            "inputs": "0000c0ff",
+            "outputs": "c01e"
+          },
+          {
+            "name": "seed_257_sample_0_count_127",
+            "inputs": "0101007f",
+            "outputs": "6d86"
+          },
+          {
+            "name": "seed_65535_sample_1_count_16",
+            "inputs": "ffff0110",
+            "outputs": "1409"
+          },
+          {
+            "name": "seed_65535_sample_255_count_16",
+            "inputs": "ffffff10",
+            "outputs": "140a"
+          },
+          {
+            "name": "canonical_seed_0_sample_17_count_80",
+            "inputs": "00001150",
+            "outputs": "3f57"
+          }
+        ],
+        "manifest": "logs/vice_auto_20261212_053722/manifest.json",
+        "manifest_sha256": "eb79a622e6787f81220ece0a343d817be6cf81c0a87c4b674abeb49594b2c4dc",
+        "steps": 2
+      },
+      {
+        "name": "branch_default",
+        "plan": "build/opt-after/round299/vice/branch_default.vice.yaml",
+        "prg": "build/opt-after/round299/after-emissions/6/workload.prg",
+        "sha256": "c9aad39c7d27883dc0a3b20e6b5a0edcad789d8b53adf9a8fe9080bfd72e8da4",
+        "launcher_sha256": "782c4918fc12e1adbd434bbd31f34bfaa77f5ef4ed72efa649111d209076ac50",
+        "cases": [
+          {
+            "name": "seed_0_sample_0_count_0",
+            "inputs": "00000000",
+            "outputs": "0000"
+          },
+          {
+            "name": "seed_0_sample_1_count_1",
+            "inputs": "00000101",
+            "outputs": "0300"
+          },
+          {
+            "name": "seed_0_sample_2_count_2",
+            "inputs": "00000202",
+            "outputs": "0600"
+          },
+          {
+            "name": "seed_0_sample_127_count_17",
+            "inputs": "00007f11",
+            "outputs": "061a"
+          },
+          {
+            "name": "seed_0_sample_192_count_255",
+            "inputs": "0000c0ff",
+            "outputs": "c01e"
+          },
+          {
+            "name": "seed_257_sample_0_count_127",
+            "inputs": "0101007f",
+            "outputs": "6d86"
+          },
+          {
+            "name": "seed_65535_sample_1_count_16",
+            "inputs": "ffff0110",
+            "outputs": "1409"
+          },
+          {
+            "name": "seed_65535_sample_255_count_16",
+            "inputs": "ffffff10",
+            "outputs": "140a"
+          },
+          {
+            "name": "canonical_seed_0_sample_17_count_80",
+            "inputs": "00001150",
+            "outputs": "3f57"
+          }
+        ],
+        "manifest": "logs/vice_auto_20261212_053724/manifest.json",
+        "manifest_sha256": "780c83a77598e0e6bd1d41e5b127fe0f59247fef69bffceca59259a0c610666b",
+        "steps": 2
+      },
+      {
+        "name": "leaf_static",
+        "plan": "build/opt-after/round299/vice/leaf_static.vice.yaml",
+        "prg": "build/opt-after/round299/after-emissions/26/workload.prg",
+        "sha256": "2f197876fcb751a2d8b773d9da9373be6eca7f15fa5c70fb5c1cba7ac07d25c5",
+        "launcher_sha256": "01606d452e52d6fd1f307c73f3b43a0870c281d2fd105956ce1e34177b73ebb6",
+        "cases": [
+          {
+            "name": "seed_0_count_0",
+            "inputs": "000000",
+            "outputs": "0000"
+          },
+          {
+            "name": "seed_0_count_1",
+            "inputs": "000001",
+            "outputs": "0381"
+          },
+          {
+            "name": "seed_0_count_2",
+            "inputs": "000002",
+            "outputs": "0702"
+          },
+          {
+            "name": "seed_0_count_17",
+            "inputs": "000011",
+            "outputs": "bb91"
+          },
+          {
+            "name": "seed_0_count_255",
+            "inputs": "0000ff",
+            "outputs": "7e00"
+          },
+          {
+            "name": "seed_257_count_0",
+            "inputs": "010100",
+            "outputs": "0101"
+          },
+          {
+            "name": "seed_65534_count_255",
+            "inputs": "feffff",
+            "outputs": "7c00"
+          },
+          {
+            "name": "seed_65535_count_255",
+            "inputs": "ffffff",
+            "outputs": "7d00"
+          },
+          {
+            "name": "canonical_seed_33025_count_64",
+            "inputs": "018140",
+            "outputs": "a1c9"
+          }
+        ],
+        "manifest": "logs/vice_auto_20261212_053725/manifest.json",
+        "manifest_sha256": "31b0e8d122797f04c2a945500db5c962893155c7ba526b680dfd82035949b6ad",
+        "steps": 2
+      },
+      {
+        "name": "leaf_stack",
+        "plan": "build/opt-after/round299/vice/leaf_stack.vice.yaml",
+        "prg": "build/opt-after/round299/after-emissions/27/workload.prg",
+        "sha256": "3579c5403b1213fc3483d1b948bb1b39e3061ca8c856e8a51e1dbfd8d1200536",
+        "launcher_sha256": "add0e33dcd71b904ca6122e76f1b67a2db155b70b62373e0667b856d62ad6de0",
+        "cases": [
+          {
+            "name": "seed_0_count_0",
+            "inputs": "000000",
+            "outputs": "0000"
+          },
+          {
+            "name": "seed_0_count_1",
+            "inputs": "000001",
+            "outputs": "0381"
+          },
+          {
+            "name": "seed_0_count_2",
+            "inputs": "000002",
+            "outputs": "0702"
+          },
+          {
+            "name": "seed_0_count_17",
+            "inputs": "000011",
+            "outputs": "bb91"
+          },
+          {
+            "name": "seed_0_count_255",
+            "inputs": "0000ff",
+            "outputs": "7e00"
+          },
+          {
+            "name": "seed_257_count_0",
+            "inputs": "010100",
+            "outputs": "0101"
+          },
+          {
+            "name": "seed_65534_count_255",
+            "inputs": "feffff",
+            "outputs": "7c00"
+          },
+          {
+            "name": "seed_65535_count_255",
+            "inputs": "ffffff",
+            "outputs": "7d00"
+          },
+          {
+            "name": "canonical_seed_33025_count_64",
+            "inputs": "018140",
+            "outputs": "a1c9"
+          }
+        ],
+        "manifest": "logs/vice_auto_20261212_053726/manifest.json",
+        "manifest_sha256": "755deea76e5d3e4e9d314fa721286531cff630c3fcf2aa8432573ab223724f54",
+        "steps": 2
+      },
+      {
+        "name": "nested_static",
+        "plan": "build/opt-after/round299/vice/nested_static.vice.yaml",
+        "prg": "build/opt-after/round299/after-emissions/28/workload.prg",
+        "sha256": "ed8024aab0d91314a5b8adba71605923c96066db835051932444dc059cd225de",
+        "launcher_sha256": "8b71ac45f2413efb429c49abaf11f76e9ce659b5a8145402f6111115a6f53e96",
+        "cases": [
+          {
+            "name": "seed_0_count_0",
+            "inputs": "000000",
+            "outputs": "0000"
+          },
+          {
+            "name": "seed_0_count_1",
+            "inputs": "000001",
+            "outputs": "0503"
+          },
+          {
+            "name": "seed_0_count_2",
+            "inputs": "000002",
+            "outputs": "1809"
+          },
+          {
+            "name": "seed_0_count_17",
+            "inputs": "000011",
+            "outputs": "59fc"
+          },
+          {
+            "name": "seed_0_count_255",
+            "inputs": "0000ff",
+            "outputs": "fbf3"
+          },
+          {
+            "name": "seed_257_count_0",
+            "inputs": "010100",
+            "outputs": "0101"
+          },
+          {
+            "name": "seed_65534_count_255",
+            "inputs": "feffff",
+            "outputs": "fbf3"
+          },
+          {
+            "name": "seed_65535_count_255",
+            "inputs": "ffffff",
+            "outputs": "fbf3"
+          },
+          {
+            "name": "canonical_seed_12345_count_48",
+            "inputs": "393030",
+            "outputs": "42fb"
+          }
+        ],
+        "manifest": "logs/vice_auto_20261212_053728/manifest.json",
+        "manifest_sha256": "37ba5e221748eb588a8e851864cdab79f17dfe4162881d7f57cc60ba0787d7e8",
+        "steps": 2
+      },
+      {
+        "name": "nested_stack",
+        "plan": "build/opt-after/round299/vice/nested_stack.vice.yaml",
+        "prg": "build/opt-after/round299/after-emissions/29/workload.prg",
+        "sha256": "10383e24084c71520efe458a6daf4e838448584a6e42fbdea86a5954580f8882",
+        "launcher_sha256": "07643f3ac27fe8250b7279a9b38b2ac4ef638cb87e5524920a0e58b6c93ae14c",
+        "cases": [
+          {
+            "name": "seed_0_count_0",
+            "inputs": "000000",
+            "outputs": "0000"
+          },
+          {
+            "name": "seed_0_count_1",
+            "inputs": "000001",
+            "outputs": "0503"
+          },
+          {
+            "name": "seed_0_count_2",
+            "inputs": "000002",
+            "outputs": "1809"
+          },
+          {
+            "name": "seed_0_count_17",
+            "inputs": "000011",
+            "outputs": "59fc"
+          },
+          {
+            "name": "seed_0_count_255",
+            "inputs": "0000ff",
+            "outputs": "fbf3"
+          },
+          {
+            "name": "seed_257_count_0",
+            "inputs": "010100",
+            "outputs": "0101"
+          },
+          {
+            "name": "seed_65534_count_255",
+            "inputs": "feffff",
+            "outputs": "fbf3"
+          },
+          {
+            "name": "seed_65535_count_255",
+            "inputs": "ffffff",
+            "outputs": "fbf3"
+          },
+          {
+            "name": "canonical_seed_12345_count_48",
+            "inputs": "393030",
+            "outputs": "42fb"
+          }
+        ],
+        "manifest": "logs/vice_auto_20261212_053729/manifest.json",
+        "manifest_sha256": "7cce8dc57c6a42cf0efecb6b763fecbcbb3587d79f6a923c4d9c3d4448495307",
+        "steps": 2
+      },
+      {
+        "name": "word_sum_static",
+        "plan": "build/opt-after/round299/vice/word_sum_static.vice.yaml",
+        "prg": "build/opt-after/round299/word-after/word_sum-static/workload.prg",
+        "sha256": "ac6848de1622f01c1f8bc12c632cc6edb9a6add237d0d1995b77b2d1ab009a94",
+        "launcher_sha256": "c7b27c0fe8bdca4e4174fddb02b2f15b511fe287237c038b7d9d5272d5cef0b9",
+        "cases": [
+          {
+            "name": "seed_0_count_0",
+            "inputs": "000000",
+            "outputs": "0000"
+          },
+          {
+            "name": "seed_0_count_1",
+            "inputs": "000001",
+            "outputs": "0202"
+          },
+          {
+            "name": "seed_0_count_2",
+            "inputs": "000002",
+            "outputs": "0a06"
+          },
+          {
+            "name": "seed_0_count_17",
+            "inputs": "000011",
+            "outputs": "b6fd"
+          },
+          {
+            "name": "seed_0_count_255",
+            "inputs": "0000ff",
+            "outputs": "fef9"
+          },
+          {
+            "name": "seed_257_count_0",
+            "inputs": "010100",
+            "outputs": "0101"
+          },
+          {
+            "name": "seed_65534_count_127",
+            "inputs": "feff7f",
+            "outputs": "fefb"
+          },
+          {
+            "name": "seed_65535_count_127",
+            "inputs": "ffff7f",
+            "outputs": "fefb"
+          },
+          {
+            "name": "seed_65535_count_255",
+            "inputs": "ffffff",
+            "outputs": "fef9"
+          }
+        ],
+        "manifest": "logs/vice_auto_20261212_053730/manifest.json",
+        "manifest_sha256": "f78810e9df344a6134967ec860f79794c151e5c1d1d0b9161177b001bd70a867",
+        "steps": 2
+      },
+      {
+        "name": "word_sum_stack",
+        "plan": "build/opt-after/round299/vice/word_sum_stack.vice.yaml",
+        "prg": "build/opt-after/round299/word-after/word_sum-stack/workload.prg",
+        "sha256": "b4c1d0d9688c99302c5da52766ce2e155347c05c847d595a881b07e046cee84b",
+        "launcher_sha256": "df50bec077718124e420142501ab7deeeea581d156d181fb0fec2c50b844f91b",
+        "cases": [
+          {
+            "name": "seed_0_count_0",
+            "inputs": "000000",
+            "outputs": "0000"
+          },
+          {
+            "name": "seed_0_count_1",
+            "inputs": "000001",
+            "outputs": "0202"
+          },
+          {
+            "name": "seed_0_count_2",
+            "inputs": "000002",
+            "outputs": "0a06"
+          },
+          {
+            "name": "seed_0_count_17",
+            "inputs": "000011",
+            "outputs": "b6fd"
+          },
+          {
+            "name": "seed_0_count_255",
+            "inputs": "0000ff",
+            "outputs": "fef9"
+          },
+          {
+            "name": "seed_257_count_0",
+            "inputs": "010100",
+            "outputs": "0101"
+          },
+          {
+            "name": "seed_65534_count_127",
+            "inputs": "feff7f",
+            "outputs": "fefb"
+          },
+          {
+            "name": "seed_65535_count_127",
+            "inputs": "ffff7f",
+            "outputs": "fefb"
+          },
+          {
+            "name": "seed_65535_count_255",
+            "inputs": "ffffff",
+            "outputs": "fef9"
+          }
+        ],
+        "manifest": "logs/vice_auto_20261212_053732/manifest.json",
+        "manifest_sha256": "781339e6c8c5494986ee2c965282ad78327ccb2391e2754d30f3cabb4fdbeaa1",
+        "steps": 2
+      },
+      {
+        "name": "word_expression_static",
+        "plan": "build/opt-after/round299/vice/word_expression_static.vice.yaml",
+        "prg": "build/opt-after/round299/word-after/word_expression-static/workload.prg",
+        "sha256": "5e6680ff7ea989bc94edbcd91d0a1dec206de44d60d26793d500a13fed269460",
+        "launcher_sha256": "4c04e426f341a6f82272258457a517374c6b4416239cc245a4ee2b63e088dbb9",
+        "cases": [
+          {
+            "name": "seed_0_count_0",
+            "inputs": "000000",
+            "outputs": "0000"
+          },
+          {
+            "name": "seed_0_count_1",
+            "inputs": "000001",
+            "outputs": "fefd"
+          },
+          {
+            "name": "seed_0_count_2",
+            "inputs": "000002",
+            "outputs": "01f8"
+          },
+          {
+            "name": "seed_0_count_17",
+            "inputs": "000011",
+            "outputs": "e664"
+          },
+          {
+            "name": "seed_0_count_255",
+            "inputs": "0000ff",
+            "outputs": "d961"
+          },
+          {
+            "name": "seed_257_count_0",
+            "inputs": "010100",
+            "outputs": "0101"
+          },
+          {
+            "name": "seed_65534_count_127",
+            "inputs": "feff7f",
+            "outputs": "43b5"
+          },
+          {
+            "name": "seed_65535_count_127",
+            "inputs": "ffff7f",
+            "outputs": "eedd"
+          },
+          {
+            "name": "seed_65535_count_255",
+            "inputs": "ffffff",
+            "outputs": "2ebb"
+          }
+        ],
+        "manifest": "logs/vice_auto_20261212_053733/manifest.json",
+        "manifest_sha256": "bed073566f31224e927d8b74b86159f022faa8c48d1263863bc70dfebf48149a",
+        "steps": 2
+      },
+      {
+        "name": "word_expression_stack",
+        "plan": "build/opt-after/round299/vice/word_expression_stack.vice.yaml",
+        "prg": "build/opt-after/round299/word-after/word_expression-stack/workload.prg",
+        "sha256": "324825ccc97b4db54f8781022276cffd1480ec7ea79fe141e38e0fb25abb8acc",
+        "launcher_sha256": "049aa885e67d3275a37df7361fb6ed906785f09a050dc946f661a989c4b36dd8",
+        "cases": [
+          {
+            "name": "seed_0_count_0",
+            "inputs": "000000",
+            "outputs": "0000"
+          },
+          {
+            "name": "seed_0_count_1",
+            "inputs": "000001",
+            "outputs": "fefd"
+          },
+          {
+            "name": "seed_0_count_2",
+            "inputs": "000002",
+            "outputs": "01f8"
+          },
+          {
+            "name": "seed_0_count_17",
+            "inputs": "000011",
+            "outputs": "e664"
+          },
+          {
+            "name": "seed_0_count_255",
+            "inputs": "0000ff",
+            "outputs": "d961"
+          },
+          {
+            "name": "seed_257_count_0",
+            "inputs": "010100",
+            "outputs": "0101"
+          },
+          {
+            "name": "seed_65534_count_127",
+            "inputs": "feff7f",
+            "outputs": "43b5"
+          },
+          {
+            "name": "seed_65535_count_127",
+            "inputs": "ffff7f",
+            "outputs": "eedd"
+          },
+          {
+            "name": "seed_65535_count_255",
+            "inputs": "ffffff",
+            "outputs": "2ebb"
+          }
+        ],
+        "manifest": "logs/vice_auto_20261212_053735/manifest.json",
+        "manifest_sha256": "510a9101fc430ad38cff4cbdf80c7a928e7949f0c1dae6a6f85d87dd19cfbeee",
+        "steps": 2
+      },
+      {
+        "name": "affine_sum_additions_static",
+        "plan": "build/opt-after/round299/vice/affine_sum_additions_static.vice.yaml",
+        "prg": "build/opt-after/round299/after-emissions/30/workload.prg",
+        "sha256": "c7820e24db9a549d90e069722d4e00dc91c1fb0f0012d339e573be47b51dfea1",
+        "launcher_sha256": "70e882838fc0cf1d6ae8e360df02574c7a1da5f14754f6f9b1602e6c9c49621b",
+        "cases": [
+          {
+            "name": "0_0",
+            "inputs": "00830000",
+            "outputs": "000000000000"
+          },
+          {
+            "name": "0_1",
+            "inputs": "01830000",
+            "outputs": "0700fd01ffff"
+          },
+          {
+            "name": "0_2",
+            "inputs": "02830000",
+            "outputs": "11000104fe00"
+          },
+          {
+            "name": "0_16",
+            "inputs": "10830000",
+            "outputs": "d8011823f077"
+          },
+          {
+            "name": "0_128",
+            "inputs": "80830000",
+            "outputs": "c062c0dc80bf"
+          },
+          {
+            "name": "257_0",
+            "inputs": "00830101",
+            "outputs": "010101010101"
+          },
+          {
+            "name": "65535_0",
+            "inputs": "0083ffff",
+            "outputs": "ffffffffffff"
+          },
+          {
+            "name": "65535_254",
+            "inputs": "fe83ffff",
+            "outputs": "7a7f9a670182"
+          },
+          {
+            "name": "65535_255",
+            "inputs": "ff83ffff",
+            "outputs": "7b8289700080"
+          }
+        ],
+        "manifest": "logs/vice_auto_20261212_053736/manifest.json",
+        "manifest_sha256": "9de53dfc8e71197cab58611dc91bac8f9d92fd2538267aca39ae8f4d288c9f29",
+        "steps": 2
+      },
+      {
+        "name": "affine_sum_additions_stack",
+        "plan": "build/opt-after/round299/vice/affine_sum_additions_stack.vice.yaml",
+        "prg": "build/opt-after/round299/after-emissions/31/workload.prg",
+        "sha256": "55d591409699672326c9d49de95f931d0d7e4e1dee0a81350b224792ecae9d08",
+        "launcher_sha256": "ccd228cb4cf280278fb65feb821758666059e5409a43c1906a8d259ed7bb1a29",
+        "cases": [
+          {
+            "name": "0_0",
+            "inputs": "00830000",
+            "outputs": "000000000000"
+          },
+          {
+            "name": "0_1",
+            "inputs": "01830000",
+            "outputs": "0700fd01ffff"
+          },
+          {
+            "name": "0_2",
+            "inputs": "02830000",
+            "outputs": "11000104fe00"
+          },
+          {
+            "name": "0_16",
+            "inputs": "10830000",
+            "outputs": "d8011823f077"
+          },
+          {
+            "name": "0_128",
+            "inputs": "80830000",
+            "outputs": "c062c0dc80bf"
+          },
+          {
+            "name": "257_0",
+            "inputs": "00830101",
+            "outputs": "010101010101"
+          },
+          {
+            "name": "65535_0",
+            "inputs": "0083ffff",
+            "outputs": "ffffffffffff"
+          },
+          {
+            "name": "65535_254",
+            "inputs": "fe83ffff",
+            "outputs": "7a7f9a670182"
+          },
+          {
+            "name": "65535_255",
+            "inputs": "ff83ffff",
+            "outputs": "7b8289700080"
+          }
+        ],
+        "manifest": "logs/vice_auto_20261212_053737/manifest.json",
+        "manifest_sha256": "bf862b3dc81ad1bd022ead0b70ff5d8925ddd2ada954db5e2e21849a1d088744",
+        "steps": 2
+      },
+      {
+        "name": "mixed_compare_static",
+        "plan": "build/opt-after/round299/vice/mixed_compare_static.vice.yaml",
+        "prg": "build/opt-after/round299/after-emissions/32/workload.prg",
+        "sha256": "2d7fd8c2dde5e31ce1480b5e61380292fc64b08b4c3443f171a6025f8e940773",
+        "launcher_sha256": "5228b2807151eff9ee7c14f69f6f89751a160e55917feb8ff4297dd5a96c3f1d",
+        "cases": [
+          {
+            "name": "0_0",
+            "inputs": "000000",
+            "outputs": "2929"
+          },
+          {
+            "name": "0_1",
+            "inputs": "000001",
+            "outputs": "0e32"
+          },
+          {
+            "name": "0_2",
+            "inputs": "000002",
+            "outputs": "0e32"
+          },
+          {
+            "name": "0_127",
+            "inputs": "00007f",
+            "outputs": "0e32"
+          },
+          {
+            "name": "0_253",
+            "inputs": "0000fd",
+            "outputs": "0e32"
+          },
+          {
+            "name": "257_0",
+            "inputs": "010100",
+            "outputs": "320e"
+          },
+          {
+            "name": "65535_0",
+            "inputs": "ffff00",
+            "outputs": "320e"
+          },
+          {
+            "name": "65535_254",
+            "inputs": "fffffe",
+            "outputs": "320e"
+          },
+          {
+            "name": "65535_255",
+            "inputs": "ffffff",
+            "outputs": "320e"
+          }
+        ],
+        "manifest": "logs/vice_auto_20261212_053739/manifest.json",
+        "manifest_sha256": "b59c88eee648e83a9ef988543985adf497eb5b6f5b9d2da933b7df7304a83f90",
+        "steps": 2
+      },
+      {
+        "name": "mixed_compare_stack",
+        "plan": "build/opt-after/round299/vice/mixed_compare_stack.vice.yaml",
+        "prg": "build/opt-after/round299/after-emissions/33/workload.prg",
+        "sha256": "febc099760b49b155e612df7186ffe091eed96044303d8621ababe9b16ba29c0",
+        "launcher_sha256": "ec5012a3ed5e583b49e47611a9ca51f534333727d772a43dcff5a2a2650db81d",
+        "cases": [
+          {
+            "name": "0_0",
+            "inputs": "000000",
+            "outputs": "2929"
+          },
+          {
+            "name": "0_1",
+            "inputs": "000001",
+            "outputs": "0e32"
+          },
+          {
+            "name": "0_2",
+            "inputs": "000002",
+            "outputs": "0e32"
+          },
+          {
+            "name": "0_127",
+            "inputs": "00007f",
+            "outputs": "0e32"
+          },
+          {
+            "name": "0_253",
+            "inputs": "0000fd",
+            "outputs": "0e32"
+          },
+          {
+            "name": "257_0",
+            "inputs": "010100",
+            "outputs": "320e"
+          },
+          {
+            "name": "65535_0",
+            "inputs": "ffff00",
+            "outputs": "320e"
+          },
+          {
+            "name": "65535_254",
+            "inputs": "fffffe",
+            "outputs": "320e"
+          },
+          {
+            "name": "65535_255",
+            "inputs": "ffffff",
+            "outputs": "320e"
+          }
+        ],
+        "manifest": "logs/vice_auto_20261212_053740/manifest.json",
+        "manifest_sha256": "f9fb32e43eb2bee40530e66ca4ed91600ac525378b49ec21894940a25c7d8865",
+        "steps": 2
+      },
+      {
+        "name": "divide_static",
+        "plan": "build/opt-after/round299/vice/divide_static.vice.yaml",
+        "prg": "build/opt-after/round299/after-emissions/37/workload.prg",
+        "sha256": "47443661d3fd6b93ad24ee8061581710ee398c2fcfc52377907a179c255eae7a",
+        "launcher_sha256": "dd01bba16b72fba26d43ff3ad75ec3f531c2187343ccc31abea938c6b5453c6e",
+        "cases": [
+          {
+            "name": "0_0",
+            "inputs": "00000000",
+            "outputs": "00000000"
+          },
+          {
+            "name": "0_1",
+            "inputs": "00000100",
+            "outputs": "01000000"
+          },
+          {
+            "name": "0_2",
+            "inputs": "00000200",
+            "outputs": "01000000"
+          },
+          {
+            "name": "0_257",
+            "inputs": "00000101",
+            "outputs": "01000000"
+          },
+          {
+            "name": "127_2",
+            "inputs": "7f000200",
+            "outputs": "40000100"
+          },
+          {
+            "name": "32766_255",
+            "inputs": "fe7fff00",
+            "outputs": "81000100"
+          },
+          {
+            "name": "65405_256",
+            "inputs": "7dff0001",
+            "outputs": "00010100"
+          },
+          {
+            "name": "65532_32768",
+            "inputs": "fcff0080",
+            "outputs": "02000100"
+          },
+          {
+            "name": "65532_65535",
+            "inputs": "fcffffff",
+            "outputs": "01000200"
+          }
+        ],
+        "manifest": "logs/vice_auto_20261212_053742/manifest.json",
+        "manifest_sha256": "c99950342ab22d3577a2f67165e43316532a9a083056b37b3eb6c9e349dceef5",
+        "steps": 2
+      },
+      {
+        "name": "divide_stack",
+        "plan": "build/opt-after/round299/vice/divide_stack.vice.yaml",
+        "prg": "build/opt-after/round299/after-emissions/36/workload.prg",
+        "sha256": "08ca845d86aae2723ad958553edcc705b7879cf4a7e4df707e855340168a9aee",
+        "launcher_sha256": "098a382f9afed077ae4bc50a3038df40224ea5ba58d094bd9f8e63d2a4e43309",
+        "cases": [
+          {
+            "name": "0_0",
+            "inputs": "00000000",
+            "outputs": "00000000"
+          },
+          {
+            "name": "0_1",
+            "inputs": "00000100",
+            "outputs": "01000000"
+          },
+          {
+            "name": "0_2",
+            "inputs": "00000200",
+            "outputs": "01000000"
+          },
+          {
+            "name": "0_257",
+            "inputs": "00000101",
+            "outputs": "01000000"
+          },
+          {
+            "name": "127_2",
+            "inputs": "7f000200",
+            "outputs": "40000100"
+          },
+          {
+            "name": "32766_255",
+            "inputs": "fe7fff00",
+            "outputs": "81000100"
+          },
+          {
+            "name": "65405_256",
+            "inputs": "7dff0001",
+            "outputs": "00010100"
+          },
+          {
+            "name": "65532_32768",
+            "inputs": "fcff0080",
+            "outputs": "02000100"
+          },
+          {
+            "name": "65532_65535",
+            "inputs": "fcffffff",
+            "outputs": "01000200"
+          }
+        ],
+        "manifest": "logs/vice_auto_20261212_053743/manifest.json",
+        "manifest_sha256": "a6c7b55aa5bdb2290af31088be6a2e54712c03880c866c55ca45995abe76b19f",
+        "steps": 2
+      }
+    ],
+    "steps": 36,
+    "cases": 162,
+    "method": "External launcher at $2000, same-width BASIC SYS redirection, every native code/data byte unchanged. Calls original main, checks all output bytes and restored FP/SP for stack controls."
+  },
+  "tests": {
+    "zig": 1787,
+    "python": 30,
+    "app_python": 16,
+    "optimization_report_steps": 5,
+    "host_language_pass": 247,
+    "compile_fail": 571,
+    "runtime_fail": 9,
+    "smoke": 109,
+    "small": 96,
+    "section_fixtures": 74,
+    "spreadsheet": [
+      "d64",
+      "d81"
+    ],
+    "production_images_exact": 552
+  },
+  "host": {
+    "status": "green",
+    "inputs": 362,
+    "timed_inputs": 356,
+    "changed": 7,
+    "regressions": [],
+    "prg_byte_delta": -33,
+    "host_cycle_delta": -1532,
+    "module_sidecars_exact": 853,
+    "host_runner_sha256": "b1cc9b4c7102b79b8d28d8425cf150152b406d17307fe88ec0830d0af59aeeff",
+    "compiler_sha256": "fc7ce3a2b7b55ac2a6015cc3b2430ee7315231c75d3a726b3fe2ef93e17d96ec",
+    "seconds": 35.43719908397179
+  },
+  "history": {
+    "reference": "round137-before.jsonl",
+    "matched_sources": 319,
+    "excluded": [
+      "examples/small/96_memory_regions_dll.zp64",
+      "tests/fixtures/emu/lang/pass/abi/named_regions_arena_dll.zp64"
+    ],
+    "development_delta": {
+      "prg_bytes": -9198,
+      "cycles": -136465
+    },
+    "provisional": "Inherited R274 allocations remain separate."
+  },
+  "discovery": [
+    {
+      "index": 0,
+      "name": "zeropage-static-branch",
+      "source": "examples/benchmarks/calls/branch_static.zp64",
+      "source_sha256": "c0c5541ff9e675a861d0358c9d675e9d2042895bedd0ecd264e60462f2064753",
+      "changed": true,
+      "prg_bytes": [278, 269],
+      "prior_r298_image_exact": true,
+      "prg_sha256": [
+        "ed23bc05a6fac7e97c2428499aa53c818720446f6c5628cecbc9fd007568c0db",
+        "13fa5d2d1eeeab348bbfdbd615d26e053f13791f5afea90585904f37d9a5859b"
+      ]
+    },
+    {
+      "index": 1,
+      "name": "zeropage-static-leaf",
+      "source": "examples/benchmarks/calls/leaf_static.zp64",
+      "source_sha256": "1c9a593efcb315f45de5d44eb92367518597860608e31622cb3c61fad46d8946",
+      "changed": false,
+      "prg_bytes": [239, 239],
+      "prior_r298_image_exact": true,
+      "prg_sha256": [
+        "337c2cb7f6f3dc4ad208e3f3dbf096427244afae751cebe5585a53b7257980b8",
+        "337c2cb7f6f3dc4ad208e3f3dbf096427244afae751cebe5585a53b7257980b8"
+      ]
+    },
+    {
+      "index": 2,
+      "name": "zeropage-static-nested",
+      "source": "examples/benchmarks/calls/nested_static.zp64",
+      "source_sha256": "4ad4eb10bb10c95228d68c68f1c07c57d97cf46e0c148f875a63b60db3fdabe8",
+      "changed": false,
+      "prg_bytes": [260, 260],
+      "prior_r298_image_exact": true,
+      "prg_sha256": [
+        "5bb6e8b0aa9065040540c09f2f8910e62f8da045e0ab97a528aa513fc2448d55",
+        "5bb6e8b0aa9065040540c09f2f8910e62f8da045e0ab97a528aa513fc2448d55"
+      ]
+    },
+    {
+      "index": 3,
+      "name": "zeropage-stack-branch",
+      "source": "examples/benchmarks/calls/branch_stack.zp64",
+      "source_sha256": "6ed8d5eeace3b1d06ffabd0e246354cb6562e8339f32fceb05ec1790fe0b7cfb",
+      "changed": true,
+      "prg_bytes": [307, 301],
+      "prior_r298_image_exact": true,
+      "prg_sha256": [
+        "4bcdca29e7c9b66e61c060c809fb6af9d311b9b88ad1fa24342efbc8c4977af5",
+        "520683eecb384b3292e033231ca2cf5fcf0d6c8040f6a495a532c1f0cd8d959f"
+      ]
+    },
+    {
+      "index": 4,
+      "name": "zeropage-stack-leaf",
+      "source": "examples/benchmarks/calls/leaf_stack.zp64",
+      "source_sha256": "6bc668891a6210adfd61799dfb599ae384991c33f5134ff7873a29c2d124855f",
+      "changed": false,
+      "prg_bytes": [382, 382],
+      "prior_r298_image_exact": true,
+      "prg_sha256": [
+        "3579c5403b1213fc3483d1b948bb1b39e3061ca8c856e8a51e1dbfd8d1200536",
+        "3579c5403b1213fc3483d1b948bb1b39e3061ca8c856e8a51e1dbfd8d1200536"
+      ]
+    },
+    {
+      "index": 5,
+      "name": "zeropage-stack-nested",
+      "source": "examples/benchmarks/calls/nested_stack.zp64",
+      "source_sha256": "c6007fc7936f1602456021e49ea709e64e0486c1a2b12f34cb44772983aae9b7",
+      "changed": false,
+      "prg_bytes": [475, 475],
+      "prior_r298_image_exact": true,
+      "prg_sha256": [
+        "10383e24084c71520efe458a6daf4e838448584a6e42fbdea86a5954580f8882",
+        "10383e24084c71520efe458a6daf4e838448584a6e42fbdea86a5954580f8882"
+      ]
+    },
+    {
+      "index": 6,
+      "name": "zeropage-default-static-branch",
+      "source": "build/opt-after/round151/controls/zeropage-default-static/branch/workload.zp64",
+      "source_sha256": "026d944b0683eb2f033e0f870f5c84122ba62246b253a4cb2ac8c6ff23d5b8cb",
+      "changed": true,
+      "prg_bytes": [252, 243],
+      "prior_r298_image_exact": true,
+      "prg_sha256": [
+        "a76a69ce3b3b43f72a2cada426194d1ebfe416b09c33e3e41a04445437651825",
+        "c9aad39c7d27883dc0a3b20e6b5a0edcad789d8b53adf9a8fe9080bfd72e8da4"
+      ]
+    },
+    {
+      "index": 7,
+      "name": "zeropage-default-static-leaf",
+      "source": "build/opt-after/round151/controls/zeropage-default-static/leaf/workload.zp64",
+      "source_sha256": "4b540522b63e42f21d278cb65f6c99ea2056887bfb6f9634f9646bc44902c934",
+      "changed": false,
+      "prg_bytes": [225, 225],
+      "prior_r298_image_exact": true,
+      "prg_sha256": [
+        "8289f69b3c15bed15d86772d0ee5bb8a00388f4804dd0d2884a8242d7be3a61e",
+        "8289f69b3c15bed15d86772d0ee5bb8a00388f4804dd0d2884a8242d7be3a61e"
+      ]
+    },
+    {
+      "index": 8,
+      "name": "zeropage-default-static-nested",
+      "source": "build/opt-after/round151/controls/zeropage-default-static/nested/workload.zp64",
+      "source_sha256": "c97367c36671cfbbc5e781a6bc99c6b0fadca511be3b5ca02893bf35581ff48f",
+      "changed": false,
+      "prg_bytes": [246, 246],
+      "prior_r298_image_exact": true,
+      "prg_sha256": [
+        "2ad043608681930d62c40d1b45e5dff3875e7187891294d99edbe7b4b94cdf23",
+        "2ad043608681930d62c40d1b45e5dff3875e7187891294d99edbe7b4b94cdf23"
+      ]
+    },
+    {
+      "index": 9,
+      "name": "zeropage-default-stack-branch",
+      "source": "build/opt-after/round151/controls/zeropage-default-stack/branch/workload.zp64",
+      "source_sha256": "ef77f3e0dc478b6d489c1633c719a3962ffa07311acff2f48a39254e3cae52af",
+      "changed": true,
+      "prg_bytes": [307, 301],
+      "prior_r298_image_exact": true,
+      "prg_sha256": [
+        "4bcdca29e7c9b66e61c060c809fb6af9d311b9b88ad1fa24342efbc8c4977af5",
+        "520683eecb384b3292e033231ca2cf5fcf0d6c8040f6a495a532c1f0cd8d959f"
+      ]
+    },
+    {
+      "index": 10,
+      "name": "zeropage-default-stack-leaf",
+      "source": "build/opt-after/round151/controls/zeropage-default-stack/leaf/workload.zp64",
+      "source_sha256": "18ba473f1b8562cb0b4cbd26d1dc4a92e9f16a47b72170d037865851b6298aa7",
+      "changed": false,
+      "prg_bytes": [382, 382],
+      "prior_r298_image_exact": true,
+      "prg_sha256": [
+        "3579c5403b1213fc3483d1b948bb1b39e3061ca8c856e8a51e1dbfd8d1200536",
+        "3579c5403b1213fc3483d1b948bb1b39e3061ca8c856e8a51e1dbfd8d1200536"
+      ]
+    },
+    {
+      "index": 11,
+      "name": "zeropage-default-stack-nested",
+      "source": "build/opt-after/round151/controls/zeropage-default-stack/nested/workload.zp64",
+      "source_sha256": "2bff4b8b69d39329cd4ca11724689b91eba76091df1de3265f6054daa0e0e72d",
+      "changed": false,
+      "prg_bytes": [475, 475],
+      "prior_r298_image_exact": true,
+      "prg_sha256": [
+        "10383e24084c71520efe458a6daf4e838448584a6e42fbdea86a5954580f8882",
+        "10383e24084c71520efe458a6daf4e838448584a6e42fbdea86a5954580f8882"
+      ]
+    },
+    {
+      "index": 12,
+      "name": "zeropage-expression-static-leaf",
+      "source": "examples/benchmarks/calls/expression_static.zp64",
+      "source_sha256": "f59b938080809054a20223f34e1928a93ec735ede6c69d37e6d8d76f985e7fe4",
+      "changed": false,
+      "prg_bytes": [239, 239],
+      "prior_r298_image_exact": true,
+      "prg_sha256": [
+        "337c2cb7f6f3dc4ad208e3f3dbf096427244afae751cebe5585a53b7257980b8",
+        "337c2cb7f6f3dc4ad208e3f3dbf096427244afae751cebe5585a53b7257980b8"
+      ]
+    },
+    {
+      "index": 13,
+      "name": "zeropage-expression-stack-leaf",
+      "source": "examples/benchmarks/calls/expression_stack.zp64",
+      "source_sha256": "4684270d3f61f17d7ffe200291d610dfb5bec5212843317bae9d3a72c0368dc2",
+      "changed": false,
+      "prg_bytes": [379, 379],
+      "prior_r298_image_exact": true,
+      "prg_sha256": [
+        "5f509612fea82ab552c22f71cab20d170fd9d743f3fd9f0e4435497fbb9742bd",
+        "5f509612fea82ab552c22f71cab20d170fd9d743f3fd9f0e4435497fbb9742bd"
+      ]
+    },
+    {
+      "index": 14,
+      "name": "zeropage-xor-static-xor",
+      "source": "examples/benchmarks/calls/xor_static.zp64",
+      "source_sha256": "c319461dde81dd62211ac80e768a03267fcf8804f5826ef63af2be5ff47f64d1",
+      "changed": false,
+      "prg_bytes": [254, 254],
+      "prior_r298_image_exact": true,
+      "prg_sha256": [
+        "76e2747dcef58af3e468f2b3f3d5aedfdb5a86d503169a86b210cfcff5838d8a",
+        "76e2747dcef58af3e468f2b3f3d5aedfdb5a86d503169a86b210cfcff5838d8a"
+      ]
+    },
+    {
+      "index": 15,
+      "name": "zeropage-xor-stack-xor",
+      "source": "examples/benchmarks/calls/xor_stack.zp64",
+      "source_sha256": "d6eb60f7c322d7a3dff464b8d327e16da181ea8f7153650e1ff56be79f17d49a",
+      "changed": false,
+      "prg_bytes": [358, 358],
+      "prior_r298_image_exact": true,
+      "prg_sha256": [
+        "b31961962ad126c20ca93c8af3ecc147b220ee8c5122ee39f4b1b6677561e187",
+        "b31961962ad126c20ca93c8af3ecc147b220ee8c5122ee39f4b1b6677561e187"
+      ]
+    },
+    {
+      "index": 16,
+      "name": "zeropage-xor-direct-static-xor",
+      "source": "tests/fixtures/optimization/readonly_parameters_xor_runtime.zp64",
+      "source_sha256": "e714aff4fdcf494c780e950e51a4c3e5113c0a1ffe68776d5a088457486b5827",
+      "changed": false,
+      "prg_bytes": [224, 224],
+      "prior_r298_image_exact": true,
+      "prg_sha256": [
+        "3b2fed54aba4c91ce7fc2ff172c76c52db4054e28090f895a751a45e7468c130",
+        "3b2fed54aba4c91ce7fc2ff172c76c52db4054e28090f895a751a45e7468c130"
+      ]
+    },
+    {
+      "index": 17,
+      "name": "zeropage-xor-addition-static-leaf",
+      "source": "tests/fixtures/optimization/readonly_parameters_add_runtime.zp64",
+      "source_sha256": "13bcd50f75ffc990503e4ba0debac2ceae13f3ec3b657d596a83dfc36621c040",
+      "changed": false,
+      "prg_bytes": [256, 256],
+      "prior_r298_image_exact": true,
+      "prg_sha256": [
+        "4b976ba1ddddc334811f5c6668522e6fd493f448c189f12e62e17757a8ada127",
+        "4b976ba1ddddc334811f5c6668522e6fd493f448c189f12e62e17757a8ada127"
+      ]
+    },
+    {
+      "index": 18,
+      "name": "zeropage-masked-static-leaf",
+      "source": "examples/benchmarks/calls/masked_static.zp64",
+      "source_sha256": "366e1ec65cade7b7b92834238aaa470916b89f04bf47994aa88e4bdd929f0586",
+      "changed": false,
+      "prg_bytes": [224, 224],
+      "prior_r298_image_exact": true,
+      "prg_sha256": [
+        "72cdba721210068fcef46f980c44bcb7015f03c3c7138ec3012ed3806e27658a",
+        "72cdba721210068fcef46f980c44bcb7015f03c3c7138ec3012ed3806e27658a"
+      ]
+    },
+    {
+      "index": 19,
+      "name": "zeropage-masked-stack-leaf",
+      "source": "examples/benchmarks/calls/masked_stack.zp64",
+      "source_sha256": "d9e5284d84039cdaa7551a41fdad308cfd26517ec4fefe610b0bac0b024ebb6f",
+      "changed": false,
+      "prg_bytes": [291, 291],
+      "prior_r298_image_exact": true,
+      "prg_sha256": [
+        "b99028ec16c9a95bbf4ca6a6ffc377f025035206f20d51f0dee72eb23db1f75a",
+        "b99028ec16c9a95bbf4ca6a6ffc377f025035206f20d51f0dee72eb23db1f75a"
+      ]
+    },
+    {
+      "index": 20,
+      "name": "zeropage-byte-static-byte_branch",
+      "source": "examples/benchmarks/calls/byte_branch_static.zp64",
+      "source_sha256": "728d86af9d2924404861260ae815736298006e6629d87d470be111970d2d3c96",
+      "changed": false,
+      "prg_bytes": [224, 224],
+      "prior_r298_image_exact": true,
+      "prg_sha256": [
+        "003bbc0651f6893ac19619bd64267ac7dda119b2e4bbc28f42710f68d10c2170",
+        "003bbc0651f6893ac19619bd64267ac7dda119b2e4bbc28f42710f68d10c2170"
+      ]
+    },
+    {
+      "index": 21,
+      "name": "zeropage-byte-stack-byte_branch",
+      "source": "examples/benchmarks/calls/byte_branch_stack.zp64",
+      "source_sha256": "981d195f5456d3ead84665a68438b393546208d53513cc3cd034979b08be29e7",
+      "changed": false,
+      "prg_bytes": [267, 267],
+      "prior_r298_image_exact": true,
+      "prg_sha256": [
+        "91e658422c074257a13ab08b0000596e1369863424e6696bb9cf2fa1f967eb01",
+        "91e658422c074257a13ab08b0000596e1369863424e6696bb9cf2fa1f967eb01"
+      ]
+    },
+    {
+      "index": 22,
+      "name": "zeropage-byte-static-byte_nested",
+      "source": "examples/benchmarks/calls/byte_nested_static.zp64",
+      "source_sha256": "8e1c9925659ca5eaf6c01d3c29b5f486cf13703f6fc01fa190653e0a57b1b56b",
+      "changed": false,
+      "prg_bytes": [242, 242],
+      "prior_r298_image_exact": true,
+      "prg_sha256": [
+        "c7a0aa5e9743fae061ed349fde1fda6c1df23ad8b05fbd4edc488242b9963802",
+        "c7a0aa5e9743fae061ed349fde1fda6c1df23ad8b05fbd4edc488242b9963802"
+      ]
+    },
+    {
+      "index": 23,
+      "name": "zeropage-byte-stack-byte_nested",
+      "source": "examples/benchmarks/calls/byte_nested_stack.zp64",
+      "source_sha256": "5f7e9882e111fc5e42b77fcab65775b95b1be922a237d263a6fd38fdd84a7828",
+      "changed": false,
+      "prg_bytes": [337, 337],
+      "prior_r298_image_exact": true,
+      "prg_sha256": [
+        "1b578393c94965c5cb21f2854a448751e35540994898906db046fa513d0bfd3e",
+        "1b578393c94965c5cb21f2854a448751e35540994898906db046fa513d0bfd3e"
+      ]
+    },
+    {
+      "index": 24,
+      "name": "zeropage-real-call-static-branch",
+      "source": "examples/benchmarks/calls/real_calls/branch_static.zp64",
+      "source_sha256": "a9c2fce7686b9db84c5e0ed1f94fb5b32e2523b4cac11173c4b3cfdcc3fca150",
+      "changed": true,
+      "prg_bytes": [294, 285],
+      "prior_r298_image_exact": true,
+      "prg_sha256": [
+        "45d479e8aa8d7b11548faf09575fd55b0ef33ee876b9c2eb1f45a4f6aa2768ed",
+        "d323fad204a37eecf445f0f0968a969feea0bddfce38f2bcf9e5b45b0fb5d65e"
+      ]
+    },
+    {
+      "index": 25,
+      "name": "zeropage-real-call-stack-branch",
+      "source": "examples/benchmarks/calls/real_calls/branch_stack.zp64",
+      "source_sha256": "e077d7a3016888f2ef32a0ce5a86306da15db64be1b2808bf8fec7d60bd92058",
+      "changed": true,
+      "prg_bytes": [307, 301],
+      "prior_r298_image_exact": true,
+      "prg_sha256": [
+        "4bcdca29e7c9b66e61c060c809fb6af9d311b9b88ad1fa24342efbc8c4977af5",
+        "520683eecb384b3292e033231ca2cf5fcf0d6c8040f6a495a532c1f0cd8d959f"
+      ]
+    },
+    {
+      "index": 26,
+      "name": "zeropage-real-call-static-leaf",
+      "source": "examples/benchmarks/calls/real_calls/leaf_static.zp64",
+      "source_sha256": "8edce73a4e31863b7849e40a98c3bb82f63998a0a83e70124c601b6b74e2491a",
+      "changed": false,
+      "prg_bytes": [358, 358],
+      "prior_r298_image_exact": true,
+      "prg_sha256": [
+        "2f197876fcb751a2d8b773d9da9373be6eca7f15fa5c70fb5c1cba7ac07d25c5",
+        "2f197876fcb751a2d8b773d9da9373be6eca7f15fa5c70fb5c1cba7ac07d25c5"
+      ]
+    },
+    {
+      "index": 27,
+      "name": "zeropage-real-call-stack-leaf",
+      "source": "examples/benchmarks/calls/real_calls/leaf_stack.zp64",
+      "source_sha256": "81b5537d30cf981912dbe2ab068dc81cbb37cde53796edb1f40f96f05f3b097a",
+      "changed": false,
+      "prg_bytes": [382, 382],
+      "prior_r298_image_exact": true,
+      "prg_sha256": [
+        "3579c5403b1213fc3483d1b948bb1b39e3061ca8c856e8a51e1dbfd8d1200536",
+        "3579c5403b1213fc3483d1b948bb1b39e3061ca8c856e8a51e1dbfd8d1200536"
+      ]
+    },
+    {
+      "index": 28,
+      "name": "zeropage-real-call-static-nested",
+      "source": "examples/benchmarks/calls/real_calls/nested_static.zp64",
+      "source_sha256": "80eda9e2e4ada5bec54614deefdc3d3e06a6e2bf7613b0151976531613814212",
+      "changed": false,
+      "prg_bytes": [447, 447],
+      "prior_r298_image_exact": true,
+      "prg_sha256": [
+        "ed8024aab0d91314a5b8adba71605923c96066db835051932444dc059cd225de",
+        "ed8024aab0d91314a5b8adba71605923c96066db835051932444dc059cd225de"
+      ]
+    },
+    {
+      "index": 29,
+      "name": "zeropage-real-call-stack-nested",
+      "source": "examples/benchmarks/calls/real_calls/nested_stack.zp64",
+      "source_sha256": "4d8bd2d432447804160599827d26dea07384fa226e122dc6398093518cf8c17e",
+      "changed": false,
+      "prg_bytes": [475, 475],
+      "prior_r298_image_exact": true,
+      "prg_sha256": [
+        "10383e24084c71520efe458a6daf4e838448584a6e42fbdea86a5954580f8882",
+        "10383e24084c71520efe458a6daf4e838448584a6e42fbdea86a5954580f8882"
+      ]
+    },
+    {
+      "index": 30,
+      "name": "paired-affine_sum-static",
+      "source": "examples/benchmarks/loops/affine_sum_additions_static.zp64",
+      "source_sha256": "1b2a8f3ad63c45dca5139b0b79086ec2891b6c7974436bf7481ab5cf58608c2b",
+      "changed": false,
+      "prg_bytes": [1005, 1005],
+      "prior_r298_image_exact": true,
+      "prg_sha256": [
+        "c7820e24db9a549d90e069722d4e00dc91c1fb0f0012d339e573be47b51dfea1",
+        "c7820e24db9a549d90e069722d4e00dc91c1fb0f0012d339e573be47b51dfea1"
+      ]
+    },
+    {
+      "index": 31,
+      "name": "paired-affine_sum-stack",
+      "source": "examples/benchmarks/loops/affine_sum_additions_stack.zp64",
+      "source_sha256": "5e7c4b9da9bd0684819c1eb12096ca194cbef1eee98ff8459fadb0913acc5c9e",
+      "changed": false,
+      "prg_bytes": [1023, 1023],
+      "prior_r298_image_exact": true,
+      "prg_sha256": [
+        "55d591409699672326c9d49de95f931d0d7e4e1dee0a81350b224792ecae9d08",
+        "55d591409699672326c9d49de95f931d0d7e4e1dee0a81350b224792ecae9d08"
+      ]
+    },
+    {
+      "index": 32,
+      "name": "paired-mixed_compare-static",
+      "source": "examples/benchmarks/loops/mixed_compare_static.zp64",
+      "source_sha256": "3ba72582bf0093d64c501b1180c7441230c23fa8dc758b34b5123d07a3f4d10a",
+      "changed": false,
+      "prg_bytes": [623, 623],
+      "prior_r298_image_exact": true,
+      "prg_sha256": [
+        "2d7fd8c2dde5e31ce1480b5e61380292fc64b08b4c3443f171a6025f8e940773",
+        "2d7fd8c2dde5e31ce1480b5e61380292fc64b08b4c3443f171a6025f8e940773"
+      ]
+    },
+    {
+      "index": 33,
+      "name": "paired-mixed_compare-stack",
+      "source": "examples/benchmarks/loops/mixed_compare_stack.zp64",
+      "source_sha256": "cd838a4ee0ab6676aa9656b3d7b05598feaa1f8a98413b6004d7d4876ca73e56",
+      "changed": false,
+      "prg_bytes": [669, 669],
+      "prior_r298_image_exact": true,
+      "prg_sha256": [
+        "febc099760b49b155e612df7186ffe091eed96044303d8621ababe9b16ba29c0",
+        "febc099760b49b155e612df7186ffe091eed96044303d8621ababe9b16ba29c0"
+      ]
+    },
+    {
+      "index": 34,
+      "name": "zeropage-xor-stack-xor",
+      "source": "examples/benchmarks/calls/xor_stack.zp64",
+      "source_sha256": "d6eb60f7c322d7a3dff464b8d327e16da181ea8f7153650e1ff56be79f17d49a",
+      "changed": false,
+      "prg_bytes": [358, 358],
+      "prior_r298_image_exact": true,
+      "prg_sha256": [
+        "b31961962ad126c20ca93c8af3ecc147b220ee8c5122ee39f4b1b6677561e187",
+        "b31961962ad126c20ca93c8af3ecc147b220ee8c5122ee39f4b1b6677561e187"
+      ]
+    },
+    {
+      "index": 35,
+      "name": "zeropage-byte-stack-byte_nested",
+      "source": "examples/benchmarks/calls/byte_nested_stack.zp64",
+      "source_sha256": "5f7e9882e111fc5e42b77fcab65775b95b1be922a237d263a6fd38fdd84a7828",
+      "changed": false,
+      "prg_bytes": [337, 337],
+      "prior_r298_image_exact": true,
+      "prg_sha256": [
+        "1b578393c94965c5cb21f2854a448751e35540994898906db046fa513d0bfd3e",
+        "1b578393c94965c5cb21f2854a448751e35540994898906db046fa513d0bfd3e"
+      ]
+    },
+    {
+      "index": 36,
+      "name": "divide-stack",
+      "source": "examples/benchmarks/arithmetic/divide_stack.zp64",
+      "source_sha256": "b3e59ae122ed620d97561d0a21df299b8b532487931aa3549a2314f39f05df8b",
+      "changed": false,
+      "prg_bytes": [553, 553],
+      "prior_r298_image_exact": true,
+      "prg_sha256": [
+        "08ca845d86aae2723ad958553edcc705b7879cf4a7e4df707e855340168a9aee",
+        "08ca845d86aae2723ad958553edcc705b7879cf4a7e4df707e855340168a9aee"
+      ]
+    },
+    {
+      "index": 37,
+      "name": "divide-static",
+      "source": "examples/benchmarks/arithmetic/divide_static.zp64",
+      "source_sha256": "d4b7ab83f2ba1043de3b7a263ef65bdcdd699c3b59f7f1e3ce3679e4648afde0",
+      "changed": false,
+      "prg_bytes": [461, 461],
+      "prior_r298_image_exact": true,
+      "prg_sha256": [
+        "47443661d3fd6b93ad24ee8061581710ee398c2fcfc52377907a179c255eae7a",
+        "47443661d3fd6b93ad24ee8061581710ee398c2fcfc52377907a179c255eae7a"
+      ]
+    },
+    {
+      "index": 38,
+      "name": "spreadsheet",
+      "source": "sampleapps/spreadsheet/standalone.zp64",
+      "source_sha256": "61982fee540e89b0d8d7781826621e543d51f19010b8b77218fb4bb11ba95281",
+      "changed": false,
+      "prg_bytes": [35058, 35058],
+      "prior_r298_image_exact": true,
+      "prg_sha256": [
+        "80e9d9923480dfa104b19c56d5cde50784ca24d8db9b00139c379e1ee427764f",
+        "80e9d9923480dfa104b19c56d5cde50784ca24d8db9b00139c379e1ee427764f"
+      ]
+    },
+    {
+      "index": 39,
+      "name": "tictactoe_original",
+      "source": "sampleapps/tictactoe/tictactoe.zp64",
+      "source_sha256": "de211500ca86afe2848a7f9221c65e609960f75ac481d75b1d46c6f47051beaf",
+      "changed": false,
+      "prg_bytes": [6654, 6654],
+      "prior_r298_image_exact": true,
+      "prg_sha256": [
+        "14f02468bd0a40cca7466324869f76f7dd12099e6a7852ef7c322247a9dfa8ff",
+        "14f02468bd0a40cca7466324869f76f7dd12099e6a7852ef7c322247a9dfa8ff"
+      ]
+    },
+    {
+      "index": 40,
+      "name": "tictactoe_idiomatic",
+      "source": "sampleapps/tictactoe/tictactoe_idiomatic.zp64",
+      "source_sha256": "1b74f627ba40808229b9ccb411285eeaca58818e1775ae6ff78bb4892825440d",
+      "changed": false,
+      "prg_bytes": [6819, 6819],
+      "prior_r298_image_exact": true,
+      "prg_sha256": [
+        "6a7cb01a2671cc9ef33e0922e9cfdbf0d6be2887471714b6340b4348bf590ec5",
+        "6a7cb01a2671cc9ef33e0922e9cfdbf0d6be2887471714b6340b4348bf590ec5"
+      ]
+    }
+  ],
+  "timed_pairs": 14708,
+  "per_case_reference": {
+    "file": "round278-stack-setup.json",
+    "sha256": "530a9facfe362b08360576c45597c88aa7f1f45e83c0d1ebd039a479dcae257d",
+    "stack_file": "round298-stack-entry.json",
+    "comparison": "Before timings match R278 except nested and branch stack which match R298. Unchanged rows omit duplicated named pairs."
+  },
+  "rows": [
+    {
+      "compiler": "zeropage-real-call-static",
+      "workload": "branch",
+      "prg_bytes": [294, 285],
+      "cycles": [1512045, 1413189],
+      "working_ram": [19, 19],
+      "footprints": [
+        {
+          "software_stack": null,
+          "software_stack_timed_write_ranges": [],
+          "software_stack_written_high_water": 0,
+          "load_address": 2049,
+          "load_end_exclusive": 2341,
+          "prg_bytes": 294,
+          "loaded_ram_bytes": 292,
+          "timed_loaded_bytes_touched": 275,
+          "timed_loaded_bytes_written": 17,
+          "timed_zp_bytes": [
+            [251, 253]
+          ],
+          "startup_zp_bytes": [],
+          "teardown_zp_bytes": [],
+          "total_distinct_zp_bytes": 2,
+          "cpu_port_bytes_touched": [],
+          "mmio_bytes_touched": [],
+          "known_c64_workspace_touched": [],
+          "rom_stub_entry_addresses": [],
+          "ordinary_outside_loaded_timed_touched": [],
+          "ordinary_outside_loaded_lifecycle_touched": [
+            [52735, 52736],
+            [65532, 65534]
+          ],
+          "ordinary_outside_loaded_lifecycle_writes": [],
+          "hardware_stack_addresses_touched": [
+            [497, 506]
+          ],
+          "harness_ports": [49408, 49424],
+          "harness_buffer_bytes_per_copy_case": 0,
+          "linker": {
+            "resident_working_bytes": 19,
+            "declared_ordinary_working_beyond_load": [],
+            "zero_page_policy": "compatibility default"
+          }
+        },
+        {
+          "software_stack": null,
+          "software_stack_timed_write_ranges": [],
+          "software_stack_written_high_water": 0,
+          "load_address": 2049,
+          "load_end_exclusive": 2332,
+          "prg_bytes": 285,
+          "loaded_ram_bytes": 283,
+          "timed_loaded_bytes_touched": 266,
+          "timed_loaded_bytes_written": 17,
+          "timed_zp_bytes": [
+            [251, 253]
+          ],
+          "startup_zp_bytes": [],
+          "teardown_zp_bytes": [],
+          "total_distinct_zp_bytes": 2,
+          "cpu_port_bytes_touched": [],
+          "mmio_bytes_touched": [],
+          "known_c64_workspace_touched": [],
+          "rom_stub_entry_addresses": [],
+          "ordinary_outside_loaded_timed_touched": [],
+          "ordinary_outside_loaded_lifecycle_touched": [
+            [52735, 52736],
+            [65532, 65534]
+          ],
+          "ordinary_outside_loaded_lifecycle_writes": [],
+          "hardware_stack_addresses_touched": [
+            [497, 506]
+          ],
+          "harness_ports": [49408, 49424],
+          "harness_buffer_bytes_per_copy_case": 0,
+          "linker": {
+            "resident_working_bytes": 19,
+            "declared_ordinary_working_beyond_load": [],
+            "zero_page_policy": "compatibility default"
+          }
+        }
+      ],
+      "hardware_peak": [7, 7],
+      "regressions": {},
+      "source": "examples/benchmarks/calls/real_calls/branch_static.zp64",
+      "source_sha256": "a9c2fce7686b9db84c5e0ed1f94fb5b32e2523b4cac11173c4b3cfdcc3fca150",
+      "prg_sha256": [
+        "45d479e8aa8d7b11548faf09575fd55b0ef33ee876b9c2eb1f45a4f6aa2768ed",
+        "d323fad204a37eecf445f0f0968a969feea0bddfce38f2bcf9e5b45b0fb5d65e"
+      ],
+      "cases": 257,
+      "faster": 257,
+      "case_cycles_before_after": {
+        "seed_0_sample_0_count_0": [205, 197],
+        "seed_0_sample_1_count_1": [323, 307],
+        "seed_0_sample_2_count_2": [441, 417],
+        "seed_0_sample_17_count_3": [559, 527],
+        "seed_0_sample_63_count_7": [1049, 985],
+        "seed_0_sample_64_count_15": [2024, 1896],
+        "seed_0_sample_65_count_16": [2146, 2010],
+        "seed_0_sample_127_count_17": [2267, 2123],
+        "seed_0_sample_128_count_31": [3946, 3690],
+        "seed_0_sample_129_count_48": [5999, 5607],
+        "seed_0_sample_159_count_64": [7935, 7415],
+        "seed_0_sample_160_count_80": [9855, 9207],
+        "seed_0_sample_161_count_127": [15532, 14508],
+        "seed_0_sample_192_count_255": [30963, 28915],
+        "seed_0_sample_254_count_0": [205, 197],
+        "seed_0_sample_255_count_1": [327, 311],
+        "seed_1_sample_0_count_15": [1996, 1868],
+        "seed_1_sample_1_count_16": [2120, 1984],
+        "seed_1_sample_2_count_17": [2241, 2097],
+        "seed_1_sample_17_count_31": [3937, 3681],
+        "seed_1_sample_63_count_48": [6008, 5616],
+        "seed_1_sample_64_count_64": [7928, 7408],
+        "seed_1_sample_65_count_80": [9873, 9225],
+        "seed_1_sample_127_count_127": [15540, 14516],
+        "seed_1_sample_128_count_255": [30964, 28916],
+        "seed_1_sample_129_count_0": [205, 197],
+        "seed_1_sample_159_count_1": [326, 310],
+        "seed_1_sample_160_count_2": [449, 425],
+        "seed_1_sample_161_count_3": [571, 539],
+        "seed_1_sample_192_count_7": [1059, 995],
+        "seed_1_sample_254_count_15": [2000, 1872],
+        "seed_1_sample_255_count_16": [2121, 1985],
+        "seed_2_sample_0_count_64": [7904, 7384],
+        "seed_2_sample_1_count_80": [9848, 9200],
+        "seed_2_sample_2_count_127": [15511, 14487],
+        "seed_2_sample_17_count_255": [30967, 28919],
+        "seed_2_sample_63_count_0": [205, 197],
+        "seed_2_sample_64_count_1": [326, 310],
+        "seed_2_sample_65_count_2": [447, 423],
+        "seed_2_sample_127_count_3": [568, 536],
+        "seed_2_sample_128_count_7": [1055, 991],
+        "seed_2_sample_129_count_15": [2031, 1903],
+        "seed_2_sample_159_count_16": [2136, 2000],
+        "seed_2_sample_160_count_17": [2255, 2111],
+        "seed_2_sample_161_count_31": [3948, 3692],
+        "seed_2_sample_192_count_48": [5990, 5598],
+        "seed_2_sample_254_count_64": [7912, 7392],
+        "seed_2_sample_255_count_80": [9846, 9198],
+        "seed_127_sample_0_count_1": [323, 307],
+        "seed_127_sample_1_count_2": [441, 417],
+        "seed_127_sample_2_count_3": [559, 527],
+        "seed_127_sample_17_count_7": [1034, 970],
+        "seed_127_sample_63_count_15": [2021, 1893],
+        "seed_127_sample_64_count_16": [2146, 2010],
+        "seed_127_sample_65_count_17": [2268, 2124],
+        "seed_127_sample_127_count_31": [3946, 3690],
+        "seed_127_sample_128_count_48": [5999, 5607],
+        "seed_127_sample_129_count_64": [7932, 7412],
+        "seed_127_sample_159_count_80": [9854, 9206],
+        "seed_127_sample_160_count_127": [15533, 14509],
+        "seed_127_sample_161_count_255": [30964, 28916],
+        "seed_127_sample_192_count_0": [205, 197],
+        "seed_127_sample_254_count_1": [327, 311],
+        "seed_127_sample_255_count_2": [445, 421],
+        "seed_128_sample_0_count_16": [2117, 1981],
+        "seed_128_sample_1_count_17": [2241, 2097],
+        "seed_128_sample_2_count_31": [3940, 3684],
+        "seed_128_sample_17_count_48": [5988, 5596],
+        "seed_128_sample_63_count_64": [7925, 7405],
+        "seed_128_sample_64_count_80": [9872, 9224],
+        "seed_128_sample_65_count_127": [15534, 14510],
+        "seed_128_sample_127_count_255": [30964, 28916],
+        "seed_128_sample_128_count_0": [205, 197],
+        "seed_128_sample_129_count_1": [326, 310],
+        "seed_128_sample_159_count_2": [448, 424],
+        "seed_128_sample_160_count_3": [571, 539],
+        "seed_128_sample_161_count_7": [1059, 995],
+        "seed_128_sample_192_count_15": [2007, 1879],
+        "seed_128_sample_254_count_16": [2121, 1985],
+        "seed_128_sample_255_count_17": [2242, 2098],
+        "seed_254_sample_0_count_80": [9845, 9197],
+        "seed_254_sample_1_count_127": [15510, 14486],
+        "seed_254_sample_2_count_255": [30963, 28915],
+        "seed_254_sample_17_count_0": [205, 197],
+        "seed_254_sample_63_count_1": [323, 307],
+        "seed_254_sample_64_count_2": [447, 423],
+        "seed_254_sample_65_count_3": [568, 536],
+        "seed_254_sample_127_count_7": [1055, 991],
+        "seed_254_sample_128_count_15": [2031, 1903],
+        "seed_254_sample_129_count_16": [2149, 2013],
+        "seed_254_sample_159_count_17": [2254, 2110],
+        "seed_254_sample_160_count_31": [3948, 3692],
+        "seed_254_sample_161_count_48": [5989, 5597],
+        "seed_254_sample_192_count_64": [7936, 7416],
+        "seed_254_sample_254_count_80": [9850, 9202],
+        "seed_254_sample_255_count_127": [15507, 14483],
+        "seed_255_sample_0_count_2": [441, 417],
+        "seed_255_sample_1_count_3": [559, 527],
+        "seed_255_sample_2_count_7": [1031, 967],
+        "seed_255_sample_17_count_15": [2002, 1874],
+        "seed_255_sample_63_count_16": [2143, 2007],
+        "seed_255_sample_64_count_17": [2268, 2124],
+        "seed_255_sample_65_count_31": [3946, 3690],
+        "seed_255_sample_127_count_48": [5998, 5606],
+        "seed_255_sample_128_count_64": [7932, 7412],
+        "seed_255_sample_129_count_80": [9851, 9203],
+        "seed_255_sample_159_count_127": [15536, 14512],
+        "seed_255_sample_160_count_255": [30964, 28916],
+        "seed_255_sample_161_count_0": [205, 197],
+        "seed_255_sample_192_count_1": [327, 311],
+        "seed_255_sample_254_count_2": [445, 421],
+        "seed_255_sample_255_count_3": [563, 531],
+        "seed_256_sample_0_count_17": [2238, 2094],
+        "seed_256_sample_1_count_31": [3940, 3684],
+        "seed_256_sample_2_count_48": [5984, 5592],
+        "seed_256_sample_17_count_64": [7907, 7387],
+        "seed_256_sample_63_count_80": [9869, 9221],
+        "seed_256_sample_64_count_127": [15533, 14509],
+        "seed_256_sample_65_count_255": [30967, 28919],
+        "seed_256_sample_127_count_0": [205, 197],
+        "seed_256_sample_128_count_1": [326, 310],
+        "seed_256_sample_129_count_2": [447, 423],
+        "seed_256_sample_159_count_3": [570, 538],
+        "seed_256_sample_160_count_7": [1059, 995],
+        "seed_256_sample_161_count_15": [2019, 1891],
+        "seed_256_sample_192_count_16": [2128, 1992],
+        "seed_256_sample_254_count_17": [2242, 2098],
+        "seed_256_sample_255_count_31": [3941, 3685],
+        "seed_257_sample_0_count_127": [15506, 14482],
+        "seed_257_sample_1_count_255": [30963, 28915],
+        "seed_257_sample_2_count_0": [205, 197],
+        "seed_257_sample_17_count_1": [323, 307],
+        "seed_257_sample_63_count_2": [444, 420],
+        "seed_257_sample_64_count_3": [568, 536],
+        "seed_257_sample_65_count_7": [1052, 988],
+        "seed_257_sample_127_count_15": [2031, 1903],
+        "seed_257_sample_128_count_16": [2149, 2013],
+        "seed_257_sample_129_count_17": [2267, 2123],
+        "seed_257_sample_159_count_31": [3947, 3691],
+        "seed_257_sample_160_count_48": [5993, 5601],
+        "seed_257_sample_161_count_64": [7932, 7412],
+        "seed_257_sample_192_count_80": [9848, 9200],
+        "seed_257_sample_254_count_127": [15508, 14484],
+        "seed_257_sample_255_count_255": [30963, 28915],
+        "seed_511_sample_0_count_3": [559, 527],
+        "seed_511_sample_1_count_7": [1031, 967],
+        "seed_511_sample_2_count_15": [1999, 1871],
+        "seed_511_sample_17_count_16": [2123, 1987],
+        "seed_511_sample_63_count_17": [2265, 2121],
+        "seed_511_sample_64_count_31": [3946, 3690],
+        "seed_511_sample_65_count_48": [6012, 5620],
+        "seed_511_sample_127_count_64": [7931, 7411],
+        "seed_511_sample_128_count_80": [9855, 9207],
+        "seed_511_sample_129_count_127": [15537, 14513],
+        "seed_511_sample_159_count_255": [30964, 28916],
+        "seed_511_sample_160_count_0": [205, 197],
+        "seed_511_sample_161_count_1": [327, 311],
+        "seed_511_sample_192_count_2": [449, 425],
+        "seed_511_sample_254_count_3": [563, 531],
+        "seed_511_sample_255_count_7": [1035, 971],
+        "seed_32767_sample_0_count_31": [3937, 3681],
+        "seed_32767_sample_1_count_48": [5983, 5591],
+        "seed_32767_sample_2_count_64": [7908, 7388],
+        "seed_32767_sample_17_count_80": [9850, 9202],
+        "seed_32767_sample_63_count_127": [15529, 14505],
+        "seed_32767_sample_64_count_255": [30967, 28919],
+        "seed_32767_sample_65_count_0": [205, 197],
+        "seed_32767_sample_127_count_1": [326, 310],
+        "seed_32767_sample_128_count_2": [447, 423],
+        "seed_32767_sample_129_count_3": [568, 536],
+        "seed_32767_sample_159_count_7": [1058, 994],
+        "seed_32767_sample_160_count_15": [2019, 1891],
+        "seed_32767_sample_161_count_16": [2137, 2001],
+        "seed_32767_sample_192_count_17": [2249, 2105],
+        "seed_32767_sample_254_count_31": [3941, 3685],
+        "seed_32767_sample_255_count_48": [5984, 5592],
+        "seed_32768_sample_0_count_255": [30963, 28915],
+        "seed_32768_sample_1_count_0": [205, 197],
+        "seed_32768_sample_2_count_1": [323, 307],
+        "seed_32768_sample_17_count_2": [441, 417],
+        "seed_32768_sample_63_count_3": [565, 533],
+        "seed_32768_sample_64_count_7": [1052, 988],
+        "seed_32768_sample_65_count_15": [2024, 1896],
+        "seed_32768_sample_127_count_16": [2149, 2013],
+        "seed_32768_sample_128_count_17": [2267, 2123],
+        "seed_32768_sample_129_count_31": [3946, 3690],
+        "seed_32768_sample_159_count_48": [5992, 5600],
+        "seed_32768_sample_160_count_64": [7936, 7416],
+        "seed_32768_sample_161_count_80": [9851, 9203],
+        "seed_32768_sample_192_count_127": [15517, 14493],
+        "seed_32768_sample_254_count_255": [30963, 28915],
+        "seed_32768_sample_255_count_0": [205, 197],
+        "seed_33023_sample_0_count_7": [1031, 967],
+        "seed_33023_sample_1_count_15": [1999, 1871],
+        "seed_33023_sample_2_count_16": [2120, 1984],
+        "seed_33023_sample_17_count_17": [2245, 2101],
+        "seed_33023_sample_63_count_31": [3943, 3687],
+        "seed_33023_sample_64_count_48": [6011, 5619],
+        "seed_33023_sample_65_count_64": [7929, 7409],
+        "seed_33023_sample_127_count_80": [9854, 9206],
+        "seed_33023_sample_128_count_127": [15541, 14517],
+        "seed_33023_sample_129_count_255": [30964, 28916],
+        "seed_33023_sample_159_count_0": [205, 197],
+        "seed_33023_sample_160_count_1": [327, 311],
+        "seed_33023_sample_161_count_2": [449, 425],
+        "seed_33023_sample_192_count_3": [571, 539],
+        "seed_33023_sample_254_count_7": [1035, 971],
+        "seed_33023_sample_255_count_15": [2000, 1872],
+        "seed_65280_sample_0_count_48": [5980, 5588],
+        "seed_65280_sample_1_count_64": [7907, 7387],
+        "seed_65280_sample_2_count_80": [9849, 9201],
+        "seed_65280_sample_17_count_127": [15509, 14485],
+        "seed_65280_sample_63_count_255": [30967, 28919],
+        "seed_65280_sample_64_count_0": [205, 197],
+        "seed_65280_sample_65_count_1": [326, 310],
+        "seed_65280_sample_127_count_2": [447, 423],
+        "seed_65280_sample_128_count_3": [568, 536],
+        "seed_65280_sample_129_count_7": [1055, 991],
+        "seed_65280_sample_159_count_15": [2018, 1890],
+        "seed_65280_sample_160_count_16": [2137, 2001],
+        "seed_65280_sample_161_count_17": [2255, 2111],
+        "seed_65280_sample_192_count_31": [3949, 3693],
+        "seed_65280_sample_254_count_48": [5984, 5592],
+        "seed_65280_sample_255_count_64": [7908, 7388],
+        "seed_65534_sample_0_count_0": [205, 197],
+        "seed_65534_sample_1_count_1": [323, 307],
+        "seed_65534_sample_2_count_2": [441, 417],
+        "seed_65534_sample_17_count_3": [559, 527],
+        "seed_65534_sample_63_count_7": [1049, 985],
+        "seed_65534_sample_64_count_15": [2024, 1896],
+        "seed_65534_sample_65_count_16": [2146, 2010],
+        "seed_65534_sample_127_count_17": [2267, 2123],
+        "seed_65534_sample_128_count_31": [3946, 3690],
+        "seed_65534_sample_129_count_48": [5999, 5607],
+        "seed_65534_sample_159_count_64": [7935, 7415],
+        "seed_65534_sample_160_count_80": [9855, 9207],
+        "seed_65534_sample_161_count_127": [15532, 14508],
+        "seed_65534_sample_192_count_255": [30963, 28915],
+        "seed_65534_sample_254_count_0": [205, 197],
+        "seed_65534_sample_255_count_1": [327, 311],
+        "seed_65535_sample_0_count_15": [1996, 1868],
+        "seed_65535_sample_1_count_16": [2120, 1984],
+        "seed_65535_sample_2_count_17": [2241, 2097],
+        "seed_65535_sample_17_count_31": [3937, 3681],
+        "seed_65535_sample_63_count_48": [6008, 5616],
+        "seed_65535_sample_64_count_64": [7928, 7408],
+        "seed_65535_sample_65_count_80": [9873, 9225],
+        "seed_65535_sample_127_count_127": [15540, 14516],
+        "seed_65535_sample_128_count_255": [30964, 28916],
+        "seed_65535_sample_129_count_0": [205, 197],
+        "seed_65535_sample_159_count_1": [326, 310],
+        "seed_65535_sample_160_count_2": [449, 425],
+        "seed_65535_sample_161_count_3": [571, 539],
+        "seed_65535_sample_192_count_7": [1059, 995],
+        "seed_65535_sample_254_count_15": [2000, 1872],
+        "seed_65535_sample_255_count_16": [2121, 1985],
+        "canonical_seed_0_sample_17_count_80": [9850, 9202]
+      }
+    },
+    {
+      "compiler": "zeropage-real-call-stack",
+      "workload": "branch",
+      "prg_bytes": [307, 301],
+      "cycles": [1376570, 1278742],
+      "working_ram": [16, 16],
+      "footprints": [
+        {
+          "software_stack": {
+            "base": 51200,
+            "capacity": 256
+          },
+          "software_stack_timed_write_ranges": [
+            [51200, 51203]
+          ],
+          "software_stack_written_high_water": 3,
+          "load_address": 2049,
+          "load_end_exclusive": 2354,
+          "prg_bytes": 307,
+          "loaded_ram_bytes": 305,
+          "timed_loaded_bytes_touched": 276,
+          "timed_loaded_bytes_written": 14,
+          "timed_zp_bytes": [
+            [247, 248],
+            [251, 253]
+          ],
+          "startup_zp_bytes": [
+            [247, 251]
+          ],
+          "teardown_zp_bytes": [],
+          "total_distinct_zp_bytes": 6,
+          "cpu_port_bytes_touched": [],
+          "mmio_bytes_touched": [],
+          "known_c64_workspace_touched": [],
+          "rom_stub_entry_addresses": [],
+          "ordinary_outside_loaded_timed_touched": [
+            [51200, 51203]
+          ],
+          "ordinary_outside_loaded_lifecycle_touched": [
+            [51200, 51203],
+            [52735, 52736],
+            [65532, 65534]
+          ],
+          "ordinary_outside_loaded_lifecycle_writes": [
+            [51200, 51203]
+          ],
+          "hardware_stack_addresses_touched": [
+            [497, 506]
+          ],
+          "harness_ports": [49408, 49424],
+          "harness_buffer_bytes_per_copy_case": 0,
+          "linker": {
+            "resident_working_bytes": 16,
+            "declared_ordinary_working_beyond_load": [],
+            "zero_page_policy": "compatibility default"
+          }
+        },
+        {
+          "software_stack": {
+            "base": 51200,
+            "capacity": 256
+          },
+          "software_stack_timed_write_ranges": [
+            [51200, 51203]
+          ],
+          "software_stack_written_high_water": 3,
+          "load_address": 2049,
+          "load_end_exclusive": 2348,
+          "prg_bytes": 301,
+          "loaded_ram_bytes": 299,
+          "timed_loaded_bytes_touched": 270,
+          "timed_loaded_bytes_written": 14,
+          "timed_zp_bytes": [
+            [247, 248],
+            [251, 253]
+          ],
+          "startup_zp_bytes": [
+            [247, 251]
+          ],
+          "teardown_zp_bytes": [],
+          "total_distinct_zp_bytes": 6,
+          "cpu_port_bytes_touched": [],
+          "mmio_bytes_touched": [],
+          "known_c64_workspace_touched": [],
+          "rom_stub_entry_addresses": [],
+          "ordinary_outside_loaded_timed_touched": [
+            [51200, 51203]
+          ],
+          "ordinary_outside_loaded_lifecycle_touched": [
+            [51200, 51203],
+            [52735, 52736],
+            [65532, 65534]
+          ],
+          "ordinary_outside_loaded_lifecycle_writes": [
+            [51200, 51203]
+          ],
+          "hardware_stack_addresses_touched": [
+            [497, 506]
+          ],
+          "harness_ports": [49408, 49424],
+          "harness_buffer_bytes_per_copy_case": 0,
+          "linker": {
+            "resident_working_bytes": 16,
+            "declared_ordinary_working_beyond_load": [],
+            "zero_page_policy": "compatibility default"
+          }
+        }
+      ],
+      "hardware_peak": [6, 6],
+      "regressions": {},
+      "source": "examples/benchmarks/calls/real_calls/branch_stack.zp64",
+      "source_sha256": "e077d7a3016888f2ef32a0ce5a86306da15db64be1b2808bf8fec7d60bd92058",
+      "prg_sha256": [
+        "4bcdca29e7c9b66e61c060c809fb6af9d311b9b88ad1fa24342efbc8c4977af5",
+        "520683eecb384b3292e033231ca2cf5fcf0d6c8040f6a495a532c1f0cd8d959f"
+      ],
+      "cases": 257,
+      "faster": 257,
+      "case_cycles_before_after": {
+        "seed_0_sample_0_count_0": [242, 238],
+        "seed_0_sample_1_count_1": [351, 339],
+        "seed_0_sample_2_count_2": [460, 440],
+        "seed_0_sample_17_count_3": [569, 541],
+        "seed_0_sample_63_count_7": [999, 939],
+        "seed_0_sample_64_count_15": [1866, 1742],
+        "seed_0_sample_65_count_16": [1975, 1843],
+        "seed_0_sample_127_count_17": [2091, 1951],
+        "seed_0_sample_128_count_31": [3608, 3356],
+        "seed_0_sample_129_count_48": [5460, 5072],
+        "seed_0_sample_159_count_64": [7196, 6680],
+        "seed_0_sample_160_count_80": [8936, 8292],
+        "seed_0_sample_161_count_127": [14042, 13022],
+        "seed_0_sample_192_count_255": [27941, 25897],
+        "seed_0_sample_254_count_0": [242, 238],
+        "seed_0_sample_255_count_1": [351, 339],
+        "seed_1_sample_0_count_15": [1870, 1746],
+        "seed_1_sample_1_count_16": [1977, 1845],
+        "seed_1_sample_2_count_17": [2085, 1945],
+        "seed_1_sample_17_count_31": [3611, 3359],
+        "seed_1_sample_63_count_48": [5453, 5065],
+        "seed_1_sample_64_count_64": [7189, 6673],
+        "seed_1_sample_65_count_80": [8930, 8286],
+        "seed_1_sample_127_count_127": [14038, 13018],
+        "seed_1_sample_128_count_255": [27942, 25898],
+        "seed_1_sample_129_count_0": [242, 238],
+        "seed_1_sample_159_count_1": [350, 338],
+        "seed_1_sample_160_count_2": [460, 440],
+        "seed_1_sample_161_count_3": [569, 541],
+        "seed_1_sample_192_count_7": [1005, 945],
+        "seed_1_sample_254_count_15": [1870, 1746],
+        "seed_1_sample_255_count_16": [1978, 1846],
+        "seed_2_sample_0_count_64": [7197, 6681],
+        "seed_2_sample_1_count_80": [8929, 8285],
+        "seed_2_sample_2_count_127": [14037, 13017],
+        "seed_2_sample_17_count_255": [27941, 25897],
+        "seed_2_sample_63_count_0": [242, 238],
+        "seed_2_sample_64_count_1": [350, 338],
+        "seed_2_sample_65_count_2": [458, 438],
+        "seed_2_sample_127_count_3": [566, 538],
+        "seed_2_sample_128_count_7": [1001, 941],
+        "seed_2_sample_129_count_15": [1873, 1749],
+        "seed_2_sample_159_count_16": [1985, 1853],
+        "seed_2_sample_160_count_17": [2095, 1955],
+        "seed_2_sample_161_count_31": [3610, 3358],
+        "seed_2_sample_192_count_48": [5459, 5071],
+        "seed_2_sample_254_count_64": [7197, 6681],
+        "seed_2_sample_255_count_80": [8931, 8287],
+        "seed_127_sample_0_count_1": [351, 339],
+        "seed_127_sample_1_count_2": [460, 440],
+        "seed_127_sample_2_count_3": [569, 541],
+        "seed_127_sample_17_count_7": [1004, 944],
+        "seed_127_sample_63_count_15": [1867, 1743],
+        "seed_127_sample_64_count_16": [1975, 1843],
+        "seed_127_sample_65_count_17": [2084, 1944],
+        "seed_127_sample_127_count_31": [3608, 3356],
+        "seed_127_sample_128_count_48": [5460, 5072],
+        "seed_127_sample_129_count_64": [7193, 6677],
+        "seed_127_sample_159_count_80": [8935, 8291],
+        "seed_127_sample_160_count_127": [14043, 13023],
+        "seed_127_sample_161_count_255": [27942, 25898],
+        "seed_127_sample_192_count_0": [242, 238],
+        "seed_127_sample_254_count_1": [351, 339],
+        "seed_127_sample_255_count_2": [460, 440],
+        "seed_128_sample_0_count_16": [1978, 1846],
+        "seed_128_sample_1_count_17": [2085, 1945],
+        "seed_128_sample_2_count_31": [3610, 3358],
+        "seed_128_sample_17_count_48": [5453, 5065],
+        "seed_128_sample_63_count_64": [7190, 6674],
+        "seed_128_sample_64_count_80": [8929, 8285],
+        "seed_128_sample_65_count_127": [14032, 13012],
+        "seed_128_sample_127_count_255": [27942, 25898],
+        "seed_128_sample_128_count_0": [242, 238],
+        "seed_128_sample_129_count_1": [350, 338],
+        "seed_128_sample_159_count_2": [459, 439],
+        "seed_128_sample_160_count_3": [569, 541],
+        "seed_128_sample_161_count_7": [1005, 945],
+        "seed_128_sample_192_count_15": [1877, 1753],
+        "seed_128_sample_254_count_16": [1978, 1846],
+        "seed_128_sample_255_count_17": [2086, 1946],
+        "seed_254_sample_0_count_80": [8930, 8286],
+        "seed_254_sample_1_count_127": [14036, 13016],
+        "seed_254_sample_2_count_255": [27941, 25897],
+        "seed_254_sample_17_count_0": [242, 238],
+        "seed_254_sample_63_count_1": [351, 339],
+        "seed_254_sample_64_count_2": [458, 438],
+        "seed_254_sample_65_count_3": [566, 538],
+        "seed_254_sample_127_count_7": [1001, 941],
+        "seed_254_sample_128_count_15": [1873, 1749],
+        "seed_254_sample_129_count_16": [1982, 1850],
+        "seed_254_sample_159_count_17": [2094, 1954],
+        "seed_254_sample_160_count_31": [3610, 3358],
+        "seed_254_sample_161_count_48": [5462, 5074],
+        "seed_254_sample_192_count_64": [7197, 6681],
+        "seed_254_sample_254_count_80": [8931, 8287],
+        "seed_254_sample_255_count_127": [14037, 13017],
+        "seed_255_sample_0_count_2": [460, 440],
+        "seed_255_sample_1_count_3": [569, 541],
+        "seed_255_sample_2_count_7": [1005, 945],
+        "seed_255_sample_17_count_15": [1868, 1744],
+        "seed_255_sample_63_count_16": [1976, 1844],
+        "seed_255_sample_64_count_17": [2084, 1944],
+        "seed_255_sample_65_count_31": [3608, 3356],
+        "seed_255_sample_127_count_48": [5459, 5071],
+        "seed_255_sample_128_count_64": [7193, 6677],
+        "seed_255_sample_129_count_80": [8936, 8292],
+        "seed_255_sample_159_count_127": [14042, 13022],
+        "seed_255_sample_160_count_255": [27942, 25898],
+        "seed_255_sample_161_count_0": [242, 238],
+        "seed_255_sample_192_count_1": [351, 339],
+        "seed_255_sample_254_count_2": [460, 440],
+        "seed_255_sample_255_count_3": [569, 541],
+        "seed_256_sample_0_count_17": [2086, 1946],
+        "seed_256_sample_1_count_31": [3610, 3358],
+        "seed_256_sample_2_count_48": [5453, 5065],
+        "seed_256_sample_17_count_64": [7196, 6680],
+        "seed_256_sample_63_count_80": [8930, 8286],
+        "seed_256_sample_64_count_127": [14031, 13011],
+        "seed_256_sample_65_count_255": [27941, 25897],
+        "seed_256_sample_127_count_0": [242, 238],
+        "seed_256_sample_128_count_1": [350, 338],
+        "seed_256_sample_129_count_2": [458, 438],
+        "seed_256_sample_159_count_3": [568, 540],
+        "seed_256_sample_160_count_7": [1005, 945],
+        "seed_256_sample_161_count_15": [1877, 1753],
+        "seed_256_sample_192_count_16": [1985, 1853],
+        "seed_256_sample_254_count_17": [2086, 1946],
+        "seed_256_sample_255_count_31": [3611, 3359],
+        "seed_257_sample_0_count_127": [14036, 13016],
+        "seed_257_sample_1_count_255": [27941, 25897],
+        "seed_257_sample_2_count_0": [242, 238],
+        "seed_257_sample_17_count_1": [351, 339],
+        "seed_257_sample_63_count_2": [459, 439],
+        "seed_257_sample_64_count_3": [566, 538],
+        "seed_257_sample_65_count_7": [998, 938],
+        "seed_257_sample_127_count_15": [1873, 1749],
+        "seed_257_sample_128_count_16": [1982, 1850],
+        "seed_257_sample_129_count_17": [2091, 1951],
+        "seed_257_sample_159_count_31": [3609, 3357],
+        "seed_257_sample_160_count_48": [5462, 5074],
+        "seed_257_sample_161_count_64": [7197, 6681],
+        "seed_257_sample_192_count_80": [8933, 8289],
+        "seed_257_sample_254_count_127": [14038, 13018],
+        "seed_257_sample_255_count_255": [27941, 25897],
+        "seed_511_sample_0_count_3": [569, 541],
+        "seed_511_sample_1_count_7": [1005, 945],
+        "seed_511_sample_2_count_15": [1869, 1745],
+        "seed_511_sample_17_count_16": [1976, 1844],
+        "seed_511_sample_63_count_17": [2085, 1945],
+        "seed_511_sample_64_count_31": [3608, 3356],
+        "seed_511_sample_65_count_48": [5453, 5065],
+        "seed_511_sample_127_count_64": [7192, 6676],
+        "seed_511_sample_128_count_80": [8936, 8292],
+        "seed_511_sample_129_count_127": [14039, 13019],
+        "seed_511_sample_159_count_255": [27942, 25898],
+        "seed_511_sample_160_count_0": [242, 238],
+        "seed_511_sample_161_count_1": [351, 339],
+        "seed_511_sample_192_count_2": [460, 440],
+        "seed_511_sample_254_count_3": [569, 541],
+        "seed_511_sample_255_count_7": [1005, 945],
+        "seed_32767_sample_0_count_31": [3611, 3359],
+        "seed_32767_sample_1_count_48": [5452, 5064],
+        "seed_32767_sample_2_count_64": [7197, 6681],
+        "seed_32767_sample_17_count_80": [8931, 8287],
+        "seed_32767_sample_63_count_127": [14031, 13011],
+        "seed_32767_sample_64_count_255": [27941, 25897],
+        "seed_32767_sample_65_count_0": [242, 238],
+        "seed_32767_sample_127_count_1": [350, 338],
+        "seed_32767_sample_128_count_2": [458, 438],
+        "seed_32767_sample_129_count_3": [566, 538],
+        "seed_32767_sample_159_count_7": [1004, 944],
+        "seed_32767_sample_160_count_15": [1877, 1753],
+        "seed_32767_sample_161_count_16": [1986, 1854],
+        "seed_32767_sample_192_count_17": [2093, 1953],
+        "seed_32767_sample_254_count_31": [3611, 3359],
+        "seed_32767_sample_255_count_48": [5453, 5065],
+        "seed_32768_sample_0_count_255": [27941, 25897],
+        "seed_32768_sample_1_count_0": [242, 238],
+        "seed_32768_sample_2_count_1": [351, 339],
+        "seed_32768_sample_17_count_2": [460, 440],
+        "seed_32768_sample_63_count_3": [567, 539],
+        "seed_32768_sample_64_count_7": [998, 938],
+        "seed_32768_sample_65_count_15": [1866, 1742],
+        "seed_32768_sample_127_count_16": [1982, 1850],
+        "seed_32768_sample_128_count_17": [2091, 1951],
+        "seed_32768_sample_129_count_31": [3608, 3356],
+        "seed_32768_sample_159_count_48": [5461, 5073],
+        "seed_32768_sample_160_count_64": [7197, 6681],
+        "seed_32768_sample_161_count_80": [8936, 8292],
+        "seed_32768_sample_192_count_127": [14043, 13023],
+        "seed_32768_sample_254_count_255": [27941, 25897],
+        "seed_32768_sample_255_count_0": [242, 238],
+        "seed_33023_sample_0_count_7": [1005, 945],
+        "seed_33023_sample_1_count_15": [1869, 1745],
+        "seed_33023_sample_2_count_16": [1977, 1845],
+        "seed_33023_sample_17_count_17": [2085, 1945],
+        "seed_33023_sample_63_count_31": [3609, 3357],
+        "seed_33023_sample_64_count_48": [5452, 5064],
+        "seed_33023_sample_65_count_64": [7190, 6674],
+        "seed_33023_sample_127_count_80": [8935, 8291],
+        "seed_33023_sample_128_count_127": [14039, 13019],
+        "seed_33023_sample_129_count_255": [27942, 25898],
+        "seed_33023_sample_159_count_0": [242, 238],
+        "seed_33023_sample_160_count_1": [351, 339],
+        "seed_33023_sample_161_count_2": [460, 440],
+        "seed_33023_sample_192_count_3": [569, 541],
+        "seed_33023_sample_254_count_7": [1005, 945],
+        "seed_33023_sample_255_count_15": [1870, 1746],
+        "seed_65280_sample_0_count_48": [5453, 5065],
+        "seed_65280_sample_1_count_64": [7196, 6680],
+        "seed_65280_sample_2_count_80": [8930, 8286],
+        "seed_65280_sample_17_count_127": [14035, 13015],
+        "seed_65280_sample_63_count_255": [27941, 25897],
+        "seed_65280_sample_64_count_0": [242, 238],
+        "seed_65280_sample_65_count_1": [350, 338],
+        "seed_65280_sample_127_count_2": [458, 438],
+        "seed_65280_sample_128_count_3": [566, 538],
+        "seed_65280_sample_129_count_7": [1001, 941],
+        "seed_65280_sample_159_count_15": [1876, 1752],
+        "seed_65280_sample_160_count_16": [1986, 1854],
+        "seed_65280_sample_161_count_17": [2095, 1955],
+        "seed_65280_sample_192_count_31": [3611, 3359],
+        "seed_65280_sample_254_count_48": [5453, 5065],
+        "seed_65280_sample_255_count_64": [7197, 6681],
+        "seed_65534_sample_0_count_0": [242, 238],
+        "seed_65534_sample_1_count_1": [351, 339],
+        "seed_65534_sample_2_count_2": [460, 440],
+        "seed_65534_sample_17_count_3": [569, 541],
+        "seed_65534_sample_63_count_7": [999, 939],
+        "seed_65534_sample_64_count_15": [1866, 1742],
+        "seed_65534_sample_65_count_16": [1975, 1843],
+        "seed_65534_sample_127_count_17": [2091, 1951],
+        "seed_65534_sample_128_count_31": [3608, 3356],
+        "seed_65534_sample_129_count_48": [5460, 5072],
+        "seed_65534_sample_159_count_64": [7196, 6680],
+        "seed_65534_sample_160_count_80": [8936, 8292],
+        "seed_65534_sample_161_count_127": [14042, 13022],
+        "seed_65534_sample_192_count_255": [27941, 25897],
+        "seed_65534_sample_254_count_0": [242, 238],
+        "seed_65534_sample_255_count_1": [351, 339],
+        "seed_65535_sample_0_count_15": [1870, 1746],
+        "seed_65535_sample_1_count_16": [1977, 1845],
+        "seed_65535_sample_2_count_17": [2085, 1945],
+        "seed_65535_sample_17_count_31": [3611, 3359],
+        "seed_65535_sample_63_count_48": [5453, 5065],
+        "seed_65535_sample_64_count_64": [7189, 6673],
+        "seed_65535_sample_65_count_80": [8930, 8286],
+        "seed_65535_sample_127_count_127": [14038, 13018],
+        "seed_65535_sample_128_count_255": [27942, 25898],
+        "seed_65535_sample_129_count_0": [242, 238],
+        "seed_65535_sample_159_count_1": [350, 338],
+        "seed_65535_sample_160_count_2": [460, 440],
+        "seed_65535_sample_161_count_3": [569, 541],
+        "seed_65535_sample_192_count_7": [1005, 945],
+        "seed_65535_sample_254_count_15": [1870, 1746],
+        "seed_65535_sample_255_count_16": [1978, 1846],
+        "canonical_seed_0_sample_17_count_80": [8931, 8287]
+      }
+    },
+    {
+      "compiler": "zeropage-real-call-static",
+      "workload": "leaf",
+      "prg_bytes": [358, 358],
+      "cycles": [122953, 122953],
+      "working_ram": [17, 17],
+      "footprints": [
+        {
+          "software_stack": null,
+          "software_stack_timed_write_ranges": [],
+          "software_stack_written_high_water": 0,
+          "load_address": 2049,
+          "load_end_exclusive": 2405,
+          "prg_bytes": 358,
+          "loaded_ram_bytes": 356,
+          "timed_loaded_bytes_touched": 340,
+          "timed_loaded_bytes_written": 16,
+          "timed_zp_bytes": [
+            [251, 253]
+          ],
+          "startup_zp_bytes": [],
+          "teardown_zp_bytes": [],
+          "total_distinct_zp_bytes": 2,
+          "cpu_port_bytes_touched": [],
+          "mmio_bytes_touched": [],
+          "known_c64_workspace_touched": [],
+          "rom_stub_entry_addresses": [],
+          "ordinary_outside_loaded_timed_touched": [],
+          "ordinary_outside_loaded_lifecycle_touched": [
+            [52735, 52736],
+            [65532, 65534]
+          ],
+          "ordinary_outside_loaded_lifecycle_writes": [],
+          "hardware_stack_addresses_touched": [
+            [497, 506]
+          ],
+          "harness_ports": [49408, 49424],
+          "harness_buffer_bytes_per_copy_case": 0,
+          "linker": {
+            "resident_working_bytes": 17,
+            "declared_ordinary_working_beyond_load": [],
+            "zero_page_policy": "compatibility default"
+          }
+        },
+        {
+          "software_stack": null,
+          "software_stack_timed_write_ranges": [],
+          "software_stack_written_high_water": 0,
+          "load_address": 2049,
+          "load_end_exclusive": 2405,
+          "prg_bytes": 358,
+          "loaded_ram_bytes": 356,
+          "timed_loaded_bytes_touched": 340,
+          "timed_loaded_bytes_written": 16,
+          "timed_zp_bytes": [
+            [251, 253]
+          ],
+          "startup_zp_bytes": [],
+          "teardown_zp_bytes": [],
+          "total_distinct_zp_bytes": 2,
+          "cpu_port_bytes_touched": [],
+          "mmio_bytes_touched": [],
+          "known_c64_workspace_touched": [],
+          "rom_stub_entry_addresses": [],
+          "ordinary_outside_loaded_timed_touched": [],
+          "ordinary_outside_loaded_lifecycle_touched": [
+            [52735, 52736],
+            [65532, 65534]
+          ],
+          "ordinary_outside_loaded_lifecycle_writes": [],
+          "hardware_stack_addresses_touched": [
+            [497, 506]
+          ],
+          "harness_ports": [49408, 49424],
+          "harness_buffer_bytes_per_copy_case": 0,
+          "linker": {
+            "resident_working_bytes": 17,
+            "declared_ordinary_working_beyond_load": [],
+            "zero_page_policy": "compatibility default"
+          }
+        }
+      ],
+      "hardware_peak": [6, 6],
+      "regressions": {},
+      "source": "examples/benchmarks/calls/real_calls/leaf_static.zp64",
+      "source_sha256": "8edce73a4e31863b7849e40a98c3bb82f63998a0a83e70124c601b6b74e2491a",
+      "prg_sha256": [
+        "2f197876fcb751a2d8b773d9da9373be6eca7f15fa5c70fb5c1cba7ac07d25c5",
+        "2f197876fcb751a2d8b773d9da9373be6eca7f15fa5c70fb5c1cba7ac07d25c5"
+      ],
+      "cases": 225,
+      "faster": 0
+    },
+    {
+      "compiler": "zeropage-real-call-stack",
+      "workload": "leaf",
+      "prg_bytes": [382, 382],
+      "cycles": [130861, 130861],
+      "working_ram": [13, 13],
+      "footprints": [
+        {
+          "software_stack": {
+            "base": 51200,
+            "capacity": 256
+          },
+          "software_stack_timed_write_ranges": [
+            [51200, 51204]
+          ],
+          "software_stack_written_high_water": 4,
+          "load_address": 2049,
+          "load_end_exclusive": 2429,
+          "prg_bytes": 382,
+          "loaded_ram_bytes": 380,
+          "timed_loaded_bytes_touched": 352,
+          "timed_loaded_bytes_written": 12,
+          "timed_zp_bytes": [
+            [247, 248],
+            [251, 253]
+          ],
+          "startup_zp_bytes": [
+            [247, 251]
+          ],
+          "teardown_zp_bytes": [],
+          "total_distinct_zp_bytes": 6,
+          "cpu_port_bytes_touched": [],
+          "mmio_bytes_touched": [],
+          "known_c64_workspace_touched": [],
+          "rom_stub_entry_addresses": [],
+          "ordinary_outside_loaded_timed_touched": [
+            [51200, 51204]
+          ],
+          "ordinary_outside_loaded_lifecycle_touched": [
+            [51200, 51204],
+            [52735, 52736],
+            [65532, 65534]
+          ],
+          "ordinary_outside_loaded_lifecycle_writes": [
+            [51200, 51204]
+          ],
+          "hardware_stack_addresses_touched": [
+            [497, 506]
+          ],
+          "harness_ports": [49408, 49424],
+          "harness_buffer_bytes_per_copy_case": 0,
+          "linker": {
+            "resident_working_bytes": 13,
+            "declared_ordinary_working_beyond_load": [],
+            "zero_page_policy": "compatibility default"
+          }
+        },
+        {
+          "software_stack": {
+            "base": 51200,
+            "capacity": 256
+          },
+          "software_stack_timed_write_ranges": [
+            [51200, 51204]
+          ],
+          "software_stack_written_high_water": 4,
+          "load_address": 2049,
+          "load_end_exclusive": 2429,
+          "prg_bytes": 382,
+          "loaded_ram_bytes": 380,
+          "timed_loaded_bytes_touched": 352,
+          "timed_loaded_bytes_written": 12,
+          "timed_zp_bytes": [
+            [247, 248],
+            [251, 253]
+          ],
+          "startup_zp_bytes": [
+            [247, 251]
+          ],
+          "teardown_zp_bytes": [],
+          "total_distinct_zp_bytes": 6,
+          "cpu_port_bytes_touched": [],
+          "mmio_bytes_touched": [],
+          "known_c64_workspace_touched": [],
+          "rom_stub_entry_addresses": [],
+          "ordinary_outside_loaded_timed_touched": [
+            [51200, 51204]
+          ],
+          "ordinary_outside_loaded_lifecycle_touched": [
+            [51200, 51204],
+            [52735, 52736],
+            [65532, 65534]
+          ],
+          "ordinary_outside_loaded_lifecycle_writes": [
+            [51200, 51204]
+          ],
+          "hardware_stack_addresses_touched": [
+            [497, 506]
+          ],
+          "harness_ports": [49408, 49424],
+          "harness_buffer_bytes_per_copy_case": 0,
+          "linker": {
+            "resident_working_bytes": 13,
+            "declared_ordinary_working_beyond_load": [],
+            "zero_page_policy": "compatibility default"
+          }
+        }
+      ],
+      "hardware_peak": [6, 6],
+      "regressions": {},
+      "source": "examples/benchmarks/calls/real_calls/leaf_stack.zp64",
+      "source_sha256": "81b5537d30cf981912dbe2ab068dc81cbb37cde53796edb1f40f96f05f3b097a",
+      "prg_sha256": [
+        "3579c5403b1213fc3483d1b948bb1b39e3061ca8c856e8a51e1dbfd8d1200536",
+        "3579c5403b1213fc3483d1b948bb1b39e3061ca8c856e8a51e1dbfd8d1200536"
+      ],
+      "cases": 225,
+      "faster": 0
+    },
+    {
+      "compiler": "zeropage-real-call-static",
+      "workload": "nested",
+      "prg_bytes": [447, 447],
+      "cycles": [138290, 138290],
+      "working_ram": [23, 23],
+      "footprints": [
+        {
+          "software_stack": null,
+          "software_stack_timed_write_ranges": [],
+          "software_stack_written_high_water": 0,
+          "load_address": 2049,
+          "load_end_exclusive": 2494,
+          "prg_bytes": 447,
+          "loaded_ram_bytes": 445,
+          "timed_loaded_bytes_touched": 430,
+          "timed_loaded_bytes_written": 22,
+          "timed_zp_bytes": [
+            [251, 253]
+          ],
+          "startup_zp_bytes": [],
+          "teardown_zp_bytes": [],
+          "total_distinct_zp_bytes": 2,
+          "cpu_port_bytes_touched": [],
+          "mmio_bytes_touched": [],
+          "known_c64_workspace_touched": [],
+          "rom_stub_entry_addresses": [],
+          "ordinary_outside_loaded_timed_touched": [
+            [2551, 2552]
+          ],
+          "ordinary_outside_loaded_lifecycle_touched": [
+            [2551, 2552],
+            [52735, 52736],
+            [65532, 65534]
+          ],
+          "ordinary_outside_loaded_lifecycle_writes": [],
+          "hardware_stack_addresses_touched": [
+            [495, 506]
+          ],
+          "harness_ports": [49408, 49424],
+          "harness_buffer_bytes_per_copy_case": 0,
+          "linker": {
+            "resident_working_bytes": 23,
+            "declared_ordinary_working_beyond_load": [],
+            "zero_page_policy": "compatibility default"
+          }
+        },
+        {
+          "software_stack": null,
+          "software_stack_timed_write_ranges": [],
+          "software_stack_written_high_water": 0,
+          "load_address": 2049,
+          "load_end_exclusive": 2494,
+          "prg_bytes": 447,
+          "loaded_ram_bytes": 445,
+          "timed_loaded_bytes_touched": 430,
+          "timed_loaded_bytes_written": 22,
+          "timed_zp_bytes": [
+            [251, 253]
+          ],
+          "startup_zp_bytes": [],
+          "teardown_zp_bytes": [],
+          "total_distinct_zp_bytes": 2,
+          "cpu_port_bytes_touched": [],
+          "mmio_bytes_touched": [],
+          "known_c64_workspace_touched": [],
+          "rom_stub_entry_addresses": [],
+          "ordinary_outside_loaded_timed_touched": [
+            [2551, 2552]
+          ],
+          "ordinary_outside_loaded_lifecycle_touched": [
+            [2551, 2552],
+            [52735, 52736],
+            [65532, 65534]
+          ],
+          "ordinary_outside_loaded_lifecycle_writes": [],
+          "hardware_stack_addresses_touched": [
+            [495, 506]
+          ],
+          "harness_ports": [49408, 49424],
+          "harness_buffer_bytes_per_copy_case": 0,
+          "linker": {
+            "resident_working_bytes": 23,
+            "declared_ordinary_working_beyond_load": [],
+            "zero_page_policy": "compatibility default"
+          }
+        }
+      ],
+      "hardware_peak": [9, 9],
+      "regressions": {},
+      "source": "examples/benchmarks/calls/real_calls/nested_static.zp64",
+      "source_sha256": "80eda9e2e4ada5bec54614deefdc3d3e06a6e2bf7613b0151976531613814212",
+      "prg_sha256": [
+        "ed8024aab0d91314a5b8adba71605923c96066db835051932444dc059cd225de",
+        "ed8024aab0d91314a5b8adba71605923c96066db835051932444dc059cd225de"
+      ],
+      "cases": 225,
+      "faster": 0
+    },
+    {
+      "compiler": "zeropage-real-call-stack",
+      "workload": "nested",
+      "prg_bytes": [475, 475],
+      "cycles": [143260, 143260],
+      "working_ram": [13, 13],
+      "footprints": [
+        {
+          "software_stack": {
+            "base": 51200,
+            "capacity": 256
+          },
+          "software_stack_timed_write_ranges": [
+            [51200, 51204],
+            [51212, 51216]
+          ],
+          "software_stack_written_high_water": 16,
+          "load_address": 2049,
+          "load_end_exclusive": 2522,
+          "prg_bytes": 475,
+          "loaded_ram_bytes": 473,
+          "timed_loaded_bytes_touched": 442,
+          "timed_loaded_bytes_written": 12,
+          "timed_zp_bytes": [
+            [247, 248],
+            [249, 250],
+            [251, 253]
+          ],
+          "startup_zp_bytes": [
+            [247, 251]
+          ],
+          "teardown_zp_bytes": [],
+          "total_distinct_zp_bytes": 6,
+          "cpu_port_bytes_touched": [],
+          "mmio_bytes_touched": [],
+          "known_c64_workspace_touched": [],
+          "rom_stub_entry_addresses": [],
+          "ordinary_outside_loaded_timed_touched": [
+            [51200, 51204],
+            [51212, 51216]
+          ],
+          "ordinary_outside_loaded_lifecycle_touched": [
+            [51200, 51204],
+            [51212, 51216],
+            [52735, 52736],
+            [65532, 65534]
+          ],
+          "ordinary_outside_loaded_lifecycle_writes": [
+            [51200, 51204],
+            [51212, 51216]
+          ],
+          "hardware_stack_addresses_touched": [
+            [495, 506]
+          ],
+          "harness_ports": [49408, 49424],
+          "harness_buffer_bytes_per_copy_case": 0,
+          "linker": {
+            "resident_working_bytes": 13,
+            "declared_ordinary_working_beyond_load": [],
+            "zero_page_policy": "compatibility default"
+          }
+        },
+        {
+          "software_stack": {
+            "base": 51200,
+            "capacity": 256
+          },
+          "software_stack_timed_write_ranges": [
+            [51200, 51204],
+            [51212, 51216]
+          ],
+          "software_stack_written_high_water": 16,
+          "load_address": 2049,
+          "load_end_exclusive": 2522,
+          "prg_bytes": 475,
+          "loaded_ram_bytes": 473,
+          "timed_loaded_bytes_touched": 442,
+          "timed_loaded_bytes_written": 12,
+          "timed_zp_bytes": [
+            [247, 248],
+            [249, 250],
+            [251, 253]
+          ],
+          "startup_zp_bytes": [
+            [247, 251]
+          ],
+          "teardown_zp_bytes": [],
+          "total_distinct_zp_bytes": 6,
+          "cpu_port_bytes_touched": [],
+          "mmio_bytes_touched": [],
+          "known_c64_workspace_touched": [],
+          "rom_stub_entry_addresses": [],
+          "ordinary_outside_loaded_timed_touched": [
+            [51200, 51204],
+            [51212, 51216]
+          ],
+          "ordinary_outside_loaded_lifecycle_touched": [
+            [51200, 51204],
+            [51212, 51216],
+            [52735, 52736],
+            [65532, 65534]
+          ],
+          "ordinary_outside_loaded_lifecycle_writes": [
+            [51200, 51204],
+            [51212, 51216]
+          ],
+          "hardware_stack_addresses_touched": [
+            [495, 506]
+          ],
+          "harness_ports": [49408, 49424],
+          "harness_buffer_bytes_per_copy_case": 0,
+          "linker": {
+            "resident_working_bytes": 13,
+            "declared_ordinary_working_beyond_load": [],
+            "zero_page_policy": "compatibility default"
+          }
+        }
+      ],
+      "hardware_peak": [8, 8],
+      "regressions": {},
+      "source": "examples/benchmarks/calls/real_calls/nested_stack.zp64",
+      "source_sha256": "4d8bd2d432447804160599827d26dea07384fa226e122dc6398093518cf8c17e",
+      "prg_sha256": [
+        "10383e24084c71520efe458a6daf4e838448584a6e42fbdea86a5954580f8882",
+        "10383e24084c71520efe458a6daf4e838448584a6e42fbdea86a5954580f8882"
+      ],
+      "cases": 225,
+      "faster": 0
+    },
+    {
+      "compiler": "zeropage-word-context-static",
+      "workload": "word_sum",
+      "prg_bytes": [318, 318],
+      "cycles": [3384736, 3384736],
+      "working_ram": [21, 21],
+      "footprints": [
+        {
+          "software_stack": null,
+          "software_stack_timed_write_ranges": [],
+          "software_stack_written_high_water": 0,
+          "load_address": 2049,
+          "load_end_exclusive": 2365,
+          "prg_bytes": 318,
+          "loaded_ram_bytes": 316,
+          "timed_loaded_bytes_touched": 299,
+          "timed_loaded_bytes_written": 20,
+          "timed_zp_bytes": [
+            [251, 253]
+          ],
+          "startup_zp_bytes": [],
+          "teardown_zp_bytes": [],
+          "total_distinct_zp_bytes": 2,
+          "cpu_port_bytes_touched": [],
+          "mmio_bytes_touched": [],
+          "known_c64_workspace_touched": [],
+          "rom_stub_entry_addresses": [],
+          "ordinary_outside_loaded_timed_touched": [],
+          "ordinary_outside_loaded_lifecycle_touched": [
+            [52735, 52736],
+            [65532, 65534]
+          ],
+          "ordinary_outside_loaded_lifecycle_writes": [],
+          "hardware_stack_addresses_touched": [
+            [495, 506]
+          ],
+          "harness_ports": [49408, 49424],
+          "harness_buffer_bytes_per_copy_case": 0,
+          "linker": {
+            "resident_working_bytes": 21,
+            "declared_ordinary_working_beyond_load": [],
+            "zero_page_policy": "compatibility default"
+          }
+        },
+        {
+          "software_stack": null,
+          "software_stack_timed_write_ranges": [],
+          "software_stack_written_high_water": 0,
+          "load_address": 2049,
+          "load_end_exclusive": 2365,
+          "prg_bytes": 318,
+          "loaded_ram_bytes": 316,
+          "timed_loaded_bytes_touched": 299,
+          "timed_loaded_bytes_written": 20,
+          "timed_zp_bytes": [
+            [251, 253]
+          ],
+          "startup_zp_bytes": [],
+          "teardown_zp_bytes": [],
+          "total_distinct_zp_bytes": 2,
+          "cpu_port_bytes_touched": [],
+          "mmio_bytes_touched": [],
+          "known_c64_workspace_touched": [],
+          "rom_stub_entry_addresses": [],
+          "ordinary_outside_loaded_timed_touched": [],
+          "ordinary_outside_loaded_lifecycle_touched": [
+            [52735, 52736],
+            [65532, 65534]
+          ],
+          "ordinary_outside_loaded_lifecycle_writes": [],
+          "hardware_stack_addresses_touched": [
+            [495, 506]
+          ],
+          "harness_ports": [49408, 49424],
+          "harness_buffer_bytes_per_copy_case": 0,
+          "linker": {
+            "resident_working_bytes": 21,
+            "declared_ordinary_working_beyond_load": [],
+            "zero_page_policy": "compatibility default"
+          }
+        }
+      ],
+      "hardware_peak": [9, 9],
+      "regressions": {},
+      "source": "examples/benchmarks/calls/word_sum_static.zp64",
+      "source_sha256": "a74c5a6db2d21a6d9e3cf8814c6523f1a43d32ca58a9154d1c8487c4913eaf1e",
+      "prg_sha256": [
+        "ac6848de1622f01c1f8bc12c632cc6edb9a6add237d0d1995b77b2d1ab009a94",
+        "ac6848de1622f01c1f8bc12c632cc6edb9a6add237d0d1995b77b2d1ab009a94"
+      ],
+      "cases": 224,
+      "faster": 0
+    },
+    {
+      "compiler": "zeropage-word-context-stack",
+      "workload": "word_sum",
+      "prg_bytes": [404, 404],
+      "cycles": [4733440, 4733440],
+      "working_ram": [13, 13],
+      "footprints": [
+        {
+          "software_stack": {
+            "base": 51200,
+            "capacity": 256,
+            "zp_sp": 247,
+            "zp_fp": 249
+          },
+          "software_stack_timed_write_ranges": [
+            [51200, 51214]
+          ],
+          "software_stack_written_high_water": 14,
+          "load_address": 2049,
+          "load_end_exclusive": 2451,
+          "prg_bytes": 404,
+          "loaded_ram_bytes": 402,
+          "timed_loaded_bytes_touched": 372,
+          "timed_loaded_bytes_written": 12,
+          "timed_zp_bytes": [
+            [247, 248],
+            [249, 253]
+          ],
+          "startup_zp_bytes": [
+            [247, 251]
+          ],
+          "teardown_zp_bytes": [],
+          "total_distinct_zp_bytes": 6,
+          "cpu_port_bytes_touched": [],
+          "mmio_bytes_touched": [],
+          "known_c64_workspace_touched": [],
+          "rom_stub_entry_addresses": [],
+          "ordinary_outside_loaded_timed_touched": [
+            [51200, 51214]
+          ],
+          "ordinary_outside_loaded_lifecycle_touched": [
+            [51200, 51214],
+            [52735, 52736],
+            [65532, 65534]
+          ],
+          "ordinary_outside_loaded_lifecycle_writes": [
+            [51200, 51214]
+          ],
+          "hardware_stack_addresses_touched": [
+            [495, 506]
+          ],
+          "harness_ports": [49408, 49424],
+          "harness_buffer_bytes_per_copy_case": 0,
+          "linker": {
+            "resident_working_bytes": 13,
+            "declared_ordinary_working_beyond_load": [],
+            "zero_page_policy": "compatibility default"
+          }
+        },
+        {
+          "software_stack": {
+            "base": 51200,
+            "capacity": 256,
+            "zp_sp": 247,
+            "zp_fp": 249
+          },
+          "software_stack_timed_write_ranges": [
+            [51200, 51214]
+          ],
+          "software_stack_written_high_water": 14,
+          "load_address": 2049,
+          "load_end_exclusive": 2451,
+          "prg_bytes": 404,
+          "loaded_ram_bytes": 402,
+          "timed_loaded_bytes_touched": 372,
+          "timed_loaded_bytes_written": 12,
+          "timed_zp_bytes": [
+            [247, 248],
+            [249, 253]
+          ],
+          "startup_zp_bytes": [
+            [247, 251]
+          ],
+          "teardown_zp_bytes": [],
+          "total_distinct_zp_bytes": 6,
+          "cpu_port_bytes_touched": [],
+          "mmio_bytes_touched": [],
+          "known_c64_workspace_touched": [],
+          "rom_stub_entry_addresses": [],
+          "ordinary_outside_loaded_timed_touched": [
+            [51200, 51214]
+          ],
+          "ordinary_outside_loaded_lifecycle_touched": [
+            [51200, 51214],
+            [52735, 52736],
+            [65532, 65534]
+          ],
+          "ordinary_outside_loaded_lifecycle_writes": [
+            [51200, 51214]
+          ],
+          "hardware_stack_addresses_touched": [
+            [495, 506]
+          ],
+          "harness_ports": [49408, 49424],
+          "harness_buffer_bytes_per_copy_case": 0,
+          "linker": {
+            "resident_working_bytes": 13,
+            "declared_ordinary_working_beyond_load": [],
+            "zero_page_policy": "compatibility default"
+          }
+        }
+      ],
+      "hardware_peak": [9, 9],
+      "regressions": {},
+      "source": "examples/benchmarks/calls/word_sum_stack.zp64",
+      "source_sha256": "5bdfc046deb1a1e2c288419abc3758ea7ca172f7606baf8368c6c1bcae312885",
+      "prg_sha256": [
+        "b4c1d0d9688c99302c5da52766ce2e155347c05c847d595a881b07e046cee84b",
+        "b4c1d0d9688c99302c5da52766ce2e155347c05c847d595a881b07e046cee84b"
+      ],
+      "cases": 224,
+      "faster": 0
+    },
+    {
+      "compiler": "zeropage-word-context-static",
+      "workload": "word_expression",
+      "prg_bytes": [362, 362],
+      "cycles": [5718400, 5718400],
+      "working_ram": [23, 23],
+      "footprints": [
+        {
+          "software_stack": null,
+          "software_stack_timed_write_ranges": [],
+          "software_stack_written_high_water": 0,
+          "load_address": 2049,
+          "load_end_exclusive": 2409,
+          "prg_bytes": 362,
+          "loaded_ram_bytes": 360,
+          "timed_loaded_bytes_touched": 343,
+          "timed_loaded_bytes_written": 22,
+          "timed_zp_bytes": [
+            [251, 253]
+          ],
+          "startup_zp_bytes": [],
+          "teardown_zp_bytes": [],
+          "total_distinct_zp_bytes": 2,
+          "cpu_port_bytes_touched": [],
+          "mmio_bytes_touched": [],
+          "known_c64_workspace_touched": [],
+          "rom_stub_entry_addresses": [],
+          "ordinary_outside_loaded_timed_touched": [],
+          "ordinary_outside_loaded_lifecycle_touched": [
+            [52735, 52736],
+            [65532, 65534]
+          ],
+          "ordinary_outside_loaded_lifecycle_writes": [],
+          "hardware_stack_addresses_touched": [
+            [493, 506]
+          ],
+          "harness_ports": [49408, 49424],
+          "harness_buffer_bytes_per_copy_case": 0,
+          "linker": {
+            "resident_working_bytes": 23,
+            "declared_ordinary_working_beyond_load": [],
+            "zero_page_policy": "compatibility default"
+          }
+        },
+        {
+          "software_stack": null,
+          "software_stack_timed_write_ranges": [],
+          "software_stack_written_high_water": 0,
+          "load_address": 2049,
+          "load_end_exclusive": 2409,
+          "prg_bytes": 362,
+          "loaded_ram_bytes": 360,
+          "timed_loaded_bytes_touched": 343,
+          "timed_loaded_bytes_written": 22,
+          "timed_zp_bytes": [
+            [251, 253]
+          ],
+          "startup_zp_bytes": [],
+          "teardown_zp_bytes": [],
+          "total_distinct_zp_bytes": 2,
+          "cpu_port_bytes_touched": [],
+          "mmio_bytes_touched": [],
+          "known_c64_workspace_touched": [],
+          "rom_stub_entry_addresses": [],
+          "ordinary_outside_loaded_timed_touched": [],
+          "ordinary_outside_loaded_lifecycle_touched": [
+            [52735, 52736],
+            [65532, 65534]
+          ],
+          "ordinary_outside_loaded_lifecycle_writes": [],
+          "hardware_stack_addresses_touched": [
+            [493, 506]
+          ],
+          "harness_ports": [49408, 49424],
+          "harness_buffer_bytes_per_copy_case": 0,
+          "linker": {
+            "resident_working_bytes": 23,
+            "declared_ordinary_working_beyond_load": [],
+            "zero_page_policy": "compatibility default"
+          }
+        }
+      ],
+      "hardware_peak": [11, 11],
+      "regressions": {},
+      "source": "examples/benchmarks/calls/word_expression_static.zp64",
+      "source_sha256": "c9a654bc724c78e1e4025a305ebad4eafa5369c07fcdb8430385fd6190571227",
+      "prg_sha256": [
+        "5e6680ff7ea989bc94edbcd91d0a1dec206de44d60d26793d500a13fed269460",
+        "5e6680ff7ea989bc94edbcd91d0a1dec206de44d60d26793d500a13fed269460"
+      ],
+      "cases": 224,
+      "faster": 0
+    },
+    {
+      "compiler": "zeropage-word-context-stack",
+      "workload": "word_expression",
+      "prg_bytes": [473, 473],
+      "cycles": [7706240, 7706240],
+      "working_ram": [13, 13],
+      "footprints": [
+        {
+          "software_stack": {
+            "base": 51200,
+            "capacity": 256,
+            "zp_sp": 247,
+            "zp_fp": 249
+          },
+          "software_stack_timed_write_ranges": [
+            [51200, 51216]
+          ],
+          "software_stack_written_high_water": 16,
+          "load_address": 2049,
+          "load_end_exclusive": 2520,
+          "prg_bytes": 473,
+          "loaded_ram_bytes": 471,
+          "timed_loaded_bytes_touched": 414,
+          "timed_loaded_bytes_written": 12,
+          "timed_zp_bytes": [
+            [247, 248],
+            [249, 253]
+          ],
+          "startup_zp_bytes": [
+            [247, 251]
+          ],
+          "teardown_zp_bytes": [],
+          "total_distinct_zp_bytes": 6,
+          "cpu_port_bytes_touched": [],
+          "mmio_bytes_touched": [],
+          "known_c64_workspace_touched": [],
+          "rom_stub_entry_addresses": [],
+          "ordinary_outside_loaded_timed_touched": [
+            [51200, 51216]
+          ],
+          "ordinary_outside_loaded_lifecycle_touched": [
+            [51200, 51216],
+            [52735, 52736],
+            [65532, 65534]
+          ],
+          "ordinary_outside_loaded_lifecycle_writes": [
+            [51200, 51216]
+          ],
+          "hardware_stack_addresses_touched": [
+            [494, 506]
+          ],
+          "harness_ports": [49408, 49424],
+          "harness_buffer_bytes_per_copy_case": 0,
+          "linker": {
+            "resident_working_bytes": 13,
+            "declared_ordinary_working_beyond_load": [],
+            "zero_page_policy": "compatibility default"
+          }
+        },
+        {
+          "software_stack": {
+            "base": 51200,
+            "capacity": 256,
+            "zp_sp": 247,
+            "zp_fp": 249
+          },
+          "software_stack_timed_write_ranges": [
+            [51200, 51216]
+          ],
+          "software_stack_written_high_water": 16,
+          "load_address": 2049,
+          "load_end_exclusive": 2520,
+          "prg_bytes": 473,
+          "loaded_ram_bytes": 471,
+          "timed_loaded_bytes_touched": 414,
+          "timed_loaded_bytes_written": 12,
+          "timed_zp_bytes": [
+            [247, 248],
+            [249, 253]
+          ],
+          "startup_zp_bytes": [
+            [247, 251]
+          ],
+          "teardown_zp_bytes": [],
+          "total_distinct_zp_bytes": 6,
+          "cpu_port_bytes_touched": [],
+          "mmio_bytes_touched": [],
+          "known_c64_workspace_touched": [],
+          "rom_stub_entry_addresses": [],
+          "ordinary_outside_loaded_timed_touched": [
+            [51200, 51216]
+          ],
+          "ordinary_outside_loaded_lifecycle_touched": [
+            [51200, 51216],
+            [52735, 52736],
+            [65532, 65534]
+          ],
+          "ordinary_outside_loaded_lifecycle_writes": [
+            [51200, 51216]
+          ],
+          "hardware_stack_addresses_touched": [
+            [494, 506]
+          ],
+          "harness_ports": [49408, 49424],
+          "harness_buffer_bytes_per_copy_case": 0,
+          "linker": {
+            "resident_working_bytes": 13,
+            "declared_ordinary_working_beyond_load": [],
+            "zero_page_policy": "compatibility default"
+          }
+        }
+      ],
+      "hardware_peak": [10, 10],
+      "regressions": {},
+      "source": "examples/benchmarks/calls/word_expression_stack.zp64",
+      "source_sha256": "c3ccb4007e7b7510a191f8b68b96112385a7a60d9d02d949bcab052aa45c10f6",
+      "prg_sha256": [
+        "324825ccc97b4db54f8781022276cffd1480ec7ea79fe141e38e0fb25abb8acc",
+        "324825ccc97b4db54f8781022276cffd1480ec7ea79fe141e38e0fb25abb8acc"
+      ],
+      "cases": 224,
+      "faster": 0
+    },
+    {
+      "compiler": "zeropage-static",
+      "workload": "affine_sum",
+      "prg_bytes": [1005, 1005],
+      "cycles": [669696, 669696],
+      "working_ram": [27, 27],
+      "footprints": [
+        {
+          "software_stack": null,
+          "software_stack_timed_write_ranges": [],
+          "software_stack_written_high_water": 0,
+          "load_address": 2049,
+          "load_end_exclusive": 3052,
+          "prg_bytes": 1005,
+          "loaded_ram_bytes": 1003,
+          "timed_loaded_bytes_touched": 985,
+          "timed_loaded_bytes_written": 24,
+          "timed_zp_bytes": [
+            [251, 253]
+          ],
+          "startup_zp_bytes": [],
+          "teardown_zp_bytes": [],
+          "total_distinct_zp_bytes": 2,
+          "cpu_port_bytes_touched": [],
+          "mmio_bytes_touched": [],
+          "known_c64_workspace_touched": [],
+          "rom_stub_entry_addresses": [],
+          "ordinary_outside_loaded_timed_touched": [],
+          "ordinary_outside_loaded_lifecycle_touched": [
+            [52735, 52736],
+            [65532, 65534]
+          ],
+          "ordinary_outside_loaded_lifecycle_writes": [],
+          "hardware_stack_addresses_touched": [
+            [499, 506]
+          ],
+          "harness_ports": [49408, 49424],
+          "harness_buffer_bytes_per_copy_case": 0,
+          "linker": {
+            "resident_working_bytes": 27,
+            "declared_ordinary_working_beyond_load": [],
+            "zero_page_policy": "compatibility default"
+          }
+        },
+        {
+          "software_stack": null,
+          "software_stack_timed_write_ranges": [],
+          "software_stack_written_high_water": 0,
+          "load_address": 2049,
+          "load_end_exclusive": 3052,
+          "prg_bytes": 1005,
+          "loaded_ram_bytes": 1003,
+          "timed_loaded_bytes_touched": 985,
+          "timed_loaded_bytes_written": 24,
+          "timed_zp_bytes": [
+            [251, 253]
+          ],
+          "startup_zp_bytes": [],
+          "teardown_zp_bytes": [],
+          "total_distinct_zp_bytes": 2,
+          "cpu_port_bytes_touched": [],
+          "mmio_bytes_touched": [],
+          "known_c64_workspace_touched": [],
+          "rom_stub_entry_addresses": [],
+          "ordinary_outside_loaded_timed_touched": [],
+          "ordinary_outside_loaded_lifecycle_touched": [
+            [52735, 52736],
+            [65532, 65534]
+          ],
+          "ordinary_outside_loaded_lifecycle_writes": [],
+          "hardware_stack_addresses_touched": [
+            [499, 506]
+          ],
+          "harness_ports": [49408, 49424],
+          "harness_buffer_bytes_per_copy_case": 0,
+          "linker": {
+            "resident_working_bytes": 27,
+            "declared_ordinary_working_beyond_load": [],
+            "zero_page_policy": "compatibility default"
+          }
+        }
+      ],
+      "hardware_peak": [4, 4],
+      "regressions": {},
+      "source": "examples/benchmarks/loops/affine_sum_additions_static.zp64",
+      "source_sha256": "1b2a8f3ad63c45dca5139b0b79086ec2891b6c7974436bf7481ab5cf58608c2b",
+      "prg_sha256": [
+        "c7820e24db9a549d90e069722d4e00dc91c1fb0f0012d339e573be47b51dfea1",
+        "c7820e24db9a549d90e069722d4e00dc91c1fb0f0012d339e573be47b51dfea1"
+      ],
+      "cases": 256,
+      "faster": 0
+    },
+    {
+      "compiler": "zeropage-stack",
+      "workload": "affine_sum",
+      "prg_bytes": [1023, 1023],
+      "cycles": [702112, 702112],
+      "working_ram": [2, 2],
+      "footprints": [
+        {
+          "software_stack": {
+            "base": 51449,
+            "capacity": 256,
+            "zp_sp": 224,
+            "zp_fp": 226
+          },
+          "software_stack_timed_write_ranges": [
+            [51449, 51456]
+          ],
+          "software_stack_written_high_water": 7,
+          "load_address": 2049,
+          "load_end_exclusive": 3070,
+          "prg_bytes": 1023,
+          "loaded_ram_bytes": 1021,
+          "timed_loaded_bytes_touched": 994,
+          "timed_loaded_bytes_written": 2,
+          "timed_zp_bytes": [
+            [224, 226],
+            [251, 253]
+          ],
+          "startup_zp_bytes": [
+            [224, 228]
+          ],
+          "teardown_zp_bytes": [],
+          "total_distinct_zp_bytes": 6,
+          "cpu_port_bytes_touched": [],
+          "mmio_bytes_touched": [],
+          "known_c64_workspace_touched": [],
+          "rom_stub_entry_addresses": [],
+          "ordinary_outside_loaded_timed_touched": [
+            [51449, 51456]
+          ],
+          "ordinary_outside_loaded_lifecycle_touched": [
+            [51449, 51456],
+            [52735, 52736],
+            [65532, 65534]
+          ],
+          "ordinary_outside_loaded_lifecycle_writes": [
+            [51449, 51456]
+          ],
+          "hardware_stack_addresses_touched": [
+            [499, 506]
+          ],
+          "harness_ports": [49408, 49424],
+          "harness_buffer_bytes_per_copy_case": 0,
+          "linker": {
+            "resident_working_bytes": 2,
+            "declared_ordinary_working_beyond_load": [],
+            "zero_page_policy": "compatibility default"
+          }
+        },
+        {
+          "software_stack": {
+            "base": 51449,
+            "capacity": 256,
+            "zp_sp": 224,
+            "zp_fp": 226
+          },
+          "software_stack_timed_write_ranges": [
+            [51449, 51456]
+          ],
+          "software_stack_written_high_water": 7,
+          "load_address": 2049,
+          "load_end_exclusive": 3070,
+          "prg_bytes": 1023,
+          "loaded_ram_bytes": 1021,
+          "timed_loaded_bytes_touched": 994,
+          "timed_loaded_bytes_written": 2,
+          "timed_zp_bytes": [
+            [224, 226],
+            [251, 253]
+          ],
+          "startup_zp_bytes": [
+            [224, 228]
+          ],
+          "teardown_zp_bytes": [],
+          "total_distinct_zp_bytes": 6,
+          "cpu_port_bytes_touched": [],
+          "mmio_bytes_touched": [],
+          "known_c64_workspace_touched": [],
+          "rom_stub_entry_addresses": [],
+          "ordinary_outside_loaded_timed_touched": [
+            [51449, 51456]
+          ],
+          "ordinary_outside_loaded_lifecycle_touched": [
+            [51449, 51456],
+            [52735, 52736],
+            [65532, 65534]
+          ],
+          "ordinary_outside_loaded_lifecycle_writes": [
+            [51449, 51456]
+          ],
+          "hardware_stack_addresses_touched": [
+            [499, 506]
+          ],
+          "harness_ports": [49408, 49424],
+          "harness_buffer_bytes_per_copy_case": 0,
+          "linker": {
+            "resident_working_bytes": 2,
+            "declared_ordinary_working_beyond_load": [],
+            "zero_page_policy": "compatibility default"
+          }
+        }
+      ],
+      "hardware_peak": [4, 4],
+      "regressions": {},
+      "source": "examples/benchmarks/loops/affine_sum_additions_stack.zp64",
+      "source_sha256": "5e7c4b9da9bd0684819c1eb12096ca194cbef1eee98ff8459fadb0913acc5c9e",
+      "prg_sha256": [
+        "55d591409699672326c9d49de95f931d0d7e4e1dee0a81350b224792ecae9d08",
+        "55d591409699672326c9d49de95f931d0d7e4e1dee0a81350b224792ecae9d08"
+      ],
+      "cases": 256,
+      "faster": 0
+    },
+    {
+      "compiler": "zeropage-static",
+      "workload": "mixed_compare",
+      "prg_bytes": [623, 623],
+      "cycles": [249174, 249174],
+      "working_ram": [14, 14],
+      "footprints": [
+        {
+          "software_stack": null,
+          "software_stack_timed_write_ranges": [],
+          "software_stack_written_high_water": 0,
+          "load_address": 2049,
+          "load_end_exclusive": 2670,
+          "prg_bytes": 623,
+          "loaded_ram_bytes": 621,
+          "timed_loaded_bytes_touched": 604,
+          "timed_loaded_bytes_written": 12,
+          "timed_zp_bytes": [
+            [251, 253]
+          ],
+          "startup_zp_bytes": [],
+          "teardown_zp_bytes": [],
+          "total_distinct_zp_bytes": 2,
+          "cpu_port_bytes_touched": [],
+          "mmio_bytes_touched": [],
+          "known_c64_workspace_touched": [],
+          "rom_stub_entry_addresses": [],
+          "ordinary_outside_loaded_timed_touched": [],
+          "ordinary_outside_loaded_lifecycle_touched": [
+            [52735, 52736],
+            [65532, 65534]
+          ],
+          "ordinary_outside_loaded_lifecycle_writes": [],
+          "hardware_stack_addresses_touched": [
+            [499, 506]
+          ],
+          "harness_ports": [49408, 49424],
+          "harness_buffer_bytes_per_copy_case": 0,
+          "linker": {
+            "resident_working_bytes": 14,
+            "declared_ordinary_working_beyond_load": [],
+            "zero_page_policy": "compatibility default"
+          }
+        },
+        {
+          "software_stack": null,
+          "software_stack_timed_write_ranges": [],
+          "software_stack_written_high_water": 0,
+          "load_address": 2049,
+          "load_end_exclusive": 2670,
+          "prg_bytes": 623,
+          "loaded_ram_bytes": 621,
+          "timed_loaded_bytes_touched": 604,
+          "timed_loaded_bytes_written": 12,
+          "timed_zp_bytes": [
+            [251, 253]
+          ],
+          "startup_zp_bytes": [],
+          "teardown_zp_bytes": [],
+          "total_distinct_zp_bytes": 2,
+          "cpu_port_bytes_touched": [],
+          "mmio_bytes_touched": [],
+          "known_c64_workspace_touched": [],
+          "rom_stub_entry_addresses": [],
+          "ordinary_outside_loaded_timed_touched": [],
+          "ordinary_outside_loaded_lifecycle_touched": [
+            [52735, 52736],
+            [65532, 65534]
+          ],
+          "ordinary_outside_loaded_lifecycle_writes": [],
+          "hardware_stack_addresses_touched": [
+            [499, 506]
+          ],
+          "harness_ports": [49408, 49424],
+          "harness_buffer_bytes_per_copy_case": 0,
+          "linker": {
+            "resident_working_bytes": 14,
+            "declared_ordinary_working_beyond_load": [],
+            "zero_page_policy": "compatibility default"
+          }
+        }
+      ],
+      "hardware_peak": [4, 4],
+      "regressions": {},
+      "source": "examples/benchmarks/loops/mixed_compare_static.zp64",
+      "source_sha256": "3ba72582bf0093d64c501b1180c7441230c23fa8dc758b34b5123d07a3f4d10a",
+      "prg_sha256": [
+        "2d7fd8c2dde5e31ce1480b5e61380292fc64b08b4c3443f171a6025f8e940773",
+        "2d7fd8c2dde5e31ce1480b5e61380292fc64b08b4c3443f171a6025f8e940773"
+      ],
+      "cases": 256,
+      "faster": 0
+    },
+    {
+      "compiler": "zeropage-stack",
+      "workload": "mixed_compare",
+      "prg_bytes": [669, 669],
+      "cycles": [268504, 268504],
+      "working_ram": [2, 2],
+      "footprints": [
+        {
+          "software_stack": {
+            "base": 51455,
+            "capacity": 256,
+            "zp_sp": 224,
+            "zp_fp": 226
+          },
+          "software_stack_timed_write_ranges": [
+            [51455, 51459]
+          ],
+          "software_stack_written_high_water": 4,
+          "load_address": 2049,
+          "load_end_exclusive": 2716,
+          "prg_bytes": 669,
+          "loaded_ram_bytes": 667,
+          "timed_loaded_bytes_touched": 639,
+          "timed_loaded_bytes_written": 1,
+          "timed_zp_bytes": [
+            [224, 226],
+            [251, 253]
+          ],
+          "startup_zp_bytes": [
+            [224, 228]
+          ],
+          "teardown_zp_bytes": [],
+          "total_distinct_zp_bytes": 6,
+          "cpu_port_bytes_touched": [],
+          "mmio_bytes_touched": [],
+          "known_c64_workspace_touched": [],
+          "rom_stub_entry_addresses": [],
+          "ordinary_outside_loaded_timed_touched": [
+            [51455, 51459]
+          ],
+          "ordinary_outside_loaded_lifecycle_touched": [
+            [51455, 51459],
+            [52735, 52736],
+            [65532, 65534]
+          ],
+          "ordinary_outside_loaded_lifecycle_writes": [
+            [51455, 51459]
+          ],
+          "hardware_stack_addresses_touched": [
+            [499, 506]
+          ],
+          "harness_ports": [49408, 49424],
+          "harness_buffer_bytes_per_copy_case": 0,
+          "linker": {
+            "resident_working_bytes": 2,
+            "declared_ordinary_working_beyond_load": [],
+            "zero_page_policy": "compatibility default"
+          }
+        },
+        {
+          "software_stack": {
+            "base": 51455,
+            "capacity": 256,
+            "zp_sp": 224,
+            "zp_fp": 226
+          },
+          "software_stack_timed_write_ranges": [
+            [51455, 51459]
+          ],
+          "software_stack_written_high_water": 4,
+          "load_address": 2049,
+          "load_end_exclusive": 2716,
+          "prg_bytes": 669,
+          "loaded_ram_bytes": 667,
+          "timed_loaded_bytes_touched": 639,
+          "timed_loaded_bytes_written": 1,
+          "timed_zp_bytes": [
+            [224, 226],
+            [251, 253]
+          ],
+          "startup_zp_bytes": [
+            [224, 228]
+          ],
+          "teardown_zp_bytes": [],
+          "total_distinct_zp_bytes": 6,
+          "cpu_port_bytes_touched": [],
+          "mmio_bytes_touched": [],
+          "known_c64_workspace_touched": [],
+          "rom_stub_entry_addresses": [],
+          "ordinary_outside_loaded_timed_touched": [
+            [51455, 51459]
+          ],
+          "ordinary_outside_loaded_lifecycle_touched": [
+            [51455, 51459],
+            [52735, 52736],
+            [65532, 65534]
+          ],
+          "ordinary_outside_loaded_lifecycle_writes": [
+            [51455, 51459]
+          ],
+          "hardware_stack_addresses_touched": [
+            [499, 506]
+          ],
+          "harness_ports": [49408, 49424],
+          "harness_buffer_bytes_per_copy_case": 0,
+          "linker": {
+            "resident_working_bytes": 2,
+            "declared_ordinary_working_beyond_load": [],
+            "zero_page_policy": "compatibility default"
+          }
+        }
+      ],
+      "hardware_peak": [4, 4],
+      "regressions": {},
+      "source": "examples/benchmarks/loops/mixed_compare_stack.zp64",
+      "source_sha256": "cd838a4ee0ab6676aa9656b3d7b05598feaa1f8a98413b6004d7d4876ca73e56",
+      "prg_sha256": [
+        "febc099760b49b155e612df7186ffe091eed96044303d8621ababe9b16ba29c0",
+        "febc099760b49b155e612df7186ffe091eed96044303d8621ababe9b16ba29c0"
+      ],
+      "cases": 256,
+      "faster": 0
+    },
+    {
+      "compiler": "zeropage-divide-stack",
+      "workload": "divide",
+      "prg_bytes": [553, 553],
+      "cycles": [41062943, 41062943],
+      "working_ram": [23, 23],
+      "footprints": [
+        {
+          "software_stack": {
+            "base": 51449,
+            "capacity": 256,
+            "zp_sp": 224,
+            "zp_fp": 226
+          },
+          "software_stack_timed_write_ranges": [
+            [51449, 51453]
+          ],
+          "software_stack_written_high_water": 4,
+          "load_address": 2049,
+          "load_end_exclusive": 2600,
+          "prg_bytes": 553,
+          "loaded_ram_bytes": 551,
+          "timed_loaded_bytes_touched": 499,
+          "timed_loaded_bytes_written": 22,
+          "timed_zp_bytes": [
+            [224, 226],
+            [251, 253]
+          ],
+          "startup_zp_bytes": [
+            [224, 228]
+          ],
+          "teardown_zp_bytes": [],
+          "total_distinct_zp_bytes": 6,
+          "cpu_port_bytes_touched": [],
+          "mmio_bytes_touched": [],
+          "known_c64_workspace_touched": [],
+          "rom_stub_entry_addresses": [],
+          "ordinary_outside_loaded_timed_touched": [
+            [51449, 51453]
+          ],
+          "ordinary_outside_loaded_lifecycle_touched": [
+            [51449, 51453],
+            [52735, 52736],
+            [65532, 65534]
+          ],
+          "ordinary_outside_loaded_lifecycle_writes": [
+            [51449, 51453]
+          ],
+          "hardware_stack_addresses_touched": [
+            [496, 506]
+          ],
+          "harness_ports": [49408, 49424],
+          "harness_buffer_bytes_per_copy_case": 0,
+          "linker": {
+            "resident_working_bytes": 23,
+            "declared_ordinary_working_beyond_load": [],
+            "zero_page_policy": "compatibility default"
+          }
+        },
+        {
+          "software_stack": {
+            "base": 51449,
+            "capacity": 256,
+            "zp_sp": 224,
+            "zp_fp": 226
+          },
+          "software_stack_timed_write_ranges": [
+            [51449, 51453]
+          ],
+          "software_stack_written_high_water": 4,
+          "load_address": 2049,
+          "load_end_exclusive": 2600,
+          "prg_bytes": 553,
+          "loaded_ram_bytes": 551,
+          "timed_loaded_bytes_touched": 499,
+          "timed_loaded_bytes_written": 22,
+          "timed_zp_bytes": [
+            [224, 226],
+            [251, 253]
+          ],
+          "startup_zp_bytes": [
+            [224, 228]
+          ],
+          "teardown_zp_bytes": [],
+          "total_distinct_zp_bytes": 6,
+          "cpu_port_bytes_touched": [],
+          "mmio_bytes_touched": [],
+          "known_c64_workspace_touched": [],
+          "rom_stub_entry_addresses": [],
+          "ordinary_outside_loaded_timed_touched": [
+            [51449, 51453]
+          ],
+          "ordinary_outside_loaded_lifecycle_touched": [
+            [51449, 51453],
+            [52735, 52736],
+            [65532, 65534]
+          ],
+          "ordinary_outside_loaded_lifecycle_writes": [
+            [51449, 51453]
+          ],
+          "hardware_stack_addresses_touched": [
+            [496, 506]
+          ],
+          "harness_ports": [49408, 49424],
+          "harness_buffer_bytes_per_copy_case": 0,
+          "linker": {
+            "resident_working_bytes": 23,
+            "declared_ordinary_working_beyond_load": [],
+            "zero_page_policy": "compatibility default"
+          }
+        }
+      ],
+      "hardware_peak": [8, 8],
+      "regressions": {},
+      "source": "examples/benchmarks/arithmetic/divide_stack.zp64",
+      "source_sha256": "b3e59ae122ed620d97561d0a21df299b8b532487931aa3549a2314f39f05df8b",
+      "prg_sha256": [
+        "08ca845d86aae2723ad958553edcc705b7879cf4a7e4df707e855340168a9aee",
+        "08ca845d86aae2723ad958553edcc705b7879cf4a7e4df707e855340168a9aee"
+      ],
+      "cases": 5687,
+      "faster": 0
+    },
+    {
+      "compiler": "zeropage-divide-static",
+      "workload": "divide",
+      "prg_bytes": [461, 461],
+      "cycles": [40098227, 40098227],
+      "working_ram": [25, 25],
+      "footprints": [
+        {
+          "software_stack": null,
+          "software_stack_timed_write_ranges": [],
+          "software_stack_written_high_water": 0,
+          "load_address": 2049,
+          "load_end_exclusive": 2508,
+          "prg_bytes": 461,
+          "loaded_ram_bytes": 459,
+          "timed_loaded_bytes_touched": 438,
+          "timed_loaded_bytes_written": 24,
+          "timed_zp_bytes": [
+            [251, 253]
+          ],
+          "startup_zp_bytes": [],
+          "teardown_zp_bytes": [],
+          "total_distinct_zp_bytes": 2,
+          "cpu_port_bytes_touched": [],
+          "mmio_bytes_touched": [],
+          "known_c64_workspace_touched": [],
+          "rom_stub_entry_addresses": [],
+          "ordinary_outside_loaded_timed_touched": [],
+          "ordinary_outside_loaded_lifecycle_touched": [
+            [52735, 52736],
+            [65532, 65534]
+          ],
+          "ordinary_outside_loaded_lifecycle_writes": [],
+          "hardware_stack_addresses_touched": [
+            [496, 506]
+          ],
+          "harness_ports": [49408, 49424],
+          "harness_buffer_bytes_per_copy_case": 0,
+          "linker": {
+            "resident_working_bytes": 25,
+            "declared_ordinary_working_beyond_load": [],
+            "zero_page_policy": "compatibility default"
+          }
+        },
+        {
+          "software_stack": null,
+          "software_stack_timed_write_ranges": [],
+          "software_stack_written_high_water": 0,
+          "load_address": 2049,
+          "load_end_exclusive": 2508,
+          "prg_bytes": 461,
+          "loaded_ram_bytes": 459,
+          "timed_loaded_bytes_touched": 438,
+          "timed_loaded_bytes_written": 24,
+          "timed_zp_bytes": [
+            [251, 253]
+          ],
+          "startup_zp_bytes": [],
+          "teardown_zp_bytes": [],
+          "total_distinct_zp_bytes": 2,
+          "cpu_port_bytes_touched": [],
+          "mmio_bytes_touched": [],
+          "known_c64_workspace_touched": [],
+          "rom_stub_entry_addresses": [],
+          "ordinary_outside_loaded_timed_touched": [],
+          "ordinary_outside_loaded_lifecycle_touched": [
+            [52735, 52736],
+            [65532, 65534]
+          ],
+          "ordinary_outside_loaded_lifecycle_writes": [],
+          "hardware_stack_addresses_touched": [
+            [496, 506]
+          ],
+          "harness_ports": [49408, 49424],
+          "harness_buffer_bytes_per_copy_case": 0,
+          "linker": {
+            "resident_working_bytes": 25,
+            "declared_ordinary_working_beyond_load": [],
+            "zero_page_policy": "compatibility default"
+          }
+        }
+      ],
+      "hardware_peak": [8, 8],
+      "regressions": {},
+      "source": "examples/benchmarks/arithmetic/divide_static.zp64",
+      "source_sha256": "d4b7ab83f2ba1043de3b7a263ef65bdcdd699c3b59f7f1e3ce3679e4648afde0",
+      "prg_sha256": [
+        "47443661d3fd6b93ad24ee8061581710ee398c2fcfc52377907a179c255eae7a",
+        "47443661d3fd6b93ad24ee8061581710ee398c2fcfc52377907a179c255eae7a"
+      ],
+      "cases": 5687,
+      "faster": 0
+    }
+  ]
+}

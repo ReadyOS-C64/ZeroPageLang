@@ -1,25 +1,28 @@
-# Next optimizer work on loop-carried registers
+# Next optimizer work on forwarding word returns
 
-Use [R298](STACK_ENTRY_R298.md) as the baseline. Retain all eight paired
+Use [R299](LOOP_CARRY_R299.md) as the baseline. Keep all eight paired
 static and stack domains, both decimal grids, applications and module
-sidecars. Keep the real JSRs and parameter RAM observable.
+sidecars. Preserve physical parameters, stack links and all real calls.
 
-1. **Carry registers through counted loops.** The
-   [assembly experiment](optimization/round298-loop-probe.py) saved
-   98,856 static cycles and 97,828 stack cycles across 257 branch cases.
-   Prove X equals the high state byte at both entry and backedge, then
-   remove both the body and exit reloads. Prove A equals the counter
-   on the backedge. Static initialization already establishes A. Stack
-   reservation needs one initial load before the header. Preserve
-   decimal arithmetic, zero trips, incoming CPU state, all stores,
-   branch pages and return flags. Check aliases, alternate predecessors,
-   different call effects and changed flag consumers. Reuse existing
-   register facts and storage identities across both conventions.
-2. **Reduce repeated frame and parameter stores.** Use the 257 inner
-   calls measured in the explicit nested stack pair. Check which
-   setup bytes can be forwarded or hoisted without changing actual
-   parameter RAM, FP/SP or return registers. Keep all eight pairs,
-   retained decimal calls and public module/DLL roots.
+1. **Keep A and X across the next SP change.** The
+   [word experiment](optimization/round299-word-probe.py) saves
+   85,248 cycles and six bytes in each stack word benchmark. Move
+   the Y constant after the stores. Use LDY/STY for the low stack
+   pointer update and store A/X directly into the next formals.
+   Preserve pointer publication order, Y, all flags at the first
+   consumer and both state writes. Verify exact incoming/outgoing
+   calls, frame bounds, observers, aliases and all feasible entries.
+2. **Forward both bytes through the next guard.** The first child
+   returns A/X and writes the local word. With no other guard entry,
+   write the same A/X to the outgoing formal. Preserve local and
+   formal stores. Prove the next loads replace transient flags and A.
+   The old word oracle reports the missing private low-byte read.
+   Extend it to check and count only that exact original load at
+   the expected PC with the same value, and compare all remaining
+   reads and writes. Keep full register traces and return payloads.
+   Reprice branch pages and padding. The two edits together predict
+   149,184 cycles saved in each word workload. Recheck the full grid,
+   all adverse mutations, host parity and settled VICE.
 3. **Generalize admission by evidence.** R291 covers one counted
    record layout and a private startup gap with one remaining fill byte.
    Extract reusable bounded read and write effects for other closed
@@ -30,6 +33,10 @@ Compare R137 and prior-round results separately. Keep R274 provisional.
 Run Peddle before settled VICE.
 
 ## Earlier milestones
+
+[R299](LOOP_CARRY_R299.md) carries the counter and high state byte
+on loop edges, saving 98,856 static and 97,828 stack cycles across the
+original 257 branch cases.
 
 [R298](STACK_ENTRY_R298.md) removes private entry reloads and saves
 49,942 cycles across branch and nested stack cases, with 8 fewer bytes

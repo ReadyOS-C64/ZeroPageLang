@@ -151,7 +151,7 @@ test "stack entry carries the last byte or widened word across a real JSR" {
         const old = try std.mem.concat(a, u8, &.{ kept, high, "    lda $c802\n" });
         try std.testing.expect(std.mem.indexOf(u8, before, old) != null);
         try std.testing.expectEqualStrings(try std.mem.replaceOwned(u8, a, before, old, kept), after);
-        try std.testing.expectEqualStrings(after, try pipeline.emitProgram(a, parsed.program));
+        try std.testing.expectEqualStrings(after, try pipeline.emitBeforeLoopCarryForTest(a, parsed.program));
         try std.testing.expect(try pass.forwardEntries(a, parsed.program, after) == null);
     }
 }
@@ -207,5 +207,114 @@ test "stack entry requires unanimous private callers including flags and high by
         const changed = try std.mem.replaceOwned(u8, a, word, mutation[0], mutation[1]);
         try std.testing.expect(!std.mem.eql(u8, word, changed));
         try std.testing.expect(try pass.forwardEntries(a, nested.program, changed) == null);
+    }
+}
+
+const carry = @import("codegen/tass64/loop_register_carry.zig");
+
+test "loop register carry meets counter and state on static and stack calls" {
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const a = arena.allocator();
+    for ([_][]const u8{ "static", "stack" }, [_][]const u8{ "while_2_top:\n", "while_0_top:\n" }, 0..) |abi, label, initial| {
+        const path = try std.fmt.allocPrint(a, "examples/benchmarks/calls/real_calls/branch_{s}.zp64", .{abi});
+        const parsed = try parser.parseSource(a, try read(a, path));
+        const before = try pipeline.emitBeforeLoopCarryForTest(a, parsed.program);
+        const after = try carry.rewrite(a, parsed.program, before) orelse return error.MissingCarry;
+        const high = try std.mem.replaceOwned(u8, a, before, "    ldx workload_run_total+1\n", "");
+        const load = "    lda workload_run_i\n";
+        const original = try std.mem.concat(a, u8, &.{ label, load });
+        const header = if (initial == 1) try std.mem.concat(a, u8, &.{ load, label }) else label;
+        try std.testing.expectEqualStrings(try std.mem.replaceOwned(u8, a, high, original, header), after);
+        try std.testing.expectEqualStrings(after, try pipeline.emitProgram(a, parsed.program));
+        try std.testing.expect(try carry.rewrite(a, parsed.program, after) == null);
+    }
+}
+
+test "loop register carry rejects changed backedges observers and live flags" {
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const a = arena.allocator();
+    const source = try read(a, "examples/benchmarks/calls/real_calls/branch_static.zp64");
+    const parsed = try parser.parseSource(a, source);
+    const before = try pipeline.emitBeforeLoopCarryForTest(a, parsed.program);
+    const back = "    jmp while_2_top\n";
+    const body = "while_2_body:\n    ldx workload_run_total+1\n";
+    const exit = "while_2_done:\n    ldx workload_run_total+1\n";
+    for ([_][2][]const u8{
+        .{ back, "    lda #0\n" ++ back },
+        .{ back, "    jsr workload_charge\n" ++ back },
+        .{ back, "    inc workload_run_i\n" ++ back },
+        .{ back, "    sta $0100\n" ++ back },
+        .{ back, "    sta (zeropage_ptr_tmp),y\n" ++ back },
+        .{ back, "    ; zeropage_future_observer register=a\n" ++ back },
+        .{ back, "    bcs while_2_top\n" ++ back },
+        .{ back, "    bcc again\nagain:\n" ++ back },
+        .{ back, "    lda #<while_2_top\n" ++ back },
+        .{ body, body ++ "    bmi negative\nnegative:\n" },
+        .{ exit, exit ++ "    beq zero\nzero:\n" },
+    }) |mutation| {
+        const changed = try std.mem.replaceOwned(u8, a, before, mutation[0], mutation[1]);
+        try std.testing.expect(!std.mem.eql(u8, before, changed));
+        try std.testing.expect(try carry.rewrite(a, parsed.program, changed) == null);
+    }
+    for ([_][2][]const u8{
+        .{ "fn workload_run(", "export fn workload_run(" },
+        .{ "benchmark();", "const q:*volatile u8=@ptrFromInt(0x0810);_=q.*;benchmark();" },
+        .{ "benchmark();", "const q:*volatile u8=@ptrFromInt(0x01fe);_=q.*;benchmark();" },
+    }) |mutation| {
+        const changed = try std.mem.replaceOwned(u8, a, source, mutation[0], mutation[1]);
+        try std.testing.expect(!std.mem.eql(u8, source, changed));
+        const observer = try parser.parseSource(a, changed);
+        try std.testing.expect(try carry.rewrite(a, observer.program, before) == null);
+    }
+}
+
+test "loop register carry proves each entry and exit byte independently" {
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const a = arena.allocator();
+    const parsed = try parser.parseSource(a, try read(a, "examples/benchmarks/calls/real_calls/branch_static.zp64"));
+    const before = try pipeline.emitBeforeLoopCarryForTest(a, parsed.program);
+    const high = "    ldx workload_run_total+1\n";
+    const head = "while_2_top:\n";
+    const back = "    jmp while_2_top\n";
+    const save = "    stx workload_run_total+1\n";
+    for ([_][2][]const u8{
+        .{ head, "    inx\n" ++ head },
+        .{ back, "    inx\n" ++ back },
+        .{ save, save ++ "    inc workload_run_total+1\n" },
+        .{ save, "    stx workload_run_total\n" },
+        .{ head, "    bcs while_2_body\n" ++ head },
+    }) |mutation| {
+        const changed = try std.mem.replaceOwned(u8, a, before, mutation[0], mutation[1]);
+        const after = try carry.rewrite(a, parsed.program, changed) orelse return error.NoCounter;
+        try std.testing.expectEqual(@as(usize, 2), std.mem.count(u8, after, high));
+        try std.testing.expect(std.mem.indexOf(u8, after, head ++ "    lda workload_run_i\n") == null);
+    }
+    const alt = try std.mem.replaceOwned(u8, a, before, back, "    bcs while_2_done\n" ++ back);
+    try std.testing.expect(try carry.rewrite(a, parsed.program, alt) == null);
+    const exit = "while_2_done:\n";
+    const changed = try std.mem.replaceOwned(u8, a, before, exit, exit ++ "    inx\n");
+    const after = try carry.rewrite(a, parsed.program, changed) orelse return error.NoBody;
+    try std.testing.expect(std.mem.indexOf(u8, after, exit ++ "    inx\n" ++ high) != null);
+    try std.testing.expectEqual(@as(usize, 1), std.mem.count(u8, after, high));
+}
+
+test "loop register carry prices the PC after the conditional operand" {
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const a = arena.allocator();
+    const parsed = try parser.parseSource(a, try read(a, "examples/benchmarks/calls/real_calls/branch_static.zp64"));
+    const before = try pipeline.emitBeforeLoopCarryForTest(a, parsed.program);
+    const start = "; zeropage_section_begin owner=function:workload_run kind=code lifetime=static address=near\n";
+    // R298's original exit tests from $086a. Shift that PC to $0900
+    // through $0903. Shortening by three would add a taken page cycle
+    // in the first three layouts. The fourth still lands on page nine.
+    for (0..4) |offset| {
+        const padding = try std.fmt.allocPrint(a, "    .fill {d},0\n" ++ start, .{0x96 + offset});
+        const changed = try std.mem.replaceOwned(u8, a, before, start, padding);
+        const result = try carry.rewrite(a, parsed.program, changed);
+        try std.testing.expectEqual(offset == 3, result != null);
     }
 }

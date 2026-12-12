@@ -1,5 +1,24 @@
 # ZeroPage Design Learnings
 
+## Separate the entry edge from the repeated edge
+
+[R299](LOOP_CARRY_R299.md) proves register equality from the last store
+on each incoming path. After a call the next store establishes a fresh
+fact regardless of the callee's arithmetic. At a counter compare the
+flags from a reload can be dead even when the accumulator is live.
+Check NZ demand with all proposed deletions visible simultaneously.
+A private stack reservation may kill A before the first iteration.
+Move its load just before the label so every backedge skips it, including
+when the entry path cannot prove the same byte. Extra body or exit
+predecessors independently prevent using X there. A removed LDX must
+still have its flags killed on every path. Rebuild both layouts and price
+taken branches from the PC after the operand.
+
+The word trial also showed why checking the full memory trace matters.
+The current word checker detects even a redundant read missing from
+private RAM. Model the precise omitted event in a future differential
+check and continue comparing all other memory operations.
+
 ## Reuse argument registers only after meeting every call edge
 
 [R298](STACK_ENTRY_R298.md) uses the typed frame to locate a formal and
