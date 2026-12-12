@@ -1,5 +1,12 @@
 # Optimizations
 
+Native value analysis combines unsigned bounds with known bits. Actual logical
+instructions, shifts, wrapping byte updates and comparison edges can establish
+tighter facts than intervals alone. Calls and aliases invalidate affected facts;
+source types and array lengths do not substitute for native control-flow proof.
+These facts support optimization eligibility while separate checks retain ABI,
+memory, volatile-access and image-observation requirements.
+
 Within generated function blocks, flag-aware cleanup removes redundant
 hardware-stack push/pop pairs and RAM reloads. It tracks whether N/Z describes
 A, or proves the affected flags unused before their next definition. Reloads

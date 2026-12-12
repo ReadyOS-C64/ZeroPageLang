@@ -1,5 +1,12 @@
 # Testing
 
+`zig build native-values-test` independently checks the compiler's compact
+native byte-value facts against Peddle. The generated grids cover logical
+operands, shifts, register/memory wrapping counters and real comparison/branch
+edges across all 256 CPU status states per input. The generator imports the
+production analysis module. Artifacts are written under
+`build/native-byte-values/`; this target runs independently of VICE.
+
 The test suite separates compiler behavior, generated 6502 behavior, assembler integration, and full C64 integration. Most language work can be checked without launching VICE.
 
 ## Test commands

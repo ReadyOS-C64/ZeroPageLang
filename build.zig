@@ -42,6 +42,48 @@ pub fn build(b: *std.Build) void {
     real_call_test_step.dependOn(&real_call_tests.step);
     optimization_report_test_step.dependOn(&real_call_tests.step);
 
+    // Keep the exhaustive NMOS value-domain check independently runnable. The
+    // producer imports the same domain as codegen; Peddle executes the records.
+    const byte_values_module = b.createModule(.{
+        .root_source_file = b.path("src/codegen/tass64/byte_values.zig"),
+        .target = target,
+        .optimize = .ReleaseSafe,
+    });
+    const byte_cases = b.addExecutable(.{
+        .name = "native_byte_values_cases",
+        .root_module = b.createModule(.{
+            .root_source_file = b.path("tests/perf/native_byte_values_cases.zig"),
+            .target = target,
+            .optimize = .ReleaseSafe,
+            .imports = &.{.{ .name = "byte_values", .module = byte_values_module }},
+        }),
+    });
+    const byte_oracle = b.addExecutable(.{
+        .name = "native_byte_values_peddle",
+        .root_module = b.createModule(.{ .target = target, .optimize = .ReleaseSafe }),
+    });
+    byte_oracle.root_module.addIncludePath(b.path("third_party/peddle"));
+    byte_oracle.root_module.addIncludePath(b.path("third_party/peddle/Peddle"));
+    byte_oracle.root_module.addCSourceFiles(.{
+        .files = &.{
+            "tests/perf/native_byte_values_peddle.cpp",
+            "third_party/peddle/Peddle/Peddle.cpp",
+            "third_party/peddle/Peddle/PeddleDebugger.cpp",
+            "third_party/peddle/Peddle/PeddleDisassembler.cpp",
+            "third_party/peddle/Peddle/StrWriter.cpp",
+        },
+        .flags = &.{ "-std=c++20", "-Wno-unused-parameter", "-Wno-unused-variable" },
+    });
+    byte_oracle.root_module.link_libcpp = true;
+    const byte_records = b.pathFromRoot("build/native-byte-values/records.bin");
+    const byte_cases_run = b.addRunArtifact(byte_cases);
+    byte_cases_run.addArg(byte_records);
+    const byte_oracle_run = b.addRunArtifact(byte_oracle);
+    byte_oracle_run.addArg(byte_records);
+    byte_oracle_run.step.dependOn(&byte_cases_run.step);
+    const native_values_step = b.step("native-values-test", "Verify native value facts with exhaustive Peddle grids");
+    native_values_step.dependOn(&byte_oracle_run.step);
+
     const e2e_cmd = b.addSystemCommand(&.{ "bash", "scripts/verify_small_demos.sh", "--skip-build" });
     e2e_cmd.step.dependOn(b.getInstallStep());
     const e2e_step = b.step("e2e", "Run end-to-end host tests");

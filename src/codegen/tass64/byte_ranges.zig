@@ -3,16 +3,12 @@ const machine = @import("instruction.zig");
 const layout = @import("branch_layout.zig");
 const storage = @import("storage_model.zig");
 const physical = @import("leaf_region_layout.zig");
+const byte_values = @import("byte_values.zig");
+const Values = byte_values.Values;
 
 pub const Range = struct {
     lo: u8 = 0,
     hi: u8 = 255,
-    fn literal(n: u8) Range {
-        return .{ .lo = n, .hi = n };
-    }
-    fn join(x: Range, y: Range) Range {
-        return .{ .lo = @min(x.lo, y.lo), .hi = @max(x.hi, y.hi) };
-    }
 };
 pub const Registers = [3]Range; // A, X, Y
 pub const Function = struct { name: []const u8, graph: layout.Analysis };
@@ -26,13 +22,13 @@ pub const Analysis = struct {
 };
 const Compare = struct { reg: usize, byte: u8, memory: ?usize };
 const State = struct {
-    regs: Registers = @splat(.{}),
+    regs: [3]Values = @splat(.{}),
     origin: [3]?usize = @splat(null),
     compare: ?Compare = null,
-    memory: []Range,
+    memory: []Values,
     fn copy(self: State, a: std.mem.Allocator) !State {
         var result = self;
-        result.memory = try a.dupe(Range, self.memory);
+        result.memory = try a.dupe(Values, self.memory);
         return result;
     }
 };
@@ -177,21 +173,44 @@ const Query = struct {
                 if (reg) |r| {
                     state.memory[i] = state.regs[r];
                     state.origin[r] = i;
-                } else if (inst.op == .inc and old.hi < 255) state.memory[i] = .{ .lo = old.lo + 1, .hi = old.hi + 1 } else if (inst.op == .dec and old.lo > 0) state.memory[i] = .{ .lo = old.lo - 1, .hi = old.hi - 1 };
+                } else if (inst.op == .inc or inst.op == .dec or inst.op == .asl or inst.op == .lsr) {
+                    state.memory[i] = old.map(switch (inst.op) {
+                        .inc => .increment,
+                        .dec => .decrement,
+                        .asl => .shift_left,
+                        .lsr => .shift_right,
+                        else => unreachable,
+                    }, 0);
+                }
             } else self.forgetMemory(state);
         }
-        // Native index-register induction is modulo256. Keep a tight interval
-        // only when it does not split at wrap, or is the exact wrapping byte.
+        // Real native induction wraps at 256. The joint byte domain retains
+        // sound interval/bit facts, including across exact wrap boundaries.
         // The result no longer denotes a previously loaded memory cell.
         if (inst.op == .inx or inst.op == .iny or inst.op == .dex or inst.op == .dey) {
             const reg: usize = if (inst.op == .inx or inst.op == .dex) 1 else 2;
             const old = state.regs[reg];
             const up = inst.op == .inx or inst.op == .iny;
-            state.regs[reg] = if (up)
-                (if (old.hi < 255) .{ .lo = old.lo + 1, .hi = old.hi + 1 } else if (old.lo == 255) Range.literal(0) else .{})
-            else
-                (if (old.lo > 0) .{ .lo = old.lo - 1, .hi = old.hi - 1 } else if (old.hi == 0) Range.literal(255) else .{});
+            state.regs[reg] = old.map(if (up) .increment else .decrement, 0);
             state.origin[reg] = null;
+            return;
+        }
+        if (inst.op == .@"and" or inst.op == .ora or inst.op == .eor) {
+            const literal = if (inst.operand == .immediate) machine.integer(inst.operand.immediate) else null;
+            if (literal != null and literal.? <= 255) {
+                state.regs[0] = state.regs[0].map(switch (inst.op) {
+                    .@"and" => .bit_and,
+                    .ora => .bit_or,
+                    .eor => .bit_xor,
+                    else => unreachable,
+                }, @intCast(literal.?));
+                state.origin[0] = null;
+                return;
+            }
+        }
+        if ((inst.op == .asl or inst.op == .lsr) and inst.operand == .none) {
+            state.regs[0] = state.regs[0].map(if (inst.op == .asl) .shift_left else .shift_right, 0);
+            state.origin[0] = null;
             return;
         }
         const dest: ?usize = switch (inst.op) {
@@ -214,7 +233,7 @@ const Query = struct {
                 state.regs[reg] = state.regs[source];
                 state.origin[reg] = state.origin[source];
             } else if (inst.op != .pla and inst.op != .tsx and inst.operand == .immediate and (machine.integer(inst.operand.immediate) orelse 256) <= 255) {
-                state.regs[reg] = Range.literal(@intCast(machine.integer(inst.operand.immediate).?));
+                state.regs[reg] = Values.literal(@intCast(machine.integer(inst.operand.immediate).?));
                 state.origin[reg] = null;
             } else if ((inst.op == .lda or inst.op == .ldx or inst.op == .ldy) and self.cell(inst) != null) {
                 const i = self.cell(inst).?;
@@ -268,34 +287,12 @@ fn merge(a: std.mem.Allocator, at: *?State, incoming: State) !bool {
 }
 fn constrain(state: *State, op: machine.Op, taken: bool) bool {
     const cmp = state.compare orelse return true;
-    const old = state.regs[cmp.reg];
-    var lo: u16 = old.lo;
-    var hi: u16 = old.hi;
-    const n: u16 = cmp.byte;
-    switch (op) {
-        .bcc, .bcs => {
-            const less = (op == .bcc) == taken;
-            if (less) {
-                if (n == 0) return false;
-                hi = @min(hi, n - 1);
-            } else lo = @max(lo, n);
-        },
-        .beq, .bne => {
-            const equal = (op == .beq) == taken;
-            if (equal) {
-                lo = @max(lo, n);
-                hi = @min(hi, n);
-            } else if (lo == n) {
-                lo += 1;
-            } else if (hi == n) {
-                if (hi == 0) return false;
-                hi -= 1;
-            }
-        },
+    const relation: Values.Relation = switch (op) {
+        .bcc, .bcs => if ((op == .bcc) == taken) .less else .at_least,
+        .beq, .bne => if ((op == .beq) == taken) .equal else .unequal,
         else => return true,
-    }
-    if (lo > hi or lo > 255) return false;
-    const bounded = Range{ .lo = @intCast(lo), .hi = @intCast(hi) };
+    };
+    const bounded = state.regs[cmp.reg].filter(relation, cmp.byte) orelse return false;
     state.regs[cmp.reg] = bounded;
     if (cmp.memory) |i| state.memory[i] = bounded;
     return true;
@@ -339,7 +336,7 @@ pub fn analyze(allocator: std.mem.Allocator, model: storage.Model, bounds: physi
     if (q.cells.items.len > 1024) return null;
     const states = try a.alloc(?State, ns.len);
     @memset(states, null);
-    const memory = try a.alloc(Range, q.cells.items.len);
+    const memory = try a.alloc(Values, q.cells.items.len);
     @memset(memory, .{});
     states[0] = .{ .memory = memory };
     const queued = try a.alloc(bool, ns.len);
@@ -376,6 +373,12 @@ pub fn analyze(allocator: std.mem.Allocator, model: storage.Model, bounds: physi
         }
     }
     const result = try allocator.alloc(?Registers, ns.len);
-    for (states, result) |state, *out| out.* = if (state) |one| one.regs else null;
+    for (states, result) |state, *out| {
+        if (state) |one| {
+            var registers: Registers = undefined;
+            for (one.regs, &registers) |facts, *range| range.* = .{ .lo = facts.lo, .hi = facts.hi };
+            out.* = registers;
+        } else out.* = null;
+    }
     return .{ .before = result, .steps = steps };
 }

@@ -60,6 +60,30 @@ test "native byte ranges converge through the actual counter guard capture and l
     try std.testing.expectEqualDeep(@as(?ranges.Range, .{ .lo = 0, .hi = 8 }), try at(text, " rts\n", "use", 2));
     try std.testing.expectEqualDeep(@as(?ranges.Range, .{}), try at(" lda captured\n tay\nuse:\n lda table,y\n rts\n", " rts\n", "use", 2));
 }
+test "native byte ranges combine real logical instructions and compare edges" {
+    const masked = " lda input\n and #8\n cmp #8\n bne zero\n rts\nzero:\n rts\n";
+    try std.testing.expectEqualDeep(@as(?ranges.Range, .{ .lo = 0, .hi = 0 }), try at(masked, " rts\n", "zero", 0));
+    const disjoint = " lda input\n and #15\n cmp #16\n bcs impossible\n rts\nimpossible:\n rts\n";
+    try std.testing.expectEqual(@as(?ranges.Range, null), try at(disjoint, " rts\n", "impossible", 0));
+    const source = " lda counter\n and #8\n cmp #8\n bne zero\n rts\nzero:\n lda counter\nuse:\n rts\n";
+    try std.testing.expectEqualDeep(@as(?ranges.Range, .{}), try at(source, " rts\n", "use", 0));
+    const stale_flags = " lda input\n and #8\n cmp #8\n inx\n bne zero\n rts\nzero:\n rts\n";
+    try std.testing.expectEqualDeep(@as(?ranges.Range, .{ .lo = 0, .hi = 8 }), try at(stale_flags, " rts\n", "zero", 0));
+}
+test "native byte ranges retain native shifts and wrapping memory updates" {
+    const shift = " lda input\n lsr\n cmp #128\n bcs impossible\n rts\nimpossible:\n rts\n";
+    try std.testing.expectEqual(@as(?ranges.Range, null), try at(shift, " rts\n", "impossible", 0));
+    const increment = " lda #255\n sta counter\n inc counter\n lda counter\nuse:\n rts\n";
+    try std.testing.expectEqualDeep(@as(?ranges.Range, .{ .lo = 0, .hi = 0 }), try at(increment, " rts\n", "use", 0));
+    const decrement = " lda #0\n sta counter\n dec counter\n lda counter\nuse:\n rts\n";
+    try std.testing.expectEqualDeep(@as(?ranges.Range, .{ .lo = 255, .hi = 255 }), try at(decrement, " rts\n", "use", 0));
+}
+test "native byte ranges carry masked memory facts through precise call clobbers" {
+    const body = " lda input\n and #15\n sta captured\n jsr leaf\n lda captured\n tay\nuse:\n rts\n";
+    try std.testing.expectEqualDeep(@as(?ranges.Range, .{ .lo = 0, .hi = 15 }), try at(body, " lda #255\n sta input\n rts\n", "use", 2));
+    try std.testing.expectEqualDeep(@as(?ranges.Range, .{}), try at(body, " inc captured\n rts\n", "use", 2));
+    try std.testing.expectEqualDeep(@as(?ranges.Range, .{}), try at(body, " sta ($fb),y\n rts\n", "use", 2));
+}
 test "native byte ranges index induction covers every byte and exact wrap for all four opcodes" {
     for ([_][]const u8{ "inx", "iny", "dex", "dey" }, 0..) |op, which| for (0..256) |n| {
         const reg = if (which % 2 == 0) "x" else "y";
