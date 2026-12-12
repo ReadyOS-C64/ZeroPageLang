@@ -123,14 +123,43 @@ fn rewriteInternal(allocator: std.mem.Allocator, program: ast.Program, assembly:
     if (same(prefix, inline_prefix) or std.mem.indexOf(u8, assembly, inline_prefix) != null) return null;
     const done = try std.fmt.allocPrint(a, "{s}done", .{inline_prefix});
     const table_load = try std.fmt.allocPrint(a, "lda @w {s},x", .{cert.table});
+    // The producer has proved the exact stride packet, private word,
+    // binary guard and dead C/V. Keeping the low byte in A also changes
+    // N/Z, so check every flag at the actual caller continuation.
+    var demand = try @import("cfg_dead_values.zig").OutputQuery.initWithSourceConsumers(a, try std.mem.join(a, "\n", lines.items[caller.first .. caller.end + 1]));
+    const keep_low = try demand.deadAfterLine(cert.call_raw - caller.first, machine.nz | machine.c | machine.v);
+    var publish: ?usize = null;
     var cloned: std.Io.Writer.Allocating = .init(a);
     var returns: usize = 0;
     var cold: usize = 0;
     var stride: ?usize = null;
     for (lines.items[cert.code_first + 1 .. cert.code_end], cert.code_first + 1..) |line, raw| {
         const text = trim(line);
-        if (same(text, "rts")) {
+        if (keep_low and stride != null and raw == stride.? + 4) {
+            // Exact emitter sequence after the table load is CLC, ADC low,
+            // STA low, LDA high, ADC #0, TAX, STX high, LDA low, RTS.
+            // LDX preserves carry. INX implements modulo-256 propagation.
+            // Retain the high write even on the no-carry path.
+            const high = machine.Instruction.parse(text) orelse return null;
+            if (high.op != .lda or high.operand != .direct or high.operand.direct.offset != 1 or
+                raw + 5 >= cert.code_end or !same(trim(lines.items[raw + 5]), "rts")) return null;
+            const name = high.operand.direct.name;
+            try cloned.writer.print(
+                \\    ldx {0s}+1
+                \\    bcc {1s}publish
+                \\    inx
+                \\{1s}publish:
+                \\    stx {0s}+1
+                \\
+            , .{ name, inline_prefix });
+            publish = raw + 5;
+        } else if (publish != null and raw < publish.?) {
+            continue;
+        } else if (same(text, "rts")) {
             try cloned.writer.print("    jmp {s}\n", .{done});
+            // Keep all subsequent branch targets and the decimal JSR at
+            // their old PCs. These three bytes have no incoming edge.
+            if (publish == raw) try cloned.writer.writeAll("    nop\n    nop\n    nop\n");
             returns += 1;
         } else if (raw == cert.cold_jump_raw) {
             try cloned.writer.print("    jsr {s}\n", .{cert.helper});

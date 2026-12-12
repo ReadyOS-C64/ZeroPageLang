@@ -1,5 +1,24 @@
 # Testing
 
+## Replaying the R281 binary word update
+
+Set `BEFORE` to the R280 compiler from `c5eedcc` and `AFTER` to the R281
+compiler. Use the same pinned assembler and original game sources.
+The runner builds the comparison engine using the R279 application
+harness and checks the instruction changes against the recorded R280
+images before any differential timing.
+
+```sh
+out=$(mktemp -d)
+python3 -B scripts/verify_binary_stride.py --output "$out" \
+  --before "$BEFORE" --after "$AFTER"
+```
+
+Expect 2,097,152 binary flag and word combinations per application,
+14 rejected corruptions and 1,656,358 application pairs. Inspect the
+results in `source-binding-proof.json`, `adverse/proof.json` and
+`native-proof.json`.
+
 ## Replaying the R280 table placement differential
 
 Run from the repository root with `BEFORE` pointing to the R279 compiler

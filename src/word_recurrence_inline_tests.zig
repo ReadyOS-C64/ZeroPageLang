@@ -94,3 +94,28 @@ test "word recurrence inline preserves public ABI source code and hardware obser
         try std.testing.expect(std.mem.indexOf(u8, actual, "; word recurrence inline ") == null);
     }
 }
+
+test "inline binary stride keeps the low result in A and publishes every high byte" {
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const a = arena.allocator();
+    const text = try source(a, "sampleapps/tictactoe/tictactoe.zp64");
+    for ([_][]const u8{ text, try std.mem.replaceOwned(u8, a, text, "pixelOffset", "computePosition") }) |input| {
+        const parsed = try parser.parseSource(a, input);
+        const before = try pipeline.emitBeforeRecurrenceInlineForTest(a, parsed.program);
+        const after = try pass.rewrite(a, parsed.program, before) orelse return error.NoInline;
+        const name = if (input.ptr == text.ptr) "pixelOffset" else "computePosition";
+        const expected = try std.fmt.allocPrint(a,
+            \\    sta {0s}_offset
+            \\    ldx {0s}_offset+1
+            \\    bcc zeropage_loop_inline_drawCell_{0s}_8_publish
+            \\    inx
+            \\zeropage_loop_inline_drawCell_{0s}_8_publish:
+            \\    stx {0s}_offset+1
+            \\    jmp zeropage_loop_inline_drawCell_{0s}_8_done
+        , .{name});
+        try std.testing.expect(std.mem.indexOf(u8, after, expected) != null);
+        const collision = try std.fmt.allocPrint(a, "zeropage_loop_inline_drawCell_{s}_8_publish", .{name});
+        try std.testing.expect(try pass.rewrite(a, parsed.program, try std.mem.concat(a, u8, &.{ before, "\n", collision, ":\n" })) == null);
+    }
+}

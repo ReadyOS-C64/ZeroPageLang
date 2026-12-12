@@ -1,5 +1,15 @@
 # ZeroPage Design Learnings
 
+## Preserving low results across word updates
+
+LDX preserves carry and INX wraps. A binary byte stride can therefore
+propagate carry into X while leaving the low result in A. Keep both
+stores. Prove N/Z dead as well as C/V at the real continuation, including
+source observers. A caller that branches on the returned low byte would
+otherwise see flags from the high byte. The Peddle comparison tracks the
+four flags separately until the actual instruction that overwrites each.
+See [R281](BINARY_STRIDE_R281.md).
+
 ## Moving private tables into padding
 
 A 6502 load such as `table-1,y` pays the page penalty from the encoded

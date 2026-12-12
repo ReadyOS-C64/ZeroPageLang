@@ -1,5 +1,11 @@
 # Optimizations
 
+For an inlined loop that updates a private word by a byte stride, the
+compiler can keep the low byte in A and increment X only on carry.
+This requires a proven binary path and no later use of the changed flags.
+The decimal fallback stays intact. [R281](../AgentWorking/BINARY_STRIDE_R281.md)
+saves another 357 cycles per board redraw at unchanged PRG size.
+
 The final layout pass can move private byte arrays and compiler lookup
 tables into unused padding after a return. It checks each indexed load for
 bounds and page crossings, then verifies that code and writable addresses

@@ -1,16 +1,22 @@
 # Next optimizer work on loop speed and application size
 
-Use [R280](CONSTANT_PLACEMENT_R280.md) as the baseline. Work exclusively
+Use [R281](BINARY_STRIDE_R281.md) as the baseline. Work exclusively
 in the canonical GitHub checkout on the main thread. Keep the eight paired
 static and stack workloads and the complete application differential.
 
-1. **Broaden recurrence and loop transforms.** Measure the inner renderer.
+1. **Forward the loop capture into the private argument.** The
+   [R281 assembly experiment](optimization/round281-capture-probe.json)
+   removed one reload immediately after its own store. Startup saved
+   another 324 cycles in each game across 32 binary entry states. Keep
+   both writes and verify source notes, retained PCs, decimal behavior
+   and no other entries before counting a compiler gain.
+2. **Broaden recurrence and loop transforms.** Revisit the inner renderer.
    It repeats a decimal-mode check on every pixel and rebuilds the high
    screen and color addresses after computing the low byte twice. Check
    whether an invariant guard and a binary path can preserve the exact
    fallback, register state, reachable labels and order of observable writes.
    Keep direct decimal-mode cases in the Peddle comparison.
-2. **Compact repeated initialization.** The
+3. **Compact repeated initialization.** The
    [R278 experiment](optimization/round278-application-probes.json)
    found 136 and 131 recoverable bytes in startup. Account for alignment,
    public entry, indexed crossings and relocated addresses. Check R137 and
@@ -18,6 +24,9 @@ static and stack workloads and the complete application differential.
    settled VICE.
 
 ## Earlier milestones
+
+[R280](CONSTANT_PLACEMENT_R280.md) recovered 67 bytes in each complete
+game by placing private tables into existing gaps.
 
 [R279](LOOP_CALL_SCHEDULING_R279.md) scheduled private call arguments in
 counted loops and saved 333 cycles per board in both complete games.
