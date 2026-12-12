@@ -30,7 +30,7 @@ pub const Context = struct {
         return buildForMode(a, program, text, false);
     }
 
-    fn buildForMode(a: std.mem.Allocator, program: ast.Program, text: []const u8, indexed: bool) !?Context {
+    pub fn buildForMode(a: std.mem.Allocator, program: ast.Program, text: []const u8, indexed: bool) !?Context {
         const graph = try layout.parseForSize(a, text);
         if (!graph.complete or !try image.permitsPrivateStackRewriteWithOverflowTrap(a, graph, program)) return null;
         const domain = try private.prove(a, program, graph.raw.items) orelse return null;

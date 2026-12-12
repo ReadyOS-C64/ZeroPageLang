@@ -438,7 +438,7 @@ test "indexed stack frames reuse FP low across typed loads, recover after TAY an
             try std.testing.expect(std.mem.indexOf(u8, after, "    tya\n    ldy zeropage_stack_fp\n    sta $c804,y\n    txa\n    sta $c805,y\n") != null);
             try std.testing.expect(std.mem.indexOf(u8, after, ".fill 35,0") != null);
         }
-        try std.testing.expectEqualStrings(after, try pipeline.emitProgram(a, parsed.program));
+        try std.testing.expectEqualStrings(after, try pipeline.emitBeforeLoopCarryForTest(a, parsed.program));
         try std.testing.expect(try pass.indexFrames(a, parsed.program, after) == null);
     }
 }
@@ -495,4 +495,97 @@ test "indexed stack frames decline live Y, flag consumers, split entries and obs
         const observer = try parser.parseSource(a, changed);
         try std.testing.expect(try pass.indexFrames(a, observer.program, before) == null);
     }
+}
+
+const word_loop = @import("codegen/tass64/word_loop_layout.zig");
+
+test "word loop carries X across RAM increment and places caller before helpers" {
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const a = arena.allocator();
+    for ([_][]const u8{ "word_sum", "word_expression" }) |name| {
+        for ([_][]const u8{ "static", "stack" }) |abi| {
+            const path = try std.fmt.allocPrint(a, "examples/benchmarks/calls/{s}_{s}.zp64", .{ name, abi });
+            const parsed = try parser.parseSource(a, try read(a, path));
+            const before = try pipeline.emitBeforeLoopCarryForTest(a, parsed.program);
+            const after = try word_loop.rewrite(a, parsed.program, before) orelse return error.MissingWordLoop;
+            try std.testing.expect(std.mem.indexOf(u8, after, "    lda #0\n    sta workload_run_i\n    sta workload_run_i+1\n") != null);
+            try std.testing.expect(std.mem.indexOf(u8, after, "    ldx workload_run_state+1\n") == null);
+            try std.testing.expect(std.mem.indexOf(u8, after, "    .fill ") == null);
+            try std.testing.expect(std.mem.indexOf(u8, after, "workload_run:").? < std.mem.indexOf(u8, after, "workload_mix:").?);
+            try std.testing.expectEqualStrings(after, try pipeline.emitProgram(a, parsed.program));
+            try std.testing.expect(try word_loop.rewrite(a, parsed.program, after) == null);
+        }
+    }
+}
+
+test "word loop rejects other entries, clobbered X, live flags and observers" {
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const a = arena.allocator();
+    const source = try read(a, "examples/benchmarks/calls/word_sum_static.zp64");
+    const parsed = try parser.parseSource(a, source);
+    const before = try pipeline.emitBeforeLoopCarryForTest(a, parsed.program);
+    const entry = "    ldx #0\n    txa\n    sta workload_run_i\n";
+    const latch = "    inc workload_run_i\n";
+    const body = "while_0_body:\n    ldx workload_run_state+1\n";
+    const exit = "while_0_done:\n    ldx workload_run_state+1\n";
+    for ([_][2][]const u8{
+        .{ entry, "    inx\n" ++ entry },
+        .{ entry, "    ldx #1\n    txa\n    sta workload_run_i\n" },
+        .{ entry, entry ++ "    ; zeropage_private_local_store owner=workload_run binding=state label=workload_run_state byte=1 register=x\n" },
+        .{ entry, entry ++ "    ; zeropage_future_observer register=x\n" },
+        .{ latch, "    tax\n" ++ latch },
+        .{ latch, "    sta workload_run_state+1\n" ++ latch },
+        .{ latch, "    jsr workload_mix\n" ++ latch },
+        .{ latch, "    bcc cmp_word_1_done\n" ++ latch },
+        .{ latch, "    bcc while_0_top\n" ++ latch },
+        .{ latch, "    bcc while_0_body\n" ++ latch },
+        .{ latch, "    bcc while_0_done\n" ++ latch },
+        .{ body, body ++ "    bmi used\nused:\n" },
+        .{ exit, exit ++ "    beq used\nused:\n" },
+        .{ "    stx workload_run_i+1\n", "    stx workload_run_state+1\n" },
+        .{ latch, "    lda #<workload_run_state\n" ++ latch },
+        .{ latch, "    lda $0810\n" ++ latch },
+        .{ latch, "    lda $01fc\n" ++ latch },
+    }) |mutation| {
+        const changed = try std.mem.replaceOwned(u8, a, before, mutation[0], mutation[1]);
+        try std.testing.expect(!std.mem.eql(u8, before, changed));
+        try std.testing.expect(try word_loop.rewrite(a, parsed.program, changed) == null);
+    }
+    for ([_][2][]const u8{
+        .{ "fn workload_mix(", "export fn workload_mix(" },
+        .{ "benchmark();", "const ptr:*volatile u8=@ptrFromInt(0x01fd);_=ptr.*;benchmark();" },
+        .{ "benchmark();", "const ptr:*volatile u8=@ptrFromInt(0x0820);_=ptr.*;benchmark();" },
+    }) |mutation| {
+        const changed = try std.mem.replaceOwned(u8, a, source, mutation[0], mutation[1]);
+        const observer = try parser.parseSource(a, changed);
+        try std.testing.expect(try word_loop.rewrite(a, observer.program, before) == null);
+    }
+}
+
+test "word loop preserves unknown padding and refuses to move an open function" {
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const a = arena.allocator();
+    const parsed = try parser.parseSource(a, try read(a, "examples/benchmarks/calls/word_sum_static.zp64"));
+    const before = try pipeline.emitBeforeLoopCarryForTest(a, parsed.program);
+    for ([_][2][]const u8{
+        .{ "; call input loop layout padding bytes=2", "; future layout" },
+        .{ "; call input loop layout padding bytes=2", "; call input loop layout padding bytes=3" },
+        .{ "    rts\n\n; zeropage_section_end owner=function:workload_mix", "    nop\n\n; zeropage_section_end owner=function:workload_mix" },
+    }) |mutation| {
+        const changed = try std.mem.replaceOwned(u8, a, before, mutation[0], mutation[1]);
+        try std.testing.expect(!std.mem.eql(u8, before, changed));
+        const result = try word_loop.rewrite(a, parsed.program, changed) orelse changed;
+        try std.testing.expect(std.mem.indexOf(u8, result, "    .fill 2,0") != null);
+        try std.testing.expect(std.mem.indexOf(u8, result, "workload_mix:").? < std.mem.indexOf(u8, result, "workload_run:").?);
+    }
+    const stack = try parser.parseSource(a, try read(a, "examples/benchmarks/calls/word_expression_stack.zp64"));
+    const stack_before = try pipeline.emitBeforeLoopCarryForTest(a, stack.program);
+    // At this boundary an in-place one-byte shortening adds a taken
+    // page crossing. The malformed padding also excludes reordering.
+    const unsafe = try std.mem.replaceOwned(u8, a, stack_before, "padding bytes=35", "padding bytes=34");
+    try std.testing.expect(!std.mem.eql(u8, unsafe, stack_before));
+    try std.testing.expect(try word_loop.rewrite(a, stack.program, unsafe) == null);
 }

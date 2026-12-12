@@ -1451,6 +1451,14 @@ fn emitProgramInternal(allocator: std.mem.Allocator, program: ast.Program, optio
         allocator.free(optimized);
         optimized = text;
     }
+    const word_loop = @import("word_loop_layout.zig").rewrite(allocator, program, optimized) catch |err| {
+        allocator.free(optimized);
+        return err;
+    };
+    if (word_loop) |text| {
+        allocator.free(optimized);
+        optimized = text;
+    }
     if (@import("builtin").is_test and stop == .before_constant_placement) return optimized;
     const placed = @import("constant_placement.zig").rewriteWithRotation(allocator, program, optimized, rotated) catch |err| {
         allocator.free(optimized);

@@ -1,5 +1,28 @@
 # Testing
 
+## Replaying R302 word loops
+
+Use the R301 compiler at `17bd816` for BEFORE and R302 for AFTER.
+
+```sh
+out=$(mktemp -d)
+lib=third_party/peddle
+"${CXX:-c++}" -std=c++20 -O2 -I"$lib" -I"$lib/Peddle" \
+  tests/perf/static_call_peddle.cpp "$lib"/Peddle/*.cpp -o "$out/check"
+python3 -B scripts/verify_word_loops.py --output "$out/loops" \
+  --before "$BEFORE" --after "$AFTER" --oracle "$out/check"
+python3 -B scripts/verify_static_calls.py --output "$out/static" \
+  --before "$BEFORE" --after "$AFTER" --oracle "$out/check"
+python3 -B AgentWorking/optimization/round302-expression-probe.py "$out/probe" \
+  --compiler "$AFTER" --library "$CALIBRATION_LIBRARY"
+```
+
+The first replay checks both word pairs and static XOR. It binds each
+removed load by PC, checks X and the iteration count at body and exit,
+and compares typed calls, return state, stack, frames and I/O. Binary
+cases use a source oracle. Decimal cases require identical behavior to
+BEFORE. The final command runs separate assembly experiments.
+
 ## Replaying R301 indexed frames
 
 Set BEFORE to R300 at `8d306f6` and AFTER to R301. The last command

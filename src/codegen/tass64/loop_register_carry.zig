@@ -12,15 +12,19 @@ const Stack = @import("repeated_stack_setup.zig").Context;
 const Allocator = std.mem.Allocator;
 const Inst = machine.Instruction;
 
-const Context = struct {
+pub const Context = struct {
     graph: layout.Analysis,
     model: storage.Model,
     stack: ?Stack = null,
     pcs: []const u32,
 
     fn build(a: Allocator, p: ast.Program, text: []const u8) !?Context {
+        return buildForMode(a, p, text, false);
+    }
+
+    pub fn buildForMode(a: Allocator, p: ast.Program, text: []const u8, all_decimal_modes: bool) !?Context {
         if (p.zeropage_options.stack != null) {
-            const stack = try Stack.build(a, p, text) orelse return null;
+            const stack = try Stack.buildForMode(a, p, text, all_decimal_modes) orelse return null;
             return .{ .graph = stack.graph, .model = stack.model, .stack = stack, .pcs = try image.instructionPCs(a, stack.graph) orelse return null };
         }
         const graph = try layout.parseForSize(a, text);
@@ -30,7 +34,7 @@ const Context = struct {
         return .{ .graph = graph, .model = model, .pcs = try image.instructionPCs(a, graph) orelse return null };
     }
 
-    fn owned(self: Context, inst: Inst) ?storage.Location {
+    pub fn owned(self: Context, inst: Inst) ?storage.Location {
         if (inst.operand != .direct) return null;
         const cell = self.model.resolveObject(inst.operand.direct, 1) orelse return null;
         const frame = self.model.frames.items[cell.frame];
@@ -45,7 +49,7 @@ const Context = struct {
 
     // Walk only the straight suffix of an incoming edge. A call kills all
     // facts. The return value need never be inferred from callee internals.
-    fn supplied(self: Context, edge: usize, cell: storage.Location, reg: u16) bool {
+    pub fn supplied(self: Context, edge: usize, cell: storage.Location, reg: u16) bool {
         const ns = self.graph.nodes.items;
         var i = edge;
         while (i > 0) {
@@ -64,7 +68,7 @@ const Context = struct {
         return false;
     }
 
-    fn referencesOnly(self: Context, at: usize, allowed: ?usize) bool {
+    pub fn referencesOnly(self: Context, at: usize, allowed: ?usize) bool {
         const ns = self.graph.nodes.items;
         const name = layout.label(ns[at].text) orelse return false;
         for (ns, 0..) |n, i| {

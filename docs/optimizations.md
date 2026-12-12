@@ -1,5 +1,11 @@
 # Optimizations
 
+[R302](../AgentWorking/WORD_LOOP_LAYOUT_R302.md) keeps the high state
+byte in X through an in-memory loop increment. Reordering the loop
+and private helpers also recovers up to 35 bytes of branch padding.
+Four word programs save 7–42 PRG bytes and 0.66–1.30% of cycles.
+Static XOR saves seven bytes and 3.32% of cycles.
+
 [R301](../AgentWorking/INDEXED_FRAMES_R301.md) reuses the low frame
 pointer in Y when every incoming frame shares one page. The stack
 word sum benchmark saves 7.67% of cycles and three PRG bytes. The

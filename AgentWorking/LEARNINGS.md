@@ -1,5 +1,15 @@
 # ZeroPage Design Learnings
 
+## A loop can carry X while its counter stays in RAM
+
+[R302](WORD_LOOP_LAYOUT_R302.md) proves the high state byte separately
+on both incoming edges. Keep both initialization stores and check the
+zero-trip exit. Try ordering closed functions with their frames before
+spending bytes on page padding. Reprice branches from the following PC
+and bind frame comparisons by owner and offset. The NMOS RTS sequential
+fetch can land in the next frame after padding disappears. Check that
+fetch separately from actual frame reads.
+
 ## A varying frame base can still have a constant page
 
 [R301](INDEXED_FRAMES_R301.md) uses FP low as an index and adds each
