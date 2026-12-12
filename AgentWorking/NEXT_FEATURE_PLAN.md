@@ -1,20 +1,17 @@
 # Next optimizer work on full applications
 
-Use [R325](RECORD_CLEAR_R325.md) as the compiler baseline and
+Optimization work is paused after [R326](RECORD_POINTER_R326.md).
+When it resumes, use that compiler as the baseline and
 [R319](SHEET_TRIAL_R319.md) as the experimental target. The full
 integer display routine takes 54.44% fewer cycles with the trial
 division loop in both Spreadsheet images.
 
-1. Prove when a private leaf can preload its sole record pointer.
-   The [R325 experiment](RECORD_CLEAR_R325.md#next-target) cuts
-   four-column clearing by 5,810 cycles and 30 bytes per game.
-   Check the actual argument, writes to the parameter and zero-page
-   pair, indirect store range, decimal arithmetic, entry liveness and
-   system IRQ contract. Retain the dynamic address and volatile access
-   order. Require the second-record driver from the [pointer trial](optimization/round325-pointer-trial.py).
-   Its absolute variant passes the normal game suite but fails on a
-   second valid record. Recheck six profiles and both plans. The display
-   helper runs 457 times during layout and is the next candidate.
+1. Profile the display helper first. Each Sidetris layout still calls
+   `put` 457 times. Measure its repeated address calculations, argument
+   setup and screen and color writes independently before selecting
+   a transformation. Keep the [second-record replay](optimization/round326-pointer-replay.py)
+   and the six application timings for both builds. Compare the linked
+   layout and branch crossings, including any speed loss in other paths.
 2. Prove which accesses may observe an edited code interval or the
    state of the active routine. Model inline assembly, banking,
    interrupts and DMA separately. Do not waive whole-image checks.
@@ -24,6 +21,9 @@ division loop in both Spreadsheet images.
    images and normal IRQ VICE. Measure packed size separately.
 
 ## Earlier milestones
+
+[R326](RECORD_POINTER_R326.md) saves 660 and 550 bytes in two
+Sidetris builds and 5,810 cycles when clearing four columns.
 
 [R325](RECORD_CLEAR_R325.md) saves 1,077 and 1,089 bytes in two
 Sidetris builds and 232 cycles per record initialization.

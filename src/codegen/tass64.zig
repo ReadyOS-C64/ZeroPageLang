@@ -37,6 +37,7 @@ test {
     _ = @import("tass64/cfg_dead_values.zig");
     _ = @import("tass64/index_loads.zig");
     _ = @import("tass64/array_fill.zig");
+    _ = @import("tass64/record_pointer.zig");
     _ = @import("tass64/cfg_identity_tests.zig");
     _ = @import("tass64/cfg_query_tests.zig");
     _ = @import("tass64/last_word_argument_backend_tests.zig");

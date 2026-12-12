@@ -1596,6 +1596,14 @@ fn emitProgramInternal(allocator: std.mem.Allocator, program: ast.Program, optio
         allocator.free(optimized);
         optimized = text;
     }
+    const pointers = @import("record_pointer.zig").rewrite(allocator, program, optimized) catch |err| {
+        allocator.free(optimized);
+        return err;
+    };
+    if (pointers) |text| {
+        allocator.free(optimized);
+        optimized = text;
+    }
     return optimized;
 }
 

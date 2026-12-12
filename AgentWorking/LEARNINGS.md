@@ -1,5 +1,19 @@
 # ZeroPage Design Learnings
 
+## Verify the base address as well as the board contents
+
+[R326](RECORD_POINTER_R326.md) retains the actual record argument.
+Exercise a second object at every low-byte alignment and check the
+original object, canaries, return registers and flags. A fixed address
+can pass every normal game scenario. Keep local reuse separate from
+loop hoisting, which also needs proof across control edges and writes.
+Recheck cycle counts on the linked image because a page crossing on a
+hot branch can outweigh all the saved setup instructions.
+
+For the current word stack helpers the two bytes below the nested
+frame are unused. Check that both reads and writes there fail the
+test, while retaining the saved-link check for historical binaries.
+
 ## Measure the whole program when compacting an initializer
 
 [R325](RECORD_CLEAR_R325.md) preserves each private record byte and

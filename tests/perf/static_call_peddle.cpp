@@ -32,7 +32,7 @@ class Machine : public ZeroPagePeddleMachine {
     std::vector<Call> active;
     unsigned limit, op, pc, sp, pushed;
     unsigned mix_size = 0;
-    bool running = false;
+    bool running = false, wordCurrent = false;
     bool nested = false, forwarded = false;
     bool entryMode = false, branch = false, baseline = false;
     bool wordLoop = false, expression = false, privateWrites = false;
@@ -180,7 +180,8 @@ class Machine : public ZeroPagePeddleMachine {
             check(top == fp + (id == mix ? mix_size : 8), "stack pointer");
             if ((wordReturns || indexedFrames) && id == adjust) ++entries;
             if (indexedFrames && id == mix) ++mixCalls;
-            if (nested && !argumentCopy && (!sharedLinks || baseline)) check(word(fp - 2) == base, "saved link");
+            if (nested && !wordCurrent && !argumentCopy && (!sharedLinks || baseline))
+                check(word(fp - 2) == base, "saved link");
             for (unsigned i = 0; i < 4; ++i) trace.calls.push_back(memory[fp + i]);
             params += 4;
         } else if (entering && id != 0) {
@@ -209,6 +210,9 @@ public:
         nested = entryMode || branch || profile == "--nested-stack" || profile == "--nested-current";
         forwarded = (nested && profile != "--nested-stack") || candidate;
         baseline = !candidate;
+        // Current word helpers restore FP directly. The two reserved
+        // link bytes must stay untouched on both sides of the comparison.
+        wordCurrent = profile == "--word-current";
         wordReturns = profile == "--word-returns";
         indexedFrames = profile == "--indexed-frames";
         wordLoop = profile == "--word-loop-stack" || profile == "--word-loop-static";
@@ -482,7 +486,7 @@ public:
 
 protected:
     peddle::u8 read(peddle::u16 addr) override {
-        if (running && sharedLinks && (addr == 0xc808 || addr == 0xc809))
+        if (running && (wordCurrent || sharedLinks) && (addr == 0xc808 || addr == 0xc809))
             check(false, "saved link read");
         const auto value = ZeroPagePeddleMachine::read(addr);
         // Validate each of the original four loads or the candidate's
@@ -620,6 +624,8 @@ protected:
         else check(reg.y == (fp & 255) && word(pc + 1) == 0xc800 + slot, "page index");
     }
     void write(peddle::u16 addr, peddle::u8 value) override {
+        if (running && wordCurrent && (addr == 0xc808 || addr == 0xc809))
+            check(false, "unused link write");
         if (running && sharedLinks && (addr == 0xc808 || addr == 0xc809)) {
             const unsigned high = linkWrites & 1;
             check(!argumentCopy && baseline && mix_size && !active.empty() && active.back().id == 4 &&
@@ -718,11 +724,11 @@ int main(int argc, char **argv) {
         const bool writes = profile == "--writes-static" || profile == "--writes-stack";
         const bool expression = profile == "--expression-stack" || profile == "--expression-static";
         const bool word_loop = profile == "--word-loop-static" || profile == "--word-loop-stack";
-        const bool word_stack = profile == "--reuse-high-stack" || profile == "--entry-add-stack" || profile == "--argument-copy-stack" || profile == "--shared-links-stack" || profile == "--private-y-stack" || profile == "--writes-stack" || profile == "--expression-stack" || profile == "--word-loop-stack" || profile == "--word-stack" || profile == "--word-returns" || profile == "--indexed-frames";
+        const bool word_stack = profile == "--word-current" || profile == "--reuse-high-stack" || profile == "--entry-add-stack" || profile == "--argument-copy-stack" || profile == "--shared-links-stack" || profile == "--private-y-stack" || profile == "--writes-stack" || profile == "--expression-stack" || profile == "--word-loop-stack" || profile == "--word-stack" || profile == "--word-returns" || profile == "--indexed-frames";
         const bool entry = profile == "--branch-entry" || profile == "--nested-entry";
         const bool loop = profile == "--loop-static" || profile == "--loop-stack";
         check(argc == 5 || profile == "--reuse-high-static" || profile == "--entry-add-static" || profile == "--argument-copy-static" || profile == "--division-x" || profile == "--shared-links-static" || profile == "--private-y-static" || writes || expression || word_loop || word_stack || profile == "--nested-stack" || profile == "--nested-current" || entry || loop,
-              "expected old.prg new.prg bindings cases [--reuse-high-static|--reuse-high-stack|--entry-add-static|--entry-add-stack|--argument-copy-static|--argument-copy-stack|--division-x|--shared-links-stack|--shared-links-static|--private-y-static|--private-y-stack|--writes-static|--writes-stack|--expression-static|--expression-stack|--word-loop-static|--word-loop-stack|--word-stack|--word-returns|--indexed-frames|--nested-stack|--branch-entry|--nested-entry|--loop-static|--loop-stack|--nested-current]");
+              "expected old.prg new.prg bindings cases [--reuse-high-static|--reuse-high-stack|--entry-add-static|--entry-add-stack|--argument-copy-static|--argument-copy-stack|--division-x|--shared-links-stack|--shared-links-static|--private-y-static|--private-y-stack|--writes-static|--writes-stack|--expression-static|--expression-stack|--word-loop-static|--word-loop-stack|--word-stack|--word-current|--word-returns|--indexed-frames|--nested-stack|--branch-entry|--nested-entry|--loop-static|--loop-stack|--nested-current]");
         std::ifstream plan(argv[3]), cases(argv[4]);
         Machine old, next;
         old.load(argv[1], plan, word_stack, profile, false); next.load(argv[2], plan, word_stack, profile, true);

@@ -105,7 +105,11 @@ pub fn observesMovableImage(allocator: std.mem.Allocator, program: ast.Program, 
 // During initial instruction selection, exclude explicit observations of
 // resident addresses. The record is still unpublished at this point.
 pub fn observesRecordLayout(a: std.mem.Allocator, p: ast.Program) !bool {
-    var scan = try scanProgram(a, p, .{ .start = 0x0801, .end = 0xd000 }, false, false);
+    return observesRecordRange(a, p, .{ .start = 0x0801, .end = 0xd000 });
+}
+
+pub fn observesRecordRange(a: std.mem.Allocator, p: ast.Program, image: ImageRange) !bool {
+    var scan = try scanProgram(a, p, image, false, false);
     defer scan.deinit();
     if (scan.observes_image or scan.external_input or scan.unproven or scan.dynamic_pointer_read) return true;
     for (scan.literals.items) |literal| {
@@ -161,6 +165,7 @@ pub const RecordArgument = struct {
     caller: usize,
     callee: usize,
     parameter: usize,
+    alias: ?[]const u8 = null,
     source: union(enum) {
         unknown,
         local: []const u8,
@@ -496,6 +501,14 @@ const Scan = struct {
                     if (ty != .pointer or ty.pointer.child != .custom or self.program.findStruct(ty.pointer.child.custom) == null) continue;
                     var edge: RecordArgument = .{ .caller = self.function_index, .callee = callee_index, .parameter = parameter, .source = .unknown };
                     if (parameter < value.args.len) edge.source = self.recordSource(value.args[parameter], ty.pointer.child.custom);
+                    if (edge.source == .unknown and parameter < value.args.len) {
+                        const arg = value.args[parameter];
+                        if (arg == .value and arg.value == .ident) {
+                            // Candidate only. Preserve unknown for consumers without
+                            // a native reaching definition and disjointness check.
+                            edge.alias = arg.value.ident;
+                        }
+                    }
                     try self.arguments.append(self.allocator, edge);
                 }
                 break;

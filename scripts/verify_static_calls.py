@@ -158,6 +158,12 @@ def write_cases(path, rows):
     return len(rows)
 
 
+def current_word_stack(image):
+    # The link-free adjust helper copies the first word with LDY/STY.
+    start = labels(Path(str(image) + '.labels'))['workload_adjust'] - 0x7ff
+    return image.read_bytes()[start:start + 6] == bytes.fromhex('ac00c88c0ac8')
+
+
 def adverse(oracle_path, folder, word_stack=False, word_returns=False, indexed=False, private_writes=False):
     # Mutate copies only. Target the emitted store, not an arbitrary matching
     # byte in data or another function. Return validation must catch a status
@@ -166,7 +172,18 @@ def adverse(oracle_path, folder, word_stack=False, word_returns=False, indexed=F
     syms = labels(Path(str(after) + '.labels'))
     original = after.read_bytes()
     start = syms['workload_adjust'] - 0x801 + 2
-    if word_stack:
+    current = word_stack and not (word_returns or indexed) and current_word_stack(after)
+    if current:
+        end = syms['benchmark'] - 0x7ff
+        pc = original.index(b'\x8e' + word(0xc80d), start, end)
+        fp = original.index(b'\x85\xf9', pc, end)
+        call = original.index(b'\x20' + word(syms['workload_mix']), fp, end)
+        faults = [('high_from_wrong_register', pc, b'\x8d'),
+                  ('unused_link_read', start + 1, word(0xc808)),
+                  ('unused_link_write', start + 4, word(0xc809)),
+                  ('wrong_frame_pointer', fp + 1, b'\xf7'),
+                  ('wrong_callee', call + 1, word(syms['workload_mix'] + 1))]
+    elif word_stack:
         end = syms['workload_run'] - 0x801 + 2
         pc = original.rindex(b'\x8e' + word(0xc80d), start, end)
         call = original.index(b'\x20' + word(syms['workload_mix']), pc, end)
@@ -229,6 +246,8 @@ def adverse(oracle_path, folder, word_stack=False, word_returns=False, indexed=F
         path = folder / (name + '.prg')
         path.write_bytes(data)
         options = ['--word-returns' if word_returns else '--word-stack'] if word_stack else []
+        if current:
+            options = ['--word-current']
         if indexed:
             options = ['--indexed-frames']
         if private_writes:
@@ -237,6 +256,8 @@ def adverse(oracle_path, folder, word_stack=False, word_returns=False, indexed=F
         result = subprocess.run([oracle_path, *images, folder / 'bindings.txt',
                                  folder / 'original.txt', *options], capture_output=True, text=True)
         assert result.returncode == 1 and 'failed:' in result.stderr, (name, result)
+        if name in ('unused_link_read', 'unused_link_write'):
+            assert 'link ' + name.rsplit('_', 1)[1] in result.stderr
         if name == 'decimal_flag_at_return':
             assert 'return registers or flags' in result.stderr
         failures.append(dict(name=name, pc=offset + 0x801 - 2, replacement=replacement.hex(),
@@ -284,6 +305,8 @@ def main():
                            check=True, stdout=subprocess.DEVNULL)
         plan = folder / 'bindings.txt'
         profile_options = options
+        if options == ['--word-stack'] and all(map(current_word_stack, images)):
+            profile_options = ['--word-current']
         if args.division_x and name == 'divide':
             profile_options = ['--division-x']
             syms = labels(Path(str(images[0])+'.labels'))
@@ -334,7 +357,7 @@ def main():
                                        *profile_options], text=True, capture_output=True)
                 assert proc.returncode == 1 and 'failed: division' in proc.stderr
                 faults.append(dict(binding=field, rejected=True, diagnostic=proc.stderr.strip()))
-    for workload in (('word_sum', 'word_expression') if args.indexed_frames else ('word_sum',)):
+    for workload in (('word_sum', 'word_expression') if args.indexed_frames or options == ['--word-stack'] else ('word_sum',)):
         if args.private_y:
             from verify_private_y import damage
             folder = root / workload
@@ -343,7 +366,7 @@ def main():
             continue
         for fault in adverse(args.oracle.resolve(), root / workload, args.word_stack, args.word_returns,
                              args.indexed_frames, args.private_writes):
-            if args.indexed_frames:
+            if args.indexed_frames or options == ['--word-stack']:
                 fault['workload'] = workload
             faults.append(fault)
     result = dict(status='green', abi=abi, before_sha256=sha(args.before), after_sha256=sha(args.after),

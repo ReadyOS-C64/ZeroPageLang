@@ -210,7 +210,7 @@ const Slot = union(enum) {
     zero_page: storage.Claim,
 };
 
-fn pointerScratch(lines: []const []const u8) ?storage.Claim {
+pub fn pointerScratch(lines: []const []const u8) ?storage.Claim {
     if (storage.claimedAddress(lines, scratch, "pointer")) |claim|
         return if (claim.width == 2) claim else null;
     var found = false;
@@ -229,6 +229,57 @@ fn parameterSlot(model: storage.Model, lines: []const []const u8, owner: []const
     }
     const claim = storage.claimedAddress(lines, name, "parameter") orelse return null;
     return if (claim.width == 2) .{ .zero_page = claim } else null;
+}
+
+// A named const in main can hold the address of a previously declared
+// record. Prove the exact native definition and rule out branch bypasses.
+// As for forwarded slots, the record must respect its declared bounds.
+fn mainAlias(a: std.mem.Allocator, program: ast.Program, model: storage.Model, lines: []const []const u8, edge: domains.RecordArgument, low: usize) !?[]const u8 {
+    const alias = edge.alias orelse return null;
+    const f = program.functions[edge.caller];
+    if (!same(f.name, "main") or low < 2) return null;
+    const target = program.functions[edge.callee].params[edge.parameter].ty.pointer.child.custom;
+    const slot = try qualified(a, f, alias);
+    const loc = model.resolveObject(.{ .name = slot }, 2) orelse return null;
+    if (!same(model.frames.items[loc.frame].owner, f.name) or !instruction(lines[low - 2], .ldx, slot, 1) or !instruction(lines[low - 1], .lda, slot, 0)) return null;
+    var root: ?[]const u8 = null;
+    for (f.body, 0..) |stmt, i| {
+        if (stmt != .var_decl or !same(stmt.var_decl.name, alias)) continue;
+        const d = stmt.var_decl;
+        const ty = d.ty orelse return null;
+        if (root != null or d.mutable or ty != .pointer or ty.pointer.is_volatile or ty.pointer.is_many or ty.pointer.child != .custom or !same(ty.pointer.child.custom, target) or d.init != .address_of or d.init.address_of.index != null) return null;
+        for (f.body[0..i]) |prev| {
+            if (prev == .struct_var and same(prev.struct_var.name, d.init.address_of.name) and same(prev.struct_var.type_name, target)) root = prev.struct_var.name;
+        }
+    }
+    const local = root orelse return null;
+    const object = try qualified(a, f, local);
+    const cell = model.resolve(.{ .name = object }, 1) orelse return null;
+    if (cell.frame != loc.frame or cell.offset >= loc.offset) return null;
+    const address = try std.fmt.allocPrint(a, "{s}+0", .{object});
+    var entry: ?usize = null;
+    var defined = false;
+    var clear_loop = false;
+    for (lines, 0..) |line, i| {
+        if (same(line, "main:")) entry = i;
+        if (entry != null and same(line, "zeropage_record_clear_loop:")) clear_loop = true;
+        const op = machine.Instruction.parse(line) orelse continue;
+        if (instruction(line, .sta, slot, 0)) {
+            if (defined or entry == null or i < entry.? + 3 or i + 1 >= low - 2 or !addressByte(lines[i - 2], .ldx, '>', address) or !addressByte(lines[i - 1], .lda, '<', address) or !instruction(lines[i + 1], .stx, slot, 1)) return null;
+            defined = true;
+            continue;
+        }
+        if (instruction(line, .stx, slot, 1) and i > 0 and instruction(lines[i - 1], .sta, slot, 0)) continue;
+        if (entry != null and !defined and op.effects().barrier) {
+            // The only pre-initialization edge admitted is the private
+            // backward clear loop generated after all other cleanup.
+            if (!clear_loop or !instruction(line, .bne, "zeropage_record_clear_loop", 0)) return null;
+        }
+        if (op.effects().memory == .write or op.effects().memory == .read_write) {
+            if (directWriteTouches(model, lines, op, slot, .{ .resident = loc })) return null;
+        }
+    }
+    return if (defined) local else null;
 }
 
 fn matchSource(a: std.mem.Allocator, program: ast.Program, model: storage.Model, lines: []const []const u8, edge: domains.RecordArgument, low_store: usize) !?usize {
@@ -276,10 +327,21 @@ fn matchSource(a: std.mem.Allocator, program: ast.Program, model: storage.Model,
 fn lowStore(a: std.mem.Allocator, program: ast.Program, model: storage.Model, lines: []const []const u8, callee: ast.Function, index: usize, transfer: usize) !?usize {
     var end = transfer;
     // The known ABI shapes have the record pointer first and at most one
-    // trailing byte parameter. Its store cannot touch the record pair.
+    // trailing byte or word parameter. Its store cannot touch the record pair.
     if (index != 0 or callee.params.len == 0 or callee.params.len > 2) return null;
     if (callee.params.len == 2) {
         const trailing = callee.params[1];
+        if (trailing.ty == .u16 or trailing.ty == .i16 or trailing.ty == .usize) {
+            if (end < 7 or !same(std.mem.trim(u8, lines[end - 1], " \t"), "txa")) return null;
+            const label = try qualified(a, callee, trailing.name);
+            const pointer = try qualified(a, callee, callee.params[index].name);
+            const dst = model.resolveObject(.{ .name = label }, 2) orelse return null;
+            const base = model.resolveObject(.{ .name = pointer }, 2) orelse return null;
+            if (!model.disjoint(dst, 2, base, 2) or !instruction(lines[end - 2], .stx, label, 1) or !instruction(lines[end - 3], .sta, label, 0)) return null;
+            const load = machine.Instruction.parse(lines[end - 4]) orelse return null;
+            if (load.op != .lda or load.operand != .direct or load.operand.direct.offset != 0 or !instruction(lines[end - 5], .ldx, load.operand.direct.name, 1)) return null;
+            return end - 7;
+        }
         switch (trailing.ty) {
             .u8, .i8, .bool => {},
             .custom => |name| if (program.findEnum(name) == null) return null,
@@ -295,6 +357,11 @@ fn lowStore(a: std.mem.Allocator, program: ast.Program, model: storage.Model, li
         else
             false;
         if (!disjoint or end < 2 or !instruction(lines[end - 1], .sta, label, 0)) return null;
+        if (end >= 3 and instruction(lines[end - 2], .sta, "zeropage_call_arg_1", 0)) {
+            const claim = storage.claimedAddress(lines, "zeropage_call_arg_1", "scratch") orelse return null;
+            if (pointer_slot != .resident or claim.width != 2) return null;
+            end -= 1;
+        }
         const load = machine.Instruction.parse(lines[end - 2]) orelse return null;
         if (load.op != .lda or (load.operand != .direct and load.operand != .immediate)) return null;
         end -= 2;
@@ -364,10 +431,14 @@ pub fn match(a: std.mem.Allocator, program: ast.Program, graph: layout.Analysis,
         if (!instruction(lines[low], .sta, name, 0) or !instruction(lines[low + 1], .stx, name, 1)) return null;
         for (arguments, used) |edge, *matched| {
             if (matched.* or edge.caller != caller or edge.callee != parameter.function or edge.parameter != parameter.index) continue;
-            const first = (try matchSource(temp, program, model, lines, edge, low)) orelse continue;
+            var resolved = edge;
+            const first = if (edge.source == .unknown) blk: {
+                resolved.source = .{ .local = (try mainAlias(temp, program, model, lines, edge, low)) orelse continue };
+                break :blk low - 2;
+            } else (try matchSource(temp, program, model, lines, edge, low)) orelse continue;
             if (callerAt(program, lines, first) != caller) return null;
             matched.* = true;
-            try packets.append(a, .{ .argument = edge, .first_line = first, .low_store = low, .transfer = node.index });
+            try packets.append(a, .{ .argument = resolved, .first_line = first, .low_store = low, .transfer = node.index });
             break;
         } else return null;
     }
